@@ -141,7 +141,7 @@
         <p>{{ f.places_text|e|nl2br }}</p>
       </div>
     </div>
-    <p class="copy">{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></p>
+    <p class="copy"><span>{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></span> <span class="credit">Website: <a href="https://okate.art" rel="noopener">okate.art</a></span></p>
   </footer>
 
   <script src="{{ url('theme://js/portal.js') }}"></script>

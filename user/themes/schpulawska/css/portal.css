@@ -211,6 +211,10 @@ a { color: inherit; text-underline-offset: .15em; }
 .soc a:hover { background: var(--hi); color: var(--foot); border-color: var(--hi); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .copy { max-width: 70rem; margin: 2rem auto 0 !important; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.16); font-size: .88rem; color: rgba(255,255,255,.7); }
+.copy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem; }
+.copy .credit { color: rgba(255,255,255,.55); font-size: .82rem; }
+.copy .credit a { color: rgba(255,255,255,.75); text-underline-offset: .2em; }
+.copy .credit a:hover { color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
