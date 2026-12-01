@@ -1,0 +1,149 @@
+{# Strona wyboru lokalizacji portalu. Treści pochodzą z nagłówka strony (header.portal), edytowalne w panelu Admin. #}
+{% import 'macros/icons.html.twig' as ic %}
+{% set p = page.header.portal %}
+<!doctype html>
+<html lang="pl" data-palette="v2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title|e('html') }}</title>
+  <meta name="description" content="{{ (page.header.metadata.description ?? '')|e('html') }}">
+  {% if theme_var('noindex', true) %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <link rel="icon" href="{{ url('theme://img/favicon.jpg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url('theme://css/portal.css') }}">
+</head>
+<body>
+  <a class="skip" href="#wybor">Przejdź do wyboru lokalizacji</a>
+
+  <header class="top">
+    <a class="logo" href="{{ base_url == '' ? '/' : base_url }}" aria-label="Społeczność Chrześcijańska Puławska – strona główna">
+      <img src="{{ url('theme://img/logo-portal.png') }}" alt="Puławska" width="716" height="145">
+    </a>
+    <nav class="top-links" aria-label="Skróty">
+      <a href="#transmisja">Transmisja</a>
+      <a href="#spolecznosc">Bądź na bieżąco</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="welcome" aria-labelledby="h-welcome">
+      <p class="eyebrow">{{ p.welcome.eyebrow }}</p>
+      <h1 id="h-welcome"><span class="hello">{{ p.welcome.hello }}</span> <span class="ca">{{ p.welcome.line_a }}</span> <span class="cb">{{ p.welcome.line_b }}</span></h1>
+      <p class="lead">{{ p.welcome.lead }}</p>
+    </section>
+
+    <section id="wybor" class="stage" aria-label="Wybierz lokalizację">
+      {% for loc in p.locations %}
+      <article class="loc loc-{{ loc.key == 'b' ? 'b' : 'a' }}" aria-labelledby="h-loc-{{ loop.index }}">
+        <div class="loc-photo" role="img" aria-label="{{ loc.photo_label|e('html') }}"></div>
+        <div class="loc-body">
+          <span class="badge">{{ loc.badge }}</span>
+          <h2 id="h-loc-{{ loop.index }}">{{ loc.title }}</h2>
+          <p class="when"><strong>{{ loc.when }}</strong></p>
+          <p class="where">{{ loc.address }}{% if loc.address_note %}<br><span>{{ loc.address_note }}</span>{% endif %}</p>
+          <ul class="extra">
+            {% for l in loc.links %}
+            <li><a href="{{ l.url|e('html') }}" rel="noopener">{{ ic.icon(l.icon)|raw }}{{ l.label }}</a></li>
+            {% endfor %}
+          </ul>
+          <a class="go" href="{{ loc.button_url|e('html') }}"><span>{{ loc.button_label }}</span> <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      {% if loop.first and loop.length > 1 %}
+
+      <div class="seam" aria-hidden="true"><span>{{ p.seam_label }}</span></div>
+      {% endif %}
+      {% endfor %}
+    </section>
+
+    <p class="hint">{{ p.hint }}</p>
+
+    {# Transmisja: odliczanie albo (w niedzielę 10:00–12:00, Europe/Warsaw) okno z osadzoną transmisją. Podgląd: ?live=1 #}
+    {% set s = p.stream %}
+    <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ s.channel_id|e('html') }}" data-state="wait">
+      <div class="stream-in">
+        <div class="stream-head">
+          <p class="eyebrow">{{ s.eyebrow }}</p>
+          <h2 id="h-stream"><span class="when-wait">{{ s.title_wait }}</span><span class="when-live">{{ s.title_live }}</span></h2>
+          <p class="stream-sub"><span class="when-wait">{{ s.text_wait }}</span><span class="when-live">{{ s.text_live }}</span></p>
+        </div>
+
+        <div class="stream-wait">
+          <div class="count" role="timer" aria-label="Czas do transmisji">
+            <div><b id="c-d">0</b><span>dni</span></div>
+            <div><b id="c-h">00</b><span>godz.</span></div>
+            <div><b id="c-m">00</b><span>min</span></div>
+            <div><b id="c-s">00</b><span>sek.</span></div>
+          </div>
+          <p class="sr-only" id="c-sr" aria-live="polite"></p>
+          <p class="count-when" id="c-when"></p>
+          <a class="btn-yt" href="{{ s.channel_url|e('html') }}" rel="noopener">{{ ic.icon('youtube')|raw }}<span>{{ s.channel_button }}</span></a>
+        </div>
+
+        <div class="stream-live">
+          <div class="player" id="player" aria-live="polite"></div>
+          <a class="btn-yt" href="{{ s.live_url|e('html') }}" rel="noopener">{{ ic.icon('youtube')|raw }}<span>{{ s.live_button }}</span></a>
+        </div>
+      </div>
+    </section>
+
+    {% set so = p.social %}
+    <section id="spolecznosc" class="social" aria-labelledby="h-soc">
+      <div class="social-in">
+        <p class="eyebrow">{{ so.eyebrow }}</p>
+        <h2 id="h-soc">{{ so.title }}</h2>
+        <p class="social-lead">{{ so.lead }}</p>
+
+        {% macro grid(items) %}
+        {% import 'macros/icons.html.twig' as ic %}
+        <ul class="soc-grid">
+          {% for it in items %}
+          <li><a class="soc-link" href="{{ it.url|e('html') }}" rel="noopener">{{ ic.icon(it.icon)|raw }}<span><b>{{ it.name }}</b><small>{{ it.note }}</small></span></a></li>
+          {% endfor %}
+        </ul>
+        {% endmacro %}
+
+        {% set groups = so.groups %}
+        {% if groups|length > 0 %}
+        <h3>{{ groups[0].title }}</h3>
+        {{ _self.grid(groups[0].items) }}
+        {% endif %}
+
+        {% if groups|length > 1 %}
+        <div class="soc-cols">
+          {% for g in groups|slice(1) %}
+          <div>
+            <h3>{{ g.title }}</h3>
+            {{ _self.grid(g.items) }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  {% set f = p.footer %}
+  <footer id="kontakt" class="foot">
+    <div class="foot-in">
+      <div>
+        <h2>{{ f.office_title }}</h2>
+        <p>{{ f.office_address }}<br>
+        {{ f.office_hours }}<br>
+        <a href="tel:{{ f.phone|replace({' ': ''})|e('html') }}">{{ f.phone }}</a> · <a href="mailto:{{ f.email|e('html') }}">{{ f.email }}</a></p>
+      </div>
+      <div>
+        <h2>{{ f.places_title }}</h2>
+        <p>{{ f.places_text|e|nl2br }}</p>
+      </div>
+    </div>
+    <p class="copy">{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></p>
+  </footer>
+
+  <script src="{{ url('theme://js/portal.js') }}"></script>
+</body>
+</html>

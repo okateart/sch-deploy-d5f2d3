@@ -1,0 +1,4 @@
+enabled: true
+# Na czas testów strona jest ukryta przed wyszukiwarkami (meta robots noindex).
+# Przy uruchomieniu publicznym ustaw na false.
+noindex: true

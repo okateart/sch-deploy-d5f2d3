@@ -1,0 +1,190 @@
+title: Strona wyboru lokalizacji
+extends@: default
+
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          fields:
+            header.portal.welcome.eyebrow:
+              type: text
+              label: Nadtytuł (mały napis nad hasłem)
+            header.portal.welcome.hello:
+              type: text
+              label: Powitanie
+            header.portal.welcome.line_a:
+              type: text
+              label: Hasło, część 1
+            header.portal.welcome.line_b:
+              type: text
+              label: Hasło, część 2
+            header.portal.welcome.lead:
+              type: textarea
+              label: Krótki opis pod hasłem
+            header.portal.locations:
+              type: list
+              style: vertical
+              label: Kafle lokalizacji (Mokotów, Ursynów)
+              help: Zmieniaj teksty i linki. Nie usuwaj i nie dodawaj kafli. Układ strony przewiduje dwa.
+              fields:
+                .key:
+                  type: select
+                  label: Kolor i zdjęcie kafla
+                  options:
+                    a: Mokotów
+                    b: Ursynów
+                .badge:
+                  type: text
+                  label: Plakietka (nazwa dzielnicy)
+                .title:
+                  type: text
+                  label: Tytuł kafla (adres)
+                .when:
+                  type: text
+                  label: Termin nabożeństwa
+                .address:
+                  type: text
+                  label: Adres
+                .address_note:
+                  type: text
+                  label: Dopisek przy adresie (opcjonalnie)
+                .photo_label:
+                  type: text
+                  label: Opis zdjęcia (dla czytników ekranu)
+                .links:
+                  type: list
+                  style: vertical
+                  label: Linki pod terminem
+                  fields:
+                    .label:
+                      type: text
+                      label: Napis
+                    .url:
+                      type: text
+                      label: Adres (URL)
+                    .icon:
+                      type: select
+                      label: Ikona
+                      options:
+                        youtube: YouTube
+                        map: Mapa
+                        facebook: Facebook
+                        instagram: Instagram
+                        spotify: Spotify
+                        apple: Apple Podcasts
+                        group: Grupa
+                .button_label:
+                  type: text
+                  label: Napis na przycisku
+                .button_url:
+                  type: text
+                  label: Adres, do którego prowadzi przycisk
+            header.portal.seam_label:
+              type: text
+              label: Napis na szwie między kaflami
+            header.portal.hint:
+              type: textarea
+              label: Podpowiedź pod kaflami
+            header.portal.stream.channel_id:
+              type: text
+              label: ID kanału YouTube (transmisja w niedzielę 10:00–12:00)
+            header.portal.stream.eyebrow:
+              type: text
+              label: Transmisja, nadtytuł
+            header.portal.stream.title_wait:
+              type: text
+              label: Transmisja, nagłówek przed startem
+            header.portal.stream.title_live:
+              type: text
+              label: Transmisja, nagłówek w trakcie
+            header.portal.stream.text_wait:
+              type: textarea
+              label: Transmisja, opis przed startem
+            header.portal.stream.text_live:
+              type: textarea
+              label: Transmisja, opis w trakcie
+            header.portal.stream.channel_button:
+              type: text
+              label: Przycisk kanału YouTube (napis)
+            header.portal.stream.channel_url:
+              type: text
+              label: Przycisk kanału YouTube (adres)
+            header.portal.stream.live_button:
+              type: text
+              label: Przycisk transmisji (napis)
+            header.portal.stream.live_url:
+              type: text
+              label: Przycisk transmisji (adres)
+            header.portal.social.eyebrow:
+              type: text
+              label: Media społecznościowe, nadtytuł
+            header.portal.social.title:
+              type: text
+              label: Media społecznościowe, nagłówek
+            header.portal.social.lead:
+              type: textarea
+              label: Media społecznościowe, opis
+            header.portal.social.groups:
+              type: list
+              style: vertical
+              label: Grupy odnośników (np. Cały kościół, Mokotów, Ursynów)
+              fields:
+                .title:
+                  type: text
+                  label: Nazwa grupy
+                .items:
+                  type: list
+                  style: vertical
+                  label: Odnośniki
+                  fields:
+                    .name:
+                      type: text
+                      label: Nazwa
+                    .note:
+                      type: text
+                      label: Podpis
+                    .url:
+                      type: text
+                      label: Adres (URL)
+                    .icon:
+                      type: select
+                      label: Ikona
+                      options:
+                        youtube: YouTube
+                        facebook: Facebook
+                        instagram: Instagram
+                        spotify: Spotify
+                        apple: Apple Podcasts
+                        group: Grupa
+                        map: Mapa
+            header.portal.footer.office_title:
+              type: text
+              label: Stopka, tytuł biura
+            header.portal.footer.office_address:
+              type: text
+              label: Stopka, adres biura
+            header.portal.footer.office_hours:
+              type: text
+              label: Stopka, godziny biura
+            header.portal.footer.phone:
+              type: text
+              label: Stopka, telefon
+            header.portal.footer.email:
+              type: text
+              label: Stopka, e-mail
+            header.portal.footer.places_title:
+              type: text
+              label: Stopka, tytuł drugiej kolumny
+            header.portal.footer.places_text:
+              type: textarea
+              label: Stopka, tekst drugiej kolumny (każda linia osobno)
+            header.portal.footer.copyright:
+              type: text
+              label: Stopka, prawa autorskie
+            header.portal.footer.privacy_label:
+              type: text
+              label: Stopka, napis polityki prywatności
+            header.portal.footer.privacy_url:
+              type: text
+              label: Stopka, adres polityki prywatności

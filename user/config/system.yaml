@@ -1,0 +1,12 @@
+# Minimalna konfiguracja wdrożeniowa: wybór motywu portalu.
+# Grav scala ten plik z domyślnymi ustawieniami systemu (system/config/system.yaml).
+# Klucz motywu w Grav 2.x: pages.theme (taki sam jak w Grav 1.x i w domyślnej instalacji).
+home:
+  alias: '/home'
+
+pages:
+  theme: schpulawska
+
+errors:
+  display: 0
+  log: true

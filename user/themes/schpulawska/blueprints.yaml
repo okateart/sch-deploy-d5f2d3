@@ -1,0 +1,40 @@
+name: Schpulawska
+slug: schpulawska
+type: theme
+version: 1.0.0
+description: Motyw portalu Społeczności Chrześcijańskiej Puławska (strona wyboru lokalizacji Mokotów / Ursynów).
+icon: church
+author:
+  name: SCh Puławska
+  email: biuro@schpulawska.pl
+license: MIT
+compatibility:
+  grav: ['2.1']
+dependencies:
+  - { name: grav, version: '>=2.1.0' }
+
+form:
+  validation: loose
+  fields:
+    enabled:
+      type: toggle
+      label: Motyw włączony
+      highlight: 1
+      default: 1
+      options:
+        1: Tak
+        0: Nie
+      validate:
+        type: bool
+
+    noindex:
+      type: toggle
+      label: Ukryj stronę przed wyszukiwarkami (noindex)
+      help: Włączone na czas testów. Wyłącz przy uruchomieniu strony publicznie.
+      highlight: 1
+      default: 1
+      options:
+        1: Tak
+        0: Nie
+      validate:
+        type: bool
