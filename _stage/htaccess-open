@@ -1,19 +1,12 @@
-## Begin - Basic auth (TYLKO NA CZAS TESTÓW; usunąć przed uruchomieniem strony publicznie)
-# Chroni testową stronę hasłem (użytkownik: test). Panel Grava (/admin) i jego API (/api)
-# są wyłączone z Basic auth, bo mają własne logowanie, a panel wysyła nagłówek
-# Authorization: Bearer, który kolidowałby z Basic auth. Jednorazowy /apply-stage.php też jest wyłączony.
-# Ścieżka AuthUserFile musi być bezwzględna. Hosting OVH: /home/<login>/www/.htpasswd.
-# Jeśli strona zwraca błąd 500, ścieżka jest zła (sprawdź login hostingu w panelu OVH).
-AuthType Basic
-AuthName "Strona testowa - dostep ograniczony"
-AuthUserFile /home/qpmgvxc/www/.htpasswd
-SetEnvIf Request_URI "^/((admin|api)(/|$)|apply-stage\.php$)" GRAV_NOAUTH=1
-SetEnvIf REDIRECT_GRAV_NOAUTH "^1$" GRAV_NOAUTH
-<RequireAny>
-    Require env GRAV_NOAUTH
-    Require valid-user
-</RequireAny>
-## End - Basic auth
+## Begin - Test: blokada indeksowania (bez hasła)
+# Strona testowa jest dostępna bez hasła, ale wyszukiwarki mają jej nie indeksować.
+# Nagłówek X-Robots-Tag dotyczy wszystkich odpowiedzi (także błędów). Gdy mod_headers jest niedostępny,
+# blok jest pomijany (IfModule), a blokadę zapewniają robots.txt i meta noindex w motywie.
+# Przed uruchomieniem strony publicznie usunąć ten blok.
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
+## End - Test: blokada indeksowania
 
 <IfModule mod_rewrite.c>
 
