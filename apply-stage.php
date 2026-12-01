@@ -1,7 +1,7 @@
 <?php
 // Jednorazowy skrypt: zdejmuje Basic auth (nadpisuje .htaccess i robots.txt z _stage/), czyści cache Grava i usuwa się.
-// Wywołanie: apply-stage2.php?t=<token>
-if (!isset($_GET['t']) || !hash_equals('55d540dfcc5bf02f5f67e70a6bbec226', (string)$_GET['t'])) { http_response_code(403); exit('no'); }
+// Wywołanie: apply-stage.php?t=<token>
+if (!isset($_GET['t']) || !hash_equals('b008a121df4a3814da0949eaa50128d6', (string)$_GET['t'])) { http_response_code(403); exit('no'); }
 @set_time_limit(120);
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
@@ -37,7 +37,7 @@ function rrmdir($d) {
     return @rmdir($d) && $ok;
 }
 
-say('apply-stage2: katalog główny = ' . $root);
+say('apply-stage: katalog główny = ' . $root);
 if (!is_dir($stage)) { fail('brak katalogu _stage/ (czy wdrożenie Git się wykonało?)'); say('Skrypt NIE został usunięty.'); exit; }
 
 $map = [
