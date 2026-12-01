@@ -20,7 +20,7 @@
 
   <header class="top">
     <a class="logo" href="{{ base_url == '' ? '/' : base_url }}" aria-label="Społeczność Chrześcijańska Puławska – strona główna">
-      <img src="{{ url('theme://img/logo-portal.png') }}" alt="Puławska" width="716" height="145">
+      <img src="{{ url('theme://img/logo-pulawska.png') }}" alt="Puławska – Społeczność Chrześcijańska" width="640" height="166">
     </a>
     <nav class="top-links" aria-label="Skróty">
       <a href="#transmisja">Transmisja</a>
@@ -141,7 +141,7 @@
         <p>{{ f.places_text|e|nl2br }}</p>
       </div>
     </div>
-    <p class="copy"><span>{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></span> <span class="credit">Strona wykonana przez <a href="https://okate.art" rel="noopener">okate.art</a></span></p>
+    <p class="copy">{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></p>
   </footer>
 
   <script src="{{ url('theme://js/portal.js') }}"></script>
