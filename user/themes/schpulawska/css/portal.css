@@ -196,8 +196,8 @@ a { color: inherit; text-underline-offset: .15em; }
 .soc-link:hover svg, .soc-link:focus-visible svg { color: var(--a-dark); background: #fff; border-color: var(--a); transform: translateY(-2px); }
 .soc-link:hover b, .soc-link:focus-visible b { color: var(--ink); }
 .soc h3, .social h3 { margin-top: 1.4rem; }
-.soc-cols { display: grid; gap: 0 2rem; grid-template-columns: 1fr; }
-@media (min-width: 900px) { .soc-cols { grid-template-columns: 1fr 1fr; } }
+.soc-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2.2rem; }
+.soc-cols > div { flex: 0 1 auto; }
 
 /* Stopka */
 .foot { background: var(--foot); color: var(--foot-ink); padding: 2.6rem clamp(1.1rem, 4vw, 3rem) 1.4rem; }
