@@ -1,8 +1,14 @@
-/* Transmisja: odliczanie do niedzieli 10:00 (Europe/Warsaw) albo okno z transmisją YouTube w niedzielę 10:00–12:00.
+/* Transmisja: odliczanie do startu (domyślnie niedziela 10:00, Europe/Warsaw) albo okno z transmisją YouTube w czasie nadawania (domyślnie 10:00–12:00).
+   Dzień i godziny zmienia się w panelu (atrybuty data-day, data-start, data-end sekcji #transmisja).
    Iframe (youtube-nocookie) jest tworzony dopiero w czasie transmisji. Podgląd: ?live=1 wymusza stan „trwa”. */
 (function () {
-  var TZ = 'Europe/Warsaw', START_H = 10, END_H = 12;
+  var TZ = 'Europe/Warsaw';
   var sec = document.getElementById('transmisja');
+  function hm(v, def) { var m = /^(\d{1,2})[:.](\d{2})$/.exec(String(v || '').trim()); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : def; }
+  var dayAttr = parseInt(sec.getAttribute('data-day'), 10);
+  var DAY = (dayAttr >= 0 && dayAttr <= 6) ? dayAttr : 0;   // 0 = niedziela
+  var START = hm(sec.getAttribute('data-start'), 600), END = hm(sec.getAttribute('data-end'), 720); // minuty od północy
+  if (END <= START) END = START + 120;
   var channel = sec.getAttribute('data-channel');
   var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   function wall(t) { // „ścienny” czas Warszawy zapisany jako UTC
@@ -10,11 +16,11 @@
     return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
   }
   function target(now) {
-    var w = wall(now), d = new Date(w), dow = d.getUTCDay(), h = d.getUTCHours();
-    var live = dow === 0 && h >= START_H && h < END_H;
-    var days = (7 - dow) % 7;
-    if (days === 0 && h >= END_H) days = 7;
-    var tw = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days, START_H, 0, 0);
+    var w = wall(now), d = new Date(w), dow = d.getUTCDay(), mod = d.getUTCHours() * 60 + d.getUTCMinutes();
+    var live = dow === DAY && mod >= START && mod < END;
+    var days = (DAY - dow + 7) % 7;
+    if (days === 0 && mod >= END) days = 7;
+    var tw = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days, Math.floor(START / 60), START % 60, 0);
     var guess = now + (tw - w), inst = tw - (wall(guess) - Math.floor(guess / 1000) * 1000);
     return { live: live, at: inst, today: days === 0 };
   }

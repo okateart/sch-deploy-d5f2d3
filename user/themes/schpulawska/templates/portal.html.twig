@@ -1,6 +1,77 @@
-{# Strona wyboru lokalizacji portalu. Treści pochodzą z nagłówka strony (header.portal), edytowalne w panelu Admin. #}
+{# Strona wyboru lokalizacji portalu. Treści pochodzą z nagłówka strony (header.portal), edytowalne w panelu Admin
+   (zakładki Powitanie / Mokotów / Ursynów / Transmisja / Media społecznościowe / Stopka).
+   Puste pola zastępują wartości domyślne poniżej, dzięki czemu strona wygląda jak zatwierdzona makieta. #}
 {% import 'macros/icons.html.twig' as ic %}
-{% set p = page.header.portal %}
+{% macro grid(items) %}
+{% import 'macros/icons.html.twig' as ic %}
+        <ul class="soc-grid">
+          {% for it in items %}
+          <li><a class="soc-link" href="{{ it.url|e('html') }}" rel="noopener" title="{{ it.note|e('html') }}">{{ ic.icon(it.icon)|raw }}<span><b>{{ it.name }}</b><small>{{ it.note }}</small></span></a></li>
+          {% endfor %}
+        </ul>
+{% endmacro %}
+
+{% set P = page.header.portal ?? {} %}
+{% set YT = 'https://www.youtube.com/@SchPulawska114' %}
+{% set MAPS = 'https://www.google.com/maps/search/?api=1&query=' %}
+
+{# --- wartości domyślne --- #}
+{% set d_welcome = {
+  eyebrow: 'Społeczność Chrześcijańska Puławska', hello: 'Witaj!', line_a: 'Jeden kościół,', line_b: 'dwie lokalizacje.',
+  lead: 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'
+} %}
+{% set d_loc = {
+  a: { key: 'a', badge: 'Mokotów', title: 'Puławska 114', day: 'Niedziela', hour: '10:00', address: 'ul. Puławska 114, 02-620 Warszawa',
+       link1_label: 'Obejrzyj niedzielne nabożeństwo na YouTube', link1_url: YT, link1_icon: 'youtube',
+       link2_label: 'Sprawdź dojazd na Puławską 114', link2_url: MAPS ~ 'Pu%C5%82awska+114%2C+02-620+Warszawa', link2_icon: 'map',
+       photo_label: 'Wspólne uwielbienie podczas nabożeństwa na Mokotowie', button_label: 'Chcę być na Puławskiej', button_url: 'https://mokotow.schpulawska.pl/' },
+  b: { key: 'b', badge: 'Ursynów', title: 'Nowoursynowska 154a', day: 'Niedziela', hour: '11:00', address: 'ul. Nowoursynowska 154a, 02-797 Warszawa',
+       link1_label: 'Posłuchaj nauczania na naszym kanale', link1_url: YT, link1_icon: 'youtube',
+       link2_label: 'Sprawdź dojazd na Nowoursynowską 154a', link2_url: MAPS ~ 'Nowoursynowska+154a%2C+02-797+Warszawa', link2_icon: 'map',
+       photo_label: 'Nabożeństwo w sali na Ursynowie', button_label: 'Chcę być na Ursynowie', button_url: 'https://ursynow.schpulawska.pl/' }
+} %}
+{% set d_stream = {
+  eyebrow: 'Transmisja online', day: '0', start_time: '10:00', end_time: '12:00', channel_id: 'UCYvnBTwMHCd87F-2RoGn81w',
+  title_wait: 'Do niedzielnej transmisji zostało', title_live: 'Transmisja trwa teraz',
+  text_wait: 'Co niedzielę o 10:00 nabożeństwo jest transmitowane na naszym kanale YouTube. Nie musisz być w Warszawie, żeby być z nami.',
+  text_live: 'Dołącz do nabożeństwa z dowolnego miejsca. Jeśli obraz się nie ładuje, otwórz transmisję bezpośrednio na YouTube.',
+  channel_button: 'Zajrzyj na nasz kanał, zanim zaczniemy', channel_url: YT,
+  live_button: 'Oglądaj na YouTube w pełnym oknie', live_url: YT ~ '/live'
+} %}
+{% set d_social = { eyebrow: 'Bądź na bieżąco', title: 'Jesteśmy tam, gdzie Ty', lead: 'Ogłoszenia, transmisje, nauczanie i podcast. Zajrzyj tam, gdzie Ci najwygodniej.' } %}
+{% set d_footer = {
+  office_title: 'Biuro Kościoła', office_address: 'ul. Puławska 114/6, 02-620 Warszawa', office_hours: 'pon.–pt. 9:00–16:00',
+  phone: '+48 22 844 05 62', email: 'biuro@schpulawska.pl', places_title: 'Dwa miejsca, jedna wspólnota',
+  places_text: "Mokotów: ul. Puławska 114, niedziela 10:00\nUrsynów: ul. Nowoursynowska 154a, niedziela 11:00",
+  copyright: '© 2026 Społeczność Chrześcijańska Puławska', privacy_label: 'Polityka prywatności', privacy_url: '#'
+} %}
+
+{# --- scalenie: niepuste pola z panelu nadpisują domyślne --- #}
+{% set w = d_welcome|merge((P.welcome ?? {})|filter(v => v is not null and v != '')) %}
+{% set loc_a = d_loc.a|merge((P.mokotow ?? {})|filter(v => v is not null and v != '')) %}
+{% set loc_b = d_loc.b|merge((P.ursynow ?? {})|filter(v => v is not null and v != '')) %}
+{% set locs = [ { cfg: loc_a, raw: (P.mokotow ?? {}) }, { cfg: loc_b, raw: (P.ursynow ?? {}) } ] %}
+{% set s = d_stream|merge((P.stream ?? {})|filter(v => v is not null and v != '')) %}
+{% set so = d_social|merge((P.social ?? {})|filter(v => v is not null and v != '')) %}
+{% set f = d_footer|merge((P.footer ?? {})|filter(v => v is not null and v != '')) %}
+{% set seam_label = P.seam_label|default('lub') %}
+{% set hint = P.hint|default('Nie wiesz, który wybrać? Oba miejsca to ten sam kościół, ta sama wspólnota. Wybierz po prostu to, które masz bliżej.') %}
+
+{# identyfikator kanału: UC… albo link zawierający /channel/UC… #}
+{% set channel = s.channel_id|trim %}
+{% if 'channel/' in channel %}{% set channel = channel|split('channel/')|last|split('/')|first|split('?')|first %}{% endif %}
+{% if not (channel starts with 'UC') %}{% set channel = d_stream.channel_id %}{% endif %}
+
+{# ikony serwisów: lista płaska (z polem „grupa”) albo starsza struktura groups #}
+{% set groups = [] %}
+{% if so.items is iterable and so.items|length > 0 %}
+  {% for g in [ ['church', 'Cały kościół'], ['mokotow', 'Mokotów'], ['ursynow', 'Ursynów'] ] %}
+    {% set gi = so.items|filter(i => (i.group|default('church')) == g[0]) %}
+    {% if gi|length > 0 %}{% set groups = groups|merge([ { title: g[1], items: gi } ]) %}{% endif %}
+  {% endfor %}
+{% elseif so.groups is iterable %}
+  {% set groups = so.groups %}
+{% endif %}
 <!doctype html>
 <html lang="pl" data-palette="v2">
 <head>
@@ -31,40 +102,48 @@
 
   <main>
     <section class="welcome" aria-labelledby="h-welcome">
-      <p class="eyebrow">{{ p.welcome.eyebrow }}</p>
-      <h1 id="h-welcome"><span class="hello">{{ p.welcome.hello }}</span> <span class="ca">{{ p.welcome.line_a }}</span> <span class="cb">{{ p.welcome.line_b }}</span></h1>
-      <p class="lead">{{ p.welcome.lead }}</p>
+      <p class="eyebrow">{{ w.eyebrow }}</p>
+      <h1 id="h-welcome"><span class="hello">{{ w.hello }}</span> <span class="ca">{{ w.line_a }}</span> <span class="cb">{{ w.line_b }}</span></h1>
+      <p class="lead">{{ w.lead }}</p>
     </section>
 
     <section id="wybor" class="stage" aria-label="Wybierz lokalizację">
-      {% for loc in p.locations %}
-      <article class="loc loc-{{ loc.key == 'b' ? 'b' : 'a' }}" aria-labelledby="h-loc-{{ loop.index }}">
-        <div class="loc-photo" role="img" aria-label="{{ loc.photo_label|e('html') }}"></div>
+      {% for item in locs %}
+      {% set loc = item.cfg %}
+      {% set ph = loc.photo is iterable ? (loc.photo|first) : loc.photo %}
+      {% set ph_url = (ph and page.media[ph]) ? page.media[ph].url : '' %}
+      <article class="loc loc-{{ loc.key }}" aria-labelledby="h-loc-{{ loop.index }}">
+        <div class="loc-photo" role="img" aria-label="{{ loc.photo_label|e('html') }}"{% if ph_url %} style="background-image: url('{{ ph_url|e('html') }}')"{% endif %}></div>
         <div class="loc-body">
           <span class="badge">{{ loc.badge }}</span>
           <h2 id="h-loc-{{ loop.index }}">{{ loc.title }}</h2>
-          <p class="when"><strong>{{ loc.when }}</strong></p>
+          <p class="when"><strong>{{ loc.day }}, godz. {{ loc.hour }}</strong></p>
           <p class="where">{{ loc.address }}{% if loc.address_note %}<br><span>{{ loc.address_note }}</span>{% endif %}</p>
+          {% if loc.description %}<p class="desc">{{ loc.description }}</p>{% endif %}
           <ul class="extra">
-            {% for l in loc.links %}
-            <li><a href="{{ l.url|e('html') }}" rel="noopener">{{ ic.icon(l.icon)|raw }}{{ l.label }}</a></li>
+            {% for n in [1, 2] %}
+            {% set l_label = attribute(loc, 'link' ~ n ~ '_label') %}
+            {% set l_url = attribute(loc, 'link' ~ n ~ '_url') %}
+            {% set l_icon = attribute(loc, 'link' ~ n ~ '_icon') %}
+            {% if l_label and l_url %}
+            <li><a href="{{ l_url|e('html') }}" rel="noopener">{{ ic.icon(l_icon)|raw }}{{ l_label }}</a></li>
+            {% endif %}
             {% endfor %}
           </ul>
           <a class="go" href="{{ loc.button_url|e('html') }}"><span>{{ loc.button_label }}</span> <span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </article>
-      {% if loop.first and loop.length > 1 %}
+      {% if loop.first %}
 
-      <div class="seam" aria-hidden="true"><span>{{ p.seam_label }}</span></div>
+      <div class="seam" aria-hidden="true"><span>{{ seam_label }}</span></div>
       {% endif %}
       {% endfor %}
     </section>
 
-    <p class="hint">{{ p.hint }}</p>
+    <p class="hint">{{ hint }}</p>
 
-    {# Transmisja: odliczanie albo (w niedzielę 10:00–12:00, Europe/Warsaw) okno z osadzoną transmisją. Podgląd: ?live=1 #}
-    {% set s = p.stream %}
-    <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ s.channel_id|e('html') }}" data-state="wait">
+    {# Transmisja: odliczanie albo (w czasie nadawania, Europe/Warsaw) okno z osadzoną transmisją. Podgląd: ?live=1 #}
+    <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ channel|e('html') }}" data-day="{{ s.day|e('html') }}" data-start="{{ s.start_time|e('html') }}" data-end="{{ s.end_time|e('html') }}" data-state="wait">
       <div class="stream-in">
         <div class="stream-head">
           <p class="eyebrow">{{ s.eyebrow }}</p>
@@ -91,23 +170,12 @@
       </div>
     </section>
 
-    {% set so = p.social %}
     <section id="spolecznosc" class="social" aria-labelledby="h-soc">
       <div class="social-in">
         <p class="eyebrow">{{ so.eyebrow }}</p>
         <h2 id="h-soc">{{ so.title }}</h2>
         <p class="social-lead">{{ so.lead }}</p>
 
-        {% macro grid(items) %}
-        {% import 'macros/icons.html.twig' as ic %}
-        <ul class="soc-grid">
-          {% for it in items %}
-          <li><a class="soc-link" href="{{ it.url|e('html') }}" rel="noopener" title="{{ it.note|e('html') }}">{{ ic.icon(it.icon)|raw }}<span><b>{{ it.name }}</b><small>{{ it.note }}</small></span></a></li>
-          {% endfor %}
-        </ul>
-        {% endmacro %}
-
-        {% set groups = so.groups %}
         {% if groups|length > 0 %}
         <h3>{{ groups[0].title }}</h3>
         {{ _self.grid(groups[0].items) }}
@@ -127,7 +195,6 @@
     </section>
   </main>
 
-  {% set f = p.footer %}
   <footer id="kontakt" class="foot">
     <div class="foot-in">
       <div>

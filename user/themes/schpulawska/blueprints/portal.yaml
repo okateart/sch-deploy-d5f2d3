@@ -1,4 +1,4 @@
-title: Strona wyboru lokalizacji
+title: Strona wyboru lokalizacji (strona tytułowa)
 extends@: default
 
 form:
@@ -6,185 +6,438 @@ form:
     tabs:
       fields:
         content:
+          title: "Tytuł i zdjęcia"
           fields:
+            content:
+              unset@: true
+            header.title:
+              label: "Tytuł strony (karta przeglądarki, Google)"
+              help: "Krótki tytuł widoczny na karcie przeglądarki."
+            header.media_order:
+              label: "Zdjęcia (wgraj tu zdjęcia kafli, potem wybierz je w zakładkach Mokotów i Ursynów)"
+        portal_welcome:
+          type: tab
+          title: "Powitanie"
+          ordering@: 1
+          fields:
+            s_welcome:
+              type: section
+              title: "Napisy na górze strony"
+              underline: true
             header.portal.welcome.eyebrow:
               type: text
-              label: Nadtytuł (mały napis nad hasłem)
+              label: "Mały napis nad hasłem"
             header.portal.welcome.hello:
               type: text
-              label: Powitanie
+              label: "Powitanie (np. „Witaj!”)"
             header.portal.welcome.line_a:
               type: text
-              label: Hasło, część 1
+              label: "Hasło, pierwsza linia (czerwona)"
             header.portal.welcome.line_b:
               type: text
-              label: Hasło, część 2
+              label: "Hasło, druga linia (niebieska)"
             header.portal.welcome.lead:
               type: textarea
-              label: Krótki opis pod hasłem
-            header.portal.locations:
-              type: list
-              style: vertical
-              label: Kafle lokalizacji (Mokotów, Ursynów)
-              help: Zmieniaj teksty i linki. Nie usuwaj i nie dodawaj kafli. Układ strony przewiduje dwa.
-              fields:
-                .key:
-                  type: select
-                  label: Kolor i zdjęcie kafla
-                  options:
-                    a: Mokotów
-                    b: Ursynów
-                .badge:
-                  type: text
-                  label: Plakietka (nazwa dzielnicy)
-                .title:
-                  type: text
-                  label: Tytuł kafla (adres)
-                .when:
-                  type: text
-                  label: Termin nabożeństwa
-                .address:
-                  type: text
-                  label: Adres
-                .address_note:
-                  type: text
-                  label: Dopisek przy adresie (opcjonalnie)
-                .photo_label:
-                  type: text
-                  label: Opis zdjęcia (dla czytników ekranu)
-                .links:
-                  type: list
-                  style: vertical
-                  label: Linki pod terminem
-                  fields:
-                    .label:
-                      type: text
-                      label: Napis
-                    .url:
-                      type: text
-                      label: Adres (URL)
-                    .icon:
-                      type: select
-                      label: Ikona
-                      options:
-                        youtube: YouTube
-                        map: Mapa
-                        facebook: Facebook
-                        instagram: Instagram
-                        spotify: Spotify
-                        apple: Apple Podcasts
-                        group: Grupa
-                .button_label:
-                  type: text
-                  label: Napis na przycisku
-                .button_url:
-                  type: text
-                  label: Adres, do którego prowadzi przycisk
+              label: "Krótki opis pod hasłem"
+            s_between:
+              type: section
+              title: "Między kafelkami a transmisją"
+              underline: true
             header.portal.seam_label:
               type: text
-              label: Napis na szwie między kaflami
+              label: "Napis na szwie między kafelkami (np. „lub”)"
             header.portal.hint:
               type: textarea
-              label: Podpowiedź pod kaflami
-            header.portal.stream.channel_id:
+              label: "Podpowiedź pod kafelkami"
+        portal_mokotow:
+          type: tab
+          title: "Mokotów"
+          ordering@: 2
+          fields:
+            s_mokotow_head:
+              type: section
+              title: "Kafelek: Mokotów"
+              underline: true
+            header.portal.mokotow.badge:
               type: text
-              label: ID kanału YouTube (transmisja w niedzielę 10:00–12:00)
+              label: "Nazwa lokalizacji (plakietka)"
+              help: "Np. „Mokotów”."
+            header.portal.mokotow.title:
+              type: text
+              label: "Duży napis na kafelku (zwykle ulica i numer)"
+            header.portal.mokotow.description:
+              type: textarea
+              label: "Krótki opis (nieobowiązkowy)"
+              help: "Jedno–dwa zdania pod adresem. Zostaw puste, jeśli nie jest potrzebny."
+            s_mokotow_when:
+              type: section
+              title: "Kiedy i gdzie"
+              underline: true
+            header.portal.mokotow.day:
+              type: select
+              label: "Dzień nabożeństwa"
+              default: "Niedziela"
+              options:
+                "Niedziela": "Niedziela"
+                "Poniedziałek": "Poniedziałek"
+                "Wtorek": "Wtorek"
+                "Środa": "Środa"
+                "Czwartek": "Czwartek"
+                "Piątek": "Piątek"
+                "Sobota": "Sobota"
+            header.portal.mokotow.hour:
+              type: text
+              label: "Godzina (np. 10:00)"
+            header.portal.mokotow.address:
+              type: text
+              label: "Adres"
+            header.portal.mokotow.address_note:
+              type: text
+              label: "Dopisek do adresu (nieobowiązkowy)"
+              help: "Np. „wejście od ul. Malczewskiego”."
+            s_mokotow_links:
+              type: section
+              title: "Dwa linki pod terminem"
+              underline: true
+            header.portal.mokotow.link1_label:
+              type: text
+              label: "Link 1: napis"
+            header.portal.mokotow.link1_url:
+              type: text
+              label: "Link 1: adres (zaczyna się od https://)"
+            header.portal.mokotow.link1_icon:
+              type: select
+              label: "Link 1: ikona"
+              default: "youtube"
+              options:
+                "youtube": "YouTube"
+                "facebook": "Facebook"
+                "instagram": "Instagram"
+                "spotify": "Spotify"
+                "apple": "Apple Podcasts"
+                "group": "Grupa (osoby)"
+                "map": "Mapa / dojazd"
+            header.portal.mokotow.link2_label:
+              type: text
+              label: "Link 2: napis"
+            header.portal.mokotow.link2_url:
+              type: text
+              label: "Link 2: adres (zaczyna się od https://)"
+            header.portal.mokotow.link2_icon:
+              type: select
+              label: "Link 2: ikona"
+              default: "map"
+              options:
+                "youtube": "YouTube"
+                "facebook": "Facebook"
+                "instagram": "Instagram"
+                "spotify": "Spotify"
+                "apple": "Apple Podcasts"
+                "group": "Grupa (osoby)"
+                "map": "Mapa / dojazd"
+            s_mokotow_photo:
+              type: section
+              title: "Zdjęcie"
+              underline: true
+            header.portal.mokotow.photo:
+              type: filepicker
+              label: "Zdjęcie kafla"
+              help: "Najpierw wgraj zdjęcie w zakładce „Tytuł i zdjęcia”, potem wybierz je tutaj. Zostaw puste, aby użyć zdjęcia domyślnego. Najlepiej poziome, min. 1600 px szerokości."
+              folder: 'self@'
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+            header.portal.mokotow.photo_label:
+              type: text
+              label: "Opis zdjęcia (dla osób niewidzących)"
+            s_mokotow_btn:
+              type: section
+              title: "Przycisk"
+              underline: true
+            header.portal.mokotow.button_label:
+              type: text
+              label: "Napis na przycisku"
+            header.portal.mokotow.button_url:
+              type: text
+              label: "Dokąd prowadzi przycisk (adres strony)"
+        portal_ursynow:
+          type: tab
+          title: "Ursynów"
+          ordering@: 3
+          fields:
+            s_ursynow_head:
+              type: section
+              title: "Kafelek: Ursynów"
+              underline: true
+            header.portal.ursynow.badge:
+              type: text
+              label: "Nazwa lokalizacji (plakietka)"
+              help: "Np. „Mokotów”."
+            header.portal.ursynow.title:
+              type: text
+              label: "Duży napis na kafelku (zwykle ulica i numer)"
+            header.portal.ursynow.description:
+              type: textarea
+              label: "Krótki opis (nieobowiązkowy)"
+              help: "Jedno–dwa zdania pod adresem. Zostaw puste, jeśli nie jest potrzebny."
+            s_ursynow_when:
+              type: section
+              title: "Kiedy i gdzie"
+              underline: true
+            header.portal.ursynow.day:
+              type: select
+              label: "Dzień nabożeństwa"
+              default: "Niedziela"
+              options:
+                "Niedziela": "Niedziela"
+                "Poniedziałek": "Poniedziałek"
+                "Wtorek": "Wtorek"
+                "Środa": "Środa"
+                "Czwartek": "Czwartek"
+                "Piątek": "Piątek"
+                "Sobota": "Sobota"
+            header.portal.ursynow.hour:
+              type: text
+              label: "Godzina (np. 10:00)"
+            header.portal.ursynow.address:
+              type: text
+              label: "Adres"
+            header.portal.ursynow.address_note:
+              type: text
+              label: "Dopisek do adresu (nieobowiązkowy)"
+              help: "Np. „wejście od ul. Malczewskiego”."
+            s_ursynow_links:
+              type: section
+              title: "Dwa linki pod terminem"
+              underline: true
+            header.portal.ursynow.link1_label:
+              type: text
+              label: "Link 1: napis"
+            header.portal.ursynow.link1_url:
+              type: text
+              label: "Link 1: adres (zaczyna się od https://)"
+            header.portal.ursynow.link1_icon:
+              type: select
+              label: "Link 1: ikona"
+              default: "youtube"
+              options:
+                "youtube": "YouTube"
+                "facebook": "Facebook"
+                "instagram": "Instagram"
+                "spotify": "Spotify"
+                "apple": "Apple Podcasts"
+                "group": "Grupa (osoby)"
+                "map": "Mapa / dojazd"
+            header.portal.ursynow.link2_label:
+              type: text
+              label: "Link 2: napis"
+            header.portal.ursynow.link2_url:
+              type: text
+              label: "Link 2: adres (zaczyna się od https://)"
+            header.portal.ursynow.link2_icon:
+              type: select
+              label: "Link 2: ikona"
+              default: "map"
+              options:
+                "youtube": "YouTube"
+                "facebook": "Facebook"
+                "instagram": "Instagram"
+                "spotify": "Spotify"
+                "apple": "Apple Podcasts"
+                "group": "Grupa (osoby)"
+                "map": "Mapa / dojazd"
+            s_ursynow_photo:
+              type: section
+              title: "Zdjęcie"
+              underline: true
+            header.portal.ursynow.photo:
+              type: filepicker
+              label: "Zdjęcie kafla"
+              help: "Najpierw wgraj zdjęcie w zakładce „Tytuł i zdjęcia”, potem wybierz je tutaj. Zostaw puste, aby użyć zdjęcia domyślnego. Najlepiej poziome, min. 1600 px szerokości."
+              folder: 'self@'
+              preview_images: true
+              accept:
+                - .jpg
+                - .jpeg
+                - .png
+                - .webp
+            header.portal.ursynow.photo_label:
+              type: text
+              label: "Opis zdjęcia (dla osób niewidzących)"
+            s_ursynow_btn:
+              type: section
+              title: "Przycisk"
+              underline: true
+            header.portal.ursynow.button_label:
+              type: text
+              label: "Napis na przycisku"
+            header.portal.ursynow.button_url:
+              type: text
+              label: "Dokąd prowadzi przycisk (adres strony)"
+        portal_stream:
+          type: tab
+          title: "Transmisja"
+          ordering@: 4
+          fields:
+            s_stream:
+              type: section
+              title: "Transmisja na żywo"
+              underline: true
             header.portal.stream.eyebrow:
               type: text
-              label: Transmisja, nadtytuł
+              label: "Mały napis nad nagłówkiem"
+            header.portal.stream.day:
+              type: select
+              label: "Dzień transmisji"
+              help: "Do tego dnia i godziny liczy odliczanie."
+              default: "0"
+              options:
+                0: "Niedziela"
+                1: "Poniedziałek"
+                2: "Wtorek"
+                3: "Środa"
+                4: "Czwartek"
+                5: "Piątek"
+                6: "Sobota"
+            header.portal.stream.start_time:
+              type: text
+              label: "Początek transmisji (np. 10:00)"
+            header.portal.stream.end_time:
+              type: text
+              label: "Koniec transmisji (np. 12:00)"
+              help: "W tym czasie zamiast odliczania pokaże się okno z transmisją."
+            header.portal.stream.channel_id:
+              type: text
+              label: "Kanał YouTube: identyfikator (UC…) lub link do kanału z /channel/UC…"
+              help: "Okno z transmisją działa tylko z identyfikatorem kanału (zaczyna się od „UC”). Link w formie youtube.com/@nazwa nie wystarczy."
             header.portal.stream.title_wait:
               type: text
-              label: Transmisja, nagłówek przed startem
-            header.portal.stream.title_live:
-              type: text
-              label: Transmisja, nagłówek w trakcie
+              label: "Nagłówek przed transmisją"
             header.portal.stream.text_wait:
               type: textarea
-              label: Transmisja, opis przed startem
+              label: "Tekst przed transmisją"
+            header.portal.stream.title_live:
+              type: text
+              label: "Nagłówek w czasie transmisji"
             header.portal.stream.text_live:
               type: textarea
-              label: Transmisja, opis w trakcie
+              label: "Tekst w czasie transmisji"
             header.portal.stream.channel_button:
               type: text
-              label: Przycisk kanału YouTube (napis)
+              label: "Przycisk przed transmisją: napis"
             header.portal.stream.channel_url:
               type: text
-              label: Przycisk kanału YouTube (adres)
+              label: "Przycisk przed transmisją: adres kanału"
             header.portal.stream.live_button:
               type: text
-              label: Przycisk transmisji (napis)
+              label: "Przycisk w czasie transmisji: napis"
             header.portal.stream.live_url:
               type: text
-              label: Przycisk transmisji (adres)
+              label: "Przycisk w czasie transmisji: adres"
+        portal_social:
+          type: tab
+          title: "Media społecznościowe"
+          ordering@: 5
+          fields:
+            s_social:
+              type: section
+              title: "Sekcja „Jesteśmy tam, gdzie Ty”"
+              underline: true
             header.portal.social.eyebrow:
               type: text
-              label: Media społecznościowe, nadtytuł
+              label: "Mały napis nad nagłówkiem"
             header.portal.social.title:
               type: text
-              label: Media społecznościowe, nagłówek
+              label: "Nagłówek sekcji"
             header.portal.social.lead:
               type: textarea
-              label: Media społecznościowe, opis
-            header.portal.social.groups:
+              label: "Zdanie wprowadzające"
+            s_social_items:
+              type: section
+              title: "Ikony serwisów"
+              underline: true
+            header.portal.social.items:
               type: list
               style: vertical
-              label: Grupy odnośników (np. Cały kościół, Mokotów, Ursynów)
+              label: "Ikony (dodawaj, usuwaj i zmieniaj kolejność)"
+              help: "Każda ikona to jeden serwis. Wybierz, do której grupy należy. Grupy: „Cały kościół”, „Mokotów”, „Ursynów”."
               fields:
-                .title:
+                .group:
+                  type: select
+                  label: "Grupa"
+                  default: church
+                  options:
+                    church: "Cały kościół"
+                    mokotow: "Mokotów"
+                    ursynow: "Ursynów"
+                .name:
                   type: text
-                  label: Nazwa grupy
-                .items:
-                  type: list
-                  style: vertical
-                  label: Odnośniki
-                  fields:
-                    .name:
-                      type: text
-                      label: Nazwa
-                    .note:
-                      type: text
-                      label: Podpis
-                    .url:
-                      type: text
-                      label: Adres (URL)
-                    .icon:
-                      type: select
-                      label: Ikona
-                      options:
-                        youtube: YouTube
-                        facebook: Facebook
-                        instagram: Instagram
-                        spotify: Spotify
-                        apple: Apple Podcasts
-                        group: Grupa
-                        map: Mapa
+                  label: "Nazwa (mały podpis pod ikoną)"
+                .icon:
+                  type: select
+                  label: "Ikona"
+                  default: youtube
+                  options:
+                      "youtube": "YouTube"
+                      "facebook": "Facebook"
+                      "instagram": "Instagram"
+                      "spotify": "Spotify"
+                      "apple": "Apple Podcasts"
+                      "group": "Grupa (osoby)"
+                      "map": "Mapa / dojazd"
+                .url:
+                  type: text
+                  label: "Adres (zaczyna się od https://)"
+                .note:
+                  type: text
+                  label: "Dłuższy opis (pokazuje się po najechaniu myszą, nieobowiązkowy)"
+        portal_footer:
+          type: tab
+          title: "Stopka"
+          ordering@: 6
+          fields:
+            s_foot1:
+              type: section
+              title: "Biuro kościoła"
+              underline: true
             header.portal.footer.office_title:
               type: text
-              label: Stopka, tytuł biura
+              label: "Tytuł"
             header.portal.footer.office_address:
               type: text
-              label: Stopka, adres biura
+              label: "Adres biura"
             header.portal.footer.office_hours:
               type: text
-              label: Stopka, godziny biura
+              label: "Godziny pracy biura"
             header.portal.footer.phone:
               type: text
-              label: Stopka, telefon
+              label: "Telefon"
             header.portal.footer.email:
               type: text
-              label: Stopka, e-mail
+              label: "E-mail"
+            s_foot2:
+              type: section
+              title: "Druga kolumna"
+              underline: true
             header.portal.footer.places_title:
               type: text
-              label: Stopka, tytuł drugiej kolumny
+              label: "Tytuł"
             header.portal.footer.places_text:
               type: textarea
-              label: Stopka, tekst drugiej kolumny (każda linia osobno)
+              label: "Tekst (każda linia osobno)"
+            s_foot3:
+              type: section
+              title: "Dolna linia"
+              underline: true
             header.portal.footer.copyright:
               type: text
-              label: Stopka, prawa autorskie
+              label: "Prawa autorskie"
             header.portal.footer.privacy_label:
               type: text
-              label: Stopka, napis polityki prywatności
+              label: "Napis linku do polityki prywatności"
             header.portal.footer.privacy_url:
               type: text
-              label: Stopka, adres polityki prywatności
+              label: "Adres polityki prywatności"
