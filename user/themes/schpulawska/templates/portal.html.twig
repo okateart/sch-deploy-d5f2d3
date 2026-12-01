@@ -80,18 +80,18 @@
   <title>{{ page.title|e('html') }}</title>
   <meta name="description" content="{{ (page.header.metadata.description ?? '')|e('html') }}">
   {% if theme_var('noindex', true) %}<meta name="robots" content="noindex, nofollow">{% endif %}
-  <link rel="icon" href="{{ url('theme://img/favicon.jpg') }}">
+  <link rel="icon" href="{{ url('theme://img/favicon.jpg') }}?v={{ asset_ver('theme://img/favicon.jpg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url('theme://css/portal.css') }}">
+  <link rel="stylesheet" href="{{ url('theme://css/portal.css') }}?v={{ asset_ver('theme://css/portal.css') }}">
 </head>
 <body>
   <a class="skip" href="#wybor">Przejdź do wyboru lokalizacji</a>
 
   <header class="top">
     <a class="logo" href="{{ base_url == '' ? '/' : base_url }}" aria-label="Społeczność Chrześcijańska Puławska – strona główna">
-      <img src="{{ url('theme://img/logo-pulawska.png') }}" alt="Puławska – Społeczność Chrześcijańska" width="640" height="166">
+      <img src="{{ url('theme://img/logo-pulawska.png') }}?v={{ asset_ver('theme://img/logo-pulawska.png') }}" alt="Puławska – Społeczność Chrześcijańska" width="640" height="166">
     </a>
     <nav class="top-links" aria-label="Skróty">
       <a href="#transmisja">Transmisja</a>
@@ -211,6 +211,6 @@
     <p class="copy"><span>{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></span> <span class="credit">Website: <a href="https://okate.art" rel="noopener">okate.art</a></span></p>
   </footer>
 
-  <script src="{{ url('theme://js/portal.js') }}"></script>
+  <script src="{{ url('theme://js/portal.js') }}?v={{ asset_ver('theme://js/portal.js') }}"></script>
 </body>
 </html>
