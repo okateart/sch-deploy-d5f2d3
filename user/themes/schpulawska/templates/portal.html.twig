@@ -102,7 +102,7 @@
         {% import 'macros/icons.html.twig' as ic %}
         <ul class="soc-grid">
           {% for it in items %}
-          <li><a class="soc-link" href="{{ it.url|e('html') }}" rel="noopener">{{ ic.icon(it.icon)|raw }}<span><b>{{ it.name }}</b><small>{{ it.note }}</small></span></a></li>
+          <li><a class="soc-link" href="{{ it.url|e('html') }}" rel="noopener" title="{{ it.note|e('html') }}">{{ ic.icon(it.icon)|raw }}<span><b>{{ it.name }}</b><small>{{ it.note }}</small></span></a></li>
           {% endfor %}
         </ul>
         {% endmacro %}
@@ -141,7 +141,7 @@
         <p>{{ f.places_text|e|nl2br }}</p>
       </div>
     </div>
-    <p class="copy">{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></p>
+    <p class="copy"><span>{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></span> <span class="credit">Strona wykonana przez <a href="https://okate.art" rel="noopener">okate.art</a></span></p>
   </footer>
 
   <script src="{{ url('theme://js/portal.js') }}"></script>
