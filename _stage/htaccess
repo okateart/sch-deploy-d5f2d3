@@ -1,13 +1,13 @@
 ## Begin - Basic auth (TYLKO NA CZAS TESTÓW; usunąć przed uruchomieniem strony publicznie)
 # Chroni testową stronę hasłem (użytkownik: test). Panel Grava (/admin) i jego API (/api)
 # są wyłączone z Basic auth, bo mają własne logowanie, a panel wysyła nagłówek
-# Authorization: Bearer, który kolidowałby z Basic auth.
+# Authorization: Bearer, który kolidowałby z Basic auth. Jednorazowy /apply-stage.php też jest wyłączony.
 # Ścieżka AuthUserFile musi być bezwzględna. Hosting OVH: /home/<login>/www/.htpasswd.
 # Jeśli strona zwraca błąd 500, ścieżka jest zła (sprawdź login hostingu w panelu OVH).
 AuthType Basic
 AuthName "Strona testowa - dostep ograniczony"
 AuthUserFile /home/qpmgvxc/www/.htpasswd
-SetEnvIf Request_URI "^/(admin|api)(/|$)" GRAV_NOAUTH=1
+SetEnvIf Request_URI "^/((admin|api)(/|$)|apply-stage\.php$)" GRAV_NOAUTH=1
 SetEnvIf REDIRECT_GRAV_NOAUTH "^1$" GRAV_NOAUTH
 <RequireAny>
     Require env GRAV_NOAUTH
