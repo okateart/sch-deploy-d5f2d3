@@ -1,0 +1,27 @@
+title: Podstrona z treścią
+extends@: default
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Treść"
+          fields:
+            header.title:
+              label: "Tytuł strony"
+            header.nadtytul:
+              type: text
+              label: "Mały napis nad tytułem (np. „Co robimy”)"
+              ordering@: header.title
+            header.wstep:
+              type: textarea
+              label: "Wstęp (nieobowiązkowy)"
+              ordering@: header.nadtytul
+            header.zdjecie:
+              type: filepicker
+              label: "Duże zdjęcie pod tytułem (nieobowiązkowe)"
+              preview_images: true
+              accept: ['image/*']
+              ordering@: header.wstep
+            content:
+              label: "Treść strony"

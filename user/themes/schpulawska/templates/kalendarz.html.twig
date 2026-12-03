@@ -1,0 +1,19 @@
+{% extends 'partials/lok/base.html.twig' %}
+{% block content %}
+    <section class="sec" id="kalendarz" aria-labelledby="h-kal">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">Kalendarz</span></nav>
+        <header class="sec-head">
+          <div><p class="eyebrow">Wydarzenia</p><h1 id="h-kal" class="page-h1">Kalendarz</h1><p class="lead">{{ page.header.kalendarz.opis ?? '' }}</p></div>
+          <div class="legend" aria-label="Legenda etykiet">
+            <span class="chip chip-scope">Mokotów + Ursynów</span> wydarzenie wspólne · bez etykiety: tylko {{ LOK.nazwa }}
+          </div>
+        </header>
+        {% include 'partials/lok/kalendarz.html.twig' %}
+        {{ page.content|raw }}
+      </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url('theme://js/lok/site.js') }}?v={{ asset_ver('theme://js/lok/site.js') }}"></script>
+{% endblock %}

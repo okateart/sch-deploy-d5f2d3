@@ -1,0 +1,46 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# Lista aktualności (wszystkie widoczne w tej lokalizacji) albo pojedynczy wpis: ?w=<adres-wpisu> #}
+{% set akt = sch_aktualnosci(sch_key(sch_loc(page))) %}
+{% set wid = uri.query('w') %}
+{% set one = null %}{% if wid %}{% for a in akt|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
+{% block title %}{{ ((one ? one.tytul : 'Aktualności') ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}
+{% block content %}
+{% import 'partials/lok/macros.html.twig' as m %}
+{% if one %}
+    <article class="sec page-art">
+      <div class="wrap narrow">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/aktualnosci">Aktualności</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
+        <p class="eyebrow">Aktualności · {{ one.data_tekst }}</p>
+        <h1 class="page-h1">{{ one.tytul }}</h1>
+        <p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.wyroznij %}<span class="chip chip-hi">★ Wyróżnione</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>
+        {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="">{% endif %}
+        <div class="prose">{{ one._page.content|raw }}</div>
+        {% if one.przycisk_link %}<p class="row"><a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a></p>{% endif %}
+        <p><a class="link" href="{{ base }}/aktualnosci">← Wszystkie aktualności</a></p>
+      </div>
+    </article>
+{% else %}
+    {% set per = page.header.aktualnosci.na_stronie ?? 12 %}
+    {% set nr = max(1, uri.query('strona')|default(1)|number_format(0, '', '')) %}
+    {% set pages_n = (akt|length / per)|round(0, 'ceil') %}
+    <section class="sec" aria-labelledby="h-akt">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">Aktualności</span></nav>
+        <header class="sec-head">
+          <div><p class="eyebrow">Ogłoszenia</p><h1 id="h-akt" class="page-h1">Aktualności</h1><p class="lead">{{ page.header.aktualnosci.opis ?? '' }}</p></div>
+        </header>
+        {% if wid and not one %}<p class="notice">Nie znaleźliśmy tego wpisu. Może został usunięty — zobacz listę poniżej.</p>{% endif %}
+        <div class="grid g3 news-grid">
+          {% for a in akt|slice((nr - 1) * per, per) %}
+            {% include 'partials/lok/news-card.html.twig' with {a: a|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}
+          {% endfor %}
+        </div>
+        {% if pages_n > 1 %}
+        <nav class="pager" aria-label="Strony aktualności">
+          {% for i in 1..pages_n %}<a href="{{ base }}/aktualnosci?strona={{ i }}"{% if i == nr %} aria-current="page"{% endif %}>{{ i }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+      </div>
+    </section>
+{% endif %}
+{% endblock %}

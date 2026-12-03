@@ -1,4 +1,9 @@
 enabled: true
-# Na czas testów strona jest ukryta przed wyszukiwarkami (meta robots noindex).
+# Na czas testów strona jest ukryta przed wyszukiwarkami (meta robots noindex + nagłówek X-Robots-Tag w kanale JSON).
 # Przy uruchomieniu publicznym ustaw na false.
 noindex: true
+# Kazania: automatyczne pobieranie listy filmów z playlisty YouTube (kanał RSS, bez klucza API).
+youtube:
+  wlaczone: true
+  cache_godziny: 6
+strefa_czasowa: Europe/Warsaw

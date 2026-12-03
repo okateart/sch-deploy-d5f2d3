@@ -1,0 +1,81 @@
+title: Wydarzenie w kalendarzu
+extends@: default
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Wydarzenie"
+          fields:
+            header.title:
+              label: "Nazwa wydarzenia"
+              validate: { required: true }
+            header.gdzie:
+              type: select
+              label: "Gdzie pokazać"
+              help: "Domyślnie w kalendarzu obu lokalizacji."
+              default: razem
+              ordering@: header.title
+              options: { razem: "Mokotów i Ursynów razem", mokotow: "Tylko Mokotów", ursynow: "Tylko Ursynów" }
+            header.poczatek:
+              type: datetime
+              label: "Dzień i godzina rozpoczęcia"
+              format: "Y-m-d H:i"
+              validate: { required: true }
+              ordering@: header.gdzie
+            header.koniec:
+              type: text
+              label: "Godzina zakończenia"
+              placeholder: "np. 12:00"
+              help: "Wpisz samą godzinę, np. 19:30."
+              ordering@: header.poczatek
+            header.miejsce:
+              type: text
+              label: "Miejsce"
+              placeholder: "np. Kaplica, Kawiarenka"
+              ordering@: header.koniec
+            header.powtarzaj:
+              type: select
+              label: "Czy się powtarza?"
+              default: nie
+              options: { nie: "Nie, jednorazowe", tydzien: "Co tydzień", 2tygodnie: "Co 2 tygodnie", miesiac: "Co miesiąc" }
+              ordering@: header.miejsce
+            header.powtarzaj_do:
+              type: date
+              label: "Powtarzaj do dnia"
+              help: "Puste = bez końca (kalendarz pokazuje kilka miesięcy naprzód)."
+              ordering@: header.powtarzaj
+            header.pomin:
+              type: list
+              label: "Dni bez tego wydarzenia (np. święta)"
+              btnLabel: "Dodaj dzień"
+              ordering@: header.powtarzaj_do
+              fields:
+                .data: { type: date, label: "Dzień" }
+            header.opis:
+              type: textarea
+              label: "Opis"
+              ordering@: header.pomin
+            header.obraz:
+              type: filepicker
+              label: "Zdjęcie (miniatura w kalendarzu)"
+              help: "Najpierw wgraj zdjęcie niżej, potem wybierz je tutaj."
+              preview_images: true
+              accept: ['image/*']
+              ordering@: header.opis
+            header.link:
+              type: text
+              label: "Link (nieobowiązkowy), np. do zapisów"
+              ordering@: header.obraz
+            content:
+              unset@: true
+        options:
+          fields:
+            publishing:
+              fields:
+                header.przyklad:
+                  type: toggle
+                  label: "Wpis przykładowy (do wymiany)"
+                  default: 0
+                  options: { 1: "Tak", 0: "Nie" }
+                  validate: { type: bool }

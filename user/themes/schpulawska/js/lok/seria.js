@@ -1,0 +1,28 @@
+/* seria.html?s=<id>: opis, lista kazań, przycisk „Playlista na YouTube”. */
+(function () {
+  var L = window.SCH_LINKS, T = window.TL, SERIES = window.SCH_SERIES || [];
+  var id = new URLSearchParams(location.search).get('s') || 'kwestia-zycia';
+  var s = SERIES.filter(function (x) { return x.id === id; })[0] || SERIES.filter(function (x) { return x.id === 'kwestia-zycia'; })[0];
+  var YT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="20" height="20"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>';
+  document.title = s.title + ' – seria nauczań – Społeczność Chrześcijańska Puławska, Mokotów';
+  var sorted = s.sermons.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.n - a.n; });
+  var rows = sorted.map(function (e) {
+    var th = e.thumb ? '<img src="' + T.esc(e.thumb) + '" alt="">' : '<span class="gradbg" style="--g:' + T.grad(s.id) + '"></span>';
+    var meta = [e.dateText, e.dur, e.passage].filter(Boolean).map(T.esc).join(' · ');
+    var act = e.kind === 'video' ? 'Oglądaj' : 'Posłuchaj';
+    return '<li class="srow" data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth">' + th + '<span class="n">' + (e.thumb ? '' : '#' + e.n) + '</span></span><div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher) + '</p><p class="sm">' + meta + '</p></div><span class="go"><a class="btn btn-line" href="' + T.esc(e.url) + '"' + (e.url !== '#' ? ' rel="noopener"' : '') + '>' + (e.kind === 'video' ? '▶ ' : '♪ ') + act + '</a></span></li>';
+  }).join('');
+  var desc = s.desc ? s.desc : 'Opis serii (przykład): tu pojawi się krótki opis tematu serii, wpisany raz w panelu razem z linkiem do playlisty YouTube.';
+  var others = SERIES.filter(function (x) { return x.id !== s.id && x.yearGroup === s.yearGroup; }).slice(0, 4);
+  if (others.length < 4) others = others.concat(SERIES.filter(function (x) { return x.id !== s.id && others.indexOf(x) < 0; }).slice(0, 4 - others.length));
+  document.getElementById('seria-root').innerHTML =
+    '<nav class="crumbs" aria-label="Okruszki"><a href="' + L.home + '">Strona główna</a> › <a href="' + L.nauczanie + '">Nauczanie</a> › <a href="' + L.nauczanie + '#serie">Serie nauczań</a> › <span aria-current="page">' + T.esc(s.title) + '</span></nav>' +
+    '<div class="sr-box"><div class="sr-cover" data-tip="series:' + T.esc(s.id) + '"><div class="cover">' + T.cover(s) + '</div></div><div><p class="eyebrow">Seria nauczań · ' + s.year + '</p><h1>' + T.esc(s.title) + '</h1>' +
+    '<p class="sr-meta"><span class="chip">' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + '</span>' + (s.sample ? '<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>' : '') + '</p>' +
+    '<p class="sr-desc">' + T.esc(desc) + '</p>' + (s.speakers.length ? '<p class="sr-spk">Mówcy: ' + s.speakers.map(T.esc).join(', ') + '</p>' : '') +
+    '<div class="row"><a class="btn btn-primary" href="' + T.esc(s.playlist) + '"' + (s.playlist !== '#' ? ' rel="noopener"' : '') + '>' + YT + ' Playlista na YouTube</a><a class="btn btn-line" href="' + L.nauczanie + '#serie">← Wszystkie serie</a></div></div></div>' +
+    '<h2 class="sr-h">Kazania w serii</h2><ul class="sr-list">' + rows + '</ul>' +
+    '<div class="sr-others"><h2 class="sr-h">Inne serie</h2><ul class="sgrid">' + others.map(function (x) {
+      return '<li><a href="' + L.seria + '?s=' + encodeURIComponent(x.id) + '" data-tip="series:' + T.esc(x.id) + '"><span class="cover">' + T.cover(x, true) + '<span class="yc">' + x.year + '</span>' + (x.sample ? '<span class="ex">PRZYKŁAD</span>' : '') + '</span><span class="sb"><b>' + T.esc(x.title) + '</b><span>' + x.count + ' ' + T.plural(x.count, 'kazanie', 'kazania', 'kazań') + '</span></span></a></li>'; }).join('') + '</ul></div>';
+  if (window.schReveal) window.schReveal(document.getElementById('seria-root'));
+})();

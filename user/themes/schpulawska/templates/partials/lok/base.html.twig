@@ -1,0 +1,110 @@
+{# Wspólny układ stron lokalizacji (Mokotów, Ursynów): nagłówek z menu, treść, stopka.
+   Ustawienia lokalizacji (nazwa, adresy, menu, media społecznościowe) pochodzą z nagłówka strony lokalizacji (szablon „lokalizacja”).
+   Stopka „Website: okate.art” jest wpisana na stałe w tym pliku i nie ma jej w żadnym polu panelu. #}
+{% import 'partials/lok/macros.html.twig' as m %}
+{% set loc = sch_loc(page) %}
+{% set L = loc.header %}
+{% set LOK = L.lokalizacja ?? {} %}
+{% set key = sch_key(loc) %}
+{% set base = loc.url %}
+{% set is_home = page.route == loc.route %}
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if sch_noindex() %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <title>{% block title %}{{ (page.title ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}Społeczność Chrześcijańska Puławska – {{ LOK.nazwa }}: nabożeństwa w {{ LOK.dzien ?? 'niedzielę' }} o {{ LOK.godzina }}, kazania, aktualności, kalendarz wydarzeń i transmisja online.{% endblock %}">
+  <link rel="icon" href="{{ url('theme://img/favicon.jpg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url('theme://css/lok.css') }}?v={{ asset_ver('theme://css/lok.css') }}">
+  {% block css %}{% endblock %}
+  <link rel="stylesheet" href="{{ url('theme://css/lok-strony.css') }}?v={{ asset_ver('theme://css/lok-strony.css') }}">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="lok lok-{{ key }} t-{{ page.template }}">
+  <a class="skip" href="#tresc">Przejdź do treści</a>
+  {% if sch_noindex() %}<div class="mock-banner">Wersja testowa strony · {{ LOK.nazwa }} · niewidoczna dla wyszukiwarek</div>{% endif %}
+
+  <header class="top" id="top">
+    <a class="logo" href="{{ base }}" aria-label="Witamy – Społeczność Chrześcijańska Puławska, {{ LOK.nazwa }}, strona główna">
+      <img src="{{ url('theme://img/logo-pulawska.png') }}?v={{ asset_ver('theme://img/logo-pulawska.png') }}" alt="Puławska – Społeczność Chrześcijańska" width="640" height="166">
+    </a>
+    <nav class="menu" id="menu" aria-label="Menu główne">
+      {% for it in L.menu_glowne ?? [] %}
+        {% if it.rodzaj in ['rozwijane1', 'rozwijane2'] %}
+          {% set sub = it.rodzaj == 'rozwijane1' ? (L.menu_rozwijane1 ?? []) : (L.menu_rozwijane2 ?? []) %}
+          {% set cols = [] %}{% for s in sub %}{% set cols = cols|merge([s.kolumna|default('1')]) %}{% endfor %}
+          {% set cols = cols|array_unique|sort %}
+          <div class="has-sub">
+            <button type="button" class="sub-btn" id="btn-{{ it.rodzaj }}" aria-expanded="false" aria-controls="mega-{{ it.rodzaj }}">
+              {{ it.nazwa }} <span class="caret" aria-hidden="true"></span>
+            </button>
+            <div class="mega" id="mega-{{ it.rodzaj }}" role="region" aria-labelledby="btn-{{ it.rodzaj }}">
+              <div class="mega-in mega-in-{{ cols|length }}">
+                {% for c in cols %}
+                <div class="mega-col">
+                  {% for s in sub|filter(s => (s.kolumna|default('1')) == c) %}
+                    {% if s.wyglad == 'naglowek' %}<p class="mega-h">{{ s.nazwa }}</p>
+                    {% else %}<a class="{{ s.wyglad in ['pogrubiony', 'pogrubiony_odstep'] ? 'mega-lead' : '' }}{{ s.wyglad == 'pogrubiony_odstep' ? ' later' : '' }}" href="{{ m.href(s.adres, base) }}"{{ m.ext(s.adres) }}>{{ s.nazwa }}</a>{% endif %}
+                  {% endfor %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% elseif it.rodzaj == 'przycisk' %}
+          <a class="btn-give" href="{{ m.href(it.adres, base) }}"{{ m.ext(it.adres) }}>{{ it.nazwa }}</a>
+        {% else %}
+          {% set h = m.href(it.adres, base)|trim %}
+          <a href="{{ h }}"{{ m.ext(it.adres) }}{% if h == page.url %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <div class="loc-switch" role="group" aria-label="Wybór lokalizacji">
+      {% if key == 'mokotow' %}
+      <a class="on" href="{{ base }}" aria-current="page">Mokotów</a>
+      <a href="{{ LOK.inna.link ?? 'https://ursynow.schpulawska.pl/' }}">Ursynów</a>
+      {% else %}
+      <a href="{{ LOK.inna.link ?? 'https://mokotow.schpulawska.pl/' }}">Mokotów</a>
+      <a class="on" href="{{ base }}" aria-current="page">Ursynów</a>
+      {% endif %}
+    </div>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+  </header>
+
+  <main id="tresc">
+  {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div>
+        <h2>{{ LOK.nazwa }}</h2>
+        <p>{{ LOK.adres }}<br>{{ LOK.dzien }}, godz. {{ LOK.godzina }}<br><a href="{{ LOK.mapa }}" rel="noopener">Pokaż na mapie</a></p>
+      </div>
+      <div>
+        <h2>Biuro Kościoła</h2>
+        <p>{{ LOK.biuro.adres }}<br>{{ LOK.biuro.godziny }}<br><a href="tel:{{ LOK.biuro.telefon|replace({' ': ''}) }}">{{ LOK.biuro.telefon }}</a> · <a href="mailto:{{ LOK.biuro.email }}">{{ LOK.biuro.email }}</a></p>
+      </div>
+      <div>
+        <h2>{{ LOK.inna.nazwa }}</h2>
+        <p>{{ LOK.inna.adres }}<br>{{ LOK.inna.kiedy }}<br><a href="{{ LOK.inna.link }}">{{ LOK.inna.link_tekst }}</a></p>
+      </div>
+    </div>
+    <p class="copy"><span>© {{ "now"|date("Y") }} Społeczność Chrześcijańska Puławska · <a href="{{ m.href(L.stopka.prywatnosc_link ?? 'polityka-prywatnosci', base) }}">Polityka prywatności</a></span> <span class="credit">Website: <a href="https://okate.art" rel="noopener">okate.art</a></span></p>
+  </footer>
+
+  <script>
+    window.SCH_SITE = {{ {key: key, name: LOK.nazwa}|json_encode|raw }};
+    window.SCH_LINKS = {{ {home: base, nauczanie: base ~ '/nauczanie', seria: base ~ '/nauczanie/seria', kalendarz: base ~ '/kalendarz', aktualnosci: base ~ '/aktualnosci'}|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+  </script>
+  <script src="{{ url('theme://js/lok/menu.js') }}?v={{ asset_ver('theme://js/lok/menu.js') }}"></script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url('theme://js/lok/fx.js') }}?v={{ asset_ver('theme://js/lok/fx.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+title: Seria kazań
+extends@: default
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Seria"
+          fields:
+            header.title:
+              label: "Nazwa serii"
+              validate: { required: true }
+            header.playlista:
+              type: text
+              label: "Link do playlisty na YouTube"
+              placeholder: "https://www.youtube.com/playlist?list=..."
+              help: "Wklej link do playlisty. Kazania (tytuły, daty, miniatury) strona pobierze sama i odświeża co kilka godzin."
+              ordering@: header.title
+            header.gdzie:
+              type: select
+              label: "Gdzie pokazać"
+              default: razem
+              options: { razem: "Mokotów i Ursynów razem", mokotow: "Tylko Mokotów", ursynow: "Tylko Ursynów" }
+              ordering@: header.playlista
+            header.aktualna:
+              type: toggle
+              label: "Aktualna seria"
+              help: "Aktualna seria jest pierwsza w Nauczaniu i na banerze."
+              highlight: 1
+              default: 0
+              options: { 1: "Tak", 0: "Nie" }
+              validate: { type: bool }
+              ordering@: header.gdzie
+            header.rok:
+              type: number
+              label: "Rok"
+              ordering@: header.aktualna
+            header.okladka:
+              type: filepicker
+              label: "Okładka (kwadrat)"
+              help: "Najpierw wgraj grafikę niżej, potem wybierz ją tutaj. Bez okładki strona sama zrobi kolorową."
+              preview_images: true
+              accept: ['image/*']
+              ordering@: header.rok
+            header.opis:
+              type: textarea
+              label: "Opis serii"
+              ordering@: header.okladka
+            header.opis_dymek:
+              type: textarea
+              label: "Krótki opis do dymka (po najechaniu na serię)"
+              ordering@: header.opis
+            header.cytaty:
+              type: textarea
+              label: "Fragmenty / teksty biblijne do dymka (każdy w nowej linii)"
+              ordering@: header.opis_dymek
+            header.kaznodzieja_domyslny:
+              type: text
+              label: "Kaznodzieja (dla kazań pobranych z YouTube)"
+              help: "Nieobowiązkowe. YouTube nie podaje kaznodziei – można go też wpisać przy pojedynczym kazaniu niżej."
+              ordering@: header.cytaty
+            header.kazania:
+              type: list
+              style: vertical
+              label: "Kazania wpisane ręcznie (nieobowiązkowe)"
+              help: "Uzupełnij, jeśli chcesz dopisać kaznodzieję, tekst biblijny albo opis do filmu z playlisty (wklej ten sam link do filmu), albo dodać stare nagranie mp3."
+              btnLabel: "Dodaj kazanie"
+              ordering@: header.kaznodzieja_domyslny
+              fields:
+                .tytul: { type: text, label: "Tytuł" }
+                .kaznodzieja: { type: text, label: "Kaznodzieja" }
+                .data: { type: date, label: "Data" }
+                .link: { type: text, label: "Link do filmu YouTube albo pliku mp3" }
+                .fragment: { type: text, label: "Tekst biblijny", placeholder: "np. Rz 8,1-11" }
+                .czas: { type: text, label: "Długość", placeholder: "np. 38:40" }
+                .nr: { type: number, label: "Numer w serii" }
+                .opis: { type: textarea, label: "Krótki opis (dymek)" }
+                .cytaty: { type: textarea, label: "Fragmenty do dymka (każdy w nowej linii)" }
+            content:
+              unset@: true
+        options:
+          fields:
+            publishing:
+              fields:
+                header.przyklad:
+                  type: toggle
+                  label: "Seria przykładowa (do wymiany)"
+                  default: 0
+                  options: { 1: "Tak", 0: "Nie" }
+                  validate: { type: bool }
+                header.opis_przyklad:
+                  type: toggle
+                  label: "Opis przykładowy (dymek pokaże dopisek)"
+                  default: 0
+                  options: { 1: "Tak", 0: "Nie" }
+                  validate: { type: bool }
+                header.pobieraj_z_youtube:
+                  type: toggle
+                  label: "Pobieraj kazania z playlisty YouTube"
+                  default: 1
+                  options: { 1: "Tak", 0: "Nie" }
+                  validate: { type: bool }

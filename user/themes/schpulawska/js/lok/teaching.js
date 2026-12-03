@@ -1,0 +1,70 @@
+/* nauczanie.html: baner (slajdy), filtr lat, wyszukiwarka po stronie klienta, siatka serii. */
+(function () {
+  var T = window.TL, SERIES = window.SCH_SERIES || [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---- baner ---- */
+  var slides = [].slice.call(document.querySelectorAll('.slide')), i = 0, timer = null, paused = false, hover = false;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dots = $('tb-dots'), pp = $('tb-pp'), banner = $('baner');
+  slides.forEach(function (s, n) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tb-dot'; b.setAttribute('aria-label', 'Slajd ' + (n + 1) + ' z ' + slides.length);
+    b.addEventListener('click', function () { go(n); }); dots.appendChild(b);
+  });
+  function go(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function (s, k) { s.classList.toggle('is-on', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); [].forEach.call(s.querySelectorAll('a,button'), function (el) { if (el.classList.contains('sl-cover')) return; el.tabIndex = k === i ? 0 : -1; }); });
+    [].forEach.call(dots.children, function (d, k) { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+  }
+  function sched() { clearTimeout(timer); if (!paused && !hover && !reduce) timer = setTimeout(function () { go(i + 1); sched(); }, 6500); }
+  function setPaused(p) { paused = p; pp.setAttribute('aria-pressed', p); pp.setAttribute('aria-label', p ? 'Wznów automatyczne przewijanie' : 'Zatrzymaj automatyczne przewijanie'); pp.firstChild.textContent = p ? '▶' : '❚❚'; sched(); }
+  $('tb-prev').addEventListener('click', function () { go(i - 1); sched(); });
+  $('tb-next').addEventListener('click', function () { go(i + 1); sched(); });
+  pp.addEventListener('click', function () { setPaused(!paused); });
+  banner.addEventListener('mouseenter', function () { hover = true; sched(); });
+  banner.addEventListener('mouseleave', function () { hover = false; sched(); });
+  banner.addEventListener('focusin', function () { hover = true; clearTimeout(timer); });
+  banner.addEventListener('focusout', function () { hover = false; sched(); });
+  banner.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { go(i - 1); sched(); } if (e.key === 'ArrowRight') { go(i + 1); sched(); } });
+  go(0); if (reduce) setPaused(true); else sched();
+
+  /* ---- serie ---- */
+  var YEARS = [['all', 'Wszystkie'], ['2026', '2026'], ['2025', '2025'], ['2024', '2024'], ['2023', '2023'], ['2022', '2022'], ['2020', '2020'], ['2019', '2019'], ['starsze', '2018 i starsze']];
+  var year = 'all', q = '', shown = 12, PAGE = 12;
+  var yb = $('years');
+  YEARS.forEach(function (y) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'yr'; b.textContent = y[1]; b.setAttribute('data-y', y[0]); b.setAttribute('aria-pressed', y[0] === 'all');
+    b.addEventListener('click', function () { year = y[0]; shown = PAGE; [].forEach.call(yb.children, function (c) { c.setAttribute('aria-pressed', c === b); }); render(); });
+    yb.appendChild(b);
+  });
+  SERIES.forEach(function (s) {
+    s._h = T.norm([s.title, s.speakers.join(' '), s.passages.join(' '), s.desc, s.sermons.map(function (e) { return e.title + ' ' + e.preacher + ' ' + e.passage; }).join(' '), s.year].join(' '));
+  });
+  $('q').addEventListener('input', function (e) { q = T.norm(e.target.value).trim(); shown = PAGE; render(); });
+  $('more').addEventListener('click', function () { shown += PAGE; render(true); });
+
+  function hit(s, words) { // co pasuje poza tytułem serii (podpowiedź)
+    if (!words.length) return '';
+    var tn = T.norm(s.title);
+    if (words.every(function (w) { return tn.indexOf(w) > -1; })) return '';
+    for (var k = 0; k < s.sermons.length; k++) {
+      var e = s.sermons[k], h = T.norm(e.title + ' ' + e.preacher + ' ' + e.passage);
+      if (words.every(function (w) { return h.indexOf(w) > -1; })) return 'Pasuje: ' + (e.passage && words.some(function (w) { return T.norm(e.passage).indexOf(w) > -1; }) ? e.passage : e.title);
+    }
+    return '';
+  }
+  function render(keepFocus) {
+    var words = q ? q.split(/\s+/) : [];
+    var list = SERIES.filter(function (s) { return (year === 'all' || s.yearGroup === year) && words.every(function (w) { return s._h.indexOf(w) > -1; }); });
+    var part = list.slice(0, shown);
+    $('sgrid').innerHTML = part.map(function (s) {
+      var h = hit(s, words);
+      return '<li><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover">' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + (s.sample ? '<span class="ex">PRZYKŁAD</span>' : '') + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
+    }).join('');
+    $('res').textContent = list.length ? 'Znaleziono ' + list.length + ' ' + T.plural(list.length, 'serię', 'serie', 'serii') + (q ? ' dla „' + $('q').value.trim() + '”' : '') + '.' : '';
+    $('none').hidden = list.length > 0;
+    $('more').parentNode.hidden = list.length <= shown;
+    if (window.schReveal) window.schReveal($('sgrid'));
+  }
+  render();
+})();

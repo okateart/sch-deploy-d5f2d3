@@ -1,0 +1,39 @@
+title: Nauczanie (baner i serie)
+extends@: default
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Nauczanie"
+          fields:
+            content:
+              unset@: true
+            header.nauczanie.baner_auto:
+              type: toggle
+              label: "Pierwszy slajd banera: automatycznie aktualna seria i najnowsze kazanie"
+              default: 1
+              options: { 1: "Tak", 0: "Nie" }
+              validate: { type: bool }
+            header.nauczanie.slajdy:
+              type: list
+              style: vertical
+              label: "Kolejne slajdy banera"
+              btnLabel: "Dodaj slajd"
+              fields:
+                .nadtytul: { type: text, label: "Mały napis" }
+                .tytul: { type: text, label: "Tytuł" }
+                .opis: { type: textarea, label: "Opis" }
+                .seria: { type: text, label: "Seria (adres serii, np. kiedy-masz-juz-dosc) – nieobowiązkowe" }
+                .przycisk_tekst: { type: text, label: "Napis na przycisku" }
+                .przycisk_link: { type: text, label: "Dokąd prowadzi przycisk (puste = do serii)" }
+            header.nauczanie.tytul: { type: text, label: "Nagłówek listy serii" }
+            header.nauczanie.opis: { type: textarea, label: "Opis pod nagłówkiem" }
+            header.nauczanie.cytat: { type: textarea, label: "Werset pod najnowszym kazaniem" }
+            header.nauczanie.cytat_zrodlo: { type: text, label: "Skąd werset (np. 2 Tymoteusza 3:16-17)" }
+            header.nauczanie.podcast:
+              type: list
+              label: "Przyciski „Kazania jako podcast”"
+              fields:
+                .nazwa: { type: text, label: "Nazwa" }
+                .link: { type: text, label: "Link" }

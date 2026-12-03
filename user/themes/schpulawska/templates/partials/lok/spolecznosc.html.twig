@@ -1,0 +1,21 @@
+{% import 'macros/icons.html.twig' as ic %}
+{% set SP = L.spolecznosc ?? {} %}
+    <section id="spolecznosc" class="social" aria-labelledby="h-soc">
+      <div class="social-in">
+        <p class="eyebrow">{{ SP.nadtytul }}</p>
+        <h2 id="h-soc">{{ SP.tytul }}</h2>
+        <p class="social-lead">{{ SP.opis }}</p>
+        <div class="soc-cols">
+          {% for g in [[SP.grupa_wspolna, SP.wspolne ?? []], [SP.grupa_lokalna, SP.lokalne ?? []]]|filter(g => g[1]|length) %}
+          <div>
+            <h3>{{ g[0] }}</h3>
+            <ul class="soc-grid">
+              {% for it in g[1] %}
+              <li><a class="soc-link" href="{{ it.link }}" rel="noopener" title="{{ it.opis }}">{{ ic.icon(it.ikona)|raw }}<b>{{ it.nazwa }}</b></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>

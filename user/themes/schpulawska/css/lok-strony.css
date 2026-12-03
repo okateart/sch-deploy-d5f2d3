@@ -1,0 +1,55 @@
+/* Strony lokalizacji – elementy dodane w Gravie (podstrony z treścią, lista aktualności, sekcje ze starej strony głównej).
+   Używa zmiennych z lok.css (paleta, --btn-radius). */
+.crumbs { font-size: .85rem; color: var(--muted); margin: 0 0 1.2rem; }
+.crumbs a { color: var(--muted); }
+.wrap.narrow { max-width: 50rem; }
+.page-art { padding-top: clamp(1.5rem, 4vw, 3rem); }
+.page-h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem; }
+.page-hero-img { width: 100%; max-height: 30rem; object-fit: cover; border-radius: var(--r); box-shadow: var(--sh); margin: 1rem 0 2rem; }
+.page-hero-img.portrait { max-width: 18rem; aspect-ratio: 1; }
+.prose { font-size: 1.0625rem; line-height: 1.75; }
+.prose h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); margin: 2.2rem 0 .8rem; color: var(--ink); }
+.prose h3 { font-size: 1.2rem; margin: 1.8rem 0 .6rem; }
+.prose h4 { font-family: var(--display); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--a-dark); margin: 1.4rem 0 .2rem; }
+.prose h3 + h4, .prose h4 + h3 { margin-top: .2rem; }
+.prose a:not(.btn) { color: var(--a-dark); }
+.prose img { border-radius: .8rem; margin: 1rem 0; max-height: 42rem; width: auto; }
+.prose p > img:only-child { margin-inline: auto; }
+.prose blockquote { margin: 1.4rem 0; padding: .8rem 1.2rem; border-left: 4px solid var(--a); background: var(--a-soft); border-radius: 0 .8rem .8rem 0; }
+.prose blockquote p:last-child { margin: 0; }
+.prose ul, .prose ol { padding-left: 1.3rem; }
+.prose li { margin: .25rem 0; }
+.prose table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+.prose td, .prose th { border: 1px solid var(--line); padding: .5rem .7rem; text-align: left; }
+.prose .btn { margin: .3rem .4rem .3rem 0; }
+.embed { position: relative; aspect-ratio: 16 / 9; margin: 1.4rem 0; border-radius: var(--r); overflow: hidden; background: #ddd; }
+.embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.kids { list-style: none; padding: 0; margin: 2.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
+.kids a { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1rem; background: var(--card); border-radius: var(--r); box-shadow: var(--sh); text-decoration: none; text-align: center; transition: transform .2s, box-shadow .2s; }
+.kids a:hover { transform: translateY(-3px); box-shadow: var(--sh-h); }
+.kids img { width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; }
+.pager { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 2rem; }
+.pager a { min-width: 2.75rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--btn-radius); background: var(--card); border: 2px solid var(--line); text-decoration: none; font-weight: 700; }
+.pager a[aria-current] { background: var(--a); border-color: var(--a); color: #fff; }
+.notice { background: var(--a-soft); padding: .8rem 1rem; border-radius: .8rem; }
+.verse { margin: 2.4rem auto 0; max-width: 46rem; text-align: center; font-family: var(--display); }
+.verse p { font-size: clamp(1.05rem, 2.2vw, 1.3rem); font-weight: 600; line-height: 1.45; margin: 0 0 .5rem; }
+.verse cite { font-style: normal; color: var(--a-dark); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+.duo { display: grid; gap: 1.2rem; }
+@media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } }
+.duo-card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: clamp(1.4rem, 3vw, 2.4rem); }
+.duo-card h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: .8rem; }
+.duo-dark { background: linear-gradient(145deg, var(--a-night), #7d0b0b); color: #fff; }
+.duo-dark .eyebrow { color: #ffb3a8; }
+.duo .row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0 0; }
+.pastors-h { font-size: 1.05rem; margin: 1.6rem 0 .8rem; }
+.pastors { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; }
+.pastors a { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
+.pastors img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; box-shadow: var(--sh); }
+.pastors b { display: block; }
+.pastors small { color: var(--muted); }
+.cal-empty { grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--muted); }
+.noscript-list { columns: 2; }
+/* Zespół i profile: portrety mniejsze, nie na całą szerokość */
+.page-zespol .prose img, .page-profil .prose img { max-height: 18rem; }
+.page-zespol .prose h3 { margin-top: 2.6rem; }

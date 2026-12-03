@@ -1,0 +1,178 @@
+title: Strona lokalizacji (Mokotów / Ursynów)
+extends@: default
+# Strona główna lokalizacji i jej ustawienia. Stopka „Website: okate.art” jest w szablonie i nie ma jej tutaj.
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Strona główna – góra"
+          fields:
+            content:
+              unset@: true
+            header.title:
+              label: "Tytuł strony (karta przeglądarki, Google)"
+            header.media_order:
+              label: "Zdjęcia (wgraj tu zdjęcia, potem wybierz je w polach poniżej i w innych zakładkach)"
+            s_hero: { type: section, title: "Duże zdjęcie z napisem", underline: true }
+            header.hero.plakietka: { type: text, label: "Plakietka (np. „Mokotów”)" }
+            header.hero.tytul: { type: text, label: "Hasło – pierwsza część (np. „Zapraszamy na”)" }
+            header.hero.tytul_wyrozniony: { type: text, label: "Hasło – część wyróżniona kolorem (np. „Puławską”)" }
+            header.hero.opis: { type: textarea, label: "Krótki opis pod hasłem" }
+            header.hero.zdjecie: { type: filepicker, label: "Zdjęcie w tle", preview_images: true, accept: ['image/*'] }
+            header.hero.zdjecie_opis: { type: text, label: "Co jest na zdjęciu (dla osób niewidomych)" }
+            header.hero.przycisk_dojazd: { type: text, label: "Napis na przycisku dojazdu" }
+            header.hero.fakty:
+              type: list
+              label: "Trzy kafelki pod napisem"
+              btnLabel: "Dodaj kafelek"
+              fields:
+                .ikona: { type: select, label: "Ikona", options: { zegar: "Zegar", pinezka: "Pinezka (adres)", ludzie: "Ludzie", serce: "Serce", ksiazka: "Książka" } }
+                .tytul: { type: text, label: "Pogrubiony napis" }
+                .opis: { type: text, label: "Mniejszy napis" }
+        lok_transmisja:
+          type: tab
+          title: "Transmisja"
+          ordering@: 1
+          fields:
+            header.transmisja.dzien: { type: select, label: "Dzień transmisji", default: "0", options: { "0": "Niedziela", "1": "Poniedziałek", "2": "Wtorek", "3": "Środa", "4": "Czwartek", "5": "Piątek", "6": "Sobota" } }
+            header.transmisja.od: { type: text, label: "Początek (godzina, np. 10:00)" }
+            header.transmisja.do: { type: text, label: "Koniec (godzina, np. 12:00)", help: "W tym czasie zamiast odliczania pokazuje się okno z transmisją." }
+            header.transmisja.kanal: { type: text, label: "Identyfikator kanału YouTube", help: "Zaczyna się od UC… Nie zmieniaj, jeśli nie wiesz." }
+            header.transmisja.kanal_link: { type: text, label: "Adres kanału YouTube" }
+            header.transmisja.tytul_czekanie: { type: text, label: "Nagłówek przed transmisją" }
+            header.transmisja.tekst_czekanie: { type: textarea, label: "Tekst przed transmisją" }
+            header.transmisja.tytul_na_zywo: { type: text, label: "Nagłówek w czasie transmisji" }
+            header.transmisja.tekst_na_zywo: { type: textarea, label: "Tekst w czasie transmisji" }
+        lok_sekcje:
+          type: tab
+          title: "Nagłówki sekcji"
+          ordering@: 2
+          fields:
+            header.sekcje.kazania_tytul: { type: text, label: "Kazania – nagłówek" }
+            header.sekcje.kazania_opis: { type: textarea, label: "Kazania – opis" }
+            header.sekcje.aktualnosci_tytul: { type: text, label: "Aktualności – nagłówek" }
+            header.sekcje.aktualnosci_opis: { type: textarea, label: "Aktualności – opis" }
+            header.sekcje.kalendarz_tytul: { type: text, label: "Kalendarz – nagłówek" }
+            header.sekcje.kalendarz_opis: { type: textarea, label: "Kalendarz – opis" }
+            s_rodz: { type: section, title: "Pas „Dla całej rodziny” i „Wesprzyj nas”", underline: true }
+            header.rodzina.pokaz: { type: toggle, label: "Pokaż ten pas", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
+            header.rodzina.tytul: { type: text, label: "Rodzina – nagłówek" }
+            header.rodzina.opis: { type: textarea, label: "Rodzina – opis" }
+            header.rodzina.przyciski:
+              type: list
+              label: "Rodzina – przyciski"
+              fields:
+                .tekst: { type: text, label: "Napis" }
+                .link: { type: text, label: "Dokąd (podstrona, np. szkola-niedzielna, albo pełny adres)" }
+            header.rodzina.wesprzyj_tytul: { type: text, label: "Wesprzyj – nagłówek" }
+            header.rodzina.wesprzyj_opis: { type: textarea, label: "Wesprzyj – opis" }
+            header.rodzina.wesprzyj_przycisk: { type: text, label: "Wesprzyj – napis na przycisku" }
+            header.rodzina.wesprzyj_link: { type: text, label: "Wesprzyj – dokąd prowadzi" }
+        lok_poradnia:
+          type: tab
+          title: "Poradnia"
+          ordering@: 3
+          fields:
+            header.poradnia.pokaz: { type: toggle, label: "Pokaż sekcję Poradni", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
+            header.poradnia.nadtytul: { type: text, label: "Mały napis" }
+            header.poradnia.tytul: { type: text, label: "Nagłówek" }
+            header.poradnia.logo: { type: filepicker, label: "Logo", preview_images: true, accept: ['image/*'] }
+            header.poradnia.tekst: { type: markdown, label: "Tekst" }
+            header.poradnia.przyciski:
+              type: list
+              label: "Przyciski (nieobowiązkowe, np. link do strony poradni)"
+              fields:
+                .tekst: { type: text, label: "Napis" }
+                .link: { type: text, label: "Dokąd (adres, tel:…, mailto:… albo podstrona)" }
+                .wyrozniony: { type: toggle, label: "Czerwony (wyróżniony)", default: 0, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
+        lok_onas:
+          type: tab
+          title: "O nas i kontakt"
+          ordering@: 4
+          fields:
+            header.o_nas.nadtytul: { type: text, label: "Mały napis" }
+            header.o_nas.tytul: { type: text, label: "Nagłówek" }
+            header.o_nas.tekst: { type: textarea, label: "Tekst" }
+            header.o_nas.zdjecie: { type: filepicker, label: "Zdjęcie", preview_images: true, accept: ['image/*'] }
+            header.o_nas.zdjecie_opis: { type: text, label: "Co jest na zdjęciu" }
+            header.o_nas.pastorzy_tytul: { type: text, label: "Nagłówek listy pastorów" }
+            header.o_nas.pastorzy:
+              type: list
+              label: "Pastorzy"
+              fields:
+                .imie: { type: text, label: "Imię i nazwisko" }
+                .funkcja: { type: text, label: "Funkcja" }
+                .zdjecie: { type: filepicker, label: "Zdjęcie", preview_images: true, accept: ['image/*'] }
+                .link: { type: text, label: "Podstrona (np. zespol/zbyszek-tarkowski)" }
+        lok_media:
+          type: tab
+          title: "Media społecznościowe"
+          ordering@: 5
+          fields:
+            header.spolecznosc.tytul: { type: text, label: "Nagłówek" }
+            header.spolecznosc.opis: { type: textarea, label: "Opis" }
+            header.spolecznosc.grupa_wspolna: { type: text, label: "Nazwa pierwszej grupy (np. „Cały kościół”)" }
+            header.spolecznosc.wspolne: &soc
+              type: list
+              label: "Pierwsza grupa – ikony"
+              fields:
+                .nazwa: { type: text, label: "Podpis pod ikoną" }
+                .link: { type: text, label: "Adres" }
+                .opis: { type: text, label: "Dymek (po najechaniu)" }
+                .ikona: { type: select, label: "Ikona", options: { youtube: YouTube, facebook: Facebook, instagram: Instagram, spotify: Spotify, apple: "Apple Podcasts", group: "Grupa" } }
+            header.spolecznosc.grupa_lokalna: { type: text, label: "Nazwa drugiej grupy (np. „Mokotów”)" }
+            header.spolecznosc.lokalne:
+              <<: *soc
+              label: "Druga grupa – ikony"
+        lok_menu:
+          type: tab
+          title: "Menu"
+          ordering@: 6
+          fields:
+            header.menu_glowne:
+              type: list
+              label: "Menu na górze strony (kolejność jak na stronie)"
+              help: "Adres: nazwa podstrony (np. kontakt) albo pełny adres. Dwie pozycje mogą być „menu rozwijanym” – ich zawartość ustawiasz niżej."
+              btnLabel: "Dodaj pozycję"
+              fields:
+                .nazwa: { type: text, label: "Nazwa" }
+                .adres: { type: text, label: "Adres" }
+                .rodzaj: { type: select, label: "Rodzaj", default: link, options: { link: "Zwykły link", rozwijane1: "Menu rozwijane nr 1", rozwijane2: "Menu rozwijane nr 2", przycisk: "Czerwony przycisk (np. Wesprzyj)" } }
+            header.menu_rozwijane1: &sub
+              type: list
+              label: "Zawartość menu rozwijanego nr 1 (np. Poznaj nas)"
+              btnLabel: "Dodaj pozycję"
+              fields:
+                .nazwa: { type: text, label: "Nazwa" }
+                .adres: { type: text, label: "Adres (puste dla nagłówka)" }
+                .kolumna: { type: select, label: "Kolumna", default: "1", options: { "1": "1", "2": "2", "3": "3", "4": "4" } }
+                .wyglad: { type: select, label: "Wygląd", default: zwykly, options: { zwykly: "Zwykły", pogrubiony: "Pogrubiony", pogrubiony_odstep: "Pogrubiony z odstępem", naglowek: "Szary nagłówek kolumny (bez linku)" } }
+            header.menu_rozwijane2:
+              <<: *sub
+              label: "Zawartość menu rozwijanego nr 2 (np. Co robimy)"
+        lok_ustawienia:
+          type: tab
+          title: "Lokalizacja"
+          ordering@: 7
+          fields:
+            header.lokalizacja.klucz: { type: select, label: "Która to lokalizacja", options: { mokotow: "Mokotów", ursynow: "Ursynów" }, help: "Decyduje, które wpisy („Gdzie pokazać”) pojawią się na tej stronie. Nie zmieniaj." }
+            header.lokalizacja.nazwa: { type: text, label: "Nazwa" }
+            header.lokalizacja.adres: { type: text, label: "Adres" }
+            header.lokalizacja.wejscie: { type: text, label: "Jak wejść (np. wejście od ul. Malczewskiego)" }
+            header.lokalizacja.dzien: { type: text, label: "Dzień nabożeństwa (np. niedziela)" }
+            header.lokalizacja.godzina: { type: text, label: "Godzina nabożeństwa" }
+            header.lokalizacja.mapa: { type: text, label: "Link do mapy" }
+            header.lokalizacja.pokazuj_wydarzenia_z: { type: select, label: "Pokazuj też wydarzenia z innej lokalizacji", default: "", options: { "": "Nie", mokotow: "Tak, z Mokotowa", ursynow: "Tak, z Ursynowa" }, help: "Np. Ursynów może pokazywać w kalendarzu także wydarzenia „tylko Mokotów”." }
+            s_biuro: { type: section, title: "Biuro", underline: true }
+            header.lokalizacja.biuro.adres: { type: text, label: "Adres biura" }
+            header.lokalizacja.biuro.gdzie: { type: text, label: "Gdzie (np. lokal nr 6, II piętro)" }
+            header.lokalizacja.biuro.godziny: { type: text, label: "Godziny otwarcia" }
+            header.lokalizacja.biuro.telefon: { type: text, label: "Telefon" }
+            header.lokalizacja.biuro.email: { type: text, label: "E-mail" }
+            s_inna: { type: section, title: "Druga lokalizacja (w stopce)", underline: true }
+            header.lokalizacja.inna.nazwa: { type: text, label: "Nazwa" }
+            header.lokalizacja.inna.adres: { type: text, label: "Adres" }
+            header.lokalizacja.inna.kiedy: { type: text, label: "Kiedy (np. niedziela, godz. 11:00)" }
+            header.lokalizacja.inna.link: { type: text, label: "Adres strony" }
+            header.lokalizacja.inna.link_tekst: { type: text, label: "Napis linku" }

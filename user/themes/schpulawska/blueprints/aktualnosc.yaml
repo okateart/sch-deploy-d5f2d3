@@ -1,0 +1,76 @@
+title: Aktualność
+extends@: default
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Aktualność"
+          fields:
+            header.title:
+              label: "Tytuł"
+              help: "Krótki, np. „Zapisy do Szkoły Niedzielnej”."
+              validate: { required: true }
+            header.gdzie:
+              type: select
+              label: "Gdzie pokazać"
+              help: "Domyślnie na obu stronach. Zmień tylko, jeśli wpis dotyczy jednego miejsca."
+              default: razem
+              ordering@: header.title
+              options: { razem: "Mokotów i Ursynów razem", mokotow: "Tylko Mokotów", ursynow: "Tylko Ursynów" }
+            header.wyroznij:
+              type: toggle
+              label: "Wyróżnij"
+              help: "Wyróżniona aktualność jest pokazana duża, na górze sekcji Aktualności."
+              highlight: 1
+              default: 0
+              ordering@: header.gdzie
+              options: { 1: "Tak", 0: "Nie" }
+              validate: { type: bool }
+            header.na_glownej:
+              type: toggle
+              label: "Pokaż na stronie głównej"
+              help: "Na stronie głównej widać 6 najnowszych aktualności z tym przełącznikiem. Wszystkie są na podstronie Aktualności."
+              highlight: 1
+              default: 1
+              ordering@: header.wyroznij
+              options: { 1: "Tak", 0: "Nie" }
+              validate: { type: bool }
+            header.date:
+              type: datetime
+              label: "Data wpisu"
+              help: "Nowsze wpisy pokazują się wyżej."
+              ordering@: header.na_glownej
+            header.wstep:
+              type: textarea
+              label: "Krótki opis na kartę (1–2 zdania)"
+              ordering@: header.date
+            header.obraz:
+              type: filepicker
+              label: "Zdjęcie"
+              help: "Najpierw wgraj zdjęcie niżej (pole „Zdjęcia i pliki”), potem wybierz je tutaj."
+              preview_images: true
+              accept: ['image/*']
+              ordering@: header.wstep
+            header.przycisk.tekst:
+              type: text
+              label: "Napis na przycisku (nieobowiązkowy)"
+              help: "Np. „Zapisz się”. Puste = „Więcej”."
+              ordering@: header.obraz
+            header.przycisk.link:
+              type: text
+              label: "Dokąd prowadzi przycisk (nieobowiązkowy)"
+              help: "Pełny adres strony, np. formularza zapisów. Puste = otwiera pełną treść tej aktualności."
+              ordering@: header.przycisk.tekst
+            content:
+              label: "Pełna treść"
+        options:
+          fields:
+            publishing:
+              fields:
+                header.przyklad:
+                  type: toggle
+                  label: "Wpis przykładowy (do wymiany)"
+                  default: 0
+                  options: { 1: "Tak", 0: "Nie" }
+                  validate: { type: bool }

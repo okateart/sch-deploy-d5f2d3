@@ -1,0 +1,23 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# Strona serii: /<lokalizacja>/nauczanie/seria?s=<adres-serii>. Treść składa skrypt seria.js z danych serii (window.SCH_SERIES). #}
+{% set serie = sch_serie(sch_key(sch_loc(page))) %}
+{% set sid = uri.query('s') %}
+{% set cur = null %}{% for s in serie|filter(s => s.id == sid) %}{% set cur = s %}{% endfor %}
+{% block title %}{{ ((cur.title ?? 'Seria nauczań') ~ ' – seria nauczań – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}
+{% block description %}{{ cur.desc ?? cur.opis ?? 'Seria nauczań Społeczności Chrześcijańskiej Puławska.' }}{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url('theme://css/lok-teaching.css') }}?v={{ asset_ver('theme://css/lok-teaching.css') }}">{% endblock %}
+{% block content %}
+    <section class="sec sr-head" aria-live="polite">
+      <div class="wrap" id="seria-root">
+        {% if cur %}<h1>{{ cur.title }}</h1><p>{{ cur.desc }}</p>
+        <noscript><ul>{% for e in cur.sermons %}<li>{% if e.url != '#' %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %} – {{ e.preacher }}, {{ e.dateText }}</li>{% endfor %}</ul></noscript>
+        {% else %}<p>Wczytywanie serii…</p>{% endif %}
+      </div>
+    </section>
+<script>window.SCH_SERIES = {{ serie|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url('theme://js/lok/tlib.js') }}?v={{ asset_ver('theme://js/lok/tlib.js') }}"></script>
+  <script src="{{ url('theme://js/lok/seria.js') }}?v={{ asset_ver('theme://js/lok/seria.js') }}"></script>
+  <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>
+{% endblock %}

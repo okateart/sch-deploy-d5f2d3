@@ -1,0 +1,19 @@
+{# Karta aktualności. Zmienne: a (wpis z sch_aktualnosci), base, feat (bool), key #}
+{% set href = a.przycisk_link ? m.href(a.przycisk_link, base) : base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+{% set scopechip %}{% if a.gdzie == 'razem' %}<span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
+{% if feat %}
+        <article class="news news-feat">
+          {% if a.obraz_duzy %}<img src="{{ a.obraz_duzy }}" alt="Grafika: {{ a.tytul }}" loading="lazy">{% endif %}
+          <div class="nb">
+            <p class="chips"><span class="chip chip-hi">★ Wyróżnione</span>{{ scopechip }}</p>
+            <h3>{{ a.tytul }}</h3>
+            <p>{{ a.wstep }}</p>
+            <a class="btn btn-primary" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Czytaj więcej' }}</a>
+          </div>
+        </article>
+{% else %}
+          <article class="news">
+            {% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy">{% endif %}
+            <div class="nb"><p class="chips">{{ scopechip }}</p><h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep }}</p>{% endif %}<a class="link" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a></div>
+          </article>
+{% endif %}

@@ -2,12 +2,18 @@
 namespace Grav\Theme;
 
 use Grav\Common\Theme;
+use Grav\Common\Page\Interfaces\PageInterface;
+use Grav\Theme\Schpulawska\Tresci;
+
+require_once __DIR__ . '/classes/Tresci.php';
 
 /**
- * Motyw portalu Społeczności Chrześcijańskiej Puławska.
- * Szablony są w Twig. Klasa dodaje funkcję asset_ver(), która zwraca czas modyfikacji pliku motywu
- * (np. asset_ver('theme://css/portal.css')). Szablon dokleja go do adresu CSS/JS jako ?v=...,
- * dzięki czemu po każdej zmianie pliku przeglądarki i pośredniki pobierają nową wersję zamiast starej z cache.
+ * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
+ * (Mokotów, później Ursynów) ze wspólną bazą treści (user/pages/90.wspolne).
+ *
+ * - asset_ver(uri): czas modyfikacji pliku motywu, doklejany do CSS/JS jako ?v=... (cache-busting).
+ * - sch_*(): funkcje Twig dla stron lokalizacji (patrz classes/Tresci.php).
+ * - /api-feed/{aktualnosci,kazania,wydarzenia}.json?lokalizacja=mokotow|ursynow – kanał JSON dla aplikacji.
  */
 class Schpulawska extends Theme
 {
@@ -15,12 +21,31 @@ class Schpulawska extends Theme
     {
         return [
             'onTwigInitialized' => ['onTwigInitialized', 0],
+            'onPagesInitialized' => ['onPagesInitialized', 100],
         ];
     }
 
     public function onTwigInitialized(): void
     {
-        $this->grav['twig']->twig()->addFunction(new \Twig\TwigFunction('asset_ver', [$this, 'assetVersion']));
+        // Strefa czasowa dla dat wydarzeń i kanału JSON (gdy w konfiguracji systemu jej nie ustawiono).
+        if (!$this->config->get('system.timezone')) date_default_timezone_set((string)$this->config->get('themes.schpulawska.strefa_czasowa', 'Europe/Warsaw'));
+        $twig = $this->grav['twig']->twig();
+        $f = function (string $name, callable $c) use ($twig) { $twig->addFunction(new \Twig\TwigFunction($name, $c)); };
+        $f('asset_ver', [$this, 'assetVersion']);
+        $f('sch_loc', function ($page = null) {
+            $page = $page ?? $this->grav['page'];
+            return Tresci::locPage($page) ?? Tresci::locByKey('mokotow');
+        });
+        $f('sch_key', fn($loc) => Tresci::locKey($loc));
+        $f('sch_label', fn($g) => Tresci::scopeLabel((string)$g));
+        $f('sch_aktualnosci', fn($key) => Tresci::aktualnosci((string)$key));
+        $f('sch_serie', fn($key) => Tresci::serie((string)$key));
+        $f('sch_ostatnie_kazania', fn($key, $n = 4) => Tresci::ostatnieKazania((string)$key, (int)$n));
+        $f('sch_find', fn($route) => $this->grav['pages']->find((string)$route, true));
+        $f('sch_img', fn($page, $file, $w = null, $h = null) => $page ? Tresci::img($page, $file, $w ? [(int)$w, (int)$h] : null) : '');
+        $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
+        $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
+        $f('sch_noindex', fn() => (bool)$this->config->get('themes.schpulawska.noindex', true));
     }
 
     /** Czas modyfikacji pliku (jako liczba) albo 0, gdy pliku nie ma. */
@@ -28,5 +53,93 @@ class Schpulawska extends Theme
     {
         $path = $this->grav['locator']->findResource($uri, true);
         return ($path && is_file($path)) ? (int)filemtime($path) : 0;
+    }
+
+    /**
+     * Wydarzenia dla kalendarza (JS): definicje + wystąpienia od początku poprzedniego miesiąca do +N miesięcy.
+     * Zwraca ['defs' => [...], 'occ' => [[indeks, 'Y-m-d H:i:s', 'Y-m-d H:i:s'], ...]].
+     */
+    public function eventsForJs($loc, int $back = 1, int $fwd = 6): array
+    {
+        $key = Tresci::locKey($loc);
+        $defs = Tresci::wydarzeniaDef($key, Tresci::extraFor($loc));
+        $from = strtotime(date('Y-m-01 00:00:00') . " -$back month");
+        $to = strtotime(date('Y-m-01 00:00:00') . ' +' . ($fwd + 1) . ' month') - 1;
+        $occ = array_map(fn($o) => [$o[0], date('Y-m-d H:i:s', $o[1]), date('Y-m-d H:i:s', $o[2])], Tresci::wystapienia($defs, $from, $to));
+        $d = array_map(fn($x) => ['title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
+        return ['defs' => $d, 'occ' => $occ];
+    }
+
+    /* ---------------- Kanał JSON dla aplikacji ---------------- */
+
+    public function onPagesInitialized(): void
+    {
+        if (!$this->config->get('system.timezone')) date_default_timezone_set((string)$this->config->get('themes.schpulawska.strefa_czasowa', 'Europe/Warsaw'));
+        $uri = $this->grav['uri'];
+        $path = rtrim((string)$uri->path(), '/');
+        $ext = (string)$uri->extension();
+        if (!preg_match('~^/api-feed/(aktualnosci|kazania|wydarzenia)(\.json)?$~', $path . ($ext && !str_ends_with($path, '.' . $ext) ? '.' . $ext : ''), $m)) return;
+        $type = $m[1];
+        $key = (string)($_GET['lokalizacja'] ?? 'mokotow');
+        if (!isset(Tresci::NAZWY[$key])) $key = 'mokotow';
+        $loc = Tresci::locByKey($key);
+        $base = rtrim($this->grav['uri']->rootUrl(true), '/');
+        $abs = function ($u) use ($base) { return ($u === '' || preg_match('~^(https?:)?//~', $u)) ? $u : $base . '/' . ltrim(preg_replace('~^' . preg_quote($this->grav['uri']->rootUrl(false), '~') . '~', '', $u), '/'); };
+        $locRoute = $loc ? $loc->url(true) : $base;
+        $data = ['lokalizacja' => $key, 'nazwa' => Tresci::NAZWY[$key], 'wygenerowano' => date('c'), 'typ' => $type];
+
+        if ($type === 'aktualnosci') {
+            $items = [];
+            foreach (Tresci::aktualnosci($key) as $a) {
+                $p = $a['_page'];
+                $items[] = [
+                    'id' => $a['id'], 'tytul' => $a['tytul'], 'data' => $a['data'], 'wstep' => $a['wstep'],
+                    'tresc_html' => (string)$p->content(), 'obraz' => $abs($a['obraz_duzy']), 'miniatura' => $abs($a['obraz']),
+                    'wyroznij' => $a['wyroznij'], 'gdzie' => $a['gdzie'], 'przyklad' => $a['przyklad'],
+                    'link' => $locRoute . '/aktualnosci?w=' . rawurlencode($a['id']),
+                    'przycisk' => $a['przycisk_link'] !== '' ? ['tekst' => $a['przycisk_tekst'], 'link' => $abs($a['przycisk_link'])] : null,
+                ];
+            }
+            $data['wpisy'] = $items;
+        } elseif ($type === 'kazania') {
+            $series = [];
+            foreach (Tresci::serie($key) as $s) {
+                $s['cover'] = $abs($s['cover']);
+                $s['coverThumb'] = $abs($s['coverThumb']);
+                foreach ($s['sermons'] as &$e) { $e['thumb'] = $abs($e['thumb']); }
+                unset($e);
+                $s['link'] = $locRoute . '/nauczanie/seria?s=' . rawurlencode($s['id']);
+                $series[] = $s;
+            }
+            $data['serie'] = $series;
+        } else {
+            $from = isset($_GET['od']) ? strtotime((string)$_GET['od']) : strtotime('today');
+            $to = isset($_GET['do']) ? strtotime((string)$_GET['do'] . ' 23:59:59') : strtotime('+3 months', $from);
+            if (!$from) $from = strtotime('today');
+            if (!$to || $to < $from) $to = strtotime('+3 months', $from);
+            $to = min($to, strtotime('+18 months', $from));
+            $defs = Tresci::wydarzeniaDef($key, Tresci::extraFor($loc));
+            $items = [];
+            foreach (Tresci::wystapienia($defs, $from, $to) as $o) {
+                $d = $defs[$o[0]];
+                $items[] = ['id' => $d['id'] . '@' . date('Y-m-d', $o[1]), 'wydarzenie' => $d['id'], 'tytul' => $d['title'],
+                    'poczatek' => date('c', $o[1]), 'koniec' => date('c', $o[2]), 'miejsce' => $d['place'], 'opis' => $d['desc'],
+                    'obraz' => $abs($d['img']), 'gdzie' => $d['scope'], 'przyklad' => $d['sample'], 'link' => $abs($d['link'])];
+            }
+            $data['od'] = date('Y-m-d', $from);
+            $data['do'] = date('Y-m-d', $to);
+            $data['wydarzenia'] = $items;
+        }
+
+        while (ob_get_level() > 0) @ob_end_clean();
+        http_response_code(200);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Access-Control-Allow-Origin: *');
+        header('Cache-Control: public, max-age=300');
+        if ($this->config->get('themes.schpulawska.noindex', true)) header('X-Robots-Tag: noindex, nofollow');
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        if (json_last_error()) header('X-Feed-Warning: ' . json_last_error_msg());
+        echo $json;
+        exit;
     }
 }

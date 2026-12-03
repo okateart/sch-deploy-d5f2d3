@@ -1,0 +1,119 @@
+{% extends 'partials/lok/base.html.twig' %}
+{% block css %}<link rel="stylesheet" href="{{ url('theme://css/lok-teaching.css') }}?v={{ asset_ver('theme://css/lok-teaching.css') }}">{% endblock %}
+{% block content %}
+{% import 'partials/lok/macros.html.twig' as m %}
+{% set N = page.header.nauczanie ?? {} %}
+{% set serie = sch_serie(key) %}
+{% set ost = sch_ostatnie_kazania(key, 1) %}
+{% set f = ost|first %}
+{% set cur = null %}{% for s in serie|filter(s => s.current) %}{% if cur is null %}{% set cur = s %}{% endif %}{% endfor %}
+{% if cur is null and f %}{% for s in serie|filter(s => s.id == f.series) %}{% set cur = s %}{% endfor %}{% endif %}
+{% set slides = [] %}
+{% if (N.baner_auto ?? true) and cur %}
+  {% set slides = slides|merge([{auto: true, s: cur}]) %}
+{% endif %}
+{% for sl in N.slajdy ?? [] %}{% set slides = slides|merge([sl]) %}{% endfor %}
+{% set byid = {} %}{% for s in serie %}{% set byid = byid|merge({(s.id): s}) %}{% endfor %}
+    <section class="tb" id="baner" aria-roledescription="karuzela" aria-label="Najnowsze nauczanie">
+      <div class="tb-track" id="tb-track" aria-live="off">
+        {% for sl in slides %}
+        {% set i = loop.index %}
+        <article class="slide sl-{{ ((i - 1) % 3) + 1 }}{{ loop.first ? ' is-on' : '' }}" role="group" aria-roledescription="slajd" aria-label="{{ i }} z {{ slides|length }}">
+          <div class="sl-in">
+            {% if sl.auto ?? false %}
+              {% set s = sl.s %}
+              <div class="sl-txt">
+                <p class="eyebrow">Najnowsza seria</p>
+                <h1>{{ s.title }}</h1>
+                {% if f and f.series == s.id %}<p class="sl-sub">Część {{ f.n }}: <b>{{ f.title }}</b><br>{{ f.preacher }} · {{ f.dateText }}</p>{% else %}<p class="sl-sub">{{ s.desc }}</p>{% endif %}
+                <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" rel="noopener">Oglądaj najnowsze kazanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">Zobacz serię</a></div>
+              </div>
+              <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}" tabindex="-1" aria-hidden="true">{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>
+            {% else %}
+              {% set s = byid[sl.seria ?? ''] ?? null %}
+              {% set link = sl.przycisk_link ?: (s ? base ~ '/nauczanie/seria?s=' ~ s.id|url_encode : '#serie') %}
+              <div class="sl-txt">
+                <p class="eyebrow">{{ sl.nadtytul }}</p>
+                {% if loop.first %}<h1>{{ sl.tytul }}</h1>{% else %}<h2>{{ sl.tytul }}</h2>{% endif %}
+                <p class="sl-sub">{{ sl.opis }}</p>
+                <div class="row"><a class="btn btn-primary" href="{{ m.href(link, base)|trim }}"{% if s %} data-tip="series:{{ s.id }}"{% endif %}>{{ sl.przycisk_tekst ?: 'Zobacz' }}</a></div>
+              </div>
+              {% set img = sl.obraz ?? '' ? sch_img(page, sl.obraz) : (s ? s.cover : '') %}
+              {% if not img %}{% for x in serie|filter(x => x.cover and x.id != (cur.id ?? '')) %}{% if not img %}{% set img = x.cover %}{% endif %}{% endfor %}{% endif %}
+              <a class="sl-cover" href="{{ m.href(link, base)|trim }}" tabindex="-1" aria-hidden="true">{% if img %}<img src="{{ img }}" alt="" width="800" height="800">{% endif %}</a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="tb-ctl">
+        <button type="button" class="tb-btn" id="tb-prev" aria-label="Poprzedni slajd">‹</button>
+        <div class="tb-dots" id="tb-dots" role="group" aria-label="Wybór slajdu"></div>
+        <button type="button" class="tb-btn" id="tb-next" aria-label="Następny slajd">›</button>
+        <button type="button" class="tb-btn tb-pp" id="tb-pp" aria-label="Zatrzymaj automatyczne przewijanie" aria-pressed="false"><span aria-hidden="true">❚❚</span></button>
+      </div>
+    </section>
+
+    {% if f %}
+    <section class="sec" id="najnowsze" aria-labelledby="h-naj">
+      <div class="wrap">
+        <header class="sec-head">
+          <div><p class="eyebrow">Nauczanie</p><h2 id="h-naj">Najnowsze nauczanie</h2><p class="lead">Ostatnie niedzielne kazanie z naszego kanału YouTube.</p></div>
+        </header>
+        <article class="feat-sermon" data-tip="sermon:{{ f.series }}:{{ f.n }}">
+          <a class="thumb" href="{{ f.url }}" rel="noopener" aria-label="Odtwórz na YouTube: {{ f.title }}">
+            <img src="{{ f.thumb }}" alt="" width="480" height="360">
+            <span class="play" aria-hidden="true">{{ m.play() }}</span>
+            <span class="watch-tag" aria-hidden="true">Oglądaj na YouTube</span>
+            {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
+          </a>
+          <div class="feat-body">
+            <p class="tag">Najnowsze kazanie</p>
+            <p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">Seria: {{ f.seriesTitle }}</a> · część {{ f.n }}</p>
+            <h3><a href="{{ f.url }}" rel="noopener">{{ f.title }}</a></h3>
+            <p class="by">{{ f.preacher }} · {{ f.dateText }}</p>
+            <div class="row">
+              <a class="btn btn-primary" href="{{ f.url }}" rel="noopener">▶ Oglądaj</a>
+              <a class="btn btn-line" href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">Cała seria</a>
+            </div>
+          </div>
+        </article>
+        {% if N.cytat %}<blockquote class="verse"><p>{{ N.cytat }}</p><cite>{{ N.cytat_zrodlo }}</cite></blockquote>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="sec sec-alt" id="serie" aria-labelledby="h-ser">
+      <div class="wrap">
+        <header class="sec-head">
+          <div><p class="eyebrow">Archiwum</p><h2 id="h-ser">{{ N.tytul ?? 'Serie nauczań' }}</h2><p class="lead">{{ N.opis }}</p></div>
+        </header>
+        <div class="tools">
+          <div class="search">
+            <label for="q" class="sr-only">Szukaj w seriach i kazaniach</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 1 0 4.4 12.4l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+            <input type="search" id="q" placeholder="Szukaj: tytuł, kaznodzieja, np. Rzymian 8" autocomplete="off">
+          </div>
+          <div class="years" id="years" role="group" aria-label="Filtr według roku"></div>
+        </div>
+        <p class="count-res" id="res" aria-live="polite"></p>
+        <ul class="sgrid" id="sgrid"></ul>
+        <noscript><ul class="noscript-list">{% for s in serie %}<li><a href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}">{{ s.title }} ({{ s.year }})</a></li>{% endfor %}</ul></noscript>
+        <p class="none" id="none" hidden>Nic nie znaleziono. Spróbuj innego słowa albo wybierz „Wszystkie”.</p>
+        <p class="more-wrap"><button type="button" class="btn btn-line" id="more">Pokaż więcej serii</button></p>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-pod">
+      <div class="wrap pod">
+        <div><p class="eyebrow">Słuchaj w drodze</p><h2 id="h-pod">Kazania jako podcast</h2><p>Wszystkie nagrania znajdziesz też w aplikacjach podcastowych.</p></div>
+        <p class="row">{% for p in N.podcast ?? [] %}<a class="btn btn-line" href="{{ p.link }}" rel="noopener">{{ p.nazwa }}</a>{% endfor %}</p>
+      </div>
+    </section>
+<script>window.SCH_SERIES = {{ serie|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url('theme://js/lok/tlib.js') }}?v={{ asset_ver('theme://js/lok/tlib.js') }}"></script>
+  <script src="{{ url('theme://js/lok/teaching.js') }}?v={{ asset_ver('theme://js/lok/teaching.js') }}"></script>
+  <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>
+{% endblock %}

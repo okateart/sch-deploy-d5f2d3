@@ -1,0 +1,25 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# Zwykła podstrona z treścią (O nas, Małe grupy, Poradnia, Kontakt…). Edycja: panel → Strony → wybrana strona. #}
+{% block content %}
+{% set img = page.header.zdjecie ?? '' ? sch_img(page, page.header.zdjecie) : '' %}
+{% set par = page.parent %}
+    <article class="sec page-art page-{{ page.slug }}{% if page.parent.slug == 'zespol' %} page-profil{% endif %}">
+      <div class="wrap narrow">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% endif %} <span aria-current="page">{{ page.title }}</span></nav>
+        {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
+        <h1 class="page-h1">{{ page.title }}</h1>
+        {% if page.header.wstep %}<p class="lead">{{ page.header.wstep }}</p>{% endif %}
+        {% if img %}<img class="page-hero-img{{ par and par.route != loc.route ? ' portrait' : '' }}" src="{{ img }}" alt="">{% endif %}
+        <div class="prose">{{ page.content|raw }}</div>
+        {% set kids = page.children.published %}
+        {% if kids|length %}
+        <ul class="kids">
+          {% for k in kids %}
+          {% set kimg = k.header.zdjecie ?? '' ? sch_img(k, k.header.zdjecie, 240, 240) : '' %}
+          <li><a href="{{ k.url }}">{% if kimg %}<img src="{{ kimg }}" alt="" loading="lazy" width="120" height="120">{% endif %}<b>{{ k.title }}</b></a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </article>
+{% endblock %}

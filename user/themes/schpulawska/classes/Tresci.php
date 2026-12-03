@@ -1,0 +1,425 @@
+<?php
+namespace Grav\Theme\Schpulawska;
+
+use Grav\Common\Grav;
+use Grav\Common\Page\Interfaces\PageInterface;
+
+/**
+ * Wspólna baza treści dla stron lokalizacji (Mokotów, Ursynów).
+ *
+ * Treści leżą w user/pages/90.wspolne/ (strony niewidoczne w menu i bez własnego adresu):
+ *   kazania/<seria>/seria-kazan.md      – seria kazań (+ link do playlisty YouTube)
+ *   aktualnosci/<wpis>/aktualnosc.md    – aktualność (przełącznik „Wyróżnij”)
+ *   wydarzenia/<wpis>/wydarzenie.md     – wydarzenie kalendarza (może się powtarzać)
+ * Każdy wpis ma pole „gdzie” (Gdzie pokazać): razem | mokotow | ursynow.
+ * Strona lokalizacji pokazuje wpisy „razem” i swoje; opcjonalnie także wydarzenia innej lokalizacji
+ * (ustawienie lokalizacji: pokazuj_wydarzenia_z).
+ *
+ * Ta sama klasa zasila szablony Twig i kanał JSON dla aplikacji (/api-feed/*.json).
+ */
+class Tresci
+{
+    public const ROOT = '/wspolne';
+    public const NAZWY = ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'];
+    private const MIES_D = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+
+    /** @var array<string,mixed> */
+    private static $memo = [];
+
+    public static function grav(): Grav { return Grav::instance(); }
+
+    /** Klucz lokalizacji strony (z nagłówka strony lokalizacji), np. 'mokotow'. */
+    public static function locKey(?PageInterface $loc): string
+    {
+        if (!$loc) return 'mokotow';
+        $h = (array)$loc->header();
+        $k = $h['lokalizacja']['klucz'] ?? 'mokotow';
+        return in_array($k, ['mokotow', 'ursynow'], true) ? $k : 'mokotow';
+    }
+
+    /** Strona lokalizacji (szablon „lokalizacja”) dla dowolnej strony w jej drzewie. */
+    public static function locPage(?PageInterface $page): ?PageInterface
+    {
+        $p = $page;
+        while ($p) {
+            if ($p->template() === 'lokalizacja') return $p;
+            $p = $p->parent();
+        }
+        // domyślnie pierwsza strona lokalizacji o danym kluczu
+        return null;
+    }
+
+    /** Strona lokalizacji o kluczu (np. dla kanału JSON). */
+    public static function locByKey(string $key): ?PageInterface
+    {
+        foreach (self::grav()['pages']->all() as $p) {
+            if ($p->template() === 'lokalizacja' && self::locKey($p) === $key) return $p;
+        }
+        return null;
+    }
+
+    /** Czy wpis z polem gdzie=$g ma się pokazać w lokalizacji $key. $extra – dodatkowe dopuszczone lokalizacje. */
+    public static function visible(string $g, string $key, array $extra = []): bool
+    {
+        $g = $g ?: 'razem';
+        return $g === 'razem' || $g === $key || in_array($g, $extra, true);
+    }
+
+    public static function scopeLabel(string $g): string
+    {
+        if ($g === 'razem' || $g === '') return 'Mokotów + Ursynów';
+        return 'Tylko ' . (self::NAZWY[$g] ?? $g);
+    }
+
+    /** Dzieci folderu wspólnych treści (także niepublikowane pomijamy). */
+    private static function items(string $folder): array
+    {
+        $root = self::grav()['pages']->find(self::ROOT . '/' . $folder, true);
+        if (!$root) return [];
+        $out = [];
+        foreach ($root->children() as $ch) {
+            if (!$ch->published()) continue;
+            $out[] = $ch;
+        }
+        return $out;
+    }
+
+    /** Adres obrazu z mediów strony (opcjonalnie przycięty: [szer, wys]). */
+    public static function img(PageInterface $p, $file, ?array $crop = null, bool $abs = false): string
+    {
+        if (is_array($file)) { $file = reset($file); $file = is_array($file) ? ($file['name'] ?? '') : $file; }
+        $file = (string)$file;
+        if ($file === '') return '';
+        if (preg_match('~^(https?:)?//~', $file)) return $file;
+        $m = $p->media()->get(basename($file));
+        if (!$m) return '';
+        try {
+            if ($crop && method_exists($m, 'cropZoom')) {
+                $m = $m->cropZoom($crop[0], $crop[1]);
+                if (method_exists($m, 'quality')) $m = $m->quality(82);
+            }
+            return (string)$m->url(true, $abs);
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
+
+    public static function dataPl(string $ymd): string
+    {
+        $t = strtotime($ymd);
+        if (!$t) return '';
+        return (int)date('j', $t) . ' ' . self::MIES_D[(int)date('n', $t) - 1] . ' ' . date('Y', $t);
+    }
+
+    /* ======================= AKTUALNOŚCI ======================= */
+
+    /** @return array<int,array> posortowane od najnowszych */
+    public static function aktualnosci(string $key, bool $abs = false): array
+    {
+        $mk = "akt:$key:" . (int)$abs;
+        if (isset(self::$memo[$mk])) return self::$memo[$mk];
+        $out = [];
+        foreach (self::items('aktualnosci') as $p) {
+            $h = (array)$p->header();
+            $g = (string)($h['gdzie'] ?? 'razem');
+            if (!self::visible($g, $key)) continue;
+            $date = !empty($h['date']) ? date('Y-m-d', strtotime((string)$h['date'])) : date('Y-m-d', $p->date());
+            $out[] = [
+                'id' => $p->slug(),
+                'tytul' => (string)$p->title(),
+                'data' => $date,
+                'data_tekst' => self::dataPl($date),
+                'wstep' => (string)($h['wstep'] ?? ''),
+                'tresc_html' => null, // uzupełniane leniwie (detail)
+                'obraz' => self::img($p, $h['obraz'] ?? '', [800, 500], $abs),
+                'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
+                'wyroznij' => !empty($h['wyroznij']),
+                'na_glownej' => !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']),
+                'gdzie' => $g,
+                'etykieta' => self::scopeLabel($g),
+                'przycisk_tekst' => (string)($h['przycisk']['tekst'] ?? ''),
+                'przycisk_link' => (string)($h['przycisk']['link'] ?? ''),
+                'przyklad' => !empty($h['przyklad']),
+                '_page' => $p,
+            ];
+        }
+        usort($out, fn($a, $b) => strcmp($b['data'], $a['data']));
+        return self::$memo[$mk] = $out;
+    }
+
+    /* ======================= KAZANIA ======================= */
+
+    /** Pobiera playlistę YouTube z kanału RSS (serwerowo, z pamięcią podręczną). Zwraca listę filmów albo []. */
+    public static function youtubePlaylist(string $url): array
+    {
+        if (!preg_match('~[?&]list=([A-Za-z0-9_-]{10,})~', $url, $m)) return [];
+        $id = $m[1];
+        $cfg = (array)self::grav()['config']->get('themes.schpulawska.youtube', []);
+        if (isset($cfg['wlaczone']) && !$cfg['wlaczone']) return [];
+        $ttl = max(600, (int)($cfg['cache_godziny'] ?? 6) * 3600);
+        $dir = self::grav()['locator']->findResource('user://data', true) . '/youtube-cache';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $file = $dir . '/' . $id . '.json';
+        $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
+        if (is_array($cached) && (time() - (int)($cached['t'] ?? 0)) < $ttl) return $cached['v'] ?? [];
+        // nie próbuj częściej niż co 30 min po błędzie
+        if (is_array($cached) && !empty($cached['err']) && (time() - (int)($cached['t'] ?? 0)) < 1800) return $cached['v'] ?? [];
+
+        $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($id), 4);
+        $videos = $xml ? self::parseYoutubeFeed($xml) : [];
+        if ($videos) {
+            @file_put_contents($file, json_encode(['t' => time(), 'v' => $videos], JSON_UNESCAPED_UNICODE));
+            return $videos;
+        }
+        // błąd: zostaw starą kopię (jeśli była) i zapisz czas próby
+        $old = is_array($cached) ? ($cached['v'] ?? []) : [];
+        @file_put_contents($file, json_encode(['t' => time(), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+        return $old;
+    }
+
+    private static function httpGet(string $url, int $timeout): ?string
+    {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => $timeout,
+                CURLOPT_TIMEOUT => $timeout + 2, CURLOPT_USERAGENT => 'SChPulawska-Grav/1.0', CURLOPT_SSL_VERIFYPEER => true]);
+            $body = curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            return ($body !== false && $code === 200) ? (string)$body : null;
+        }
+        $ctx = stream_context_create(['http' => ['timeout' => $timeout, 'user_agent' => 'SChPulawska-Grav/1.0']]);
+        $body = @file_get_contents($url, false, $ctx);
+        return $body === false ? null : $body;
+    }
+
+    public static function parseYoutubeFeed(string $xml): array
+    {
+        $prev = libxml_use_internal_errors(true);
+        $x = simplexml_load_string($xml);
+        libxml_use_internal_errors($prev);
+        if (!$x) return [];
+        $out = [];
+        foreach ($x->entry as $e) {
+            $yt = $e->children('http://www.youtube.com/xml/schemas/2015');
+            $media = $e->children('http://search.yahoo.com/mrss/');
+            $vid = (string)$yt->videoId;
+            if ($vid === '') continue;
+            $desc = '';
+            if (isset($media->group)) $desc = (string)$media->group->children('http://search.yahoo.com/mrss/')->description;
+            $out[] = [
+                'video' => $vid,
+                'tytul' => (string)$e->title,
+                'data' => substr((string)$e->published, 0, 10),
+                'opis' => trim($desc),
+            ];
+        }
+        return $out;
+    }
+
+    private static function ytId(string $url): string
+    {
+        if (preg_match('~(?:v=|youtu\.be/|/embed/|/live/|/shorts/)([A-Za-z0-9_-]{11})~', $url, $m)) return $m[1];
+        return '';
+    }
+
+    private static function lines($v): array
+    {
+        if (is_array($v)) return array_values(array_filter(array_map('trim', $v), 'strlen'));
+        return array_values(array_filter(array_map('trim', preg_split('/\r\n|\n|\r/', (string)$v)), 'strlen'));
+    }
+
+    /** Wszystkie serie widoczne w lokalizacji, w formacie używanym przez skrypty Nauczania (window.SCH_SERIES). */
+    public static function serie(string $key, bool $abs = false, bool $fetch = true): array
+    {
+        $mk = "ser:$key:" . (int)$abs . (int)$fetch;
+        if (isset(self::$memo[$mk])) return self::$memo[$mk];
+        $out = [];
+        foreach (self::items('kazania') as $p) {
+            $h = (array)$p->header();
+            $g = (string)($h['gdzie'] ?? 'razem');
+            if (!self::visible($g, $key)) continue;
+            $playlist = trim((string)($h['playlista'] ?? ''));
+            $manual = (array)($h['kazania'] ?? []);
+            $sermons = [];
+            $byVid = [];
+            foreach (array_values($manual) as $i => $k) {
+                $k = (array)$k;
+                $url = (string)($k['link'] ?? '');
+                $vid = self::ytId($url);
+                $date = !empty($k['data']) ? date('Y-m-d', strtotime((string)$k['data'])) : '';
+                $thumb = !empty($k['miniatura']) ? self::img($p, $k['miniatura'], null, $abs) : ($vid ? "https://i.ytimg.com/vi/$vid/hqdefault.jpg" : '');
+                $s = [
+                    'title' => (string)($k['tytul'] ?? ''),
+                    'preacher' => (string)($k['kaznodzieja'] ?? ''),
+                    'date' => $date,
+                    'dateText' => $date ? self::dataPl($date) : (string)($k['data_tekst'] ?? ''),
+                    'passage' => (string)($k['fragment'] ?? ''),
+                    'dur' => (string)($k['czas'] ?? ''),
+                    'n' => (int)($k['nr'] ?? ($i + 1)),
+                    'thumb' => $thumb,
+                    'kind' => $vid ? 'video' : (preg_match('~\.mp3($|\?)~i', $url) ? 'audio' : ($url ? 'link' : 'none')),
+                    'url' => $url ?: '#',
+                    'opis' => (string)($k['opis'] ?? ''),
+                    'fragmenty' => self::lines($k['cytaty'] ?? []),
+                    'opisSample' => !empty($k['przyklad']),
+                    'fragmentySample' => !empty($k['przyklad']),
+                ];
+                $sermons[] = $s;
+                if ($vid) $byVid[$vid] = count($sermons) - 1;
+            }
+            // automatycznie: filmy z playlisty YouTube (uzupełniają listę; wpis ręczny z tym samym filmem ma pierwszeństwo)
+            $auto = 0;
+            if ($fetch && $playlist !== '' && !empty($h['pobieraj_z_youtube'] ?? true)) {
+                $vids = self::youtubePlaylist($playlist);
+                $n = count($sermons);
+                foreach (array_reverse($vids) as $v) {
+                    if (isset($byVid[$v['video']])) {
+                        $s = &$sermons[$byVid[$v['video']]];
+                        if ($s['title'] === '') $s['title'] = $v['tytul'];
+                        if ($s['date'] === '' && $v['data']) { $s['date'] = $v['data']; $s['dateText'] = self::dataPl($v['data']); }
+                        if ($s['opis'] === '' && $v['opis']) $s['opis'] = self::short($v['opis']);
+                        unset($s);
+                        continue;
+                    }
+                    $n++; $auto++;
+                    $sermons[] = [
+                        'title' => $v['tytul'], 'preacher' => (string)($h['kaznodzieja_domyslny'] ?? ''), 'date' => $v['data'], 'dateText' => self::dataPl($v['data']),
+                        'passage' => '', 'dur' => '', 'n' => $n, 'thumb' => 'https://i.ytimg.com/vi/' . $v['video'] . '/hqdefault.jpg',
+                        'kind' => 'video', 'url' => 'https://www.youtube.com/watch?v=' . $v['video'], 'opis' => self::short($v['opis']),
+                        'fragmenty' => [], 'opisSample' => false, 'fragmentySample' => false, 'auto' => true,
+                    ];
+                }
+            }
+            $speakers = [];
+            $passages = [];
+            $latest = '';
+            foreach ($sermons as $s) {
+                if ($s['preacher'] !== '' && !in_array($s['preacher'], $speakers, true)) $speakers[] = $s['preacher'];
+                if ($s['passage'] !== '') $passages[] = $s['passage'];
+                if ($s['date'] > $latest) $latest = $s['date'];
+            }
+            $year = (int)($h['rok'] ?? ($latest ? substr($latest, 0, 4) : date('Y')));
+            $out[] = [
+                'id' => $p->slug(),
+                'title' => (string)$p->title(),
+                'year' => $year,
+                'yearGroup' => $year <= 2018 ? 'starsze' : (string)$year,
+                'cover' => self::img($p, $h['okladka'] ?? '', null, $abs),
+                'coverThumb' => self::img($p, $h['okladka'] ?? '', [480, 480], $abs),
+                'desc' => (string)($h['opis'] ?? ''),
+                'opis' => (string)($h['opis_dymek'] ?? ($h['opis'] ?? '')),
+                'fragmenty' => self::lines($h['cytaty'] ?? []),
+                'opisSample' => !empty($h['opis_przyklad']),
+                'fragmentySample' => !empty($h['opis_przyklad']),
+                'sample' => !empty($h['przyklad']),
+                'current' => !empty($h['aktualna']),
+                'playlist' => $playlist !== '' ? $playlist : '#',
+                'latest' => $latest,
+                'count' => count($sermons),
+                'auto' => $auto,
+                'speakers' => $speakers,
+                'passages' => $passages,
+                'sermons' => $sermons,
+                'gdzie' => $g,
+                'etykieta' => self::scopeLabel($g),
+            ];
+        }
+        // aktualna seria najpierw, potem wg najnowszego kazania
+        usort($out, function ($a, $b) {
+            if ($a['current'] !== $b['current']) return $a['current'] ? -1 : 1;
+            return strcmp($b['latest'] ?: (string)$b['year'], $a['latest'] ?: (string)$a['year']);
+        });
+        return self::$memo[$mk] = $out;
+    }
+
+    private static function short(string $t, int $max = 260): string
+    {
+        $t = trim(preg_replace('/\s+/u', ' ', $t));
+        if (mb_strlen($t) <= $max) return $t;
+        return rtrim(mb_substr($t, 0, $max - 1)) . '…';
+    }
+
+    /** Najnowsze kazania (wideo) ze wszystkich widocznych serii. */
+    public static function ostatnieKazania(string $key, int $n = 4): array
+    {
+        $all = [];
+        foreach (self::serie($key) as $s) {
+            foreach ($s['sermons'] as $e) {
+                if ($e['date'] === '' || $e['kind'] !== 'video') continue;
+                $e['series'] = $s['id'];
+                $e['seriesTitle'] = $s['title'];
+                $e['playlist'] = $s['playlist'];
+                $all[] = $e;
+            }
+        }
+        usort($all, fn($a, $b) => strcmp($b['date'], $a['date']) ?: ($b['n'] <=> $a['n']));
+        return array_slice($all, 0, $n);
+    }
+
+    /* ======================= WYDARZENIA ======================= */
+
+    /** Definicje wydarzeń widocznych w lokalizacji. */
+    public static function wydarzeniaDef(string $key, array $extra = [], bool $abs = false): array
+    {
+        $mk = "evd:$key:" . implode(',', $extra) . (int)$abs;
+        if (isset(self::$memo[$mk])) return self::$memo[$mk];
+        $out = [];
+        foreach (self::items('wydarzenia') as $p) {
+            $h = (array)$p->header();
+            $g = (string)($h['gdzie'] ?? 'razem');
+            if (!self::visible($g, $key, $extra)) continue;
+            $start = strtotime((string)($h['poczatek'] ?? ''));
+            if (!$start) continue;
+            $endT = (string)($h['koniec'] ?? '');
+            $end = $endT !== '' ? strtotime(date('Y-m-d', $start) . ' ' . $endT) : $start + 7200;
+            if ($end <= $start) $end += 86400; // np. 22:00–00:00
+            $skip = [];
+            foreach ((array)($h['pomin'] ?? []) as $d) { $d = is_array($d) ? ($d['data'] ?? '') : $d; if ($d) $skip[date('Y-m-d', strtotime((string)$d))] = 1; }
+            $out[] = [
+                'id' => $p->slug(),
+                'title' => (string)$p->title(),
+                'place' => (string)($h['miejsce'] ?? ''),
+                'desc' => (string)($h['opis'] ?? ''),
+                'img' => self::img($p, $h['obraz'] ?? '', [600, 400], $abs),
+                'scope' => $g ?: 'razem',
+                'sample' => !empty($h['przyklad']),
+                'start' => $start, 'dur' => $end - $start,
+                'repeat' => (string)($h['powtarzaj'] ?? 'nie'),
+                'until' => !empty($h['powtarzaj_do']) ? strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') : null,
+                'skip' => $skip,
+                'link' => (string)($h['link'] ?? ''),
+            ];
+        }
+        return self::$memo[$mk] = $out;
+    }
+
+    /** Wystąpienia wydarzeń w przedziale [od, do] (znaczniki czasu). */
+    public static function wystapienia(array $defs, int $from, int $to): array
+    {
+        $occ = [];
+        foreach ($defs as $i => $d) {
+            $t = $d['start'];
+            $step = ['tydzien' => '+1 week', '2tygodnie' => '+2 weeks', 'miesiac' => '+1 month'][$d['repeat']] ?? null;
+            $until = $d['until'] ?? ($step ? $to : $t);
+            $guard = 0;
+            while ($t <= min($until, $to) && $guard++ < 2000) {
+                if ($t + $d['dur'] >= $from && empty($d['skip'][date('Y-m-d', $t)])) $occ[] = [$i, $t, $t + $d['dur']];
+                if (!$step) break;
+                $t = strtotime($step, $t);
+            }
+        }
+        usort($occ, fn($a, $b) => $a[1] <=> $b[1]);
+        return $occ;
+    }
+
+    /** Dodatkowe lokalizacje, z których strona pokazuje wydarzenia (ustawienie lokalizacji). */
+    public static function extraFor(?PageInterface $loc): array
+    {
+        if (!$loc) return [];
+        $h = (array)$loc->header();
+        $x = $h['lokalizacja']['pokazuj_wydarzenia_z'] ?? '';
+        $x = is_array($x) ? $x : [$x];
+        return array_values(array_filter($x, fn($v) => is_string($v) && isset(self::NAZWY[$v])));
+    }
+}
