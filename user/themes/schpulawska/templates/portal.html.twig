@@ -130,7 +130,10 @@
             {% endif %}
             {% endfor %}
           </ul>
-          <a class="go" href="{{ loc.button_url|e('html') }}"><span>{{ loc.button_label }}</span> <span class="arrow" aria-hidden="true">→</span></a>
+          {# wersja testowa: poza domeną schpulawska.pl przycisk Mokotowa prowadzi do podstrony /mokotow na tym samym adresie #}
+          {% set go_url = loc.button_url %}
+          {% if loc.key == 'a' and 'schpulawska.pl' not in uri.host %}{% set go_url = (base_url == '' ? '' : base_url) ~ '/mokotow' %}{% endif %}
+          <a class="go" href="{{ go_url|e('html') }}"><span>{{ loc.button_label }}</span> <span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </article>
       {% if loop.first %}
