@@ -5,8 +5,8 @@
 .wrap.narrow { max-width: 50rem; }
 .page-art { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .page-h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem; }
-.page-hero-img { width: 100%; max-height: 30rem; object-fit: cover; border-radius: var(--r); box-shadow: var(--sh); margin: 1rem 0 2rem; }
-.page-hero-img.portrait { max-width: 18rem; aspect-ratio: 1; }
+.page-hero-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 36rem; object-fit: contain; object-position: center; border-radius: var(--r); box-shadow: var(--sh); margin: 1rem auto 2rem; }
+.page-hero-img.portrait { max-width: 18rem; }
 .prose { font-size: 1.0625rem; line-height: 1.75; }
 .prose h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); margin: 2.2rem 0 .8rem; color: var(--ink); }
 .prose h3 { font-size: 1.2rem; margin: 1.8rem 0 .6rem; }

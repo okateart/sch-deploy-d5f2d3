@@ -84,7 +84,7 @@ class Tresci
         return $out;
     }
 
-    /** Adres obrazu z mediów strony (opcjonalnie przycięty: [szer, wys]). */
+    /** Adres obrazu z mediów strony (opcjonalnie przycięty cropZoom: [szer, wys] – zachowuje proporcje, nie rozciąga). */
     public static function img(PageInterface $p, $file, ?array $crop = null, bool $abs = false): string
     {
         if (is_array($file)) { $file = reset($file); $file = is_array($file) ? ($file['name'] ?? '') : $file; }
@@ -131,7 +131,7 @@ class Tresci
                 'data_tekst' => self::dataPl($date),
                 'wstep' => (string)($h['wstep'] ?? ''),
                 'tresc_html' => null, // uzupełniane leniwie (detail)
-                'obraz' => self::img($p, $h['obraz'] ?? '', [800, 500], $abs),
+                'obraz' => self::img($p, $h['obraz'] ?? '', [800, 800], $abs),
                 'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
                 'wyroznij' => !empty($h['wyroznij']),
                 'na_glownej' => !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']),

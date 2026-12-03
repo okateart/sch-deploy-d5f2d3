@@ -62,7 +62,7 @@ Adresy (GET, bez logowania, CORS `*`, cache 5 min, UTF-8):
 ```
 
 - Wspólne pola odpowiedzi: `lokalizacja`, `nazwa`, `wygenerowano` (ISO 8601, strefa Europe/Warsaw), `typ`.
-- `aktualnosci` → `wpisy[]`: `id, tytul, data, wstep, tresc_html, obraz (miniatura 800×500), obraz_duzy, wyroznij, na_glownej, gdzie, link (adres na stronie lokalizacji), przycisk, przyklad`.
+- `aktualnosci` → `wpisy[]`: `id, tytul, data, wstep, tresc_html, obraz (pełna grafika, oryginalne proporcje), miniatura (kwadrat 800×800, przycięcie bez rozciągania), wyroznij, na_glownej, gdzie, link (adres na stronie lokalizacji), przycisk, przyklad`.
 - `kazania` → `serie[]` (format makiety, klucze angielskie jak w `teaching-data.js`): `id, title, year, cover, coverThumb, desc, playlist, current, count, speakers, passages, sermons[] {title, preacher, date, passage, dur, url, thumb, mp3, opis}`; kolejność: aktualna seria, potem najnowsze.
 - `wydarzenia` → `wydarzenia[]` – każde wystąpienie osobno: `id (slug@data), wydarzenie, tytul, poczatek, koniec, miejsce, opis, obraz, gdzie, przyklad, link`. Domyślnie od dziś na 3 miesiące; maksymalnie 18 miesięcy.
 - Filtr lokalizacji: wpisy „razem” + wpisy danej lokalizacji (+ wydarzenia innej lokalizacji, jeśli w ustawieniach lokalizacji włączono „Pokazuj też wydarzenia z…”).
