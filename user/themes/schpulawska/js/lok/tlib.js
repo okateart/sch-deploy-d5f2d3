@@ -1,6 +1,6 @@
 /* Wspólne funkcje Nauczania: okładki (prawdziwe albo generowane), escapowanie, normalizacja tekstu do wyszukiwania. */
 window.TL = (function () {
-  var G = ['linear-gradient(145deg,#7d0b0b,#E31B1B)', 'linear-gradient(145deg,#3a0707,#b10e0e)', 'linear-gradient(145deg,#5b1020,#d6402f)', 'linear-gradient(145deg,#2c1010,#8f1d1d)', 'linear-gradient(145deg,#a11a24,#ff7a59)', 'linear-gradient(145deg,#1d1d1d,#7d0b0b)'];
+  var G = ['linear-gradient(145deg,var(--c-grad),var(--c))', 'linear-gradient(145deg,var(--c-night),var(--c-dark))', 'linear-gradient(145deg,var(--c-dark),var(--c2))', 'linear-gradient(145deg,#1d1d1d,var(--c-grad))', 'linear-gradient(145deg,var(--c),var(--c2))', 'linear-gradient(145deg,#1d1d1d,var(--c-dark))'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function grad(s) { return G[hash(s) % G.length]; }

@@ -266,7 +266,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
-            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, Poradnia</small></a>'
+            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, kazania, paleta kolorów</small></a>'
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
@@ -823,13 +823,21 @@ class PanelPlugin extends Plugin
             if ($sec < 3 || $sec > 30) $errors[] = 'Przesuwanie karuzeli: wpisz od 3 do 30 sekund.';
             $S['aktualnosci_interwal'] = max(3, min(30, $sec));
             $S['aktualnosci_przesuwanie'] = $flag('sekcje_aktualnosci_przesuwanie');
+            $nk = (int)($_POST['sekcje_kazania_liczba'] ?? 8);
+            if ($nk < 1 || $nk > 16) $errors[] = 'Liczba ostatnich kazań w karuzeli to liczba od 1 do 16.';
+            $S['kazania_liczba'] = max(1, min(16, $nk));
+            $S['kazania_przesuwanie'] = $flag('sekcje_kazania_przesuwanie');
             $h['sekcje'] = $S;
-            $P = (array)($h['poradnia'] ?? []);
-            $P['pokaz'] = $flag('poradnia_pokaz');
-            $P['nadtytul'] = $in('poradnia_nadtytul', 40);
-            $P['tytul'] = $in('poradnia_tytul', 80);
-            $P['tekst'] = $this->inlineHtml((string)($_POST['poradnia_tekst'] ?? ''));
-            $h['poradnia'] = $P;
+            $Wg = (array)($h['wyglad'] ?? []);
+            $pal = (string)($_POST['wyglad_paleta'] ?? 'a');
+            if (!in_array($pal, ['a', 'b', 'c', 'czerwona'], true)) { $errors[] = 'Wybierz paletę z listy.'; $pal = 'a'; }
+            $Wg['paleta'] = $pal;
+            $Wg['paralaksa'] = $flag('wyglad_paralaksa');
+            $h['wyglad'] = $Wg;
+            $Gp = (array)($h['pas_grupy'] ?? []);
+            $Gp['pokaz'] = $flag('pas_grupy_pokaz');
+            foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) $Gp[$k] = $in('pas_grupy_' . $k, $max);
+            $h['pas_grupy'] = $Gp;
             $R = (array)($h['rodzina'] ?? []);
             $R['pokaz'] = $flag('rodzina_pokaz');
             foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) $R[$k] = $in('rodzina_' . $k, $max);
@@ -848,7 +856,7 @@ class PanelPlugin extends Plugin
                 $this->redirect('', 'Zapisano stronę główną (' . $label . '). Zmiana jest już widoczna na stronie.');
             }
         }
-        $H = (array)($h['hero'] ?? []); $S = (array)($h['sekcje'] ?? []); $P = (array)($h['poradnia'] ?? []); $R = (array)($h['rodzina'] ?? []); $O = (array)($h['o_nas'] ?? []);
+        $H = (array)($h['hero'] ?? []); $S = (array)($h['sekcje'] ?? []); $R = (array)($h['rodzina'] ?? []); $Wg = (array)($h['wyglad'] ?? []); $Gp = (array)($h['pas_grupy'] ?? []); $O = (array)($h['o_nas'] ?? []);
         $g = fn(array $a, string $k) => is_scalar($a[$k] ?? null) ? (string)$a[$k] : '';
         $txt = fn(string $id, string $lab, string $val, string $hint = '', int $max = 120) => $this->field($id, $lab, '<input id="' . $id . '" name="' . $id . '" maxlength="' . $max . '" value="' . $this->h($val) . '">', $hint);
         $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
@@ -857,7 +865,7 @@ class PanelPlugin extends Plugin
         $o .= '<fieldset class="grp"><legend>Duże zdjęcie z hasłem (góra strony)</legend>'
             . $txt('hero_plakietka', 'Plakietka nad hasłem', $g($H, 'plakietka'), 'Np. „Mokotów”.', 40)
             . $txt('hero_tytul', 'Hasło – pierwsza część', $g($H, 'tytul'), 'Np. „Zapraszamy na”.', 80)
-            . $txt('hero_tytul_wyrozniony', 'Hasło – część na czerwono', $g($H, 'tytul_wyrozniony'), 'Np. „Puławską”. Całe hasło jest teraz mniejsze niż dawniej; długie napisy zawijają się w kolejne linie.', 60)
+            . $txt('hero_tytul_wyrozniony', 'Hasło – część wyróżniona kolorem', $g($H, 'tytul_wyrozniony'), 'Np. „Puławską”. Całe hasło jest teraz mniejsze niż dawniej; długie napisy zawijają się w kolejne linie.', 60)
             . $this->emojiField('hero_opis', 'Krótki opis pod hasłem', $g($H, 'opis'), 'Jedno-dwa zdania (zwykły tekst, można dodać emoji).', 3, ' maxlength="400"')
             . $txt('hero_przycisk_dojazd', 'Napis na przycisku dojazdu', $g($H, 'przycisk_dojazd'), '', 40);
         $fakty = (array)($H['fakty'] ?? []);
@@ -874,17 +882,27 @@ class PanelPlugin extends Plugin
         $o .= '<fieldset class="grp"><legend>Sekcje na stronie</legend>'
             . $txt('sekcje_kazania_tytul', 'Kazania – nagłówek', $g($S, 'kazania_tytul'), '', 60)
             . $this->emojiField('sekcje_kazania_opis', 'Kazania – opis', $g($S, 'kazania_opis'), '', 2, ' maxlength="200"')
+            . $this->field('sekcje_kazania_liczba', 'Kazania – ile ostatnich kazań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze kazanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby. Karuzela działa w pętli i da się ją przesuwać ręcznie.')
+            . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj kazania same', !empty($S['kazania_przesuwanie']), 'Domyślnie wyłączone (kazania przesuwa się ręcznie); aktualności przesuwają się same.')
             . $txt('sekcje_aktualnosci_tytul', 'Aktualności – nagłówek', $g($S, 'aktualnosci_tytul'), '', 60)
             . $this->emojiField('sekcje_aktualnosci_opis', 'Aktualności – opis', $g($S, 'aktualnosci_opis'), '', 2, ' maxlength="200"')
             . $this->field('sekcje_aktualnosci_liczba', 'Aktualności – ile kart w karuzeli', '<input id="sekcje_aktualnosci_liczba" name="sekcje_aktualnosci_liczba" type="number" min="1" max="20" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_liczba') ?: '10') . '">', 'Od 1 do 20. Wyróżniona aktualność jest pokazana osobno, nad karuzelą. Gdy karty się mieszczą w jednym rzędzie, karuzela się nie przesuwa.')
-            . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Odwiedzający zawsze może przesuwać karty ręcznie (palcem, strzałkami, kropkami) i wstrzymać przesuwanie.')
+            . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Karuzela działa w pętli i przesuwa się sama, gdy kart jest więcej niż mieści się w rzędzie. Odwiedzający może przesuwać ręcznie (palcem, strzałkami, kropkami) i wstrzymać przesuwanie.')
             . $this->field('sekcje_aktualnosci_interwal', 'Co ile sekund przesuwać', '<input id="sekcje_aktualnosci_interwal" name="sekcje_aktualnosci_interwal" type="number" min="3" max="30" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_interwal') ?: '6') . '">', 'Od 3 do 30.')
             . '<p class="hint">Kalendarz nie jest już na stronie głównej – jest na osobnej stronie „Kalendarz” (menu u góry).</p></fieldset>';
-        $o .= '<fieldset class="grp"><legend>Poradnia</legend>'
-            . $this->switchField('poradnia_pokaz', 'Pokaż sekcję Poradni', !array_key_exists('pokaz', $P) || !empty($P['pokaz']), '')
-            . $txt('poradnia_nadtytul', 'Mały napis', $g($P, 'nadtytul'), '', 40)
-            . $txt('poradnia_tytul', 'Nagłówek', $g($P, 'tytul'), '', 80)
-            . $this->richField('poradnia_tekst', 'Tekst', $this->headerRich($g($P, 'tekst')), 'Przyciski pod tekstem (telefon, e-mail, strona poradni) zmienia opiekun strony.', 'mini')
+        $pals = ['a' => 'A – ciepły grafit i piaskowe złoto (zalecana)', 'b' => 'B – głęboki granat i teal', 'c' => 'C – stonowana oliwka i szałwia', 'czerwona' => 'Czerwona (dawny wygląd)'];
+        $pcur = (string)($Wg['paleta'] ?? 'a'); if (!isset($pals[$pcur])) $pcur = 'a';
+        $sel = '<select id="wyglad_paleta" name="wyglad_paleta">';
+        foreach ($pals as $pk => $pl) $sel .= '<option value="' . $pk . '"' . ($pk === $pcur ? ' selected' : '') . '>' . $this->h($pl) . '</option>';
+        $sel .= '</select>';
+        $o .= '<fieldset class="grp"><legend>Wygląd</legend>'
+            . $this->field('wyglad_paleta', 'Paleta akcentu', $sel, 'Czerwień zostaje tylko jako kolor lokalizacji (logo, przycisk „Oglądaj online”, plakietka, przełącznik lokalizacji, kropka „na żywo”). Linki, nagłówki, ramki, kropki karuzeli i filtry mają kolor wybranej palety.')
+            . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść. Wyłącza się samo przy „ograniczeniu ruchu” w systemie oraz na telefonach i tabletach.')
+            . '<p class="hint"><b>Pas ze zdjęciem „Małe grupy”</b> (między aktualnościami a pasem „Dla rodziny”):</p>'
+            . $this->switchField('pas_grupy_pokaz', 'Pokaż ten pas', !array_key_exists('pokaz', $Gp) || !empty($Gp['pokaz']), '')
+            . $txt('pas_grupy_nadtytul', 'Mały napis', $g($Gp, 'nadtytul'), '', 40)
+            . $txt('pas_grupy_tytul', 'Nagłówek', $g($Gp, 'tytul'), '', 120)
+            . $txt('pas_grupy_przycisk', 'Napis na przycisku', $g($Gp, 'przycisk'), '', 30)
             . '</fieldset>';
         $o .= '<fieldset class="grp"><legend>Pas „Dla rodziny” i „Wesprzyj nas”</legend>'
             . $this->switchField('rodzina_pokaz', 'Pokaż ten pas', !empty($R['pokaz']), '')

@@ -51,6 +51,8 @@ form:
           fields:
             header.sekcje.kazania_tytul: { type: text, label: "Kazania – nagłówek" }
             header.sekcje.kazania_opis: { type: textarea, label: "Kazania – opis" }
+            header.sekcje.kazania_liczba: { type: number, label: "Kazania – ile ostatnich kazań w karuzeli (1–16)", default: 8, validate: { min: 1, max: 16 }, help: "Najnowsze kazanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby." }
+            header.sekcje.kazania_przesuwanie: { type: toggle, label: "Kazania – przesuwaj same", default: 0, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Karuzela kazań zawsze działa w pętli i da się ją przesuwać ręcznie; automatyczne przesuwanie jest domyślnie wyłączone." }
             header.sekcje.aktualnosci_tytul: { type: text, label: "Aktualności – nagłówek" }
             header.sekcje.aktualnosci_opis: { type: textarea, label: "Aktualności – opis" }
             header.sekcje.aktualnosci_liczba: { type: number, label: "Aktualności – ile kart w karuzeli (1–20)", default: 10, validate: { min: 1, max: 20 }, help: "Wyróżniona aktualność jest pokazana osobno nad karuzelą i nie liczy się do tego limitu." }
@@ -70,23 +72,22 @@ form:
             header.rodzina.wesprzyj_opis: { type: textarea, label: "Wesprzyj – opis" }
             header.rodzina.wesprzyj_przycisk: { type: text, label: "Wesprzyj – napis na przycisku" }
             header.rodzina.wesprzyj_link: { type: text, label: "Wesprzyj – dokąd prowadzi" }
-        lok_poradnia:
+        lok_wyglad:
           type: tab
-          title: "Poradnia"
+          title: "Wygląd"
           ordering@: 3
           fields:
-            header.poradnia.pokaz: { type: toggle, label: "Pokaż sekcję Poradni", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
-            header.poradnia.nadtytul: { type: text, label: "Mały napis" }
-            header.poradnia.tytul: { type: text, label: "Nagłówek" }
-            header.poradnia.logo: { type: filepicker, label: "Logo", preview_images: true, accept: ['image/*'] }
-            header.poradnia.tekst: { type: markdown, label: "Tekst" }
-            header.poradnia.przyciski:
-              type: list
-              label: "Przyciski (nieobowiązkowe, np. link do strony poradni)"
-              fields:
-                .tekst: { type: text, label: "Napis" }
-                .link: { type: text, label: "Dokąd (adres, tel:…, mailto:… albo podstrona)" }
-                .wyrozniony: { type: toggle, label: "Czerwony (wyróżniony)", default: 0, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
+            header.wyglad.paleta: { type: select, label: "Paleta akcentu", default: a, options: { a: "A – ciepły grafit i piaskowe złoto (zalecana, współgra z czerwienią logo)", b: "B – głęboki granat i teal", c: "C – stonowana oliwka i szałwia", czerwona: "Czerwona (dawny wygląd, wszystkie akcenty na czerwono)" }, help: "Czerwień zostaje tylko jako kolor lokalizacji (logo, przycisk „Oglądaj online”, plakietka, przełącznik lokalizacji, kropka „na żywo”). Reszta akcentów (linki, nagłówki, ramki, kropki karuzeli, filtry) ma kolor wybranej palety. Na wersji testowej można podejrzeć paletę przez ?paleta=a|b|c." }
+            header.wyglad.paralaksa: { type: toggle, label: "Efekt paralaksy (tło hero i pasów ze zdjęciami przesuwa się wolniej niż treść)", default: 1, highlight: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Wyłączony automatycznie przy „ograniczeniu ruchu” w systemie oraz na telefonach i tabletach." }
+            s_pas: { type: section, title: "Pas ze zdjęciem „Małe grupy”", underline: true }
+            header.pas_grupy.pokaz: { type: toggle, label: "Pokaż pas", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
+            header.pas_grupy.nadtytul: { type: text, label: "Mały napis" }
+            header.pas_grupy.tytul: { type: text, label: "Nagłówek" }
+            header.pas_grupy.przycisk: { type: text, label: "Napis na przycisku" }
+            header.pas_grupy.link: { type: text, label: "Dokąd prowadzi (podstrona, np. male-grupy, albo pełny adres)" }
+            header.pas_grupy.zdjecie: { type: filepicker, label: "Zdjęcie w tle", preview_images: true, accept: ['image/*'] }
+            header.pas_grupy.zdjecie_opis: { type: text, label: "Co jest na zdjęciu (dla osób niewidomych)" }
+            header.rodzina.zdjecie: { type: filepicker, label: "Zdjęcie w tle pasa „Dla całej rodziny”", preview_images: true, accept: ['image/*'] }
         lok_onas:
           type: tab
           title: "O nas i kontakt"

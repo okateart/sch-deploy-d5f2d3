@@ -1,20 +1,22 @@
 {% extends 'partials/lok/base.html.twig' %}
-{# Strona główna lokalizacji. Wszystkie teksty z nagłówka tej strony (panel: zakładki Strona główna, Transmisja, Sekcje, Poradnia, O nas, Media, Menu, Lokalizacja). #}
+{# Strona główna lokalizacji. Wszystkie teksty z nagłówka tej strony (panel: zakładki Strona główna, Transmisja, Sekcje, O nas, Media, Menu, Lokalizacja). #}
 {% block title %}{{ page.title|e }}{% endblock %}
 {% block content %}
 {% import 'partials/lok/macros.html.twig' as m %}
 {% set H = L.hero ?? {} %}
 {% set TR = L.transmisja ?? {} %}
 {% set S = L.sekcje ?? {} %}
+{% set W = L.wyglad ?? {} %}
+{% set px = (W.paralaksa ?? true) ? true : false %}
 {% set heroimg = sch_img(loc, H.zdjecie ?? '') %}
     <section class="hero" aria-labelledby="h-hero"{% if heroimg %} style="--hero-img:url('{{ heroimg }}')"{% endif %}>
-      <div class="hero-photo" role="img" aria-label="{{ H.zdjecie_opis }}"></div>
+      <div class="px-bg hero-px"{% if px %} data-px="0.2"{% endif %}><div class="hero-photo" role="img" aria-label="{{ H.zdjecie_opis }}"></div></div>
       <div class="hero-in">
         <span class="badge">{{ H.plakietka ?? LOK.nazwa }}</span>
         <h1 id="h-hero">{{ H.tytul }}{% if H.tytul_wyrozniony %} <em>{{ H.tytul_wyrozniony }}</em>{% endif %}</h1>
         <p class="hero-lead">{{ H.opis }}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-watch" href="#transmisja"><span class="live-dot" aria-hidden="true"></span><span class="w-off">Oglądaj online</span><span class="w-on">NA ŻYWO — oglądaj</span></a>
+          <a class="btn btn-brand btn-watch" href="#transmisja"><span class="live-dot" aria-hidden="true"></span><span class="w-off">Oglądaj online</span><span class="w-on">NA ŻYWO — oglądaj</span></a>
           <a class="btn btn-ghost" href="{{ LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd ?? 'Jak dojechać' }}</a>
         </div>
         <ul class="facts">
@@ -53,7 +55,8 @@
 
 {# ---------------- KAZANIA ---------------- #}
 {% set serie = sch_serie(key) %}
-{% set ost = sch_ostatnie_kazania(key, 4) %}
+{% set nkaz = max(1, min(16, (S.kazania_liczba ?? 8)|number_format(0, '', '')|default(8))) %}
+{% set ost = sch_ostatnie_kazania(key, nkaz + 1) %}
 {% set tipseries = [] %}
     <section class="sec" id="kazania" aria-labelledby="h-kaz">
       <div class="wrap">
@@ -83,13 +86,26 @@
         </article>
         {% if ost|length > 1 %}
         <h3 class="sub">Ostatnie kazania</h3>
-        <div class="grid g3 snap">
-          {% for e in ost|slice(1, 3) %}
-          <a class="card sermon" href="{{ e.url }}" rel="noopener" data-tip="sermon:{{ e.series }}:{{ e.n }}">
-            <span class="thumb"><img src="{{ e.thumb }}" alt="" loading="lazy"><span class="play sm" aria-hidden="true">{{ m.play() }}</span>{% if e.dur %}<span class="dur">{{ e.dur }}</span>{% endif %}</span>
-            <span class="cb"><span class="meta">{{ e.seriesTitle }} #{{ e.n }} · {{ e.dateText }}</span><b>{{ e.title }}</b><span class="by">{{ e.preacher }}</span></span>
-          </a>
-          {% endfor %}
+        {# Kompaktowa karuzela w pętli (js/lok/carousel.js); przewijana palcem, strzałki i kropki; tooltipy data-tip jak wcześniej. #}
+        <div class="car car-sermons" id="car-kaz" data-carousel data-loop="1" data-auto="{{ (S.kazania_przesuwanie ?? false) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 6 }}" role="region" aria-roledescription="karuzela" aria-label="Ostatnie kazania">
+          <div class="car-viewport">
+            <ul class="car-track" id="car-kaz-track">
+              {% for e in ost|slice(1) %}
+              <li class="car-slide" role="group" aria-roledescription="slajd" aria-label="{{ loop.index }} z {{ ost|length - 1 }}">
+                <a class="card sermon" href="{{ e.url }}" rel="noopener" data-tip="sermon:{{ e.series }}:{{ e.n }}">
+                  <span class="thumb"><img src="{{ e.thumb }}" alt="" loading="lazy"><span class="play sm" aria-hidden="true">{{ m.play() }}</span>{% if e.dur %}<span class="dur">{{ e.dur }}</span>{% endif %}</span>
+                  <span class="cb"><span class="meta">{{ e.seriesTitle }}{% if e.n %} #{{ e.n }}{% endif %} · {{ e.dateText }}</span><b>{{ e.title }}</b><span class="by">{{ e.preacher }}</span></span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="car-ctl" hidden>
+            <button type="button" class="car-btn" data-car="prev" aria-controls="car-kaz-track" aria-label="Poprzednie kazania">‹</button>
+            <div class="car-dots" role="group" aria-label="Wybierz kazanie"></div>
+            <button type="button" class="car-btn" data-car="next" aria-controls="car-kaz-track" aria-label="Następne kazania">›</button>
+            <button type="button" class="car-btn car-pause" data-car="pause" aria-pressed="false" aria-label="Wstrzymaj automatyczne przesuwanie" hidden><span aria-hidden="true">❚❚</span></button>
+          </div>
         </div>
         {% endif %}
         {% endif %}
@@ -130,8 +146,8 @@
         {% if feat %}{% include 'partials/lok/news-card.html.twig' with {a: feat, feat: true} %}{% endif %}
         {% set lista = akt|filter(a => a.na_glownej and (feat is null or a.id != feat.id))|slice(0, max(1, min(20, (S.aktualnosci_liczba ?? 10)|number_format(0, '', '')|default(10)))) %}
         {% if lista|length %}
-        {# Karuzela: przewijana palcem/trackpadem (scroll-snap), strzałki, kropki; przesuwa się sama, gdy karty nie mieszczą się w rzędzie (js/lok/carousel.js). #}
-        <div class="car" id="car-akt" data-carousel data-auto="{{ (S.aktualnosci_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 6 }}" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
+        {# Karuzela w pętli: przewijana palcem/trackpadem (scroll-snap), strzałki, kropki; przesuwa się sama, gdy kart jest więcej niż mieści się w rzędzie (js/lok/carousel.js). #}
+        <div class="car" id="car-akt" data-carousel data-loop="1" data-auto="{{ (S.aktualnosci_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 6 }}" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
           <div class="car-viewport">
             <ul class="car-track" id="car-akt-track">
               {% for a in lista %}
@@ -150,23 +166,18 @@
       </div>
     </section>
 
-{# ---------------- PORADNIA ---------------- #}
-{% set P = L.poradnia ?? {} %}
-{% if P.pokaz ?? true %}
-    <section class="sec sec-alt" id="poradnia" aria-labelledby="h-por">
-      <div class="wrap poradnia">
-        {% if P.logo %}<img src="{{ sch_img(loc, P.logo) }}" alt="{{ P.tytul }}" width="320" height="320" loading="lazy">{% endif %}
-        <div>
-          <p class="eyebrow">{{ P.nadtytul }}</p>
-          <h2 id="h-por">{{ P.tytul }}</h2>
-          {% if sch_is_html(P.tekst ?? '') %}{{ sch_rich(P.tekst)|raw }}{% else %}{{ (P.tekst ?? '')|markdown|raw }}{% endif %}
-          {% if P.przyciski ?? [] %}
-          <p class="row">
-            {% for b in P.przyciski %}<a class="btn {{ b.wyrozniony ? 'btn-primary' : 'btn-line' }}" href="{{ m.href(b.link, base) }}"{{ m.ext(b.link) }}>{{ b.tekst }}</a>
-            {% endfor %}
-          </p>
-          {% endif %}
-        </div>
+{# Poradnia nie ma już bloku na stronie głównej (jest w menu i ma własną podstronę); dane `poradnia:` zostają w nagłówku bez zmian. #}
+
+{# ---------------- PAS ZDJĘCIOWY: GRUPY (paralaksa) ---------------- #}
+{% set G = L.pas_grupy ?? {} %}
+{% if G.pokaz ?? true %}
+{% set gimg = sch_img(loc, G.zdjecie ?? 'pas-grupy.jpg') %}
+    <section class="pxband" id="grupy" aria-labelledby="h-grp">
+      <div class="px-bg"{% if px %} data-px="0.22"{% endif %}><div class="px-img" role="img" aria-label="{{ G.zdjecie_opis ?? '' }}"{% if gimg %} style="--px-img:url('{{ gimg }}')"{% endif %}></div></div>
+      <div class="pxband-in">
+        <p class="eyebrow">{{ G.nadtytul ?? 'Małe grupy' }}</p>
+        <h2 id="h-grp">{{ G.tytul ?? 'Poznawaj lepiej Boga i rozwijaj swoją wiarę' }}</h2>
+        <a class="btn btn-primary" href="{{ m.href(G.link ?? 'male-grupy', base) }}">{{ G.przycisk ?? 'Znajdź grupę' }}</a>
       </div>
     </section>
 {% endif %}
@@ -174,7 +185,9 @@
 {# ---------------- DLA RODZIN + WESPRZYJ (teksty ze starej strony głównej) ---------------- #}
 {% set R = L.rodzina ?? {} %}
 {% if R.pokaz ?? false %}
-    <section class="sec" id="rodzina" aria-label="Dla rodzin i wsparcie">
+    {% set rimg = sch_img(loc, R.zdjecie ?? 'pas-rodzina.jpg') %}
+    <section class="sec sec-px" id="rodzina" aria-label="Dla rodzin i wsparcie">
+      <div class="px-bg"{% if px %} data-px="0.18"{% endif %}><div class="px-img"{% if rimg %} style="--px-img:url('{{ rimg }}')"{% endif %}></div></div>
       <div class="wrap duo">
         <div class="duo-card">
           <p class="eyebrow">Dla najmłodszych</p>
@@ -195,7 +208,7 @@
 {# ---------------- O NAS / KONTAKT ---------------- #}
 {% set O = L.o_nas ?? {} %}
 {% set aboutimg = sch_img(loc, O.zdjecie ?? '', 900, 720) %}
-    <section class="sec{{ R.pokaz ?? false ? ' sec-alt' : '' }}" id="kontakt" aria-labelledby="h-kon">
+    <section class="sec{{ R.pokaz ?? false ? '' : '' }}" id="kontakt" aria-labelledby="h-kon">
       <div class="wrap about">
         <div class="about-photo" role="img" aria-label="{{ O.zdjecie_opis }}"{% if aboutimg %} style="--about-img:url('{{ aboutimg }}')"{% endif %}></div>
         <div class="about-txt">
@@ -227,5 +240,6 @@
 {% block scripts %}
   <script src="{{ url('theme://js/lok/stream.js') }}?v={{ asset_ver('theme://js/lok/stream.js') }}"></script>
   <script src="{{ url('theme://js/lok/carousel.js') }}?v={{ asset_ver('theme://js/lok/carousel.js') }}"></script>
+  <script src="{{ url('theme://js/lok/parallax.js') }}?v={{ asset_ver('theme://js/lok/parallax.js') }}"></script>
   <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>
 {% endblock %}

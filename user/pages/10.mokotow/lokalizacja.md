@@ -59,6 +59,19 @@ sekcje:
   aktualnosci_liczba: 10
   aktualnosci_przesuwanie: true
   aktualnosci_interwal: 6
+  kazania_liczba: 8
+  kazania_przesuwanie: false
+wyglad:
+  paleta: a
+  paralaksa: true
+pas_grupy:
+  pokaz: true
+  nadtytul: Małe grupy
+  tytul: Poznawaj lepiej Boga i rozwijaj swoją wiarę
+  przycisk: Znajdź grupę
+  link: male-grupy
+  zdjecie: pas-grupy.jpg
+  zdjecie_opis: Rozmowa przy stole w kawiarence kościoła
 poradnia:
   pokaz: true
   nadtytul: Wsparcie
@@ -83,6 +96,7 @@ poradnia:
     wyrozniony: false
 rodzina:
   pokaz: true
+  zdjecie: pas-rodzina.jpg
   tytul: Kościół może być miejscem dla całej rodziny
   opis: Zapoznaj się z tym, co mamy dla najmłodszych.
   przyciski:

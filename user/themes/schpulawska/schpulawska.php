@@ -78,7 +78,26 @@ class Schpulawska extends Theme
         $f('sch_rich', fn($s) => Tresci::richHtml((string)$s));
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
+        $f('sch_paleta', [$this, 'paleta']);
         $f('sch_noindex', fn() => (bool)$this->config->get('themes.schpulawska.noindex', true));
+    }
+
+    /**
+     * Paleta akcentu strony lokalizacji: a (ciepły grafit + piaskowe złoto, domyślna), b (granat/teal), c (oliwka/szałwia)
+     * albo czerwona (dawny wygląd). Ustawienie: nagłówek lokalizacji → wyglad.paleta. Podgląd: ?paleta=a|b|c|czerwona,
+     * ale tylko na wersji testowej (noindex włączony) albo na localhost – na stronie docelowej parametr jest ignorowany.
+     */
+    public function paleta($loc = null): string
+    {
+        $ok = ['a', 'b', 'c', 'czerwona'];
+        $h = $loc ? (array)$loc->header() : [];
+        $p = (string)($h['wyglad']['paleta'] ?? 'a');
+        if (!in_array($p, $ok, true)) $p = 'a';
+        $q = (string)($_GET['paleta'] ?? '');
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $local = $host === 'localhost' || str_starts_with($host, 'localhost:') || str_starts_with($host, '127.0.0.1');
+        if ($q !== '' && in_array($q, $ok, true) && ((bool)$this->config->get('themes.schpulawska.noindex', true) || $local)) $p = $q;
+        return $p;
     }
 
     /** Czas modyfikacji pliku (jako liczba) albo 0, gdy pliku nie ma. */
