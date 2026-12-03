@@ -1,0 +1,8 @@
+actions:
+  panel:
+    type: access
+    label: Panel redaktora (/panel)
+    actions:
+      edytor:
+        type: access
+        label: Redaktor – może dodawać i edytować wpisy w /panel

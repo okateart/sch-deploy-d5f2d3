@@ -1,0 +1,15 @@
+name: Panel redaktora
+slug: panel
+type: plugin
+version: 1.0.0
+description: Prosty panel /panel do dodawania kazań, aktualności i wydarzeń oraz edycji podstron – dla osób bez wiedzy technicznej. Zapisuje do tych samych stron (pliki .md) co Admin.
+icon: pencil
+author: { name: okate.art, url: 'https://okate.art' }
+license: MIT
+dependencies:
+  - { name: grav, version: '>=2.1.0' }
+form:
+  validation: loose
+  fields:
+    enabled: { type: toggle, label: Włączony, highlight: 1, default: 1, options: { 1: Tak, 0: Nie }, validate: { type: bool } }
+    route: { type: text, label: Adres panelu, default: /panel }

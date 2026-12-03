@@ -1,0 +1,697 @@
+<?php
+namespace Grav\Plugin;
+
+use Grav\Common\Plugin;
+use Grav\Common\Yaml;
+use Grav\Events\PermissionsRegisterEvent;
+use Grav\Framework\Acl\PermissionsReader;
+
+/**
+ * Panel redaktora (/panel) – prosty, polski panel dla osób bez wiedzy technicznej.
+ *
+ * - Logowanie kontem Grava z uprawnieniem panel.edytor (albo administrator). Bez dostępu do ustawień, wtyczek i /admin.
+ * - Każdy formularz ma token CSRF; po 5 nieudanych logowaniach z jednego adresu IP – blokada na 15 minut.
+ * - Zapisuje do tych samych plików stron (.md) co Admin: user/pages/90.wspolne/... i podstrony lokalizacji (szablon „tresc”).
+ * - Usunięcie wpisu przenosi jego katalog do user/data/panel-kosz/ (można przywrócić).
+ * - Stopka „Website: okate.art” jest w szablonie motywu – panel nie ma do niej dostępu.
+ */
+class PanelPlugin extends Plugin
+{
+    private const TYPES = [
+        'aktualnosc' => ['folder' => '02.aktualnosci', 'template' => 'aktualnosc', 'nazwa' => 'Aktualność', 'mn' => 'Aktualności'],
+        'wydarzenie' => ['folder' => '03.wydarzenia', 'template' => 'wydarzenie', 'nazwa' => 'Wydarzenie', 'mn' => 'Wydarzenia'],
+        'seria' => ['folder' => '01.kazania', 'template' => 'seria-kazan', 'nazwa' => 'Seria kazań', 'mn' => 'Serie kazań'],
+    ];
+    private const GDZIE = ['razem' => 'Mokotów i Ursynów razem', 'mokotow' => 'Tylko Mokotów', 'ursynow' => 'Tylko Ursynów'];
+
+    private $user = null;
+    private $msg = [];
+    private $isHome = false;
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onPagesInitialized' => ['onPagesInitialized', 200],
+            PermissionsRegisterEvent::class => ['onRegisterPermissions', 900],
+        ];
+    }
+
+    /** Dodaje uprawnienie „panel.edytor” do listy uprawnień w Admin2 (Użytkownicy → Uprawnienia). */
+    public function onRegisterPermissions(PermissionsRegisterEvent $event): void
+    {
+        $event->permissions->addActions(PermissionsReader::fromYaml('plugin://panel/permissions.yaml'));
+    }
+
+    public function onPagesInitialized(): void
+    {
+        if ($this->isAdmin()) return;
+        $route = rtrim((string)$this->config->get('plugins.panel.route', '/panel'), '/');
+        $path = rtrim((string)$this->grav['uri']->path(), '/');
+        if ($path !== $route && strpos($path, $route . '/') !== 0) return;
+        $sub = trim(substr($path, strlen($route)), '/');
+        $this->handle($route, $sub);
+        exit;
+    }
+
+    /* ======================================================================= */
+
+    private function session() { return $this->grav['session']; }
+    private function sget(string $k) { $s = $this->session(); return $s->{$k} ?? null; }
+    private function sset(string $k, $v): void { $s = $this->session(); $s->{$k} = $v; }
+
+    private function csrf(): string
+    {
+        $t = $this->sget('panel_csrf');
+        if (!$t) { $t = bin2hex(random_bytes(24)); $this->sset('panel_csrf', $t); }
+        return $t;
+    }
+    private function checkCsrf(): bool
+    {
+        $t = (string)($_POST['_t'] ?? '');
+        return $t !== '' && hash_equals($this->csrf(), $t);
+    }
+
+    private function base(): string { return rtrim($this->grav['uri']->rootUrl(false), '/') . rtrim((string)$this->config->get('plugins.panel.route', '/panel'), '/'); }
+    private function redirect(string $sub = '', string $flash = ''): void
+    {
+        if ($flash !== '') $this->sset('panel_flash', $flash);
+        header('Location: ' . $this->base() . ($sub !== '' ? '/' . $sub : ''), true, 303);
+        exit;
+    }
+
+    private function headers(): void
+    {
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        header('X-Robots-Tag: noindex, nofollow');
+        header('X-Frame-Options: DENY');
+        header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: same-origin');
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'");
+    }
+
+    /* ---------------------------- logowanie ---------------------------- */
+
+    private function ip(): string { return (string)($_SERVER['REMOTE_ADDR'] ?? '0'); }
+    private function attemptsFile(): string
+    {
+        $d = $this->grav['locator']->findResource('user://data', true) . '/panel';
+        if (!is_dir($d)) @mkdir($d, 0755, true);
+        return $d . '/proby-logowania.json';
+    }
+    private function blocked(): int
+    {
+        $a = json_decode((string)@file_get_contents($this->attemptsFile()), true) ?: [];
+        $r = $a[sha1($this->ip())] ?? null;
+        $lim = (int)$this->config->get('plugins.panel.proby', 5);
+        $min = (int)$this->config->get('plugins.panel.blokada_min', 15);
+        if ($r && $r['n'] >= $lim && time() - $r['t'] < $min * 60) return (int)ceil(($min * 60 - (time() - $r['t'])) / 60);
+        return 0;
+    }
+    private function noteAttempt(bool $ok): void
+    {
+        $f = $this->attemptsFile();
+        $a = json_decode((string)@file_get_contents($f), true) ?: [];
+        $k = sha1($this->ip());
+        if ($ok) unset($a[$k]);
+        else {
+            $r = $a[$k] ?? ['n' => 0, 't' => time()];
+            if (time() - $r['t'] > 3600) $r = ['n' => 0, 't' => time()];
+            $r['n']++; $r['t'] = time(); $a[$k] = $r;
+        }
+        foreach ($a as $kk => $r) if (time() - $r['t'] > 86400) unset($a[$kk]);
+        @file_put_contents($f, json_encode($a), LOCK_EX);
+    }
+    private function canUse($u): bool
+    {
+        if (!$u || !$u->exists() || ($u->get('state', 'enabled') !== 'enabled')) return false;
+        return (bool)($u->authorize('panel.edytor') || $u->get('access.panel.edytor') || $u->authorize('admin.super'));
+    }
+    private function currentUser()
+    {
+        $name = $this->sget('panel_user');
+        if (!$name) return null;
+        $u = $this->grav['accounts']->load($name);
+        return $this->canUse($u) ? $u : null;
+    }
+
+    /* ---------------------------- główny podział ---------------------------- */
+
+    private function handle(string $route, string $sub): void
+    {
+        $this->headers();
+        if (!$this->grav['session']->isStarted()) { try { $this->grav['session']->start(); } catch (\Throwable $e) {} }
+        $this->user = $this->currentUser();
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $parts = $sub === '' ? [] : explode('/', $sub);
+
+        if (($parts[0] ?? '') === 'wyloguj') {
+            if ($method === 'POST' && $this->checkCsrf()) { $this->sset('panel_user', null); $this->sset('panel_csrf', null); }
+            $this->redirect('', 'Wylogowano. Do zobaczenia!');
+        }
+        if (!$this->user) { $this->loginPage($method); return; }
+
+        $flash = $this->sget('panel_flash'); if ($flash) { $this->msg[] = ['ok', $flash]; $this->sset('panel_flash', null); }
+        $a = $parts[0] ?? '';
+        try {
+            if ($a === '') { $this->dashboard(); return; }
+            if ($a === 'dodaj' && isset(self::TYPES[$parts[1] ?? ''])) { $this->editItem($parts[1], null, $method); return; }
+            if ($a === 'edytuj' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->editItem($parts[1], $parts[2], $method); return; }
+            if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
+            if ($a === 'kazanie') { $this->addSermon($method); return; }
+            if ($a === 'kazania') { $this->sermonChoice(); return; }
+            if ($a === 'strony') { $this->pagesList(); return; }
+            if ($a === 'strona' && !empty($parts[1])) { $this->editPage(implode('/', array_slice($parts, 1)), $method); return; }
+        } catch (\Throwable $e) {
+            $this->grav['log']->error('panel: ' . $e->getMessage());
+            $this->msg[] = ['err', 'Coś poszło nie tak i nie udało się wykonać tej czynności. Spróbuj jeszcze raz. Jeśli to się powtarza, napisz do osoby, która opiekuje się stroną.'];
+            $this->dashboard();
+            return;
+        }
+        http_response_code(404);
+        $this->render('Nie ma takiej strony', '<p class="lead">Tej strony w panelu nie ma. <a href="' . $this->h($this->base()) . '">Wróć do początku</a>.</p>');
+    }
+
+    private function loginPage(string $method): void
+    {
+        $err = '';
+        $flash = $this->sget('panel_flash'); if ($flash) { $this->msg[] = ['ok', $flash]; $this->sset('panel_flash', null); }
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $err = 'Strona była otwarta zbyt długo. Wpisz dane jeszcze raz.';
+            elseif ($m = $this->blocked()) $err = "Zbyt wiele nieudanych prób. Spróbuj ponownie za $m min.";
+            else {
+                $login = strtolower(trim((string)($_POST['login'] ?? '')));
+                $pass = (string)($_POST['haslo'] ?? '');
+                $u = preg_match('/^[a-z0-9._@-]{2,64}$/', $login) ? $this->grav['accounts']->load($login) : null;
+                $ok = $u && $u->exists() && $pass !== '' && $u->authenticate($pass) && $this->canUse($u);
+                $this->noteAttempt($ok);
+                if ($ok) {
+                    try { $this->grav['session']->regenerateId(); } catch (\Throwable $e) {}
+                    $this->sset('panel_csrf', null);
+                    $this->sset('panel_user', $u->username);
+                    $this->redirect('', 'Witaj, ' . ($u->get('fullname') ?: $u->username) . '!');
+                }
+                $err = 'Nie udało się zalogować. Sprawdź nazwę użytkownika i hasło (wielkość liter ma znaczenie).';
+            }
+        }
+        $body = '<form method="post" class="card login" autocomplete="on">' . $this->tok()
+            . ($err ? '<p class="msg err" role="alert">' . $this->h($err) . '</p>' : '')
+            . '<label for="login">Nazwa użytkownika</label><input id="login" name="login" autocomplete="username" required autofocus value="' . $this->h((string)($_POST['login'] ?? '')) . '">'
+            . '<label for="haslo">Hasło</label><input id="haslo" name="haslo" type="password" autocomplete="current-password" required>'
+            . '<button class="btn big" type="submit">Zaloguj się</button>'
+            . '<p class="hint">Nie pamiętasz hasła? Poproś osobę, która opiekuje się stroną, o nowe.</p></form>';
+        $this->render('Logowanie do panelu', $body, false);
+    }
+
+    /* ---------------------------- pulpit ---------------------------- */
+
+    private function dashboard(): void
+    {
+        $b = $this->h($this->base());
+        $tiles = '<div class="tiles">'
+            . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Dodaj kazanie lub serię</b><small>Nowa seria z playlistą YouTube albo kazanie do istniejącej serii</small></a>'
+            . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
+            . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
+            . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
+            . '</div>';
+        $me = $this->user->username;
+        $lists = '';
+        foreach (self::TYPES as $type => $t) {
+            $items = $this->items($type);
+            $mine = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') === $me));
+            $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
+            $lists .= '<section class="list"><h2>' . $this->h($t['mn']) . '</h2>';
+            $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
+            if ($rest) $lists .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList($type, array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
+            $lists .= '</section>';
+        }
+        $this->isHome = true;
+        $this->render('Co chcesz dziś zrobić?', $tiles . $lists);
+    }
+
+    private function itemList(string $type, array $items, bool $own): string
+    {
+        $b = $this->h($this->base());
+        $o = '<ul class="items">';
+        foreach ($items as $i) {
+            $o .= '<li><span class="it"><b>' . $this->h($i['tytul']) . '</b><small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . '</small></span>'
+                . '<span class="acts"><a class="btn small" href="' . $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']) . '">Edytuj</a>'
+                . ($own ? '<a class="btn small ghost" href="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '">Usuń</a>' : '') . '</span></li>';
+        }
+        return $o . '</ul>';
+    }
+
+    /* ---------------------------- dane ---------------------------- */
+
+    private function pagesRoot(): string { return $this->grav['locator']->findResource('page://', true); }
+    private function typeDir(string $type): string
+    {
+        $root = $this->pagesRoot();
+        foreach (glob($root . '/*', GLOB_ONLYDIR) as $d) {
+            if (preg_replace('/^\d+\./', '', basename($d)) === trim((string)$this->config->get('plugins.panel.wspolne', '/wspolne'), '/')) {
+                return $d . '/' . self::TYPES[$type]['folder'];
+            }
+        }
+        return $root . '/90.wspolne/' . self::TYPES[$type]['folder'];
+    }
+    private function itemFile(string $type, string $slug): ?string
+    {
+        if (!preg_match('/^[a-z0-9][a-z0-9-]{0,120}$/', $slug)) return null;
+        $f = $this->typeDir($type) . '/' . $slug . '/' . self::TYPES[$type]['template'] . '.md';
+        return is_file($f) ? $f : null;
+    }
+    private function readMd(string $file): array
+    {
+        $raw = (string)file_get_contents($file);
+        if (preg_match('/^---\R(.*?)\R---\R?(.*)$/s', $raw, $m)) return [(array)Yaml::parse($m[1]), $m[2]];
+        return [[], $raw];
+    }
+    private function writeMd(string $file, array $header, string $content): void
+    {
+        $dir = dirname($file);
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new \RuntimeException('mkdir ' . $dir);
+        $data = "---\n" . Yaml::dump($header, 10, 2) . "---\n" . rtrim(str_replace("\r\n", "\n", $content)) . "\n";
+        $tmp = $file . '.tmp' . getmypid();
+        if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
+        @touch($dir); @touch(dirname($dir));
+    }
+    private function items(string $type): array
+    {
+        $out = [];
+        $dir = $this->typeDir($type);
+        foreach (glob($dir . '/*/' . self::TYPES[$type]['template'] . '.md') ?: [] as $f) {
+            [$h] = $this->readMd($f);
+            $slug = basename(dirname($f));
+            $d = $type === 'wydarzenie' ? (string)($h['poczatek'] ?? '') : ($type === 'seria' ? (string)($h['rok'] ?? '') : (string)($h['date'] ?? ''));
+            if (is_int($h['date'] ?? null)) $d = date('Y-m-d', $h['date']);
+            $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' kazań wpisanych' : $this->plDate($d));
+            $out[] = ['slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']),
+                'autor' => (string)($h['autor'] ?? ''), 'sort' => $d . (string)filemtime($f), 'opis' => $opis];
+        }
+        usort($out, fn($a, $b) => strcmp($b['sort'], $a['sort']));
+        return $out;
+    }
+    private function plDate(string $d): string
+    {
+        $t = strtotime($d); if (!$t) return '';
+        $m = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+        return (int)date('j', $t) . ' ' . $m[(int)date('n', $t) - 1] . ' ' . date('Y', $t) . (date('H:i', $t) !== '00:00' ? ', ' . date('H:i', $t) : '');
+    }
+    private function slugify(string $s): string
+    {
+        $s = strtr(mb_strtolower($s), ['ą'=>'a','ć'=>'c','ę'=>'e','ł'=>'l','ń'=>'n','ó'=>'o','ś'=>'s','ź'=>'z','ż'=>'z']);
+        $s = preg_replace('/[^a-z0-9]+/', '-', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s) ?: $s);
+        $s = trim(substr((string)$s, 0, 70), '-');
+        return $s !== '' ? $s : 'wpis';
+    }
+    private function uniqueSlug(string $type, string $base): string
+    {
+        $dir = $this->typeDir($type); $s = $base; $i = 2;
+        while (file_exists($dir . '/' . $s)) $s = $base . '-' . $i++;
+        return $s;
+    }
+
+    /** Wgrywa zdjęcie z pola $field do katalogu $dir. Zwraca nazwę pliku, '' gdy brak pliku; rzuca \DomainException z komunikatem dla redaktora. */
+    private function upload(string $field, string $dir): string
+    {
+        $f = $_FILES[$field] ?? null;
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return '';
+        $max = (int)$this->config->get('plugins.panel.max_mb', 12);
+        if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE || $f['size'] > $max * 1048576) throw new \DomainException("Zdjęcie jest za duże. Wybierz plik mniejszy niż $max MB.");
+        if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new \DomainException('Nie udało się wgrać zdjęcia. Spróbuj jeszcze raz.');
+        $info = @getimagesize($f['tmp_name']);
+        $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'][$info[2] ?? 0] ?? null;
+        if (!$ext) throw new \DomainException('To nie jest zdjęcie, które strona umie pokazać. Wybierz plik JPG, PNG albo WEBP.');
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $name = $this->slugify(pathinfo((string)$f['name'], PATHINFO_FILENAME)) . '-' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . $ext;
+        $dst = $dir . '/' . $name;
+        $px = (int)$this->config->get('plugins.panel.max_px', 2000);
+        $done = false;
+        if (function_exists('imagecreatefromstring') && ($info[0] > $px || $info[1] > $px) && $ext !== 'gif') {
+            $im = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
+            if ($im) {
+                $sc = $px / max($info[0], $info[1]);
+                $nw = (int)round($info[0] * $sc); $nh = (int)round($info[1] * $sc);
+                $res = imagecreatetruecolor($nw, $nh);
+                if ($ext !== 'jpg') { imagealphablending($res, false); imagesavealpha($res, true); }
+                imagecopyresampled($res, $im, 0, 0, 0, 0, $nw, $nh, $info[0], $info[1]);
+                $done = $ext === 'jpg' ? imagejpeg($res, $dst, 85) : ($ext === 'png' ? imagepng($res, $dst, 7) : imagewebp($res, $dst, 85));
+            }
+        }
+        if (!$done && !move_uploaded_file($f['tmp_name'], $dst)) throw new \DomainException('Nie udało się zapisać zdjęcia na serwerze.');
+        @chmod($dst, 0644);
+        return $name;
+    }
+
+    /* ---------------------------- formularze wpisów ---------------------------- */
+
+    private function editItem(string $type, ?string $slug, string $method): void
+    {
+        $T = self::TYPES[$type];
+        $file = $slug ? $this->itemFile($type, $slug) : null;
+        if ($slug && !$file) { $this->redirect('', ''); }
+        [$h, $content] = $file ? $this->readMd($file) : [[], ''];
+        $errors = [];
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz – Twoje wpisy są zachowane.';
+            $in = fn($k) => trim((string)($_POST[$k] ?? ''));
+            $title = $in('tytul');
+            if ($title === '') $errors[] = 'Wpisz tytuł.';
+            $gdzie = isset(self::GDZIE[$in('gdzie')]) ? $in('gdzie') : 'razem';
+            $nh = $h;
+            $nh['title'] = $title;
+            $nh['gdzie'] = $gdzie;
+            if ($type === 'aktualnosc') {
+                $d = $in('data') ?: date('Y-m-d');
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Data ma zły format. Wybierz ją z kalendarza.';
+                $nh['date'] = $d . ' ' . (isset($h['date']) && is_string($h['date']) && strlen($h['date']) > 10 ? substr($h['date'], 11, 5) : date('H:i'));
+                $nh['wyroznij'] = !empty($_POST['wyroznij']);
+                $nh['na_glownej'] = !empty($_POST['na_glownej']);
+                $nh['wstep'] = $in('wstep');
+                $nh['przycisk'] = ['tekst' => $in('przycisk_tekst'), 'link' => $in('przycisk_link')];
+                if ($nh['przycisk']['link'] !== '' && !preg_match('~^(https?://|mailto:|tel:|/)~', $nh['przycisk']['link'])) $errors[] = 'Link przycisku musi zaczynać się od https:// (skopiuj go z paska adresu przeglądarki).';
+                $content = (string)($_POST['tresc'] ?? '');
+            } elseif ($type === 'wydarzenie') {
+                $d = $in('data'); $t0 = $in('od'); $t1 = $in('do');
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Wybierz dzień wydarzenia z kalendarza.';
+                if (!preg_match('/^\d{1,2}:\d{2}$/', $t0)) $errors[] = 'Wpisz godzinę rozpoczęcia, np. 18:30.';
+                if ($t1 !== '' && !preg_match('/^\d{1,2}:\d{2}$/', $t1)) $errors[] = 'Godzina zakończenia ma zły format, np. 20:00.';
+                $nh['poczatek'] = $d . ' ' . $t0;
+                $nh['koniec'] = $t1;
+                $nh['miejsce'] = $in('miejsce');
+                $rep = $in('powtarzaj');
+                $nh['powtarzaj'] = in_array($rep, ['nie', 'tydzien', '2tygodnie', 'miesiac'], true) ? $rep : 'nie';
+                $until = $in('powtarzaj_do');
+                if ($until !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) $errors[] = 'Data „do kiedy” ma zły format.';
+                if ($until !== '' && $until < $d) $errors[] = 'Data „powtarzaj do” nie może być wcześniejsza niż pierwszy termin.';
+                if ($until !== '') $nh['powtarzaj_do'] = $until; else unset($nh['powtarzaj_do']);
+                $nh['opis'] = $in('opis');
+                $nh['link'] = $in('link');
+            } else {
+                $pl = $in('playlista');
+                if ($pl !== '' && !preg_match('~^https://(www\.|m\.)?(youtube\.com|youtu\.be)/.*list=[A-Za-z0-9_-]+~', $pl)) $errors[] = 'Link do playlisty powinien wyglądać tak: https://www.youtube.com/playlist?list=… Skopiuj go z YouTube (Udostępnij → Kopiuj link).';
+                $nh['playlista'] = $pl;
+                $nh['aktualna'] = !empty($_POST['aktualna']);
+                $nh['rok'] = (int)($in('rok') ?: date('Y'));
+                $nh['opis'] = $in('opis');
+                $nh['opis_dymek'] = $in('opis_dymek') ?: $in('opis');
+                $nh['kaznodzieja_domyslny'] = $in('kaznodzieja');
+                $nh['pobieraj_z_youtube'] = true;
+                if (!isset($nh['kazania'])) $nh['kazania'] = [];
+            }
+            if (!$errors) {
+                if (!$file) {
+                    $slug = $this->uniqueSlug($type, $this->slugify($title));
+                    $file = $this->typeDir($type) . '/' . $slug . '/' . $T['template'] . '.md';
+                    $nh['autor'] = $this->user->username;
+                }
+                $imgKey = $type === 'seria' ? 'okladka' : 'obraz';
+                try {
+                    $img = $this->upload('zdjecie', dirname($file));
+                    if ($img !== '') $nh[$imgKey] = $img;
+                    elseif (!empty($_POST['usun_zdjecie'])) unset($nh[$imgKey]);
+                } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+                if (!$errors) {
+                    if ($type === 'seria' && !empty($nh['aktualna'])) $this->unsetCurrent($slug);
+                    $nh['zmienione_przez'] = $this->user->username;
+                    $this->writeMd($file, $nh, $type === 'aktualnosc' ? $content : (string)$content);
+                    $this->redirect('', 'Zapisano: „' . $title . '”. Zmiana jest już widoczna na stronie.');
+                }
+            }
+            $h = $nh;
+        }
+        if ($file) $h['_dir'] = dirname($file);
+        $this->render(($file ? 'Edycja: ' : 'Nowy wpis: ') . $T['nazwa'], $this->itemForm($type, $h, $content, $errors, (bool)$file));
+    }
+
+    private function unsetCurrent(string $except): void
+    {
+        foreach (glob($this->typeDir('seria') . '/*/seria-kazan.md') ?: [] as $f) {
+            if (basename(dirname($f)) === $except) continue;
+            [$h, $c] = $this->readMd($f);
+            if (!empty($h['aktualna'])) { $h['aktualna'] = false; $this->writeMd($f, $h, $c); }
+        }
+    }
+
+    private function itemForm(string $type, array $h, string $content, array $errors, bool $edit): string
+    {
+        $v = fn($k, $d = '') => $this->h(is_scalar($h[$k] ?? null) ? (string)$h[$k] : $d);
+        $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $label = ['aktualnosc' => 'Tytuł aktualności', 'wydarzenie' => 'Nazwa wydarzenia', 'seria' => 'Nazwa serii'][$type];
+        $o .= $this->field('tytul', $label, '<input id="tytul" name="tytul" required maxlength="140" value="' . $v('title') . '">', 'Krótko i konkretnie, np. „Zapisy do Szkoły Niedzielnej”.');
+        if ($type === 'seria') {
+            $o .= $this->field('playlista', 'Link do playlisty na YouTube', '<input id="playlista" name="playlista" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…" value="' . $v('playlista') . '">', 'Na YouTube otwórz playlistę, kliknij „Udostępnij” i „Kopiuj link”, potem wklej tutaj. Kazania z tej playlisty (tytuły, daty, miniatury) pojawią się na stronie same.');
+        }
+        $o .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
+        if ($type === 'aktualnosc') {
+            $o .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
+            $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej widać 6 najnowszych. Wszystkie są na podstronie „Aktualności”.');
+            $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
+            $o .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
+            $o .= $this->field('wstep', 'Krótki opis na kartę', '<textarea id="wstep" name="wstep" rows="2" maxlength="300">' . $v('wstep') . '</textarea>', 'Jedno lub dwa zdania – widać je na karcie na stronie głównej.');
+            $o .= $this->field('tresc', 'Pełna treść', $this->toolbar('tresc') . '<textarea id="tresc" name="tresc" rows="10">' . $this->h($content) . '</textarea>', 'Pusta linia zaczyna nowy akapit. Przyciski nad polem pomagają pogrubić tekst albo dodać link.');
+            $o .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);
+            $o .= '<fieldset class="grp"><legend>Przycisk na karcie (nieobowiązkowy)</legend>'
+                . $this->field('przycisk_tekst', 'Napis na przycisku', '<input id="przycisk_tekst" name="przycisk_tekst" maxlength="40" placeholder="np. Zapisz się" value="' . $this->h((string)($h['przycisk']['tekst'] ?? '')) . '">', 'Puste = „Więcej”.')
+                . $this->field('przycisk_link', 'Dokąd prowadzi przycisk', '<input id="przycisk_link" name="przycisk_link" type="url" inputmode="url" placeholder="https://…" value="' . $this->h((string)($h['przycisk']['link'] ?? '')) . '">', 'Np. link do formularza zapisów. Puste = przycisk otworzy pełną treść tej aktualności.')
+                . '</fieldset>';
+        } elseif ($type === 'wydarzenie') {
+            $p = (string)($h['poczatek'] ?? '');
+            $o .= '<div class="row3">'
+                . $this->field('data', 'Dzień', '<input id="data" name="data" type="date" required value="' . $this->h(substr($p, 0, 10)) . '">')
+                . $this->field('od', 'Od godziny', '<input id="od" name="od" type="time" required value="' . $this->h(substr($p, 11, 5)) . '">')
+                . $this->field('do', 'Do godziny', '<input id="do" name="do" type="time" value="' . $v('koniec') . '">')
+                . '</div>';
+            $o .= $this->field('miejsce', 'Miejsce', '<input id="miejsce" name="miejsce" placeholder="np. Kaplica, Kawiarenka" value="' . $v('miejsce') . '">');
+            $rep = (string)($h['powtarzaj'] ?? 'nie');
+            $opts = ['nie' => 'Nie, to jednorazowe wydarzenie', 'tydzien' => 'Tak, co tydzień', '2tygodnie' => 'Tak, co dwa tygodnie', 'miesiac' => 'Tak, co miesiąc'];
+            $sel = '<select id="powtarzaj" name="powtarzaj">'; foreach ($opts as $k => $l) $sel .= '<option value="' . $k . '"' . ($rep === $k ? ' selected' : '') . '>' . $l . '</option>'; $sel .= '</select>';
+            $o .= $this->field('powtarzaj', 'Czy się powtarza?', $sel);
+            $o .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze dni bez wydarzenia (np. święta) może dopisać opiekun strony.');
+            $o .= $this->field('opis', 'Opis', '<textarea id="opis" name="opis" rows="4">' . $v('opis') . '</textarea>', 'Widać go po kliknięciu wydarzenia w kalendarzu.');
+            $o .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
+            $o .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
+        } else {
+            $o .= $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');
+            $o .= $this->field('rok', 'Rok', '<input id="rok" name="rok" type="number" min="2000" max="2100" inputmode="numeric" value="' . $this->h((string)($h['rok'] ?? date('Y'))) . '">');
+            $o .= $this->field('opis', 'Opis serii', '<textarea id="opis" name="opis" rows="4">' . $v('opis') . '</textarea>');
+            $o .= $this->field('opis_dymek', 'Krótki opis do dymka (nieobowiązkowy)', '<textarea id="opis_dymek" name="opis_dymek" rows="2">' . $v('opis_dymek') . '</textarea>', 'Pokazuje się po najechaniu na serię. Puste = taki sam jak opis serii.');
+            $o .= $this->field('kaznodzieja', 'Kaznodzieja (nieobowiązkowy)', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja_domyslny') . '">', 'YouTube nie podaje kaznodziei. Wpisz, jeśli w serii mówi głównie jedna osoba.');
+            $o .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
+        }
+        $o .= '<div class="actions"><button class="btn big" type="submit">' . ($edit ? 'Zapisz zmiany' : 'Zapisz i opublikuj') . '</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
+        return $o;
+    }
+
+    private function gdzieField(string $cur): string
+    {
+        $o = '<fieldset class="grp gdzie"><legend>Gdzie pokazać</legend><div class="choice">';
+        foreach (self::GDZIE as $k => $l) {
+            $o .= '<label class="ch"><input type="radio" name="gdzie" value="' . $k . '"' . ($cur === $k ? ' checked' : '') . '><span>' . $l . ($k === 'razem' ? ' <small>(najczęściej)</small>' : '') . '</span></label>';
+        }
+        return $o . '</div><p class="hint">Wpis „razem” pojawi się na stronach Mokotowa i Ursynowa.</p></fieldset>';
+    }
+    private function switchField(string $name, string $label, bool $on, string $hint): string
+    {
+        return '<div class="fld sw"><label class="switch"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($label) . '</span></label><p class="hint">' . $this->h($hint) . '</p></div>';
+    }
+    private function field(string $id, string $label, string $control, string $hint = ''): string
+    {
+        return '<div class="fld"><label for="' . $id . '">' . $this->h($label) . '</label>' . $control . ($hint ? '<p class="hint" id="' . $id . '-h">' . $this->h($hint) . '</p>' : '') . '</div>';
+    }
+    private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie'): string
+    {
+        $cur = is_array($cur) ? (string)reset($cur) : (string)$cur;
+        $prev = '';
+        if ($cur !== '' && !empty($h['_dir']) && is_file($h['_dir'] . '/' . $cur)) {
+            $rel = substr($h['_dir'], strlen($this->pagesRoot()) + 1);
+            $prev = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel . '/' . $cur)));
+        }
+        $o = '<div class="fld img"><label for="zdjecie">' . $this->h($label) . '</label>';
+        $o .= '<div class="preview" id="preview">' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie">' : '') . ($cur !== '' ? '<p class="hint">Obecne zdjęcie: <b>' . $this->h($cur) . '</b></p>' : '<p class="hint">Brak zdjęcia.</p>') . '</div>';
+        $o .= '<input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp">';
+        $o .= '<p class="hint">Zrób zdjęcie telefonem albo wybierz plik (JPG, PNG). Duże zdjęcia strona sama zmniejszy.</p>';
+        if ($cur !== '') $o .= '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie</label>';
+        return $o . '</div>';
+    }
+    private function toolbar(string $id): string
+    {
+        return '<div class="tb" data-for="' . $id . '" role="toolbar" aria-label="Formatowanie"><button type="button" data-md="b" title="Pogrubienie"><b>B</b></button><button type="button" data-md="i" title="Kursywa"><i>K</i></button><button type="button" data-md="h" title="Śródtytuł">Śródtytuł</button><button type="button" data-md="ul" title="Lista">• Lista</button><button type="button" data-md="a" title="Link">Link</button></div>';
+    }
+
+    /* ---------------------------- kazania ---------------------------- */
+
+    private function sermonChoice(): void
+    {
+        $b = $this->h($this->base());
+        $this->render('Kazanie czy seria?', '<div class="tiles two">'
+            . '<a class="tile t1" href="' . $b . '/dodaj/seria"><span class="ic">＋</span><b>Nowa seria</b><small>Wklej link do playlisty YouTube – kazania pojawią się same</small></a>'
+            . '<a class="tile t2" href="' . $b . '/kazanie"><span class="ic">▶</span><b>Kazanie do istniejącej serii</b><small>Gdy chcesz dopisać kaznodzieję, tekst biblijny albo film spoza playlisty</small></a></div>');
+    }
+
+    private function addSermon(string $method): void
+    {
+        $series = $this->items('seria');
+        $errors = [];
+        $in = fn($k) => trim((string)($_POST[$k] ?? ''));
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
+            $file = $this->itemFile('seria', $in('seria'));
+            if (!$file) $errors[] = 'Wybierz serię z listy.';
+            if ($in('tytul') === '') $errors[] = 'Wpisz tytuł kazania.';
+            $link = $in('link');
+            if ($link !== '' && !preg_match('~^https://~', $link)) $errors[] = 'Link do filmu musi zaczynać się od https:// – skopiuj go z YouTube („Udostępnij” → „Kopiuj”).';
+            $d = $in('data');
+            if ($d !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Wybierz datę z kalendarza.';
+            if (!$errors) {
+                [$h, $c] = $this->readMd($file);
+                $k = array_values((array)($h['kazania'] ?? []));
+                $nr = 0; foreach ($k as $x) $nr = max($nr, (int)($x['nr'] ?? 0));
+                $k[] = array_filter(['tytul' => $in('tytul'), 'kaznodzieja' => $in('kaznodzieja'), 'data' => $d, 'link' => $link, 'fragment' => $in('fragment'), 'opis' => $in('opis'), 'nr' => $nr + 1, 'dodal' => $this->user->username], fn($x) => $x !== '' && $x !== null);
+                $h['kazania'] = $k;
+                $this->writeMd($file, $h, $c);
+                $this->redirect('', 'Dodano kazanie „' . $in('tytul') . '” do serii „' . ($h['title'] ?? '') . '”.');
+            }
+        }
+        $opt = '<select id="seria" name="seria" required><option value="">— wybierz serię —</option>';
+        foreach ($series as $s) $opt .= '<option value="' . $this->h($s['slug']) . '"' . ($in('seria') === $s['slug'] ? ' selected' : '') . '>' . $this->h($s['tytul'] . ' (' . $s['opis'] . ')') . '</option>';
+        $opt .= '</select>';
+        $o = '<form method="post" class="card form" novalidate>' . $this->tok();
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $o .= $this->field('seria', 'Seria', $opt, 'Nie ma serii na liście? Najpierw dodaj nową serię.');
+        $o .= $this->field('tytul', 'Tytuł kazania', '<input id="tytul" name="tytul" required value="' . $this->h($in('tytul')) . '">');
+        $o .= $this->field('kaznodzieja', 'Kaznodzieja', '<input id="kaznodzieja" name="kaznodzieja" placeholder="np. Pastor Zbyszek Tarkowski" value="' . $this->h($in('kaznodzieja')) . '">');
+        $o .= $this->field('data', 'Data kazania', '<input id="data" name="data" type="date" value="' . $this->h($in('data') ?: date('Y-m-d')) . '">');
+        $o .= $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="' . $this->h($in('link')) . '">', 'Jeśli film jest już na playliście serii, wklej ten sam link – strona połączy dane.');
+        $o .= $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" placeholder="np. Rz 8,1-11" value="' . $this->h($in('fragment')) . '">');
+        $o .= $this->field('opis', 'Krótki opis do dymka (nieobowiązkowy)', '<textarea id="opis" name="opis" rows="3">' . $this->h($in('opis')) . '</textarea>');
+        $o .= '<div class="actions"><button class="btn big" type="submit">Dodaj kazanie</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
+        $this->render('Kazanie do istniejącej serii', $o);
+    }
+
+    /* ---------------------------- usuwanie ---------------------------- */
+
+    private function deleteItem(string $type, string $slug, string $method): void
+    {
+        $file = $this->itemFile($type, $slug);
+        if (!$file) $this->redirect('', '');
+        [$h] = $this->readMd($file);
+        if (($h['autor'] ?? '') !== $this->user->username && !$this->user->authorize('admin.super')) {
+            $this->redirect('', 'Możesz usuwać tylko swoje wpisy. Ten wpis może usunąć opiekun strony.');
+        }
+        if ($method === 'POST' && $this->checkCsrf()) {
+            $kosz = $this->grav['locator']->findResource('user://data', true) . '/panel-kosz';
+            if (!is_dir($kosz)) @mkdir($kosz, 0755, true);
+            $dst = $kosz . '/' . date('Ymd-His') . '-' . $type . '-' . $slug;
+            if (!@rename(dirname($file), $dst)) throw new \RuntimeException('kosz');
+            @touch(dirname(dirname($file)));
+            $this->redirect('', 'Usunięto „' . ($h['title'] ?? $slug) . '”. Gdyby to była pomyłka, opiekun strony może go przywrócić.');
+        }
+        $b = $this->h($this->base());
+        $this->render('Usunąć ten wpis?', '<form method="post" class="card">' . $this->tok() . '<p class="lead">Czy na pewno usunąć <b>„' . $this->h((string)($h['title'] ?? $slug)) . '”</b>? Wpis zniknie ze strony.</p><div class="actions"><button class="btn big danger" type="submit">Tak, usuń</button><a class="btn ghost big" href="' . $b . '">Nie, wróć</a></div></form>');
+    }
+
+    /* ---------------------------- podstrony ---------------------------- */
+
+    private function editablePages(): array
+    {
+        $out = [];
+        $root = $this->pagesRoot();
+        foreach ((array)$this->config->get('plugins.panel.lokalizacje', ['/mokotow']) as $route) {
+            $name = trim($route, '/');
+            foreach (glob($root . '/*', GLOB_ONLYDIR) as $d) {
+                if (preg_replace('/^\d+\./', '', basename($d)) !== $name) continue;
+                $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($d, \FilesystemIterator::SKIP_DOTS));
+                foreach ($it as $f) {
+                    if ($f->getFilename() !== 'tresc.md') continue;
+                    $rel = substr(dirname($f->getPathname()), strlen($root) + 1);
+                    [$h] = $this->readMd($f->getPathname());
+                    $routeP = '/' . implode('/', array_map(fn($p) => preg_replace('/^\d+\./', '', $p), explode('/', $rel)));
+                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? '')];
+                }
+            }
+        }
+        uasort($out, fn($a, $b) => strnatcmp($a['rel'], $b['rel']));
+        return $out;
+    }
+
+    private function pagesList(): void
+    {
+        $b = $this->h($this->base());
+        $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p>';
+        $groups = [];
+        foreach ($this->editablePages() as $p) $groups[$p['grupa']][] = $p;
+        foreach ($groups as $g => $list) {
+            $o .= '<section class="list"><h2>' . $this->h($g) . '</h2><ul class="items">';
+            foreach ($list as $p) $o .= '<li><span class="it"><b>' . $this->h($p['tytul']) . '</b><small>' . $this->h($p['nad']) . '</small></span><span class="acts"><a class="btn small" href="' . $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel'])))) . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
+            $o .= '</ul></section>';
+        }
+        $o .= '<p class="hint">Stronę główną (zdjęcie, godziny, menu) zmienia opiekun strony w panelu administracyjnym.</p>';
+        $this->render('Edytuj strony', $o);
+    }
+
+    private function editPage(string $rel, string $method): void
+    {
+        $pages = $this->editablePages();
+        $rel = rawurldecode($rel);
+        if (!isset($pages[$rel])) $this->redirect('strony', '');
+        $file = $this->pagesRoot() . '/' . $rel . '/tresc.md';
+        [$h, $content] = $this->readMd($file);
+        $errors = [];
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
+            $t = trim((string)($_POST['tytul'] ?? ''));
+            if ($t === '') $errors[] = 'Wpisz tytuł strony.';
+            $h['title'] = $t;
+            $h['nadtytul'] = trim((string)($_POST['nadtytul'] ?? ''));
+            $h['wstep'] = trim((string)($_POST['wstep'] ?? ''));
+            if ($h['wstep'] === '') unset($h['wstep']);
+            $content = (string)($_POST['tresc'] ?? '');
+            if (!$errors) {
+                try {
+                    $img = $this->upload('zdjecie', dirname($file));
+                    if ($img !== '') $h['zdjecie'] = $img; elseif (!empty($_POST['usun_zdjecie'])) unset($h['zdjecie']);
+                } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+            }
+            if (!$errors) {
+                $h['zmienione_przez'] = $this->user->username;
+                $this->writeMd($file, $h, $content);
+                $this->redirect('strony', 'Zapisano stronę „' . $t . '”.');
+            }
+        }
+        $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $o .= $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">');
+        $o .= $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.');
+        $o .= $this->field('wstep', 'Wstęp (nieobowiązkowy)', '<textarea id="wstep" name="wstep" rows="2">' . $this->h((string)($h['wstep'] ?? '')) . '</textarea>');
+        $o .= $this->field('tresc', 'Treść strony', $this->toolbar('tresc') . '<textarea id="tresc" name="tresc" rows="18">' . $this->h($content) . '</textarea>', 'Pusta linia = nowy akapit. Znaczki ** wokół słów pogrubiają je, ## na początku linii robi śródtytuł. Zdjęcia w treści zostają, nie usuwaj linii zaczynających się od ![.');
+        $h['_dir'] = dirname($file);
+        $o .= $this->imageField($h['zdjecie'] ?? '', 'strona', $h, 'Duże zdjęcie pod tytułem (nieobowiązkowe)');
+        $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '/strony">Anuluj</a></div></form>';
+        $this->render('Edycja strony: ' . ($h['title'] ?? ''), $o);
+    }
+
+    /* ---------------------------- widok ---------------------------- */
+
+    private function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+    private function tok(): string { return '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">'; }
+
+    private function render(string $title, string $body, bool $logged = true): void
+    {
+        $base = $this->h($this->base());
+        $assets = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/plugins/panel/assets');
+        $ver = (int)@filemtime(__DIR__ . '/assets/panel.css') . (int)@filemtime(__DIR__ . '/assets/panel.js');
+        $msgs = '';
+        foreach ($this->msg as [$k, $m]) $msgs .= '<p class="msg ' . $k . '" role="' . ($k === 'err' ? 'alert' : 'status') . '">' . $this->h($m) . '</p>';
+        $who = $logged && $this->user ? '<div class="who"><span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
+        $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $base . '">← Początek</a>' : '';
+        $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
+        echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
+            . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body>'
+            . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . $who . '</header>'
+            . '<main class="wrap">' . $home . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
+            . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a></footer>'
+            . '<script src="' . $assets . '/panel.js?v=' . $ver . '"></script></body></html>';
+    }
+}

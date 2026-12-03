@@ -1,0 +1,13 @@
+enabled: true
+# Adres panelu redaktora.
+route: /panel
+# Gdzie są strony lokalizacji, których podstrony redaktor może edytować („Edytuj strony”).
+lokalizacje: ['/mokotow', '/ursynow']
+# Wspólna baza treści (kazania, aktualności, wydarzenia) – patrz motyw schpulawska.
+wspolne: '/wspolne'
+# Największy dopuszczalny plik zdjęcia (MB) i największy bok po zmniejszeniu (px).
+max_mb: 12
+max_px: 2000
+# Blokada po nieudanych logowaniach: liczba prób i czas blokady (minuty).
+proby: 5
+blokada_min: 15
