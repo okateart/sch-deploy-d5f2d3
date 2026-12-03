@@ -165,6 +165,7 @@ class PanelPlugin extends Plugin
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
+            if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
             if ($a === 'strony') { $this->pagesList(); return; }
@@ -267,6 +268,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, kazania, paleta kolorów</small></a>'
+            . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wspólne zdjęcia Mokotowa i Ursynowa, do wyboru we wpisach</small></a>'
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
@@ -529,6 +531,9 @@ class PanelPlugin extends Plugin
                 $nh['date'] = $d . ' ' . (isset($h['date']) && is_string($h['date']) && strlen($h['date']) > 10 ? substr($h['date'], 11, 5) : date('H:i'));
                 $nh['wyroznij'] = !empty($_POST['wyroznij']);
                 $nh['na_glownej'] = !empty($_POST['na_glownej']);
+                $do = $in('widoczna_do');
+                if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $errors[] = 'Data „Widoczna do” ma zły format. Wybierz ją z kalendarza albo zostaw pustą.';
+                if ($do !== '') $nh['widoczna_do'] = $do; else unset($nh['widoczna_do']);
                 $nh['wstep'] = $in('wstep');
                 $nh['przycisk'] = ['tekst' => $in('przycisk_tekst'), 'link' => $in('przycisk_link')];
                 if ($nh['przycisk']['link'] !== '' && !preg_match('~^(https?://|mailto:|tel:|/)~', $nh['przycisk']['link'])) $errors[] = 'Link przycisku musi zaczynać się od https:// (skopiuj go z paska adresu przeglądarki).';
@@ -571,6 +576,7 @@ class PanelPlugin extends Plugin
                 try {
                     $img = $this->upload('zdjecie', dirname($file));
                     if ($img !== '') $nh[$imgKey] = $img;
+                    elseif ($gal = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), dirname($file))) $nh[$imgKey] = $gal;
                     elseif (!empty($_POST['usun_zdjecie'])) unset($nh[$imgKey]);
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
                 if (!$errors) {
@@ -609,9 +615,10 @@ class PanelPlugin extends Plugin
         $o .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
         if ($type === 'aktualnosc') {
             $o .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
-            $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej widać 6 najnowszych. Wszystkie są na podstronie „Aktualności”.');
+            $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
             $o .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
+            $o .= $this->field('widoczna_do', 'Widoczna na stronie głównej do dnia (nieobowiązkowe)', '<input id="widoczna_do" name="widoczna_do" type="date" value="' . $this->h((string)($h['widoczna_do'] ?? '')) . '">', 'Po tej dacie wpis znika z karuzeli na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu.');
             $o .= $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');
             $o .= $this->richField('tresc', 'Pełna treść', $content, $edit ? 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki i zdjęcia.' : 'Pisz jak w edytorze tekstu. Zdjęcia do treści dodasz po pierwszym zapisaniu wpisu.', 'full', $edit && $slug ? $this->base() . '/obraz/aktualnosc/' . rawurlencode($slug) : '');
             $o .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);
@@ -676,6 +683,7 @@ class PanelPlugin extends Plugin
         $o .= '<input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp">';
         $o .= '<p class="hint">Zrób zdjęcie telefonem albo wybierz plik (JPG, PNG). Duże zdjęcia strona sama zmniejszy.</p>';
         if ($cur !== '') $o .= '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie</label>';
+        $o .= $this->galleryPicker();
         return $o . '</div>';
     }
     /* ---------------------------- kazania ---------------------------- */
@@ -819,9 +827,10 @@ class PanelPlugin extends Plugin
             $n = (int)($_POST['sekcje_aktualnosci_liczba'] ?? 10);
             if ($n < 1 || $n > 20) $errors[] = 'Liczba aktualności w karuzeli to liczba od 1 do 20.';
             $S['aktualnosci_liczba'] = max(1, min(20, $n));
-            $sec = (int)($_POST['sekcje_aktualnosci_interwal'] ?? 6);
-            if ($sec < 3 || $sec > 30) $errors[] = 'Przesuwanie karuzeli: wpisz od 3 do 30 sekund.';
-            $S['aktualnosci_interwal'] = max(3, min(30, $sec));
+            $sec = (int)($_POST['sekcje_aktualnosci_interwal'] ?? 3);
+            if ($sec < 2 || $sec > 30) $errors[] = 'Przesuwanie karuzeli: wpisz od 2 do 30 sekund.';
+            $S['aktualnosci_interwal'] = max(2, min(30, $sec));
+            $S['aktualnosci_ukrywaj_po_terminie'] = $flag('sekcje_aktualnosci_ukrywaj_po_terminie');
             $S['aktualnosci_przesuwanie'] = $flag('sekcje_aktualnosci_przesuwanie');
             $nk = (int)($_POST['sekcje_kazania_liczba'] ?? 8);
             if ($nk < 1 || $nk > 16) $errors[] = 'Liczba ostatnich kazań w karuzeli to liczba od 1 do 16.';
@@ -888,7 +897,8 @@ class PanelPlugin extends Plugin
             . $this->emojiField('sekcje_aktualnosci_opis', 'Aktualności – opis', $g($S, 'aktualnosci_opis'), '', 2, ' maxlength="200"')
             . $this->field('sekcje_aktualnosci_liczba', 'Aktualności – ile kart w karuzeli', '<input id="sekcje_aktualnosci_liczba" name="sekcje_aktualnosci_liczba" type="number" min="1" max="20" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_liczba') ?: '10') . '">', 'Od 1 do 20. Wyróżniona aktualność jest pokazana osobno, nad karuzelą. Gdy karty się mieszczą w jednym rzędzie, karuzela się nie przesuwa.')
             . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Karuzela działa w pętli i przesuwa się sama, gdy kart jest więcej niż mieści się w rzędzie. Odwiedzający może przesuwać ręcznie (palcem, strzałkami, kropkami) i wstrzymać przesuwanie.')
-            . $this->field('sekcje_aktualnosci_interwal', 'Co ile sekund przesuwać', '<input id="sekcje_aktualnosci_interwal" name="sekcje_aktualnosci_interwal" type="number" min="3" max="30" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_interwal') ?: '6') . '">', 'Od 3 do 30.')
+            . $this->field('sekcje_aktualnosci_interwal', 'Co ile sekund przesuwać', '<input id="sekcje_aktualnosci_interwal" name="sekcje_aktualnosci_interwal" type="number" min="2" max="30" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_interwal') ?: '6') . '">', 'Od 3 do 30.')
+            . $this->switchField('sekcje_aktualnosci_ukrywaj_po_terminie', 'Ukrywaj na stronie głównej aktualności po terminie', !array_key_exists('aktualnosci_ukrywaj_po_terminie', $S) || !empty($S['aktualnosci_ukrywaj_po_terminie']), 'Chowa z karuzeli i wyróżnienia wpisy z datą „Widoczna do”, której dzień już minął. Wpisy bez tej daty zostają. Podstrona Aktualności pokazuje wszystkie.')
             . '<p class="hint">Kalendarz nie jest już na stronie głównej – jest na osobnej stronie „Kalendarz” (menu u góry).</p></fieldset>';
         $pals = ['a' => 'A – ciepły grafit i piaskowe złoto (zalecana)', 'b' => 'B – głęboki granat i teal', 'c' => 'C – stonowana oliwka i szałwia', 'czerwona' => 'Czerwona (dawny wygląd)'];
         $pcur = (string)($Wg['paleta'] ?? 'a'); if (!isset($pals[$pcur])) $pcur = 'a';
@@ -1035,4 +1045,106 @@ class PanelPlugin extends Plugin
             . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
             . '<script src="' . $assets . '/panel.js?v=' . $ver . '" data-assets="' . $assets . '" data-token="' . $this->h($this->csrf()) . '"></script></body></html>';
     }
+
+    /* ---------------------------- galeria ---------------------------- */
+
+    private function galleryDir(): string
+    {
+        return $this->pagesRoot() . '/90.wspolne/00.galeria';
+    }
+
+    /** Lista plików graficznych we wspólnej galerii (tylko nazwa pliku). */
+    private function galleryFiles(): array
+    {
+        $dir = $this->galleryDir();
+        if (!is_dir($dir)) return [];
+        $out = [];
+        foreach (scandir($dir) ?: [] as $f) {
+            if ($f[0] === '.') continue;
+            if (!preg_match('/\.(jpe?g|png|webp|gif)$/i', $f)) continue;
+            $out[] = $f;
+        }
+        sort($out, SORT_NATURAL | SORT_FLAG_CASE);
+        return $out;
+    }
+
+    private function galleryUrl(string $file): string
+    {
+        $rel = substr($this->galleryDir(), strlen($this->pagesRoot()) + 1);
+        return rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel))) . '/' . rawurlencode($file);
+    }
+
+    /** Kopiuje wybrane zdjęcie z galerii do katalogu wpisu. Zwraca nazwę pliku albo ''. */
+    private function copyFromGallery(string $name, string $destDir): string
+    {
+        $name = basename(str_replace("\0", '', $name));
+        if ($name === '' || !preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|webp|gif)$/i', $name)) return '';
+        $src = $this->galleryDir() . '/' . $name;
+        if (!is_file($src)) return '';
+        if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
+        $dest = $destDir . '/' . $name;
+        if (!@copy($src, $dest)) return '';
+        return $name;
+    }
+
+    private function galleryPicker(): string
+    {
+        $files = $this->galleryFiles();
+        $o = '<details class="gal-pick"><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
+        if (!$files) {
+            $o .= '<p class="hint">Galeria jest na razie pusta. Zdjęcia wgrywa się w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p></details>';
+            return $o;
+        }
+        $o .= '<p class="hint">Zaznacz miniaturę i zapisz formularz – zdjęcie zostanie dołączone do tego wpisu. Nowe pliki dodasz w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p>';
+        $o .= '<div class="gal-grid">';
+        foreach ($files as $f) {
+            $o .= '<label class="gal-item"><input type="radio" name="galeria_plik" value="' . $this->h($f) . '"><img src="' . $this->h($this->galleryUrl($f)) . '" alt="' . $this->h($f) . '" loading="lazy"><span>' . $this->h($f) . '</span></label>';
+        }
+        $o .= '</div></details>';
+        return $o;
+    }
+
+    private function gallery(string $method): void
+    {
+        $dir = $this->galleryDir();
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $errors = [];
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Spróbuj jeszcze raz.';
+            elseif (!empty($_POST['usun']) && is_array($_POST['usun'])) {
+                foreach ($_POST['usun'] as $f) {
+                    $f = basename((string)$f);
+                    $path = $dir . '/' . $f;
+                    if (is_file($path) && preg_match('/\.(jpe?g|png|webp|gif)$/i', $f)) @unlink($path);
+                }
+                if (!$errors) $this->redirect('galeria', 'Usunięto wybrane zdjęcia z galerii.');
+            } else {
+                try {
+                    $img = $this->upload('zdjecie', $dir);
+                    if ($img === '') $errors[] = 'Wybierz plik zdjęcia (JPG, PNG lub WebP).';
+                    else $this->redirect('galeria', 'Dodano do galerii: ' . $img . '. Możesz je teraz wybrać przy aktualności, wydarzeniu lub serii.');
+                } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+            }
+        }
+        $files = $this->galleryFiles();
+        $o = '';
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $o .= '<p class="lead">Wspólna galeria zdjęć dla Mokotowa i Ursynowa. Wgrane tu pliki można wybierać przy edycji aktualności, wydarzeń i serii (pole „Wybierz z galerii”).</p>';
+        $o .= '<form method="post" enctype="multipart/form-data" class="card form">' . $this->tok();
+        $o .= $this->field('zdjecie', 'Dodaj zdjęcie do galerii', '<input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp">', 'JPG, PNG lub WebP. Duże zdjęcia strona sama zmniejszy.');
+        $o .= '<div class="actions"><button class="btn big" type="submit">Wgraj do galerii</button></div></form>';
+        if ($files) {
+            $o .= '<form method="post" class="card form" style="margin-top:1.2rem">' . $this->tok();
+            $o .= '<h2 class="sub">Zdjęcia w galerii (' . count($files) . ')</h2>';
+            $o .= '<div class="gal-grid">';
+            foreach ($files as $f) {
+                $o .= '<label class="gal-item"><input type="checkbox" name="usun[]" value="' . $this->h($f) . '"><img src="' . $this->h($this->galleryUrl($f)) . '" alt="' . $this->h($f) . '"><span>' . $this->h($f) . '</span></label>';
+            }
+            $o .= '</div><p class="hint">Zaznacz miniatury, które chcesz usunąć z galerii (wpisy, które już z nich skorzystały, zachowują swoją kopię).</p>';
+            $o .= '<div class="actions"><button class="btn big" type="submit">Usuń zaznaczone</button></div></form>';
+        }
+        $this->render('Galeria', $o);
+    }
+
+
 }

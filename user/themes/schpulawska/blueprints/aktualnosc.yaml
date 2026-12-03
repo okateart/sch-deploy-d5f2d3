@@ -30,7 +30,7 @@ form:
             header.na_glownej:
               type: toggle
               label: "Pokaż na stronie głównej"
-              help: "Na stronie głównej widać 6 najnowszych aktualności z tym przełącznikiem. Wszystkie są na podstronie Aktualności."
+              help: "Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności."
               highlight: 1
               default: 1
               ordering@: header.wyroznij
@@ -41,6 +41,11 @@ form:
               label: "Data wpisu"
               help: "Nowsze wpisy pokazują się wyżej."
               ordering@: header.na_glownej
+            header.widoczna_do:
+              type: date
+              label: "Widoczna na stronie głównej do dnia (nieobowiązkowe)"
+              help: "Po tej dacie wpis znika z karuzeli i wyróżnienia na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu – wtedy nie znika samo. Działa, gdy na stronie głównej włączono „Ukrywaj aktualności po terminie”."
+              ordering@: header.date
             header.wstep:
               type: textarea
               label: "Krótki opis na kartę (1–2 zdania)"

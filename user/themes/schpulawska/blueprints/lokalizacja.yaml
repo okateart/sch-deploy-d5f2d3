@@ -57,7 +57,8 @@ form:
             header.sekcje.aktualnosci_opis: { type: textarea, label: "Aktualności – opis" }
             header.sekcje.aktualnosci_liczba: { type: number, label: "Aktualności – ile kart w karuzeli (1–20)", default: 10, validate: { min: 1, max: 20 }, help: "Wyróżniona aktualność jest pokazana osobno nad karuzelą i nie liczy się do tego limitu." }
             header.sekcje.aktualnosci_przesuwanie: { type: toggle, label: "Aktualności – przesuwaj same", default: 1, highlight: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Karuzela przesuwa się sama tylko wtedy, gdy karty nie mieszczą się w jednym rzędzie. Zawsze można ją przesuwać ręcznie (palcem, strzałkami, kropkami)." }
-            header.sekcje.aktualnosci_interwal: { type: number, label: "Aktualności – co ile sekund (3–30)", default: 6, validate: { min: 3, max: 30 } }
+            header.sekcje.aktualnosci_interwal: { type: number, label: "Aktualności – co ile sekund przesuwać karuzelę (2–30)", default: 3, validate: { min: 2, max: 30 }, help: "Czas liczony od końca animacji przesunięcia. Domyślnie 3 sekundy." }
+            header.sekcje.aktualnosci_ukrywaj_po_terminie: { type: toggle, label: "Ukrywaj na stronie głównej aktualności po terminie", default: 1, highlight: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Chowa z karuzeli i wyróżnienia wpisy z wypełnionym polem „Widoczna do”, których data już minęła. Wpisy bez tej daty zostają. Podstrona Aktualności pokazuje wszystkie." }
             s_rodz: { type: section, title: "Pas „Dla całej rodziny” i „Wesprzyj nas”", underline: true }
             header.rodzina.pokaz: { type: toggle, label: "Pokaż ten pas", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool } }
             header.rodzina.tytul: { type: text, label: "Rodzina – nagłówek" }

@@ -27,7 +27,7 @@ hero:
   plakietka: Mokotów
   tytul: Zapraszamy na
   tytul_wyrozniony: Puławską
-  opis: Jesteśmy wspólnotą, która od 1948 roku w Warszawie przybliża ludzi do Chrystusa. Przyjdź w niedzielę — usiądź, gdzie chcesz, nikt nie będzie Cię egzaminować.
+  opis: ''
   zdjecie: hero-mokotow.jpg
   zdjecie_opis: Wspólne uwielbienie podczas nabożeństwa na Mokotowie
   przycisk_dojazd: Jak dojechać
@@ -58,7 +58,8 @@ sekcje:
   aktualnosci_opis: Co u nas słychać — krótko i z jednym zdjęciem.
   aktualnosci_liczba: 10
   aktualnosci_przesuwanie: true
-  aktualnosci_interwal: 6
+  aktualnosci_interwal: 3
+  aktualnosci_ukrywaj_po_terminie: true
   kazania_liczba: 8
   kazania_przesuwanie: false
 wyglad:

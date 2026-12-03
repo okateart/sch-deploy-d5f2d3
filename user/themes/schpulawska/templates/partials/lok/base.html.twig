@@ -16,7 +16,10 @@
   {% if sch_noindex() %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <title>{% block title %}{{ (page.title ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}</title>
   <meta name="description" content="{% block description %}Społeczność Chrześcijańska Puławska – {{ LOK.nazwa }}: nabożeństwa w {{ LOK.dzien ?? 'niedzielę' }} o {{ LOK.godzina }}, kazania, aktualności, kalendarz wydarzeń i transmisja online.{% endblock %}">
-  <link rel="icon" href="{{ url('theme://img/favicon.jpg') }}">
+  {% set logo_file = key == 'ursynow' ? 'logo-ursynow.png' : 'logo-mokotow.png' %}
+  {% set logo_alt = key == 'ursynow' ? 'Puławska Ursynów' : 'Puławska Mokotów' %}
+  <link rel="icon" href="{{ url('theme://img/favicon-mokotow.jpg') }}?v={{ asset_ver('theme://img/favicon-mokotow.jpg') }}">
+  <meta property="og:image" content="{{ url('theme://img/' ~ logo_file, true) }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
@@ -31,7 +34,7 @@
 
   <header class="top" id="top">
     <a class="logo" href="{{ base }}" aria-label="Witamy – Społeczność Chrześcijańska Puławska, {{ LOK.nazwa }}, strona główna">
-      <img src="{{ url('theme://img/logo-pulawska.png') }}?v={{ asset_ver('theme://img/logo-pulawska.png') }}" alt="Puławska – Społeczność Chrześcijańska" width="640" height="166">
+      <img src="{{ url('theme://img/' ~ logo_file) }}?v={{ asset_ver('theme://img/' ~ logo_file) }}" alt="{{ logo_alt }}" width="1600" height="439">
     </a>
     <nav class="menu" id="menu" aria-label="Menu główne">
       {% for it in L.menu_glowne ?? [] %}
@@ -84,6 +87,7 @@
   <footer class="foot">
     <div class="foot-in">
       <div>
+        <a class="foot-logo" href="{{ base }}"><img src="{{ url('theme://img/' ~ logo_file) }}?v={{ asset_ver('theme://img/' ~ logo_file) }}" alt="{{ logo_alt }}" width="1600" height="439"></a>
         <h2>{{ LOK.nazwa }}</h2>
         <p>{{ LOK.adres }}<br>{{ LOK.dzien }}, godz. {{ LOK.godzina }}<br><a href="{{ LOK.mapa }}" rel="noopener">Pokaż na mapie</a></p>
       </div>

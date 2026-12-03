@@ -95,3 +95,12 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc2);margin:.8em 0 .
 @media(max-width:480px){.sortbox select{flex-basis:100%;min-width:0}}
 details.past{margin-top:.6em;opacity:.9}
 details.past .items li{opacity:.8}
+
+/* wspólna galeria */
+.gal-pick { margin-top: .8rem; }
+.gal-pick summary { cursor: pointer; font-weight: 700; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .6rem; margin: .8rem 0; }
+.gal-item { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; color: var(--muted, #555); cursor: pointer; border: 1px solid #e4ddd4; border-radius: .6rem; padding: .35rem; background: #fff; }
+.gal-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; background: #f3eee8; }
+.gal-item:has(input:checked) { outline: 2px solid #1a1a1a; }
+.gal-item input { margin: 0; }

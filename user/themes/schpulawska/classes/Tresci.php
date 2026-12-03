@@ -175,8 +175,10 @@ class Tresci
                 'przycisk_tekst' => (string)($h['przycisk']['tekst'] ?? ''),
                 'przycisk_link' => (string)($h['przycisk']['link'] ?? ''),
                 'przyklad' => !empty($h['przyklad']),
+                'widoczna_do' => !empty($h['widoczna_do']) ? date('Y-m-d', strtotime((string)$h['widoczna_do'])) : '',
                 '_page' => $p,
             ];
+            $out[array_key_last($out)]['w_terminie'] = $out[array_key_last($out)]['widoczna_do'] === '' || $out[array_key_last($out)]['widoczna_do'] >= date('Y-m-d');
         }
         usort($out, fn($a, $b) => strcmp($b['data'], $a['data']));
         return self::$memo[$mk] = $out;
@@ -382,10 +384,12 @@ class Tresci
         $all = [];
         foreach (self::serie($key) as $s) {
             foreach ($s['sermons'] as $e) {
-                if ($e['date'] === '' || $e['kind'] !== 'video') continue;
+                // wideo i nagrania audio (mp3 ze starej strony) – wcześniej tylko wideo, więc na głównej były tylko 4 odcinki „Kwestii życia”
+                if ($e['date'] === '' || !in_array($e['kind'], ['video', 'audio'], true)) continue;
                 $e['series'] = $s['id'];
                 $e['seriesTitle'] = $s['title'];
                 $e['playlist'] = $s['playlist'];
+                if (($e['thumb'] ?? '') === '') $e['thumb'] = $s['coverThumb'] ?: $s['cover'] ?: '';
                 $all[] = $e;
             }
         }
