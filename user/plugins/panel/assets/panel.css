@@ -50,6 +50,14 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .inline input{width:20px;height:20px}
 input[type=file]{font-size:1rem;padding:10px 0;width:100%}
 .preview img{max-width:100%;max-height:280px;border-radius:10px;display:block;margin:4px 0 8px;border:1px solid var(--line)}
+.emoji-box{margin:6px 0 0}
+.emoji-btn{font:inherit;font-size:.92rem;padding:6px 12px;border:1px solid #c9c1b6;background:#fff;border-radius:8px;cursor:pointer;min-height:40px}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px;margin-top:6px;padding:6px;max-height:210px;overflow:auto;border:1px solid #d9d1c7;border-radius:10px;background:#fff}
+.emoji-grid[hidden]{display:none}
+.emoji-grid button{font-size:1.45rem;line-height:1;min-height:44px;border:0;background:none;border-radius:8px;cursor:pointer}
+.emoji-grid button:hover,.emoji-grid button:focus-visible{background:#fce9e7}
+.tox-tinymce{border:1px solid #c9c1b6!important;border-radius:10px!important}
+.tox-tinymce-aux{z-index:3000!important}
 .tb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .tb button{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid #c9c1b6;background:#fff;border-radius:8px;cursor:pointer;min-height:40px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;border:2px solid var(--acc);background:var(--acc);color:#fff;border-radius:999px;padding:10px 20px;text-decoration:none;cursor:pointer;min-height:44px}

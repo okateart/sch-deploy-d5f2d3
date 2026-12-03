@@ -40,7 +40,7 @@
     $('evd-img').src = e.img; $('evd-img').alt = '';
     $('evd-title').textContent = e.title;
     $('evd-when').textContent = dateLong(e) + ', ' + timeRange(e) + ' · ' + e.place;
-    $('evd-desc').textContent = e.desc;
+    $('evd-desc').innerHTML = e.descHtml || ''; // HTML oczyszczony po stronie serwera (biała lista)
     $('evd-chips').innerHTML = e.scope === 'razem' ? chips(e) : '<span class="chip">' + (e.scope === SITE ? 'Tylko ' + SNAME : LNAME[e.scope] || e.scope) + '</span>';
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }

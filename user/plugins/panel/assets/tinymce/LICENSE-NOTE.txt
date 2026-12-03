@@ -1,0 +1,2 @@
+TinyMCE 6.8.5 (MIT, patrz license.txt) + polski pakiet językowy langs/pl.js (te same warunki co TinyMCE 6).
+Wybrane pliki z pakietu npm „tinymce@6.8.5” i „tinymce-i18n”. Biblioteka jest serwowana lokalnie (bez CDN).

@@ -5,6 +5,9 @@ use Grav\Common\Plugin;
 use Grav\Common\Yaml;
 use Grav\Events\PermissionsRegisterEvent;
 use Grav\Framework\Acl\PermissionsReader;
+use Grav\Plugin\Panel\Sanitizer;
+
+require_once __DIR__ . '/classes/Sanitizer.php';
 
 /**
  * Panel redaktora (/panel) – prosty, polski panel dla osób bez wiedzy technicznej.
@@ -28,6 +31,7 @@ class PanelPlugin extends Plugin
     private $msg = [];
     private $isHome = false;
     private $sortPath = '';
+    private $editor = false; // strona ma pola WYSIWYG → ładujemy TinyMCE
 
     public static function getSubscribedEvents(): array
     {
@@ -88,7 +92,7 @@ class PanelPlugin extends Plugin
         header('X-Frame-Options: DENY');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: same-origin');
-        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'");
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'");
     }
 
     /* ---------------------------- logowanie ---------------------------- */
@@ -159,6 +163,7 @@ class PanelPlugin extends Plugin
             if ($a === 'dodaj' && isset(self::TYPES[$parts[1] ?? ''])) { $this->editItem($parts[1], null, $method); return; }
             if ($a === 'edytuj' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->editItem($parts[1], $parts[2], $method); return; }
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
+            if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
             if ($a === 'strony') { $this->pagesList(); return; }
@@ -413,6 +418,89 @@ class PanelPlugin extends Plugin
         return $name;
     }
 
+    /* ---------------------------- edytor WYSIWYG ---------------------------- */
+
+    private function pagesUrl(): string { return rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/'; }
+    private function relDir(string $dir): string { return substr($dir, strlen($this->pagesRoot()) + 1); }
+
+    /** HTML do edytora: Grav sam składa stronę (Markdown + HTML), więc edytor pokazuje dokładnie to, co widać na stronie. */
+    private function editorHtml(?string $file, string $raw): string
+    {
+        $html = '';
+        if ($file) {
+            $page = $this->grav['pages']->get(dirname($file));
+            if ($page) { try { $html = (string)$page->content(); } catch (\Throwable $e) { $html = ''; } }
+        }
+        if (trim($html) === '' && trim($raw) !== '') $html = Sanitizer::looksHtml($raw) ? $raw : Sanitizer::fromPlain($raw);
+        return Sanitizer::clean($html);
+    }
+
+    /** Opis z nagłówka (stary zwykły tekst albo HTML z edytora) → HTML do edytora. */
+    private function headerHtml(string $v): string
+    {
+        $v = trim($v);
+        if ($v === '') return '';
+        return Sanitizer::clean(Sanitizer::looksHtml($v) ? $v : Sanitizer::fromPlain($v));
+    }
+
+    /** Zapis treści z edytora: biała lista znaczników + zdjęcia strony jako same nazwy plików (Grav i motyw je rozwiązują). */
+    private function saveHtml(string $html, ?string $dir): string
+    {
+        $html = Sanitizer::clean($html);
+        if ($dir === null) return $html;
+        $prefix = $this->pagesUrl() . $this->relDir($dir) . '/';
+        return (string)preg_replace_callback('~(<img\b[^>]*?\bsrc=")([^"]+)(")~i', function ($m) use ($prefix) {
+            $u = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $path = explode('?', $u, 2)[0];
+            if (strpos(rawurldecode($path), rawurldecode($prefix)) === 0) {
+                $name = substr(rawurldecode($path), strlen(rawurldecode($prefix)));
+                if ($name !== '' && strpos($name, '/') === false) return $m[1] . $this->h($name) . $m[3];
+            }
+            return $m[0];
+        }, $html);
+    }
+
+    /** Opis do nagłówka YAML: bez pustych linii między akapitami (jedna linia). */
+    private function inlineHtml(string $html): string { return str_replace("\n\n", '', Sanitizer::clean($html)); }
+
+    /** Pole WYSIWYG. $mode: full | mini. $uploadUrl: gdzie wgrywać zdjęcia z edytora ('' = bez zdjęć). */
+    private function richField(string $id, string $label, string $html, string $hint = '', string $mode = 'full', string $uploadUrl = ''): string
+    {
+        $this->editor = true;
+        $links = [];
+        foreach ($this->editablePages() as $p) $links[] = ['title' => $p['tytul'], 'value' => $p['route']];
+        $ta = '<textarea id="' . $id . '" name="' . $id . '" class="wysiwyg" rows="' . ($mode === 'full' ? 18 : 6) . '" data-mode="' . $mode . '"'
+            . ($uploadUrl !== '' ? ' data-upload="' . $this->h($uploadUrl) . '"' : '')
+            . ' data-links="' . $this->h((string)json_encode($links, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '">' . $this->h($html) . '</textarea>'
+            . '<noscript><p class="hint">Edytor wymaga włączonego JavaScriptu – bez niego widać kod HTML.</p></noscript>';
+        return $this->field($id, $label, $ta, $hint);
+    }
+
+    /** Pole zwykłego tekstu z przyciskiem emoji (krótkie opisy czytane jako zwykły tekst: karty, dymki). */
+    private function emojiField(string $id, string $label, string $value, string $hint = '', int $rows = 2, string $extra = ''): string
+    {
+        $ta = '<textarea id="' . $id . '" name="' . $id . '" rows="' . $rows . '"' . $extra . ' data-emoji>' . $this->h($value) . '</textarea>';
+        return $this->field($id, $label, $ta, $hint);
+    }
+
+    /** POST /panel/obraz/<strona|aktualnosc>/<cel> – wgranie zdjęcia z edytora do katalogu edytowanej strony/wpisu. */
+    private function editorImage(string $kind, string $target, string $method): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $fail = function (string $m, int $code = 400) { http_response_code($code); echo json_encode(['error' => $m], JSON_UNESCAPED_UNICODE); };
+        if ($method !== 'POST') { $fail('Metoda niedozwolona.', 405); return; }
+        if (!$this->checkCsrf()) { $fail('Formularz był otwarty zbyt długo. Odśwież stronę i spróbuj jeszcze raz.', 403); return; }
+        $dir = null;
+        if ($kind === 'strona') { $rel = rawurldecode($target); if (isset($this->editablePages()[$rel])) $dir = $this->pagesRoot() . '/' . $rel; }
+        elseif ($kind === 'aktualnosc') { $f = $this->itemFile('aktualnosc', rawurldecode($target)); if ($f) $dir = dirname($f); }
+        if (!$dir) { $fail('Nie znaleziono tej strony.', 404); return; }
+        try {
+            $name = $this->upload('file', $dir);
+            if ($name === '') { $fail('Nie wybrano pliku.'); return; }
+            echo json_encode(['location' => $this->pagesUrl() . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/' . rawurlencode($name)], JSON_UNESCAPED_SLASHES);
+        } catch (\DomainException $e) { $fail($e->getMessage()); }
+    }
+
     /* ---------------------------- formularze wpisów ---------------------------- */
 
     private function editItem(string $type, ?string $slug, string $method): void
@@ -421,8 +509,10 @@ class PanelPlugin extends Plugin
         $file = $slug ? $this->itemFile($type, $slug) : null;
         if ($slug && !$file) { $this->redirect('', ''); }
         [$h, $content] = $file ? $this->readMd($file) : [[], ''];
+        $loaded = true; // $content to surowa treść pliku; po POST – już HTML z formularza
         $errors = [];
         if ($method === 'POST') {
+            $loaded = false;
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz – Twoje wpisy są zachowane.';
             $in = fn($k) => trim((string)($_POST[$k] ?? ''));
             $title = $in('tytul');
@@ -440,7 +530,7 @@ class PanelPlugin extends Plugin
                 $nh['wstep'] = $in('wstep');
                 $nh['przycisk'] = ['tekst' => $in('przycisk_tekst'), 'link' => $in('przycisk_link')];
                 if ($nh['przycisk']['link'] !== '' && !preg_match('~^(https?://|mailto:|tel:|/)~', $nh['przycisk']['link'])) $errors[] = 'Link przycisku musi zaczynać się od https:// (skopiuj go z paska adresu przeglądarki).';
-                $content = (string)($_POST['tresc'] ?? '');
+                $content = $this->saveHtml((string)($_POST['tresc'] ?? ''), $file ? dirname($file) : null);
             } elseif ($type === 'wydarzenie') {
                 $d = $in('data'); $t0 = $in('od'); $t1 = $in('do');
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Wybierz dzień wydarzenia z kalendarza.';
@@ -455,7 +545,7 @@ class PanelPlugin extends Plugin
                 if ($until !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) $errors[] = 'Data „do kiedy” ma zły format.';
                 if ($until !== '' && $until < $d) $errors[] = 'Data „powtarzaj do” nie może być wcześniejsza niż pierwszy termin.';
                 if ($until !== '') $nh['powtarzaj_do'] = $until; else unset($nh['powtarzaj_do']);
-                $nh['opis'] = $in('opis');
+                $nh['opis'] = $this->inlineHtml((string)($_POST['opis'] ?? ''));
                 $nh['link'] = $in('link');
             } else {
                 $pl = $in('playlista');
@@ -463,8 +553,8 @@ class PanelPlugin extends Plugin
                 $nh['playlista'] = $pl;
                 $nh['aktualna'] = !empty($_POST['aktualna']);
                 $nh['rok'] = (int)($in('rok') ?: date('Y'));
-                $nh['opis'] = $in('opis');
-                $nh['opis_dymek'] = $in('opis_dymek') ?: $in('opis');
+                $nh['opis'] = $this->inlineHtml((string)($_POST['opis'] ?? ''));
+                $nh['opis_dymek'] = $in('opis_dymek') ?: Sanitizer::plain($nh['opis']);
                 $nh['kaznodzieja_domyslny'] = $in('kaznodzieja');
                 $nh['pobieraj_z_youtube'] = true;
                 if (!isset($nh['kazania'])) $nh['kazania'] = [];
@@ -491,7 +581,8 @@ class PanelPlugin extends Plugin
             $h = $nh;
         }
         if ($file) $h['_dir'] = dirname($file);
-        $this->render(($file ? 'Edycja: ' : 'Nowy wpis: ') . $T['nazwa'], $this->itemForm($type, $h, $content, $errors, (bool)$file));
+        if ($loaded && $type === 'aktualnosc') $content = $this->editorHtml($file, $content);
+        $this->render(($file ? 'Edycja: ' : 'Nowy wpis: ') . $T['nazwa'], $this->itemForm($type, $h, $content, $errors, (bool)$file, $slug));
     }
 
     private function unsetCurrent(string $except): void
@@ -503,7 +594,7 @@ class PanelPlugin extends Plugin
         }
     }
 
-    private function itemForm(string $type, array $h, string $content, array $errors, bool $edit): string
+    private function itemForm(string $type, array $h, string $content, array $errors, bool $edit, ?string $slug = null): string
     {
         $v = fn($k, $d = '') => $this->h(is_scalar($h[$k] ?? null) ? (string)$h[$k] : $d);
         $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
@@ -519,8 +610,8 @@ class PanelPlugin extends Plugin
             $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej widać 6 najnowszych. Wszystkie są na podstronie „Aktualności”.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
             $o .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
-            $o .= $this->field('wstep', 'Krótki opis na kartę', '<textarea id="wstep" name="wstep" rows="2" maxlength="300">' . $v('wstep') . '</textarea>', 'Jedno lub dwa zdania – widać je na karcie na stronie głównej.');
-            $o .= $this->field('tresc', 'Pełna treść', $this->toolbar('tresc') . '<textarea id="tresc" name="tresc" rows="10">' . $this->h($content) . '</textarea>', 'Pusta linia zaczyna nowy akapit. Przyciski nad polem pomagają pogrubić tekst albo dodać link.');
+            $o .= $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');
+            $o .= $this->richField('tresc', 'Pełna treść', $content, $edit ? 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki i zdjęcia.' : 'Pisz jak w edytorze tekstu. Zdjęcia do treści dodasz po pierwszym zapisaniu wpisu.', 'full', $edit && $slug ? $this->base() . '/obraz/aktualnosc/' . rawurlencode($slug) : '');
             $o .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);
             $o .= '<fieldset class="grp"><legend>Przycisk na karcie (nieobowiązkowy)</legend>'
                 . $this->field('przycisk_tekst', 'Napis na przycisku', '<input id="przycisk_tekst" name="przycisk_tekst" maxlength="40" placeholder="np. Zapisz się" value="' . $this->h((string)($h['przycisk']['tekst'] ?? '')) . '">', 'Puste = „Więcej”.')
@@ -539,14 +630,14 @@ class PanelPlugin extends Plugin
             $sel = '<select id="powtarzaj" name="powtarzaj">'; foreach ($opts as $k => $l) $sel .= '<option value="' . $k . '"' . ($rep === $k ? ' selected' : '') . '>' . $l . '</option>'; $sel .= '</select>';
             $o .= $this->field('powtarzaj', 'Czy się powtarza?', $sel);
             $o .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze dni bez wydarzenia (np. święta) może dopisać opiekun strony.');
-            $o .= $this->field('opis', 'Opis', '<textarea id="opis" name="opis" rows="4">' . $v('opis') . '</textarea>', 'Widać go po kliknięciu wydarzenia w kalendarzu.');
+            $o .= $this->richField('opis', 'Opis', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go po kliknięciu wydarzenia w kalendarzu.', 'mini');
             $o .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
             $o .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
         } else {
             $o .= $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');
             $o .= $this->field('rok', 'Rok', '<input id="rok" name="rok" type="number" min="2000" max="2100" inputmode="numeric" value="' . $this->h((string)($h['rok'] ?? date('Y'))) . '">');
-            $o .= $this->field('opis', 'Opis serii', '<textarea id="opis" name="opis" rows="4">' . $v('opis') . '</textarea>');
-            $o .= $this->field('opis_dymek', 'Krótki opis do dymka (nieobowiązkowy)', '<textarea id="opis_dymek" name="opis_dymek" rows="2">' . $v('opis_dymek') . '</textarea>', 'Pokazuje się po najechaniu na serię. Puste = taki sam jak opis serii.');
+            $o .= $this->richField('opis', 'Opis serii', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go na stronie serii.', 'mini');
+            $o .= $this->emojiField('opis_dymek', 'Krótki opis do dymka (nieobowiązkowy)', (string)($h['opis_dymek'] ?? ''), 'Zwykły tekst (można dodać emoji). Pokazuje się po najechaniu na serię. Puste = opis serii bez formatowania.', 2);
             $o .= $this->field('kaznodzieja', 'Kaznodzieja (nieobowiązkowy)', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja_domyslny') . '">', 'YouTube nie podaje kaznodziei. Wpisz, jeśli w serii mówi głównie jedna osoba.');
             $o .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
         }
@@ -585,11 +676,6 @@ class PanelPlugin extends Plugin
         if ($cur !== '') $o .= '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie</label>';
         return $o . '</div>';
     }
-    private function toolbar(string $id): string
-    {
-        return '<div class="tb" data-for="' . $id . '" role="toolbar" aria-label="Formatowanie"><button type="button" data-md="b" title="Pogrubienie"><b>B</b></button><button type="button" data-md="i" title="Kursywa"><i>K</i></button><button type="button" data-md="h" title="Śródtytuł">Śródtytuł</button><button type="button" data-md="ul" title="Lista">• Lista</button><button type="button" data-md="a" title="Link">Link</button></div>';
-    }
-
     /* ---------------------------- kazania ---------------------------- */
 
     private function sermonChoice(): void
@@ -635,7 +721,7 @@ class PanelPlugin extends Plugin
         $o .= $this->field('data', 'Data kazania', '<input id="data" name="data" type="date" value="' . $this->h($in('data') ?: date('Y-m-d')) . '">');
         $o .= $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="' . $this->h($in('link')) . '">', 'Jeśli film jest już na playliście serii, wklej ten sam link – strona połączy dane.');
         $o .= $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" placeholder="np. Rz 8,1-11" value="' . $this->h($in('fragment')) . '">');
-        $o .= $this->field('opis', 'Krótki opis do dymka (nieobowiązkowy)', '<textarea id="opis" name="opis" rows="3">' . $this->h($in('opis')) . '</textarea>');
+        $o .= $this->emojiField('opis', 'Krótki opis do dymka (nieobowiązkowy)', $in('opis'), '', 3);
         $o .= '<div class="actions"><button class="btn big" type="submit">Dodaj kazanie</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
         $this->render('Kazanie do istniejącej serii', $o);
     }
@@ -711,6 +797,7 @@ class PanelPlugin extends Plugin
         $file = $this->pagesRoot() . '/' . $rel . '/tresc.md';
         [$h, $content] = $this->readMd($file);
         $errors = [];
+        if ($method !== 'POST') $content = $this->editorHtml($file, $content);
         if ($method === 'POST') {
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
             $t = trim((string)($_POST['tytul'] ?? ''));
@@ -719,7 +806,7 @@ class PanelPlugin extends Plugin
             $h['nadtytul'] = trim((string)($_POST['nadtytul'] ?? ''));
             $h['wstep'] = trim((string)($_POST['wstep'] ?? ''));
             if ($h['wstep'] === '') unset($h['wstep']);
-            $content = (string)($_POST['tresc'] ?? '');
+            $content = $this->saveHtml((string)($_POST['tresc'] ?? ''), dirname($file));
             if (!$errors) {
                 try {
                     $img = $this->upload('zdjecie', dirname($file));
@@ -736,8 +823,8 @@ class PanelPlugin extends Plugin
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $o .= $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">');
         $o .= $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.');
-        $o .= $this->field('wstep', 'Wstęp (nieobowiązkowy)', '<textarea id="wstep" name="wstep" rows="2">' . $this->h((string)($h['wstep'] ?? '')) . '</textarea>');
-        $o .= $this->field('tresc', 'Treść strony', $this->toolbar('tresc') . '<textarea id="tresc" name="tresc" rows="18">' . $this->h($content) . '</textarea>', 'Pusta linia = nowy akapit. Znaczki ** wokół słów pogrubiają je, ## na początku linii robi śródtytuł. Zdjęcia w treści zostają, nie usuwaj linii zaczynających się od ![.');
+        $o .= $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2);
+        $o .= $this->richField('tresc', 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))));
         $h['_dir'] = dirname($file);
         $o .= $this->imageField($h['zdjecie'] ?? '', 'strona', $h, 'Duże zdjęcie pod tytułem (nieobowiązkowe)');
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '/strony">Anuluj</a></div></form>';
@@ -764,6 +851,7 @@ class PanelPlugin extends Plugin
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . $who . '</header>'
             . '<main class="wrap">' . $home . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
             . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a></footer>'
-            . '<script src="' . $assets . '/panel.js?v=' . $ver . '"></script></body></html>';
+            . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
+            . '<script src="' . $assets . '/panel.js?v=' . $ver . '" data-assets="' . $assets . '" data-token="' . $this->h($this->csrf()) . '"></script></body></html>';
     }
 }

@@ -28,6 +28,41 @@ class Tresci
 
     public static function grav(): Grav { return Grav::instance(); }
 
+    /** Sanityzator HTML z wtyczki panel (jeśli jest); bez niego opisy są pokazywane jako zwykły tekst. */
+    private static function san(): ?string
+    {
+        $c = 'Grav\\Plugin\\Panel\\Sanitizer';
+        if (!class_exists($c, false)) {
+            $f = GRAV_ROOT . '/user/plugins/panel/classes/Sanitizer.php';
+            if (is_file($f)) require_once $f;
+        }
+        return class_exists($c, false) ? $c : null;
+    }
+
+    /** Oczyszcza HTML białą listą (ten sam sanityzator co przy zapisie w panelu). Bez sanityzatora: zwraca pusty ciąg. */
+    public static function cleanHtml(string $html): string
+    {
+        $c = self::san();
+        return $c ? $c::clean($html) : '';
+    }
+
+    /** Opis (z pola nagłówka) jako bezpieczny HTML: tekst z edytora WYSIWYG albo stary zwykły tekst (akapity). */
+    public static function richHtml(string $s): string
+    {
+        $s = trim($s);
+        if ($s === '') return '';
+        $c = self::san();
+        if (!$c) return '<p>' . nl2br(htmlspecialchars(strip_tags($s), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</p>';
+        return $c::looksHtml($s) ? $c::clean($s) : $c::fromPlain($s);
+    }
+
+    /** Opis bez znaczników (dymki, wyszukiwanie, kanał JSON). */
+    public static function plainText(string $s): string
+    {
+        $c = self::san();
+        return $c ? $c::plain($s) : trim(strip_tags($s));
+    }
+
     /** Klucz lokalizacji strony (z nagłówka strony lokalizacji), np. 'mokotow'. */
     public static function locKey(?PageInterface $loc): string
     {
@@ -307,8 +342,9 @@ class Tresci
                 'yearGroup' => $year <= 2018 ? 'starsze' : (string)$year,
                 'cover' => self::img($p, $h['okladka'] ?? '', null, $abs),
                 'coverThumb' => self::img($p, $h['okladka'] ?? '', [480, 480], $abs),
-                'desc' => (string)($h['opis'] ?? ''),
-                'opis' => (string)($h['opis_dymek'] ?? ($h['opis'] ?? '')),
+                'desc' => self::plainText((string)($h['opis'] ?? '')),
+                'descHtml' => self::richHtml((string)($h['opis'] ?? '')),
+                'opis' => self::plainText((string)($h['opis_dymek'] ?? ($h['opis'] ?? ''))),
                 'fragmenty' => self::lines($h['cytaty'] ?? []),
                 'opisSample' => !empty($h['opis_przyklad']),
                 'fragmentySample' => !empty($h['opis_przyklad']),
@@ -380,7 +416,8 @@ class Tresci
                 'id' => $p->slug(),
                 'title' => (string)$p->title(),
                 'place' => (string)($h['miejsce'] ?? ''),
-                'desc' => (string)($h['opis'] ?? ''),
+                'desc' => self::plainText((string)($h['opis'] ?? '')),
+                'descHtml' => self::richHtml((string)($h['opis'] ?? '')),
                 'img' => self::img($p, $h['obraz'] ?? '', [600, 400], $abs),
                 'scope' => $g ?: 'razem',
                 'sample' => !empty($h['przyklad']),

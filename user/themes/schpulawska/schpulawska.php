@@ -4,6 +4,7 @@ namespace Grav\Theme;
 use Grav\Common\Theme;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Theme\Schpulawska\Tresci;
+use RocketTheme\Toolbox\Event\Event;
 
 require_once __DIR__ . '/classes/Tresci.php';
 
@@ -22,7 +23,37 @@ class Schpulawska extends Theme
         return [
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onPagesInitialized' => ['onPagesInitialized', 100],
+            'onPageContentProcessed' => ['onPageContentProcessed', 0],
         ];
+    }
+
+    /**
+     * Treść zapisana w edytorze WYSIWYG (/panel) jest czystym HTML-em, w którym zdjęcia strony mają samą nazwę pliku
+     * (<img src="foto.jpg">). Markdown Grava takich adresów nie przelicza, więc robimy to tutaj: nazwa pliku → adres
+     * pliku z katalogu tej strony. Wynik trafia do cache treści strony.
+     */
+    public function onPageContentProcessed(Event $event): void
+    {
+        $page = $event['page'] ?? null;
+        if (!$page) return;
+        $html = (string)$page->getRawContent();
+        $orig = $html;
+        // Markdown Grava 2.x zamienia <iframe> na tekst (filtr znaczników GFM), więc osadzenia (mapa, film) w treści
+        // nigdy się nie wyświetlały. Przywracamy tylko <div class="embed"><iframe …></iframe></div> i tylko po
+        // oczyszczeniu białą listą hostów (Google Maps, YouTube, Vimeo) – inne iframe znikają.
+        if (stripos($html, '&lt;iframe') !== false) {
+            $html = preg_replace_callback('~<div class="embed">\s*&lt;iframe\b([^>]*)>\s*&lt;/iframe>\s*</div>~i', function ($m) {
+                return trim(Tresci::cleanHtml('<div class="embed"><iframe' . html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8') . '></iframe></div>'));
+            }, $html) ?? $html;
+        }
+        if (stripos($html, '<img') === false) { if ($html !== $orig) $page->setRawContent($html); return; }
+        $new = preg_replace_callback('~(<img\b[^>]*?\bsrc=")([^"/:?#][^":]*)(")~i', function ($m) use ($page) {
+            $name = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $url = Tresci::img($page, rawurldecode($name));
+            return $url !== '' ? $m[1] . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . $m[3] : $m[0];
+        }, $html);
+        if ($new !== null) $html = $new;
+        if ($html !== $orig) $page->setRawContent($html);
     }
 
     public function onTwigInitialized(): void
@@ -69,7 +100,7 @@ class Schpulawska extends Theme
         $to = strtotime(date('Y-m-01 00:00:00') . ' +' . ($fwd + 1) . ' month') - 1;
         $occ = array_map(fn($o) => [$o[0], date('Y-m-d H:i:s', $o[1]), date('Y-m-d H:i:s', $o[2])], Tresci::wystapienia($defs, $from, $to));
         $used = array_flip(array_map(fn($o) => $o[0], $occ));
-        $d = array_map(fn($x) => ['title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
+        $d = array_map(fn($x) => ['title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
         // definicje bez żadnego terminu w zakresie (np. całkiem minione wydarzenia) nie trafiają do kodu strony
         foreach (array_keys($d) as $i) if (!isset($used[$i])) $d[$i] = null;
         return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s')];
@@ -132,7 +163,7 @@ class Schpulawska extends Theme
             foreach (Tresci::wystapienia($defs, $from, $to) as $o) {
                 $d = $defs[$o[0]];
                 $items[] = ['id' => $d['id'] . '@' . date('Y-m-d', $o[1]), 'wydarzenie' => $d['id'], 'tytul' => $d['title'],
-                    'poczatek' => date('c', $o[1]), 'koniec' => date('c', $o[2]), 'miejsce' => $d['place'], 'opis' => $d['desc'],
+                    'poczatek' => date('c', $o[1]), 'koniec' => date('c', $o[2]), 'miejsce' => $d['place'], 'opis' => $d['desc'], 'opis_html' => $d['descHtml'],
                     'obraz' => $abs($d['img']), 'gdzie' => $d['scope'], 'przyklad' => $d['sample'], 'link' => $abs($d['link'])];
             }
             $data['od'] = date('Y-m-d', $from);

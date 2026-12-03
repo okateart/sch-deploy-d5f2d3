@@ -58,3 +58,13 @@
 .ce.past { filter: grayscale(1); opacity: .5; }
 .ce.past:hover, .ce.past:focus-visible { opacity: .85; }
 .cal-day.out .ce.past { opacity: .35; }
+
+/* Treści z edytora WYSIWYG (/panel): opisy w oknie wydarzenia i na stronie serii, tabele, kolory */
+.evd-desc p, .sr-desc p { margin: 0 0 .7rem; }
+.evd-desc ul, .evd-desc ol, .sr-desc ul, .sr-desc ol { padding-left: 1.3rem; margin: 0 0 .7rem; }
+.evd-desc a:not(.btn), .sr-desc a:not(.btn) { color: var(--a-dark); }
+.prose table.tabela { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .98rem; }
+.prose table.tabela td, .prose table.tabela th { border: 1px solid var(--line, #ddd6cc); padding: .5rem .7rem; vertical-align: top; }
+.prose table.tabela th { background: #f3eee7; text-align: left; }
+.prose a.btn { text-decoration: none; }
+.prose p > a.btn:only-child { margin: .4rem 0; }

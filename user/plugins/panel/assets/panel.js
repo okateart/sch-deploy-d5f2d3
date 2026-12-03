@@ -1,4 +1,4 @@
-// Panel redaktora: podgląd zdjęcia, prosty pasek formatowania, ostrzeżenie przed utratą zmian.
+// Panel redaktora: podgląd zdjęcia, edytor WYSIWYG (TinyMCE), emoji, ostrzeżenie przed utratą zmian.
 (function () {
   var f = document.getElementById('zdjecie'), pv = document.getElementById('preview');
   if (f && pv) f.addEventListener('change', function () {
@@ -10,21 +10,117 @@
     r.onload = function () { pv.innerHTML = ''; var i = new Image(); i.src = r.result; i.alt = 'Podgląd wybranego zdjęcia'; pv.appendChild(i); var p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Nowe zdjęcie zostanie zapisane po kliknięciu „Zapisz”.'; pv.appendChild(p); };
     r.readAsDataURL(file);
   });
-  document.querySelectorAll('.tb').forEach(function (tb) {
-    var ta = document.getElementById(tb.dataset.for);
-    tb.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b || !ta) return;
-      var s = ta.selectionStart, en = ta.selectionEnd, v = ta.value, sel = v.slice(s, en), ins;
-      switch (b.dataset.md) {
-        case 'b': ins = '**' + (sel || 'pogrubiony tekst') + '**'; break;
-        case 'i': ins = '*' + (sel || 'tekst') + '*'; break;
-        case 'h': ins = '\n\n## ' + (sel || 'Śródtytuł') + '\n\n'; break;
-        case 'ul': ins = '\n' + (sel || 'pierwszy punkt\ndrugi punkt').split('\n').map(function (l) { return '- ' + l; }).join('\n') + '\n'; break;
-        case 'a': var u = prompt('Wklej adres strony (zaczyna się od https://)', 'https://'); if (!u || u === 'https://') return; ins = '[' + (sel || 'tekst linku') + '](' + u + ')'; break;
-      }
-      ta.value = v.slice(0, s) + ins + v.slice(en); ta.focus(); ta.selectionStart = ta.selectionEnd = s + ins.length; dirty = true;
+  var me = document.currentScript, ASSETS = me && me.dataset.assets, TOKEN = me && me.dataset.token;
+  function markDirty() { dirty = true; }
+
+  /* ---- emoji w polach zwykłego tekstu (karty, dymki) ---- */
+  var EMOJI = '😀 😃 😄 😁 😊 🙂 😉 😍 🥰 😘 😇 🤗 🤩 😎 🥳 😂 🤣 😅 😢 😭 🙏 🙌 👏 👍 👋 🤝 💪 ✌️ 👌 ❤️ 🧡 💛 💚 💙 💜 🤍 💖 🔥 ✨ ⭐ 🌟 🎉 🎊 🎁 🎶 🎵 🎤 🎸 📖 📚 ✝️ 🕊️ 🕯️ 🌿 🌸 🌻 🌞 ☀️ 🌈 ☁️ ❄️ 📅 🕒 📍 🏠 ☕ 🍰 🍎 🥖 🚗 🚌 📢 📣 📝 ✅ ➡️ ❓ ❗ 💡 🎓 👨‍👩‍👧‍👦 👶 🧒 👧 🧑'.split(' ');
+  document.querySelectorAll('textarea[data-emoji]').forEach(function (ta) {
+    var wrap = document.createElement('div'); wrap.className = 'emoji-box';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emoji-btn'; btn.textContent = '😊 Wstaw emoji'; btn.setAttribute('aria-expanded', 'false');
+    var grid = document.createElement('div'); grid.className = 'emoji-grid'; grid.hidden = true; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Emoji');
+    EMOJI.forEach(function (e) { var b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.title = e; grid.appendChild(b); });
+    btn.addEventListener('click', function () { grid.hidden = !grid.hidden; btn.setAttribute('aria-expanded', String(!grid.hidden)); });
+    grid.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      var st = ta.selectionStart == null ? ta.value.length : ta.selectionStart, en = ta.selectionEnd == null ? st : ta.selectionEnd;
+      ta.value = ta.value.slice(0, st) + b.textContent + ta.value.slice(en);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = st + b.textContent.length; markDirty();
     });
+    wrap.appendChild(btn); wrap.appendChild(grid); ta.parentNode.insertBefore(wrap, ta.nextSibling);
   });
+
+  /* ---- edytor WYSIWYG (TinyMCE, z tego samego serwera – bez zewnętrznych skryptów) ---- */
+  function toEmbed(u) {
+    u = (u || '').trim();
+    var m = u.match(/src\s*=\s*["']([^"']+)["']/i); if (m) u = m[1].replace(/&amp;/g, '&');
+    var y = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/); if (y) return 'https://www.youtube-nocookie.com/embed/' + y[1];
+    var v = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); if (v) return 'https://player.vimeo.com/video/' + v[1];
+    if (/^https?:\/\/(www\.)?google\.com\/maps\/embed/.test(u) || /^https?:\/\/maps\.google\.com\/maps\?/.test(u)) return u.replace(/^http:/, 'https:');
+    return '';
+  }
+  var COLORS = ['E31B1B', 'Czerwony', 'B10E0E', 'Ciemnoczerwony', '1A1A1A', 'Czarny', '5C5C5C', 'Szary', 'FFFFFF', 'Biały', 'F5A623', 'Pomarańczowy',
+    'F2C200', 'Żółty', '2E9E4F', 'Zielony', '0B7A75', 'Morski', '1E6FD9', 'Niebieski', '6A3DB8', 'Fioletowy', 'D6336C', 'Różowy',
+    'FCE9E7', 'Jasnoróżowy', 'FFF3BF', 'Jasnożółty', 'D3F9D8', 'Jasnozielony', 'D0EBFF', 'Jasnoniebieski', 'E5DBFF', 'Jasnofioletowy', 'F1F3F5', 'Jasnoszary'];
+  var CONTENT_CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.7;color:#1a1a1a;margin:12px 14px}' +
+    'h2{font-size:1.5em;margin:1.4em 0 .5em}h3{font-size:1.2em;margin:1.2em 0 .4em}h4{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:#b10e0e;margin:1.2em 0 .3em}' +
+    'a{color:#b10e0e}a.btn{display:inline-block;padding:.45em 1.1em;border-radius:999px;text-decoration:none;font-weight:700;border:2px solid #e31b1b;color:#e31b1b}a.btn-primary{background:#e31b1b;color:#fff}' +
+    'img{max-width:100%;height:auto;border-radius:10px}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #e31b1b;background:#fce9e7}' +
+    'table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9d1c7;padding:.4em .6em}.embed{margin:1em 0}.embed iframe{width:100%;height:300px;border:0;background:#ddd}';
+  function initEditors() {
+    var tas = document.querySelectorAll('textarea.wysiwyg');
+    if (!tas.length) return;
+    if (!window.tinymce) return; // bez edytora zostaje zwykłe pole (kod HTML)
+    var small = window.innerWidth < 700;
+    tas.forEach(function (ta) {
+      var full = ta.dataset.mode !== 'mini', up = ta.dataset.upload || '', links = [];
+      try { links = JSON.parse(ta.dataset.links || '[]'); } catch (e) {}
+      var cfg = {
+        target: ta, language: 'pl', language_url: ASSETS + '/tinymce/langs/pl.js', license_key: 'gpl',
+        base_url: ASSETS + '/tinymce', suffix: '.min', skin_url: ASSETS + '/tinymce/skins/ui/oxide',
+        content_css: ASSETS + '/tinymce/skins/content/default/content.min.css', content_style: CONTENT_CSS,
+        menubar: false, branding: false, promotion: false, statusbar: true, elementpath: false, resize: true,
+        height: full ? (small ? 420 : 520) : (small ? 260 : 300), min_height: 200,
+        toolbar_mode: small ? 'wrap' : 'sliding', browser_spellcheck: true, text_patterns: false, contextmenu: false,
+        plugins: 'lists link autolink emoticons' + (full ? ' table' : '') + (full && up ? ' image' : ''),
+        toolbar: full
+          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image ' : '') + 'osadz table | blockquote hr | removeformat'
+          : 'bold italic underline | forecolor backcolor | emoticons | bullist numlist | link | removeformat',
+        block_formats: 'Akapit=p; Śródtytuł=h2; Podtytuł=h3; Mały podtytuł=h4',
+        color_map: COLORS, color_cols: 6, custom_colors: true,
+        valid_styles: { '*': 'color,background-color,text-align,text-decoration' },
+        extended_valid_elements: 'div[class],iframe[src|title|loading|allowfullscreen|width|height],a[href|target|rel|class]',
+        convert_urls: false, entity_encoding: 'raw', link_title: false, link_default_target: '', link_list: links,
+        link_target_list: [{ title: 'Ta sama karta', value: '' }, { title: 'Nowa karta', value: '_blank' }],
+        link_assume_external_targets: 'https',
+        table_default_attributes: {}, table_default_styles: {}, table_appearance_options: false, table_advtab: false, table_cell_advtab: false, table_row_advtab: false, table_resize_bars: false,
+        image_advtab: false, image_dimensions: false, image_caption: false, image_description: true, image_uploadtab: !!up, paste_data_images: !!up, automatic_uploads: !!up,
+        images_upload_handler: function (blob) {
+          return new Promise(function (resolve, reject) {
+            var fd = new FormData(); fd.append('_t', TOKEN); fd.append('file', blob.blob(), blob.filename());
+            fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' })
+              .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+              .then(function (x) { if (x.ok && x.j.location) resolve(x.j.location); else reject({ message: x.j.error || 'Nie udało się wgrać zdjęcia.', remove: true }); })
+              .catch(function () { reject({ message: 'Brak połączenia. Spróbuj jeszcze raz.', remove: true }); });
+          });
+        },
+        setup: function (ed) {
+          ed.on('dirty', markDirty);
+          ed.ui.registry.addToggleButton('przycisk', {
+            text: 'Przycisk', tooltip: 'Zamień zaznaczony link w duży przycisk',
+            onAction: function () {
+              var a = ed.dom.getParent(ed.selection.getNode(), 'a');
+              if (!a) { ed.notificationManager.open({ text: 'Najpierw zaznacz tekst i dodaj link (przycisk „Link”), potem kliknij „Przycisk”.', type: 'info', timeout: 5000 }); return; }
+              ed.undoManager.transact(function () { ed.dom.setAttrib(a, 'class', ed.dom.hasClass(a, 'btn') ? null : 'btn btn-primary'); });
+              ed.nodeChanged();
+            },
+            onSetup: function (api) { var h = function () { api.setActive(!!ed.dom.getParent(ed.selection.getNode(), 'a.btn')); }; ed.on('NodeChange', h); return function () { ed.off('NodeChange', h); }; }
+          });
+          ed.ui.registry.addButton('osadz', {
+            text: 'Mapa / film', tooltip: 'Wstaw mapę Google albo film z YouTube / Vimeo',
+            onAction: function () {
+              ed.windowManager.open({
+                title: 'Wstaw mapę lub film',
+                body: { type: 'panel', items: [
+                  { type: 'input', name: 'u', label: 'Link do filmu albo kod mapy' },
+                  { type: 'htmlpanel', html: '<p>Film: wklej zwykły link z YouTube lub Vimeo.<br>Mapa: w Google Maps kliknij „Udostępnij” → „Umieść mapę” → „Kopiuj HTML” i wklej tutaj.</p>' }
+                ] },
+                buttons: [{ type: 'cancel', text: 'Anuluj' }, { type: 'submit', text: 'Wstaw', buttonType: 'primary' }],
+                onSubmit: function (api) {
+                  var src = toEmbed(api.getData().u);
+                  if (!src) { ed.notificationManager.open({ text: 'Nie rozpoznaję tego linku. Dozwolone: YouTube, Vimeo i mapy Google.', type: 'error', timeout: 6000 }); return; }
+                  ed.insertContent('<div class="embed"><iframe src="' + ed.dom.encode(src) + '" title="Osadzona treść" loading="lazy" allowfullscreen></iframe></div><p></p>');
+                  api.close();
+                }
+              });
+            }
+          });
+        }
+      };
+      tinymce.init(cfg);
+    });
+  }
+  initEditors();
   var dirty = false, form = document.querySelector('form.form');
   if (form) {
     form.addEventListener('input', function () { dirty = true; });

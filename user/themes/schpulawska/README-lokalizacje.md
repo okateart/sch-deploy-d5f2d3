@@ -117,6 +117,40 @@ access:
   panel: { edytor: true }
 ```
 
+### Edytor tekstu (WYSIWYG) w panelu
+
+Pola długich tekstów w `/panel` to prawdziwy edytor „jak w Wordzie” (TinyMCE 6.8.5, licencja MIT/GPL, **zainstalowany lokalnie** w `user/plugins/panel/assets/tinymce/` – bez CDN i bez zewnętrznych skryptów; zob. `LICENSE-NOTE.txt`). Przyciski są po polsku (`langs/pl.js`).
+
+Gdzie jest edytor:
+| Pole | Edytor | Uwagi |
+|---|---|---|
+| Treść strony (Edytuj strony) | pełny | zdjęcia, tabele, przyciski, mapa/film |
+| Pełna treść aktualności | pełny | zdjęcia tylko przy edycji istniejącego wpisu (nowy: po pierwszym zapisie) |
+| Opis wydarzenia, opis serii | skrócony | pogrubienie, kolory, emoji, listy, link |
+| Wstęp strony, krótki opis na kartę, opis do dymka, opis kazania | zwykły tekst + przycisk „😊 Wstaw emoji” | te teksty czyta kod strony jako zwykły tekst (karty, dymki, wyszukiwarka, kanał JSON), więc bez kolorów |
+
+Przyciski pełnego edytora: cofnij/ponów, styl akapitu (Akapit / Śródtytuł / Podtytuł / Mały podtytuł), pogrubienie, kursywa, podkreślenie, przekreślenie, **kolor tekstu**, **kolor tła (marker)**, **emoji**, wyrównanie, listy, link, „Przycisk” (zamienia zaznaczony link w przycisk), zdjęcie (wgrywanie z komputera/telefonu, wklejanie ze schowka), „Mapa / film” (wklej link z YouTube/Vimeo albo kod „Umieść mapę” z Google Maps), tabela, cytat, linia pozioma, usuń formatowanie. Paleta kolorów to kolory strony + kilka pastelowych teł; „Własny kolor” też działa.
+
+Jak to jest zapisywane (zgodność wsteczna):
+- Pliki zostają `.md`. Edytor otwiera treść **tak, jak Grav ją wyrenderował** (Markdown + HTML razem), a zapisuje czysty HTML. Stare strony i wpisy napisane w Markdownie otwierają się więc w edytorze poprawnie i po zapisie wyglądają tak samo (wynik testu: `user/plugins/panel/docs/roundtrip-raport.md`). Strony, których nikt nie otworzył w edytorze, zostają w Markdownie bez zmian.
+- Zdjęcia strony w treści są zapisywane jako sama nazwa pliku (`<img src="foto.jpg">`), a motyw (`onPageContentProcessed` w `schpulawska.php`) zamienia ją na adres pliku z katalogu strony. Dzięki temu zdjęcia nie psują się przy przenoszeniu serwera.
+- Opisy w nagłówku YAML (`opis` wydarzenia i serii) są jedną linią HTML; stare opisy (zwykły tekst) są czytane jak dawniej i zamieniane na akapity w edytorze. Do kanału JSON trafia `opis` (zwykły tekst) i `opis_html`; w danych serii/wydarzeń dochodzi `descHtml`.
+- Linki wewnętrzne mają postać `/mokotow/…` (od korzenia domeny) – strona musi stać w katalogu głównym domeny (tak jest).
+
+Bezpieczeństwo treści (po stronie serwera, `user/plugins/panel/classes/Sanitizer.php`): to, co przyjdzie z przeglądarki, jest **zawsze** oczyszczane białą listą – nie ufamy edytorowi.
+- Dozwolone znaczniki: `p h2 h3 h4 br hr strong em u s sub sup ul ol li blockquote pre code table(thead tbody tfoot tr th td) a img span`, `div.embed` z `iframe`. `h1` → `h2`, `h5/h6` → `h4`, `b/i/strike` → `strong/em/s`; nieznane znaczniki są zdejmowane (tekst zostaje).
+- Atrybuty: `a[href, target, rel, class=btn|btn-primary|btn-line]` (href tylko `http`, `https`, `mailto`, `tel` albo adres względny – `javascript:` i `data:` są usuwane; `target=_blank` dostaje `rel="noopener noreferrer"`), `img[src, alt, title, width, height]` (bez `data:`), `span[style]` z samymi `color`, `background-color`, `text-decoration` (wartości: kolor hex/rgb/nazwa), `p/h/li/td/th[style=text-align]`.
+- `iframe` tylko w `div.embed` i tylko z hostów: Google Maps, YouTube (także nocookie), Vimeo; adres `http` jest podnoszony do `https`, dodawane `loading=lazy`. Wszystko inne (`script`, `style`, `form`, obce `iframe`, `svg`, atrybuty `on*`…) jest usuwane razem z zawartością.
+- Panel ma CSP: skrypty i style tylko z własnego serwera (+ inline), `frame-src` tylko Google Maps/YouTube/Vimeo, `object-src 'none'`. Wgrywanie zdjęć z edytora (`POST /panel/obraz/…`) ma token CSRF, sprawdza typ pliku (JPG/PNG/WEBP/GIF) i działa tylko na stronach/wpisach, które redaktor może edytować.
+- Strona publiczna dodatkowo oczyszcza opisy z nagłówków (`Tresci::richHtml`) przy każdym wyświetleniu, więc nawet ręcznie wpisany w Adminie HTML nie przepuści skryptu.
+
+Ograniczenia:
+- Bez JavaScriptu (lub gdy edytor się nie załaduje) pole pokazuje **kod HTML** w zwykłym polu – zapis działa, ale to nie jest wygodne.
+- Kolory i tło są zapisywane na konkretnym tekście (`<span style>`); strona nie ma trybu ciemnego, więc nie ma konfliktu, ale jasny tekst na białej stronie będzie nieczytelny – to wybór redaktora.
+- Mapy i filmy wstawia się przyciskiem „Mapa / film”; wklejony „ręcznie” `iframe` z innego serwisu zostanie usunięty.
+- Emoji są zwykłymi znakami Unicode (wygląd zależy od systemu czytelnika).
+- Poprawka przy okazji: Markdown w Gravie 2.x zamienia `<iframe>` na tekst, więc mapy na stronach Kontakt, Dojazd i Odwiedź nas wcześniej nie wyświetlały się wcale – teraz osadzenia przechodzą przez sanityzator w motywie i mapy działają.
+
 ## 7. Ursynów (kopia z własnymi ustawieniami)
 
 1. Skopiuj katalog `user/pages/10.mokotow` jako `user/pages/11.ursynow` (np. w Admin2: Strony → Mokotów → Kopiuj, potem zmień folder na `ursynow`).
