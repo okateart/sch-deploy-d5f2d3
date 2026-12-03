@@ -28,7 +28,7 @@ Zasady:
   - wydarzenie powtarzane bez daty końca nigdy nie „mija”; z datą „powtarzaj do” mija po tym dniu;
   - w `/panel` minione wydarzenia są w osobnej, zwiniętej sekcji „Minione wydarzenia (N)” pod listą wydarzeń (można je poprawić lub – własne – usunąć).
   - Do 3.12.2026 (wersja wcześniejsza) lista „Najbliższe” pomijała minione dopiero w przeglądarce, siatka pokazywała 2 miesiące wstecz bez wyszarzenia, a kanał JSON liczył od północy i przyjmował dowolne `od`.
-- Kalendarz: siatka miesiąca z miniaturami + karty najbliższych wydarzeń. Wydarzenie może się powtarzać (co tydzień / 2 tygodnie / miesiąc), mieć datę końca i listę dni pominiętych (np. święta).
+- Kalendarz (osobna strona `/kalendarz`): siatka miesiąca **bez zdjęć** (kolorowe paski z godziną i tytułem, na telefonie kropki) + karty najbliższych wydarzeń; zdjęcie, godzina, miejsce i opis dnia pokazują się w dymku (patrz „Kalendarz: dymek dnia i filtr lokalizacji”). Wydarzenie może się powtarzać (co tydzień / 2 tygodnie / miesiąc), mieć datę końca i listę dni pominiętych (np. święta).
 - Poradnia: sekcja informacyjna na głównej (tekst, telefon, e-mail, opcjonalny link) + pełna podstrona `/mokotow/poradnia`.
 
 ## 2. Edycja – krótko dla redaktora
@@ -116,6 +116,18 @@ access:
   site: { login: true }
   panel: { edytor: true }
 ```
+
+### Kalendarz: dymek dnia i filtr lokalizacji (`/kalendarz`)
+
+- **Siatka bez zdjęć.** Dzień z wydarzeniami ma biały kafelek i paski (desktop: do 2 pasków + „+N więcej”) albo kolorowe kropki (telefon). Zdjęcie wydarzenia jest tylko w dymku.
+- **Dymek dnia** (zdjęcie 16:9, tytuł, godzina–godzina, miejsce, etykieta wspólne/tylko, opis skrócony do ~150 znaków, przycisk „Szczegóły →” otwierający pełne okno):
+  - desktop: po **najechaniu myszą** na dzień (po ~0,1 s), po **fokusie z klawiatury** (Tab na dzień), kliknięcie przypina dymek; zamknięcie: zjechanie myszą, kliknięcie obok lub **Esc**. Dymek ma pozycję `fixed` i jest przestawiany tak, by nie wychodził poza ekran (z prawej, a jak brak miejsca – z lewej, a gdy i tego brak – pod/nad dniem); przy przewijaniu podąża za dniem, przy wielu wydarzeniach ma własne przewijanie;
+  - **telefon / ekran dotykowy** (szerokość < 720 px lub brak hovera): dotknięcie dnia pokazuje **panel pod siatką** (zdjęcie obok tekstu), bez dymku – nic nie wychodzi poza ekran; dotknięcie tego samego dnia zamyka panel;
+  - dostępność: każdy dzień z wydarzeniami to przycisk z `aria-label` („czwartek, 17 grudnia 2026: 2 wydarzenia: …”), `aria-expanded`, panel ma `aria-live`; legenda kolorów pod siatką.
+- **Oznaczenie wspólne / osobne:** czerwony pasek/kropka = wspólne (Mokotów + Ursynów), szary = tylko ta lokalizacja, niebieski = tylko druga lokalizacja (legenda pod siatką; w dymku i na liście dodatkowo etykieta „Mokotów + Ursynów” / „Tylko Ursynów”).
+- **Filtr „Wszystkie / Mokotów / Ursynów”** (przyciski w stylu motywu – trzy rogi zaokrąglone, jeden ostry; `aria-pressed`) filtruje po stronie przeglądarki **jednocześnie** siatkę, listę „Najbliższe wydarzenia” i dymki. „Mokotów” = wspólne + tylko Mokotów, „Ursynów” = wspólne + tylko Ursynów, „Wszystkie” = wszystko, co strona dostała. Domyślnie „Wszystkie” (czyli dokładnie to, na co pozwala ustawienie lokalizacji).
+- **Kiedy filtr jest widoczny:** serwer wysyła do przeglądarki tylko wydarzenia „wspólne” i własne, a wydarzenia **drugiej** lokalizacji tylko wtedy, gdy w `lokalizacja.md` (Admin2: „Pokazuj też wydarzenia z innej lokalizacji”) jest `pokazuj_wydarzenia_z: ursynow` (na Mokotowie) / `mokotow` (na Ursynowie). Skrypt pokazuje filtr tylko wtedy, gdy w danych **są** wydarzenia drugiej lokalizacji. Gdy ustawienie jest wyłączone (domyślnie) albo drugiej lokalizacji nie ma żadnych wydarzeń, filtr jest ukryty – nie ma czego filtrować, a dane innej lokalizacji **nie opuszczają serwera** (nie ma ich w kodzie strony ani w `wydarzenia.json` danej lokalizacji). Filtr tego nie obchodzi – nie da się nim „odsłonić” ukrytych wydarzeń.
+- Zmiany w kodzie: `js/lok/site.js` (logika), `templates/partials/lok/kalendarz.html.twig` (filtr, legenda, dymek, panel), style „dzień z wydarzeniami… dymek” w `css/lok.css`. Kanał `wydarzenia.json` i formularz wydarzeń w panelu bez zmian.
 
 ### Strona główna lokalizacji (`/mokotow`)
 

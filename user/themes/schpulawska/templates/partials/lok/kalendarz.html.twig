@@ -1,4 +1,4 @@
-{# Kalendarz: najbliższe wydarzenia (karty) + siatka miesiąca z miniaturami + okno szczegółów. Dane: sch_wydarzenia_js(loc). #}
+{# Kalendarz: najbliższe wydarzenia (karty) + siatka miesiąca bez zdjęć (zdjęcie i opis w dymku dnia) + filtr lokalizacji + okno szczegółów. Dane: sch_wydarzenia_js(loc). #}
         <h3 class="sub first">Najbliższe wydarzenia</h3>
         <div class="grid g3 snap" id="upcoming" aria-live="polite"></div>
         <noscript><p>Kalendarz wymaga włączonej obsługi JavaScript. Lista wydarzeń jest też dostępna w <a href="{{ base_url }}/api-feed/wydarzenia.json?lokalizacja={{ key }}">kanale danych</a>.</p></noscript>
@@ -9,9 +9,25 @@
             <h3 id="cal-title" aria-live="polite">{{ "now"|date("m/Y") }}</h3>
             <button type="button" class="cal-nav" id="cal-next" aria-label="Następny miesiąc">›</button>
             <button type="button" class="cal-today" id="cal-today">Dziś</button>
+            {# filtr pokazuje JS tylko wtedy, gdy w danych są wydarzenia drugiej lokalizacji (zob. README) #}
+            <div class="cal-filter" id="cal-filter" role="group" aria-label="Pokaż wydarzenia z lokalizacji" hidden>
+              <button type="button" class="cal-f" data-f="all" aria-pressed="true">Wszystkie</button>
+              <button type="button" class="cal-f" data-f="mokotow" aria-pressed="false">Mokotów</button>
+              <button type="button" class="cal-f" data-f="ursynow" aria-pressed="false">Ursynów</button>
+            </div>
           </div>
+          <p class="sr-only" id="cal-status" role="status" aria-live="polite"></p>
           <ol class="cal-dow" aria-hidden="true"><li>Pon</li><li>Wt</li><li>Śr</li><li>Czw</li><li>Pt</li><li>Sob</li><li>Niedz</li></ol>
           <ol class="cal-grid" id="cal-grid"></ol>
+          <p class="cal-empty" id="cal-none" hidden></p>
+          <div class="cal-legend" aria-label="Legenda kalendarza">
+            <span><i class="cd sc-razem"></i> wspólne: Mokotów i Ursynów</span>
+            <span><i class="cd sc-own"></i> tylko {{ LOK.nazwa }}</span>
+            <span id="lg-other" hidden><i class="cd sc-other"></i> tylko drugi</span>
+          </div>
+          <p class="cal-hint"><span class="h-hov">Najedź na dzień (albo wybierz go klawiaturą), aby zobaczyć zdjęcie, godzinę, miejsce i opis wydarzeń.</span><span class="h-tap">Dotknij dnia z wydarzeniem – pod kalendarzem pokaże się zdjęcie, godzina, miejsce i opis.</span></p>
+          <div class="cal-day-panel" id="cal-day" aria-live="polite" hidden></div>
+          <div class="cal-pop" id="cal-pop" role="region" aria-label="Wydarzenia dnia" hidden></div>
         </div>
 
         <dialog class="evd" id="evd" aria-labelledby="evd-title">
