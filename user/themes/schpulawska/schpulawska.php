@@ -63,11 +63,16 @@ class Schpulawska extends Theme
     {
         $key = Tresci::locKey($loc);
         $defs = Tresci::wydarzeniaDef($key, Tresci::extraFor($loc));
-        $from = strtotime(date('Y-m-01 00:00:00') . " -$back month");
+        $past = Tresci::pokazMinione($loc);
+        // Domyślnie tylko wydarzenia, które trwają lub dopiero będą (czas serwera, strefa Europe/Warsaw).
+        $from = $past ? strtotime(date('Y-m-01 00:00:00') . " -$back month") : time();
         $to = strtotime(date('Y-m-01 00:00:00') . ' +' . ($fwd + 1) . ' month') - 1;
         $occ = array_map(fn($o) => [$o[0], date('Y-m-d H:i:s', $o[1]), date('Y-m-d H:i:s', $o[2])], Tresci::wystapienia($defs, $from, $to));
+        $used = array_flip(array_map(fn($o) => $o[0], $occ));
         $d = array_map(fn($x) => ['title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
-        return ['defs' => $d, 'occ' => $occ];
+        // definicje bez żadnego terminu w zakresie (np. całkiem minione wydarzenia) nie trafiają do kodu strony
+        foreach (array_keys($d) as $i) if (!isset($used[$i])) $d[$i] = null;
+        return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s')];
     }
 
     /* ---------------- Kanał JSON dla aplikacji ---------------- */
@@ -113,9 +118,13 @@ class Schpulawska extends Theme
             }
             $data['serie'] = $series;
         } else {
-            $from = isset($_GET['od']) ? strtotime((string)$_GET['od']) : strtotime('today');
+            // Domyślnie od TERAZ (trwające i przyszłe). Wcześniejsze „od” działa tylko, gdy lokalizacja ma włączone
+            // „Pokaż minione wydarzenia w kalendarzu”; inaczej zakres zaczyna się od teraz.
+            $now = time();
+            $from = isset($_GET['od']) ? strtotime((string)$_GET['od']) : $now;
+            if (!$from) $from = $now;
+            if ($from < $now && !Tresci::pokazMinione($loc)) $from = $now;
             $to = isset($_GET['do']) ? strtotime((string)$_GET['do'] . ' 23:59:59') : strtotime('+3 months', $from);
-            if (!$from) $from = strtotime('today');
             if (!$to || $to < $from) $to = strtotime('+3 months', $from);
             $to = min($to, strtotime('+18 months', $from));
             $defs = Tresci::wydarzeniaDef($key, Tresci::extraFor($loc));

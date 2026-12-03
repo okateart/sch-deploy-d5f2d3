@@ -413,6 +413,14 @@ class Tresci
         return $occ;
     }
 
+    /** Czy lokalizacja pokazuje też minione wydarzenia (ustawienie „Pokaż minione wydarzenia w kalendarzu”, domyślnie NIE). */
+    public static function pokazMinione(?PageInterface $loc): bool
+    {
+        if (!$loc) return false;
+        $h = (array)$loc->header();
+        return !empty($h['lokalizacja']['pokaz_minione']);
+    }
+
     /** Dodatkowe lokalizacje, z których strona pokazuje wydarzenia (ustawienie lokalizacji). */
     public static function extraFor(?PageInterface $loc): array
     {

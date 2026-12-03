@@ -164,6 +164,7 @@ form:
             header.lokalizacja.godzina: { type: text, label: "Godzina nabożeństwa" }
             header.lokalizacja.mapa: { type: text, label: "Link do mapy" }
             header.lokalizacja.pokazuj_wydarzenia_z: { type: select, label: "Pokazuj też wydarzenia z innej lokalizacji", default: "", options: { "": "Nie", mokotow: "Tak, z Mokotowa", ursynow: "Tak, z Ursynowa" }, help: "Np. Ursynów może pokazywać w kalendarzu także wydarzenia „tylko Mokotów”." }
+            header.lokalizacja.pokaz_minione: { type: toggle, label: "Pokaż minione wydarzenia w kalendarzu", highlight: 0, default: 0, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Domyślnie WYŁĄCZONE: lista „Najbliższe wydarzenia”, siatka kalendarza i dane dla aplikacji pokazują tylko wydarzenia, które trwają lub dopiero będą. Włącz, jeśli chcesz w kalendarzu przeglądać też poprzednie miesiące (minione terminy są wtedy wyszarzone)." }
             s_biuro: { type: section, title: "Biuro", underline: true }
             header.lokalizacja.biuro.adres: { type: text, label: "Adres biura" }
             header.lokalizacja.biuro.gdzie: { type: text, label: "Gdzie (np. lokal nr 6, II piętro)" }

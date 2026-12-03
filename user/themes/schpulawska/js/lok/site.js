@@ -16,6 +16,7 @@
   var ev = (window.SCH_EVENTS || []).filter(function (e) { return true; }).map(function (e) { e.d = parse(e.start); e.e = parse(e.end); return e; });
   var byDay = {};
   ev.forEach(function (e) { (byDay[key(e.d)] = byDay[key(e.d)] || []).push(e); });
+  var CAL = window.SCH_CAL || {}, SHOWPAST = !!CAL.past, NOW = new Date();
   var today = new Date(); today.setHours(0, 0, 0, 0);
 
   function timeRange(e) { return pad(e.d.getHours()) + ':' + pad(e.d.getMinutes()) + '–' + pad(e.e.getHours()) + ':' + pad(e.e.getMinutes()); }
@@ -26,7 +27,7 @@
 
   // najbliższe: pierwsze wystąpienie każdego rodzaju wydarzenia, max 6 (różnorodność zamiast powtarzanych spotkań)
   var seen = {}, up = [];
-  idx.forEach(function (e) { if (e.e >= new Date() && !seen[e.title] && up.length < 6) { seen[e.title] = 1; up.push(e); } });
+  idx.forEach(function (e) { if (e.e >= NOW && !seen[e.title] && up.length < 6) { seen[e.title] = 1; up.push(e); } });
   up.sort(function (a, b) { return a.d - b.d; });
   $('upcoming').innerHTML = up.map(function (e) {
     return '<button type="button" class="card ev-card" data-i="' + id(e) + '"><span class="im"><img src="' + e.img + '" alt="" loading="lazy"><span class="dbadge"><b>' + e.d.getDate() + '</b><span>' + MONS[e.d.getMonth()] + '</span></span></span>' +
@@ -49,9 +50,11 @@
   });
 
   // kalendarz miesiąca
-  if (!idx.length) { $('cal-grid').innerHTML = '<li class="cal-empty">Brak wydarzeń w kalendarzu.</li>'; return; }
+  if (!idx.length) { $('cal-grid').innerHTML = '<li class="cal-empty">Brak nadchodzących wydarzeń w kalendarzu.</li>'; $('upcoming').innerHTML = '<p class="cal-empty">Brak nadchodzących wydarzeń.</p>'; return; }
   var first = idx[0].d, last = idx[idx.length - 1].d;
-  var minM = first.getFullYear() * 12 + first.getMonth(), maxM = last.getFullYear() * 12 + last.getMonth();
+  var nowM = today.getFullYear() * 12 + today.getMonth();
+  // bez „minionych”: kalendarz zaczyna się od bieżącego miesiąca i nie da się cofnąć
+  var minM = SHOWPAST ? first.getFullYear() * 12 + first.getMonth() : Math.min(nowM, first.getFullYear() * 12 + first.getMonth()), maxM = last.getFullYear() * 12 + last.getMonth();
   var cur = Math.min(Math.max(today.getFullYear() * 12 + today.getMonth(), minM), maxM);
   function render() {
     var y = Math.floor(cur / 12), m = cur % 12;
@@ -65,7 +68,7 @@
       var evs = byDay[key(d)] || [], cls = 'cal-day' + (d.getMonth() !== m ? ' out' : '') + ((d.getDay() === 0 || d.getDay() === 6) ? ' we' : '') + (d.getTime() === today.getTime() ? ' today' : '');
       html += '<li class="' + cls + '"><span class="dn"><span class="sr-only">' + dateLong({ d: d }) + '</span><span aria-hidden="true">' + d.getDate() + '</span></span>';
       evs.slice(0, 2).forEach(function (e) {
-        html += '<button type="button" class="ce' + (e.scope === 'razem' ? ' sh' : '') + '" data-i="' + id(e) + '" aria-label="' + esc(e.title) + ', ' + pad(e.d.getHours()) + ':' + pad(e.d.getMinutes()) + (e.scope === 'razem' ? ', wspólne: Mokotów i Ursynów' : '') + '"><img src="' + e.img + '" alt="" loading="lazy"><span class="ct">' + esc(e.title) + '<i>' + pad(e.d.getHours()) + ':' + pad(e.d.getMinutes()) + '</i></span></button>';
+        html += '<button type="button" class="ce' + (e.e < NOW ? ' past' : '') + (e.scope === 'razem' ? ' sh' : '') + '" data-i="' + id(e) + '" aria-label="' + esc(e.title) + ', ' + pad(e.d.getHours()) + ':' + pad(e.d.getMinutes()) + (e.scope === 'razem' ? ', wspólne: Mokotów i Ursynów' : '') + '"><img src="' + e.img + '" alt="" loading="lazy"><span class="ct">' + esc(e.title) + '<i>' + pad(e.d.getHours()) + ':' + pad(e.d.getMinutes()) + '</i></span></button>';
       });
       if (evs.length > 2) html += '<span class="more-ev">+' + (evs.length - 2) + ' więcej</span>';
       html += '</li>';

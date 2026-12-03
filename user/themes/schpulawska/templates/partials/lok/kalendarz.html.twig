@@ -29,6 +29,7 @@
   (function () {
     var D = {{ EV.defs|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};
     var O = {{ EV.occ|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+    window.SCH_CAL = { past: {{ EV.past ? 'true' : 'false' }}, now: {{ EV.now|json_encode|raw }} };
     window.SCH_EVENTS = O.map(function (o) { var d = D[o[0]]; return { title: d.title, start: o[1], end: o[2], place: d.place, img: d.img, desc: d.desc, scope: d.scope, sample: d.sample, link: d.link }; });
   })();
 </script>

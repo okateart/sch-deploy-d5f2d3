@@ -53,3 +53,8 @@
 /* Zespół i profile: portrety mniejsze, nie na całą szerokość */
 .page-zespol .prose img, .page-profil .prose img { max-height: 18rem; }
 .page-zespol .prose h3 { margin-top: 2.6rem; }
+
+/* Minione wydarzenia w siatce kalendarza (gdy włączone „Pokaż minione…”): wyszarzone */
+.ce.past { filter: grayscale(1); opacity: .5; }
+.ce.past:hover, .ce.past:focus-visible { opacity: .85; }
+.cal-day.out .ce.past { opacity: .35; }

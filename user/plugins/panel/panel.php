@@ -27,6 +27,7 @@ class PanelPlugin extends Plugin
     private $user = null;
     private $msg = [];
     private $isHome = false;
+    private $sortPath = '';
 
     public static function getSubscribedEvents(): array
     {
@@ -203,6 +204,52 @@ class PanelPlugin extends Plugin
         $this->render('Logowanie do panelu', $body, false);
     }
 
+
+    /* ---------------------------- sortowanie list ---------------------------- */
+
+    private const SORT = [
+        'domyslnie' => 'Domyślnie',
+        'edycja-nowe' => 'Ostatnio edytowane (najnowsze)',
+        'edycja-stare' => 'Ostatnio edytowane (najstarsze)',
+        'nazwa-az' => 'Nazwa A–Z',
+        'nazwa-za' => 'Nazwa Z–A',
+    ];
+
+    /** Wybrany sposób sortowania: ?sort= z adresu, a gdy go nie ma – ostatni wybór zapamiętany w sesji. */
+    private function sortMode(): string
+    {
+        $q = $_GET['sort'] ?? null;
+        if (is_string($q) && isset(self::SORT[$q])) { $this->sset('panel_sort', $q); return $q; }
+        $m = $this->sget('panel_sort');
+        return is_string($m) && isset(self::SORT[$m]) ? $m : 'domyslnie';
+    }
+
+    private function sortKey(string $s): string
+    {
+        return mb_strtolower(strtr($s, ['ą'=>'a','ć'=>'c','ę'=>'e','ł'=>'l','ń'=>'n','ó'=>'o','ś'=>'s','ź'=>'z','ż'=>'z','Ą'=>'a','Ć'=>'c','Ę'=>'e','Ł'=>'l','Ń'=>'n','Ó'=>'o','Ś'=>'s','Ź'=>'z','Ż'=>'z']));
+    }
+
+    /** Sortuje listę wg trybu; pola wiersza: tytul, mtime. Tryb „domyslnie” zostawia kolejność z listy. */
+    private function sortRows(array $rows, string $mode): array
+    {
+        $rows = array_values($rows);
+        switch ($mode) {
+            case 'nazwa-az': usort($rows, fn($a, $b) => strnatcmp($this->sortKey($a['tytul']), $this->sortKey($b['tytul']))); break;
+            case 'nazwa-za': usort($rows, fn($a, $b) => strnatcmp($this->sortKey($b['tytul']), $this->sortKey($a['tytul']))); break;
+            case 'edycja-nowe': usort($rows, fn($a, $b) => $b['mtime'] <=> $a['mtime']); break;
+            case 'edycja-stare': usort($rows, fn($a, $b) => $a['mtime'] <=> $b['mtime']); break;
+        }
+        return $rows;
+    }
+
+    /** Lista rozwijana „Sortuj”: GET, działa bez JavaScriptu (przycisk), z JS zmienia się od razu po wyborze. */
+    private function sortBox(string $mode, string $defaultLabel): string
+    {
+        $o = '<form method="get" class="sortbox" action="' . $this->h($this->base() . ($this->sortPath ?? '')) . '"><label for="sort">Sortuj:</label><select id="sort" name="sort" data-auto="1">';
+        foreach (self::SORT as $k => $l) $o .= '<option value="' . $k . '"' . ($mode === $k ? ' selected' : '') . '>' . $this->h($k === 'domyslnie' ? $defaultLabel : $l) . '</option>';
+        return $o . '</select><noscript><button class="btn small" type="submit">Pokaż</button></noscript></form>';
+    }
+
     /* ---------------------------- pulpit ---------------------------- */
 
     private function dashboard(): void
@@ -215,28 +262,34 @@ class PanelPlugin extends Plugin
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
             . '</div>';
         $me = $this->user->username;
-        $lists = '';
+        $mode = $this->sortMode();
+        $this->sortPath = '';
+        $lists = $this->sortBox($mode, 'Domyślnie (wg daty wpisu)');
         foreach (self::TYPES as $type => $t) {
-            $items = $this->items($type);
+            $items = $this->sortRows($this->items($type), $mode);
+            $past = array_values(array_filter($items, fn($i) => !empty($i['minione'])));
+            $items = array_values(array_filter($items, fn($i) => empty($i['minione'])));
             $mine = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') === $me));
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
             $lists .= '<section class="list"><h2>' . $this->h($t['mn']) . '</h2>';
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
             if ($rest) $lists .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList($type, array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
+            if ($past) $lists .= '<details class="past"><summary>Minione wydarzenia (' . count($past) . ')</summary><p class="hint">Te wydarzenia już się odbyły i nie pokazują się na stronie. Możesz je poprawić albo usunąć swoje.</p>' . $this->itemList($type, $past, $me) . '</details>';
             $lists .= '</section>';
         }
         $this->isHome = true;
         $this->render('Co chcesz dziś zrobić?', $tiles . $lists);
     }
 
-    private function itemList(string $type, array $items, bool $own): string
+    /** $own: true/false dla całej listy albo nazwa użytkownika (usuwanie tylko własnych wpisów). */
+    private function itemList(string $type, array $items, $own): string
     {
         $b = $this->h($this->base());
         $o = '<ul class="items">';
         foreach ($items as $i) {
-            $o .= '<li><span class="it"><b>' . $this->h($i['tytul']) . '</b><small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . '</small></span>'
+            $o .= '<li><span class="it"><b>' . $this->h($i['tytul']) . '</b><small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
                 . '<span class="acts"><a class="btn small" href="' . $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']) . '">Edytuj</a>'
-                . ($own ? '<a class="btn small ghost" href="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '">Usuń</a>' : '') . '</span></li>';
+                . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? '<a class="btn small ghost" href="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '">Usuń</a>' : '') . '</span></li>';
         }
         return $o . '</ul>';
     }
@@ -285,12 +338,29 @@ class PanelPlugin extends Plugin
             $d = $type === 'wydarzenie' ? (string)($h['poczatek'] ?? '') : ($type === 'seria' ? (string)($h['rok'] ?? '') : (string)($h['date'] ?? ''));
             if (is_int($h['date'] ?? null)) $d = date('Y-m-d', $h['date']);
             $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' kazań wpisanych' : $this->plDate($d));
-            $out[] = ['slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']),
-                'autor' => (string)($h['autor'] ?? ''), 'sort' => $d . (string)filemtime($f), 'opis' => $opis];
+            $minione = $type === 'wydarzenie' && $this->isPast($h);
+            $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']),
+                'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis];
         }
         usort($out, fn($a, $b) => strcmp($b['sort'], $a['sort']));
         return $out;
     }
+    /** Czy wydarzenie już się skończyło (ostatni termin; powtarzane bez daty końca nigdy nie „mijają”). */
+    private function isPast(array $h): bool
+    {
+        $start = strtotime((string)($h['poczatek'] ?? ''));
+        if (!$start) return false;
+        $rep = (string)($h['powtarzaj'] ?? 'nie');
+        if ($rep !== 'nie') {
+            if (empty($h['powtarzaj_do'])) return false;
+            return strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') < time();
+        }
+        $endT = (string)($h['koniec'] ?? '');
+        $end = $endT !== '' ? strtotime(date('Y-m-d', $start) . ' ' . $endT) : $start + 7200;
+        if ($end <= $start) $end += 86400;
+        return $end < time();
+    }
+
     private function plDate(string $d): string
     {
         $t = strtotime($d); if (!$t) return '';
@@ -608,7 +678,7 @@ class PanelPlugin extends Plugin
                     $rel = substr(dirname($f->getPathname()), strlen($root) + 1);
                     [$h] = $this->readMd($f->getPathname());
                     $routeP = '/' . implode('/', array_map(fn($p) => preg_replace('/^\d+\./', '', $p), explode('/', $rel)));
-                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? '')];
+                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$name] ?? ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? ''), 'mtime' => (int)filemtime($f->getPathname())];
                 }
             }
         }
@@ -619,12 +689,14 @@ class PanelPlugin extends Plugin
     private function pagesList(): void
     {
         $b = $this->h($this->base());
-        $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p>';
+        $mode = $this->sortMode();
+        $this->sortPath = '/strony';
+        $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p>' . $this->sortBox($mode, 'Domyślnie (jak w menu strony)');
         $groups = [];
-        foreach ($this->editablePages() as $p) $groups[$p['grupa']][] = $p;
+        foreach ($this->sortRows($this->editablePages(), $mode) as $p) $groups[$p['grupa']][] = $p;
         foreach ($groups as $g => $list) {
             $o .= '<section class="list"><h2>' . $this->h($g) . '</h2><ul class="items">';
-            foreach ($list as $p) $o .= '<li><span class="it"><b>' . $this->h($p['tytul']) . '</b><small>' . $this->h($p['nad']) . '</small></span><span class="acts"><a class="btn small" href="' . $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel'])))) . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
+            foreach ($list as $p) $o .= '<li><span class="it"><b>' . $this->h($p['tytul']) . '</b><small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel'])))) . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
             $o .= '</ul></section>';
         }
         $o .= '<p class="hint">Stronę główną (zdjęcie, godziny, menu) zmienia opiekun strony w panelu administracyjnym.</p>';

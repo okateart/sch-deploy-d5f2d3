@@ -22,6 +22,12 @@ Zasady:
 - Stopka „Website: okate.art” jest wpisana na stałe w `partials/lok/base.html.twig` i **nie da się jej zmienić w panelu**.
 - `noindex`: jeden przełącznik `noindex: true` w `schpulawska.yaml` (Admin2 → Motywy → schpulawska). Włącza meta `robots noindex,nofollow`, nagłówek `X-Robots-Tag` i pasek „Wersja testowa”. Wyłączyć dopiero przy publicznym starcie.
 - Aktualności są osobną sekcją nad kalendarzem. Przełącznik **„Wyróżnij”** pokazuje wpis duży na górze. „Pokaż na stronie głównej” – na głównej 6 najnowszych.
+- **Minione wydarzenia** (ustawienie lokalizacji: Admin2 → Strony → Mokotów → zakładka „Lokalizacja” → „Pokaż minione wydarzenia w kalendarzu”, **domyślnie wyłączone**):
+  - wyłączone: lista „Najbliższe wydarzenia”, siatka kalendarza (zaczyna się od bieżącego miesiąca, nie da się cofnąć) i kanał `wydarzenia.json` zawierają tylko wydarzenia, które trwają lub dopiero będą; porównanie z bieżącą godziną serwera (Europe/Warsaw), więc wydarzenie z dzisiejszego ranka znika po jego zakończeniu; dane minionych wydarzeń nie trafiają nawet do kodu strony;
+  - włączone: siatka pozwala przejść do poprzednich miesięcy (2 miesiące wstecz), a minione terminy są **wyszarzone**; lista „Najbliższe” nadal pokazuje tylko przyszłe;
+  - wydarzenie powtarzane bez daty końca nigdy nie „mija”; z datą „powtarzaj do” mija po tym dniu;
+  - w `/panel` minione wydarzenia są w osobnej, zwiniętej sekcji „Minione wydarzenia (N)” pod listą wydarzeń (można je poprawić lub – własne – usunąć).
+  - Do 3.12.2026 (wersja wcześniejsza) lista „Najbliższe” pomijała minione dopiero w przeglądarce, siatka pokazywała 2 miesiące wstecz bez wyszarzenia, a kanał JSON liczył od północy i przyjmował dowolne `od`.
 - Kalendarz: siatka miesiąca z miniaturami + karty najbliższych wydarzeń. Wydarzenie może się powtarzać (co tydzień / 2 tygodnie / miesiąc), mieć datę końca i listę dni pominiętych (np. święta).
 - Poradnia: sekcja informacyjna na głównej (tekst, telefon, e-mail, opcjonalny link) + pełna podstrona `/mokotow/poradnia`.
 
@@ -64,7 +70,7 @@ Adresy (GET, bez logowania, CORS `*`, cache 5 min, UTF-8):
 - Wspólne pola odpowiedzi: `lokalizacja`, `nazwa`, `wygenerowano` (ISO 8601, strefa Europe/Warsaw), `typ`.
 - `aktualnosci` → `wpisy[]`: `id, tytul, data, wstep, tresc_html, obraz (pełna grafika, oryginalne proporcje), miniatura (kwadrat 800×800, przycięcie bez rozciągania), wyroznij, na_glownej, gdzie, link (adres na stronie lokalizacji), przycisk, przyklad`.
 - `kazania` → `serie[]` (format makiety, klucze angielskie jak w `teaching-data.js`): `id, title, year, cover, coverThumb, desc, playlist, current, count, speakers, passages, sermons[] {title, preacher, date, passage, dur, url, thumb, mp3, opis}`; kolejność: aktualna seria, potem najnowsze.
-- `wydarzenia` → `wydarzenia[]` – każde wystąpienie osobno: `id (slug@data), wydarzenie, tytul, poczatek, koniec, miejsce, opis, obraz, gdzie, przyklad, link`. Domyślnie od dziś na 3 miesiące; maksymalnie 18 miesięcy.
+- `wydarzenia` → `wydarzenia[]` – każde wystąpienie osobno: `id (slug@data), wydarzenie, tytul, poczatek, koniec, miejsce, opis, obraz, gdzie, przyklad, link`. Domyślnie od TERAZ na 3 miesiące (trwające i przyszłe; zakończone dziś wydarzenia już się nie pojawiają); maksymalnie 18 miesięcy. Parametr `od` z datą z przeszłości działa tylko, gdy lokalizacja ma włączone „Pokaż minione wydarzenia w kalendarzu” – inaczej zakres i tak zaczyna się od teraz.
 - Filtr lokalizacji: wpisy „razem” + wpisy danej lokalizacji (+ wydarzenia innej lokalizacji, jeśli w ustawieniach lokalizacji włączono „Pokazuj też wydarzenia z…”).
 - Gdy noindex jest włączony, odpowiedź ma `X-Robots-Tag: noindex`. Nagłówek `X-Feed-Warning` oznacza, że część danych miała błędne znaki i została poprawiona.
 
@@ -83,6 +89,7 @@ Osobna, prosta strona do wprowadzania treści – wtyczka `user/plugins/panel` (
 Co ma redaktor:
 - kafelki: **Dodaj kazanie lub serię** (nowa seria z playlistą albo kazanie do istniejącej serii), **Dodaj aktualność**, **Dodaj wydarzenie**, **Edytuj strony** (podstrony Mokotowa, np. Poradnia);
 - listę **swoich wpisów** z „Edytuj” i „Usuń” oraz listę pozostałych wpisów (tylko edycja);
+- **sortowanie** list (lista rozwijana „Sortuj”, działa na telefonie, wybór zapamiętany w sesji i w adresie `?sort=`): domyślnie / ostatnio edytowane (najnowsze, najstarsze) / nazwa A–Z, Z–A; przy stronach i wpisach widać datę ostatniej edycji; minione wydarzenia są w osobnej sekcji „Minione wydarzenia”;
 - formularze po polsku z podpowiedziami: „Gdzie pokazać” (duże pola wyboru, domyślnie „razem”), „Wyróżnij”, kalendarz do wyboru daty, godziny, wgrywanie zdjęcia z podglądem (JPG/PNG/WEBP do 12 MB, duże zdjęcia zmniejszane do 2000 px), prosty pasek formatowania, komunikat „Zapisano”, zrozumiałe błędy, ostrzeżenie przed wyjściem bez zapisu; działa na telefonie.
 
 Bezpieczeństwo:
