@@ -1,0 +1,12 @@
+---
+title: Nabożeństwo Niedzielne (Ursynów)
+poczatek: 2026-12-06 11:00
+koniec: '13:00'
+miejsce: Nowoursynowska 154a
+gdzie: ursynow
+powtarzaj: tydzien
+powtarzaj_do: '2027-02-28'
+opis: Niedzielne nabożeństwo na Ursynowie.
+przyklad: true
+obraz: event-nabozenstwo-ursynow.jpg
+---
