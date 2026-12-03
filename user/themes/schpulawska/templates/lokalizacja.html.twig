@@ -128,25 +128,25 @@
           <a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>
         </header>
         {% if feat %}{% include 'partials/lok/news-card.html.twig' with {a: feat, feat: true} %}{% endif %}
-        <div class="grid g3 news-grid">
-          {% set n = 0 %}
-          {% for a in akt|filter(a => a.na_glownej and (feat is null or a.id != feat.id)) %}
-            {% if loop.index <= 6 %}{% include 'partials/lok/news-card.html.twig' with {a: a, feat: false} %}{% endif %}
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
-{# ---------------- KALENDARZ ---------------- #}
-    <section class="sec" id="kalendarz" aria-labelledby="h-kal">
-      <div class="wrap">
-        <header class="sec-head">
-          <div><p class="eyebrow">Wydarzenia</p><h2 id="h-kal">{{ S.kalendarz_tytul ?? 'Kalendarz' }}</h2><p class="lead">{{ S.kalendarz_opis }}</p></div>
-          <div class="legend" aria-label="Legenda etykiet">
-            <span class="chip chip-scope">Mokotów + Ursynów</span> wydarzenie wspólne · bez etykiety: tylko {{ LOK.nazwa }}
+        {% set lista = akt|filter(a => a.na_glownej and (feat is null or a.id != feat.id))|slice(0, max(1, min(20, (S.aktualnosci_liczba ?? 10)|number_format(0, '', '')|default(10)))) %}
+        {% if lista|length %}
+        {# Karuzela: przewijana palcem/trackpadem (scroll-snap), strzałki, kropki; przesuwa się sama, gdy karty nie mieszczą się w rzędzie (js/lok/carousel.js). #}
+        <div class="car" id="car-akt" data-carousel data-auto="{{ (S.aktualnosci_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 6 }}" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
+          <div class="car-viewport">
+            <ul class="car-track" id="car-akt-track">
+              {% for a in lista %}
+              <li class="car-slide" role="group" aria-roledescription="slajd" aria-label="{{ loop.index }} z {{ lista|length }}">{% include 'partials/lok/news-card.html.twig' with {a: a, feat: false} %}</li>
+              {% endfor %}
+            </ul>
           </div>
-        </header>
-        {% include 'partials/lok/kalendarz.html.twig' %}
+          <div class="car-ctl" hidden>
+            <button type="button" class="car-btn" data-car="prev" aria-controls="car-akt-track" aria-label="Poprzednie aktualności">‹</button>
+            <div class="car-dots" role="group" aria-label="Wybierz aktualność"></div>
+            <button type="button" class="car-btn" data-car="next" aria-controls="car-akt-track" aria-label="Następne aktualności">›</button>
+            <button type="button" class="car-btn car-pause" data-car="pause" aria-pressed="false" aria-label="Wstrzymaj automatyczne przesuwanie"><span aria-hidden="true">❚❚</span></button>
+          </div>
+        </div>
+        {% endif %}
       </div>
     </section>
 
@@ -159,7 +159,7 @@
         <div>
           <p class="eyebrow">{{ P.nadtytul }}</p>
           <h2 id="h-por">{{ P.tytul }}</h2>
-          {{ P.tekst|markdown|raw }}
+          {% if sch_is_html(P.tekst ?? '') %}{{ sch_rich(P.tekst)|raw }}{% else %}{{ (P.tekst ?? '')|markdown|raw }}{% endif %}
           {% if P.przyciski ?? [] %}
           <p class="row">
             {% for b in P.przyciski %}<a class="btn {{ b.wyrozniony ? 'btn-primary' : 'btn-line' }}" href="{{ m.href(b.link, base) }}"{{ m.ext(b.link) }}>{{ b.tekst }}</a>
@@ -220,11 +220,12 @@
 
 {% include 'partials/lok/spolecznosc.html.twig' %}
 
+<script>if (location.hash === '#kalendarz') location.replace('{{ base }}/kalendarz'); /* kalendarz jest teraz na osobnej stronie */</script>
 <script>window.SCH_SERIES = {{ tipdata|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
 {% endblock %}
 
 {% block scripts %}
   <script src="{{ url('theme://js/lok/stream.js') }}?v={{ asset_ver('theme://js/lok/stream.js') }}"></script>
-  <script src="{{ url('theme://js/lok/site.js') }}?v={{ asset_ver('theme://js/lok/site.js') }}"></script>
+  <script src="{{ url('theme://js/lok/carousel.js') }}?v={{ asset_ver('theme://js/lok/carousel.js') }}"></script>
   <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>
 {% endblock %}

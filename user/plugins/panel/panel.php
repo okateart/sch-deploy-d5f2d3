@@ -164,6 +164,7 @@ class PanelPlugin extends Plugin
             if ($a === 'edytuj' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->editItem($parts[1], $parts[2], $method); return; }
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
+            if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
             if ($a === 'strony') { $this->pagesList(); return; }
@@ -265,6 +266,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
+            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, Poradnia</small></a>'
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
@@ -748,6 +750,167 @@ class PanelPlugin extends Plugin
         $this->render('Usunąć ten wpis?', '<form method="post" class="card">' . $this->tok() . '<p class="lead">Czy na pewno usunąć <b>„' . $this->h((string)($h['title'] ?? $slug)) . '”</b>? Wpis zniknie ze strony.</p><div class="actions"><button class="btn big danger" type="submit">Tak, usuń</button><a class="btn ghost big" href="' . $b . '">Nie, wróć</a></div></form>');
     }
 
+    /* ---------------------------- strona główna lokalizacji ---------------------------- */
+
+    /** Lokalizacje (z panel.yaml → lokalizacje), które mają plik lokalizacja.md: [nazwa => ścieżka pliku]. */
+    private function homeFiles(): array
+    {
+        $out = [];
+        $root = $this->pagesRoot();
+        foreach ((array)$this->config->get('plugins.panel.lokalizacje', ['/mokotow']) as $route) {
+            $name = trim((string)$route, '/');
+            foreach (glob($root . '/*', GLOB_ONLYDIR) ?: [] as $d) {
+                if (preg_replace('/^\d+\./', '', basename($d)) === $name && is_file($d . '/lokalizacja.md')) $out[$name] = $d . '/lokalizacja.md';
+            }
+        }
+        return $out;
+    }
+
+    /** Prosty Markdown (akapity, **pogrubienie**, *kursywa*, [tekst](adres)) → HTML do edytora; stary tekst Poradni był w Markdownie. */
+    private function mdLite(string $md): string
+    {
+        $out = [];
+        foreach (preg_split('/\R{2,}/', trim($md)) ?: [] as $para) {
+            $t = $this->h(trim($para));
+            $t = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $t);
+            $t = preg_replace('/(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])/s', '<em>$1</em>', $t);
+            $t = preg_replace('/\[([^\]]+)\]\(([^)\s]+)\)/', '<a href="$2">$1</a>', $t);
+            $out[] = '<p>' . preg_replace('/\R/', '<br>', $t) . '</p>';
+        }
+        return Sanitizer::clean(implode("\n\n", $out));
+    }
+
+    private function editHome(string $name, string $method): void
+    {
+        $files = $this->homeFiles();
+        if (!$files) $this->redirect('', '');
+        if ($name === '' && count($files) > 1) {
+            $b = $this->h($this->base());
+            $o = '<p class="lead">Której strony głównej dotyczy zmiana?</p><div class="tiles two">';
+            foreach (array_keys($files) as $i => $n) $o .= '<a class="tile t' . ($i % 4 + 1) . '" href="' . $b . '/strona-glowna/' . $this->h($n) . '"><span class="ic">⌂</span><b>' . $this->h(['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$n] ?? ucfirst($n)) . '</b><small>Strona główna lokalizacji</small></a>';
+            $this->render('Strona główna', $o . '</div>');
+            return;
+        }
+        if ($name === '') $name = (string)array_key_first($files);
+        if (!isset($files[$name])) $this->redirect('strona-glowna', '');
+        $file = $files[$name];
+        $label = ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$name] ?? ucfirst($name);
+        [$h, $content] = $this->readMd($file);
+        $errors = [];
+        $in = fn(string $k, int $max = 200) => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($_POST[$k] ?? '')))), 0, $max);
+        $flag = fn(string $k) => !empty($_POST[$k]);
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz – Twoje wpisy są zachowane.';
+            $H = (array)($h['hero'] ?? []);
+            $H['plakietka'] = $in('hero_plakietka', 40);
+            $H['tytul'] = $in('hero_tytul', 80);
+            $H['tytul_wyrozniony'] = $in('hero_tytul_wyrozniony', 60);
+            $H['opis'] = $in('hero_opis', 400);
+            $H['przycisk_dojazd'] = $in('hero_przycisk_dojazd', 40);
+            $H['zdjecie_opis'] = $in('hero_zdjecie_opis', 160);
+            foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
+                $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
+                $H['fakty'][$i]['opis'] = $in('fakt_opis_' . $i, 120);
+            }
+            if ($H['tytul'] === '' && $H['tytul_wyrozniony'] === '') $errors[] = 'Wpisz hasło na górze strony (pierwszą lub drugą część).';
+            $h['hero'] = $H;
+            $S = (array)($h['sekcje'] ?? []);
+            foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) $S[$k] = $in('sekcje_' . $k, $max);
+            $n = (int)($_POST['sekcje_aktualnosci_liczba'] ?? 10);
+            if ($n < 1 || $n > 20) $errors[] = 'Liczba aktualności w karuzeli to liczba od 1 do 20.';
+            $S['aktualnosci_liczba'] = max(1, min(20, $n));
+            $sec = (int)($_POST['sekcje_aktualnosci_interwal'] ?? 6);
+            if ($sec < 3 || $sec > 30) $errors[] = 'Przesuwanie karuzeli: wpisz od 3 do 30 sekund.';
+            $S['aktualnosci_interwal'] = max(3, min(30, $sec));
+            $S['aktualnosci_przesuwanie'] = $flag('sekcje_aktualnosci_przesuwanie');
+            $h['sekcje'] = $S;
+            $P = (array)($h['poradnia'] ?? []);
+            $P['pokaz'] = $flag('poradnia_pokaz');
+            $P['nadtytul'] = $in('poradnia_nadtytul', 40);
+            $P['tytul'] = $in('poradnia_tytul', 80);
+            $P['tekst'] = $this->inlineHtml((string)($_POST['poradnia_tekst'] ?? ''));
+            $h['poradnia'] = $P;
+            $R = (array)($h['rodzina'] ?? []);
+            $R['pokaz'] = $flag('rodzina_pokaz');
+            foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) $R[$k] = $in('rodzina_' . $k, $max);
+            $h['rodzina'] = $R;
+            $O = (array)($h['o_nas'] ?? []);
+            foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) $O[$k] = $in('o_nas_' . $k, $max);
+            $h['o_nas'] = $O;
+            if (!$errors) {
+                try {
+                    $img = $this->upload('zdjecie', dirname($file));
+                    if ($img !== '') $h['hero']['zdjecie'] = $img;
+                } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+            }
+            if (!$errors) {
+                $this->writeMd($file, $h, $content);
+                $this->redirect('', 'Zapisano stronę główną (' . $label . '). Zmiana jest już widoczna na stronie.');
+            }
+        }
+        $H = (array)($h['hero'] ?? []); $S = (array)($h['sekcje'] ?? []); $P = (array)($h['poradnia'] ?? []); $R = (array)($h['rodzina'] ?? []); $O = (array)($h['o_nas'] ?? []);
+        $g = fn(array $a, string $k) => is_scalar($a[$k] ?? null) ? (string)$a[$k] : '';
+        $txt = fn(string $id, string $lab, string $val, string $hint = '', int $max = 120) => $this->field($id, $lab, '<input id="' . $id . '" name="' . $id . '" maxlength="' . $max . '" value="' . $this->h($val) . '">', $hint);
+        $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $o .= '<p class="lead">Teksty na stronie głównej: ' . $this->h($label) . '. Zmiany widać od razu po zapisaniu.</p>';
+        $o .= '<fieldset class="grp"><legend>Duże zdjęcie z hasłem (góra strony)</legend>'
+            . $txt('hero_plakietka', 'Plakietka nad hasłem', $g($H, 'plakietka'), 'Np. „Mokotów”.', 40)
+            . $txt('hero_tytul', 'Hasło – pierwsza część', $g($H, 'tytul'), 'Np. „Zapraszamy na”.', 80)
+            . $txt('hero_tytul_wyrozniony', 'Hasło – część na czerwono', $g($H, 'tytul_wyrozniony'), 'Np. „Puławską”. Całe hasło jest teraz mniejsze niż dawniej; długie napisy zawijają się w kolejne linie.', 60)
+            . $this->emojiField('hero_opis', 'Krótki opis pod hasłem', $g($H, 'opis'), 'Jedno-dwa zdania (zwykły tekst, można dodać emoji).', 3, ' maxlength="400"')
+            . $txt('hero_przycisk_dojazd', 'Napis na przycisku dojazdu', $g($H, 'przycisk_dojazd'), '', 40);
+        $fakty = (array)($H['fakty'] ?? []);
+        if ($fakty) {
+            $o .= '<p class="hint"><b>Kafelki pod napisem</b> (ikona zostaje, zmieniasz teksty):</p>';
+            foreach (array_values($fakty) as $i => $f) $o .= '<div class="row2">' . $txt('fakt_tytul_' . $i, 'Kafelek ' . ($i + 1) . ' – pogrubiony napis', (string)($f['tytul'] ?? ''), '', 80) . $txt('fakt_opis_' . $i, 'Mniejszy napis', (string)($f['opis'] ?? ''), '', 120) . '</div>';
+        }
+        $zdj = $g($H, 'zdjecie');
+        $prev = '';
+        if ($zdj !== '' && is_file(dirname($file) . '/' . $zdj)) $prev = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir(dirname($file))))) . '/' . rawurlencode($zdj);
+        $o .= '<div class="fld img"><label for="zdjecie">Zdjęcie w tle</label><div class="preview" id="preview">' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie">' : '') . '<p class="hint">' . ($zdj !== '' ? 'Obecne zdjęcie: <b>' . $this->h($zdj) . '</b>' : 'Brak zdjęcia.') . '</p></div><input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">Najlepiej poziome, z miejscem na napis po lewej stronie. Puste = zostaje obecne.</p></div>'
+            . $txt('hero_zdjecie_opis', 'Co jest na zdjęciu (dla osób niewidomych)', $g($H, 'zdjecie_opis'), '', 160)
+            . '</fieldset>';
+        $o .= '<fieldset class="grp"><legend>Sekcje na stronie</legend>'
+            . $txt('sekcje_kazania_tytul', 'Kazania – nagłówek', $g($S, 'kazania_tytul'), '', 60)
+            . $this->emojiField('sekcje_kazania_opis', 'Kazania – opis', $g($S, 'kazania_opis'), '', 2, ' maxlength="200"')
+            . $txt('sekcje_aktualnosci_tytul', 'Aktualności – nagłówek', $g($S, 'aktualnosci_tytul'), '', 60)
+            . $this->emojiField('sekcje_aktualnosci_opis', 'Aktualności – opis', $g($S, 'aktualnosci_opis'), '', 2, ' maxlength="200"')
+            . $this->field('sekcje_aktualnosci_liczba', 'Aktualności – ile kart w karuzeli', '<input id="sekcje_aktualnosci_liczba" name="sekcje_aktualnosci_liczba" type="number" min="1" max="20" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_liczba') ?: '10') . '">', 'Od 1 do 20. Wyróżniona aktualność jest pokazana osobno, nad karuzelą. Gdy karty się mieszczą w jednym rzędzie, karuzela się nie przesuwa.')
+            . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Odwiedzający zawsze może przesuwać karty ręcznie (palcem, strzałkami, kropkami) i wstrzymać przesuwanie.')
+            . $this->field('sekcje_aktualnosci_interwal', 'Co ile sekund przesuwać', '<input id="sekcje_aktualnosci_interwal" name="sekcje_aktualnosci_interwal" type="number" min="3" max="30" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_interwal') ?: '6') . '">', 'Od 3 do 30.')
+            . '<p class="hint">Kalendarz nie jest już na stronie głównej – jest na osobnej stronie „Kalendarz” (menu u góry).</p></fieldset>';
+        $o .= '<fieldset class="grp"><legend>Poradnia</legend>'
+            . $this->switchField('poradnia_pokaz', 'Pokaż sekcję Poradni', !array_key_exists('pokaz', $P) || !empty($P['pokaz']), '')
+            . $txt('poradnia_nadtytul', 'Mały napis', $g($P, 'nadtytul'), '', 40)
+            . $txt('poradnia_tytul', 'Nagłówek', $g($P, 'tytul'), '', 80)
+            . $this->richField('poradnia_tekst', 'Tekst', $this->headerRich($g($P, 'tekst')), 'Przyciski pod tekstem (telefon, e-mail, strona poradni) zmienia opiekun strony.', 'mini')
+            . '</fieldset>';
+        $o .= '<fieldset class="grp"><legend>Pas „Dla rodziny” i „Wesprzyj nas”</legend>'
+            . $this->switchField('rodzina_pokaz', 'Pokaż ten pas', !empty($R['pokaz']), '')
+            . $txt('rodzina_tytul', 'Rodzina – nagłówek', $g($R, 'tytul'), '', 120)
+            . $this->emojiField('rodzina_opis', 'Rodzina – opis', $g($R, 'opis'), '', 2, ' maxlength="300"')
+            . $txt('rodzina_wesprzyj_tytul', 'Wesprzyj – nagłówek', $g($R, 'wesprzyj_tytul'), '', 80)
+            . $this->emojiField('rodzina_wesprzyj_opis', 'Wesprzyj – opis', $g($R, 'wesprzyj_opis'), '', 3, ' maxlength="400"')
+            . $txt('rodzina_wesprzyj_przycisk', 'Wesprzyj – napis na przycisku', $g($R, 'wesprzyj_przycisk'), '', 30)
+            . '</fieldset>';
+        $o .= '<fieldset class="grp"><legend>O nas i kontakt</legend>'
+            . $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60)
+            . $txt('o_nas_tytul', 'Nagłówek', $g($O, 'tytul'), '', 140)
+            . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"')
+            . '</fieldset>';
+        $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
+        $this->render('Strona główna: ' . $label, $o);
+    }
+
+    /** Tekst z nagłówka lokalizacji (HTML z edytora albo stary Markdown) → HTML do edytora. */
+    private function headerRich(string $v): string
+    {
+        $v = trim($v);
+        if ($v === '') return '';
+        return Sanitizer::looksHtml($v) ? Sanitizer::clean($v) : $this->mdLite($v);
+    }
+
     /* ---------------------------- podstrony ---------------------------- */
 
     private function editablePages(): array
@@ -785,7 +948,7 @@ class PanelPlugin extends Plugin
             foreach ($list as $p) $o .= '<li><span class="it"><b>' . $this->h($p['tytul']) . '</b><small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel'])))) . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
             $o .= '</ul></section>';
         }
-        $o .= '<p class="hint">Stronę główną (zdjęcie, godziny, menu) zmienia opiekun strony w panelu administracyjnym.</p>';
+        $o .= '<p class="hint">Napisy i zdjęcie na stronie głównej zmienisz w kafelku <a href="' . $b . '/strona-glowna">Strona główna</a>. Menu, godziny i transmisję zmienia opiekun strony.</p>';
         $this->render('Edytuj strony', $o);
     }
 

@@ -29,7 +29,7 @@ class Tresci
     public static function grav(): Grav { return Grav::instance(); }
 
     /** Sanityzator HTML z wtyczki panel (jeśli jest); bez niego opisy są pokazywane jako zwykły tekst. */
-    private static function san(): ?string
+    public static function san(): ?string
     {
         $c = 'Grav\\Plugin\\Panel\\Sanitizer';
         if (!class_exists($c, false)) {

@@ -74,6 +74,8 @@ class Schpulawska extends Theme
         $f('sch_ostatnie_kazania', fn($key, $n = 4) => Tresci::ostatnieKazania((string)$key, (int)$n));
         $f('sch_find', fn($route) => $this->grav['pages']->find((string)$route, true));
         $f('sch_img', fn($page, $file, $w = null, $h = null) => $page ? Tresci::img($page, $file, $w ? [(int)$w, (int)$h] : null) : '');
+        $f('sch_is_html', fn($s) => ($c = Tresci::san()) ? $c::looksHtml((string)$s) : false);
+        $f('sch_rich', fn($s) => Tresci::richHtml((string)$s));
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_noindex', fn() => (bool)$this->config->get('themes.schpulawska.noindex', true));

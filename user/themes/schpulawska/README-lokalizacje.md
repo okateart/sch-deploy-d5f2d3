@@ -21,7 +21,7 @@ Zasady:
 - Nic, co zależy od lokalizacji, nie jest wpisane w szablonach – wszystko jest w `lokalizacja.md` (Admin2: Strony → Mokotów).
 - Stopka „Website: okate.art” jest wpisana na stałe w `partials/lok/base.html.twig` i **nie da się jej zmienić w panelu**.
 - `noindex`: jeden przełącznik `noindex: true` w `schpulawska.yaml` (Admin2 → Motywy → schpulawska). Włącza meta `robots noindex,nofollow`, nagłówek `X-Robots-Tag` i pasek „Wersja testowa”. Wyłączyć dopiero przy publicznym starcie.
-- Aktualności są osobną sekcją nad kalendarzem. Przełącznik **„Wyróżnij”** pokazuje wpis duży na górze. „Pokaż na stronie głównej” – na głównej 6 najnowszych.
+- Aktualności na stronie głównej: **wyróżniona** (przełącznik „Wyróżnij”) jest pokazana osobno u góry sekcji, pod nią **karuzela** małych kart (patrz „Strona główna lokalizacji”). „Pokaż na stronie głównej” decyduje, czy wpis trafia do karuzeli.
 - **Minione wydarzenia** (ustawienie lokalizacji: Admin2 → Strony → Mokotów → zakładka „Lokalizacja” → „Pokaż minione wydarzenia w kalendarzu”, **domyślnie wyłączone**):
   - wyłączone: lista „Najbliższe wydarzenia”, siatka kalendarza (zaczyna się od bieżącego miesiąca, nie da się cofnąć) i kanał `wydarzenia.json` zawierają tylko wydarzenia, które trwają lub dopiero będą; porównanie z bieżącą godziną serwera (Europe/Warsaw), więc wydarzenie z dzisiejszego ranka znika po jego zakończeniu; dane minionych wydarzeń nie trafiają nawet do kodu strony;
   - włączone: siatka pozwala przejść do poprzednich miesięcy (2 miesiące wstecz), a minione terminy są **wyszarzone**; lista „Najbliższe” nadal pokazuje tylko przyszłe;
@@ -116,6 +116,19 @@ access:
   site: { login: true }
   panel: { edytor: true }
 ```
+
+### Strona główna lokalizacji (`/mokotow`)
+
+Układ od góry: hero (zdjęcie + hasło) → transmisja → kazania → aktualności (wyróżniona + karuzela) → Poradnia → pas „Dla rodziny / Wesprzyj” → O nas i kontakt → media społecznościowe.
+
+- **Hero**: hasło jest wyraźnie mniejsze niż dawniej (`clamp(1.75rem, 4.2vw, 3rem)`, wcześniej do 4,6 rem), obraz niższy (`min-height` 30–40 rem); hierarchia zachowana: plakietka → hasło (część wyróżniona na różowo) → opis → przyciski → kafelki. Na telefonie hasło zawija się do dwóch linii.
+- **Aktualności**: wyróżniona karta jest mniejsza (na telefonie miniatura 9 rem), poniżej **karuzela małych kart** (miniatura kwadratowa bez przycinania, tytuł max 3 linie, opis max 3 linie): 5 kart w rzędzie na szerokim ekranie, 4 / 3 / 2 na węższych, na telefonie 1,6 karty (widać następną).
+  - ręcznie: palec lub trackpad (scroll-snap), strzałki „Poprzednie / Następne aktualności”, kropki („Aktualność 3 z 8”), klawiatura (Tab po linkach kart przewija do aktywnej karty; przyciski mają `aria-label` po polsku, region ma `role="region" aria-roledescription="karuzela"`);
+  - automatycznie: co **6 s** (ustawienie), **tylko gdy karty nie mieszczą się w jednym rzędzie** (inaczej strzałki i kropki są ukryte); pauza po najechaniu myszą, fokusie z klawiatury, dotknięciu (po dotyku jeszcze ok. 12 s), gdy karuzela jest poza ekranem lub karta przeglądarki w tle; przycisk **„Wstrzymaj / Włącz automatyczne przesuwanie”** (WCAG 2.2.2); przy `prefers-reduced-motion` karuzela się nie przesuwa sama i nie animuje przewijania;
+  - ustawienia w `lokalizacja.md` → `sekcje`: `aktualnosci_liczba` (1–20, domyślnie 10; wyróżniona nie wlicza się), `aktualnosci_przesuwanie` (tak/nie), `aktualnosci_interwal` (3–30 s). Edytowalne w `/panel` → „Strona główna” i w Admin2 (zakładka „Nagłówki sekcji”). Kod: `js/lok/carousel.js`, style na końcu `css/lok.css`.
+- **Kalendarz usunięty ze strony głównej** (siatka miesiąca i „Najbliższe wydarzenia”). Jest na osobnej stronie `/mokotow/kalendarz` i w menu („Kalendarz”). W motywie i treści nie było linków z kotwicą `#kalendarz` (menu i przyciski prowadziły od początku na `/kalendarz`); mimo to strona główna przekierowuje stary adres `/mokotow#kalendarz` na `/mokotow/kalendarz`. Kanał `wydarzenia.json` i formularz wydarzeń w panelu działają bez zmian. Strona główna nie ładuje już skryptu kalendarza (`site.js`) ani danych wydarzeń. Ustawienia `sekcje.kalendarz_tytul/opis` zostały usunięte (nagłówek strony kalendarza jest w jej własnym pliku).
+- **Edycja w `/panel` → kafelek „Strona główna”** (`/panel/strona-glowna`, przy kilku lokalizacjach najpierw wybór): hasło (2 części), plakietka, opis, przycisk dojazdu, 3 kafelki z faktami (teksty), zdjęcie w tle + opis dla niewidomych, nagłówki i opisy sekcji Kazania i Aktualności, liczba kart i przesuwanie karuzeli, Poradnia (włącz/wyłącz, napisy, **tekst w edytorze WYSIWYG**), pas „Dla rodziny / Wesprzyj” (napisy), O nas (napisy). Krótkie teksty to zwykłe pola (z przyciskiem emoji tam, gdzie tekst jest dłuższy), długi tekst Poradni – edytor. Walidacja: wymagane hasło, liczba kart 1–20, sekundy 3–30, limity długości, znaczniki HTML są usuwane z pól zwykłych (a i tak Twig escapuje), tekst Poradni przechodzi przez sanityzator (biała lista). Pozostałe ustawienia (menu, transmisja, linki przycisków Poradni, pastorzy, media społecznościowe) zostają w Admin2 i **nie są ruszane** przy zapisie (sprawdzone: zapis formularza bez zmian zmienia w `lokalizacja.md` tylko tekst Poradni z Markdownu na HTML).
+- Tekst Poradni był Markdownem (`**…**`), po pierwszym zapisie w panelu jest HTML-em; szablon obsługuje oba (`sch_is_html`, `sch_rich`). Pole w Admin2 („Tekst” w zakładce Poradnia) nadal działa i może zawierać HTML.
 
 ### Edytor tekstu (WYSIWYG) w panelu
 
