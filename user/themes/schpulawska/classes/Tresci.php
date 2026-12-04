@@ -399,8 +399,22 @@ class Tresci
     private static function audioUrl(string $url): string
     {
         if ($url === '') return '';
-        if (preg_match('~\.(?:mp3|m4a)(?:$|\?)~i', $url) || str_contains($url, 'd3ctxlq1ktw2nl.cloudfront.net') || (str_contains($url, 'anchor.fm/') && str_contains($url, '/play/'))) return $url;
+        if (preg_match('~\.(?:mp3|m4a)(?:$|\?)~i', $url) || str_contains($url, 'd3ctxlq1ktw2nl.cloudfront.net') || (str_contains($url, 'anchor.fm/') && str_contains($url, '/play/'))) return self::audioFinal($url);
         return '';
+    }
+
+    /**
+     * Ostateczny adres pliku: adresy anchor.fm/…/play/ID/<zakodowany adres mp3> tylko przekierowują (302) na ten zakodowany adres,
+     * a blokery śledzenia (np. Brave Shields) potrafią taki adres zatrzymać. Gramy więc bezpośrednio z https://…cloudfront.net/….mp3.
+     */
+    public static function audioFinal(string $url): string
+    {
+        $url = trim($url);
+        if (preg_match('~^https?://(?:www\.)?anchor\.fm/s/[^/]+/podcast/play/\d+/(https?%3A%2F%2F[^/?#]+)~i', $url, $m)) {
+            $d = rawurldecode($m[1]);
+            if (preg_match('~^https://[a-z0-9.-]+/[^\s]+\.(?:mp3|m4a)(?:\?[^\s]*)?$~i', $d)) return $d;
+        }
+        return preg_replace('~^http://(?=[^/]*cloudfront\.net/)~i', 'https://', $url);
     }
 
     private static function lines($v): array
@@ -468,7 +482,7 @@ class Tresci
                 $url = (string)($k['link'] ?? '');
                 $vid = self::ytId($url) ?: preg_replace('~[^A-Za-z0-9_-]~', '', (string)($k['youtube'] ?? ''));
                 if (strlen($vid) !== 11) $vid = self::ytId($url);
-                $audio = trim((string)($k['audio'] ?? ''));
+                $audio = self::audioFinal(trim((string)($k['audio'] ?? '')));
                 if ($audio === '') $audio = self::audioUrl($url);
                 $date = !empty($k['data']) ? date('Y-m-d', strtotime((string)$k['data'])) : '';
                 $thumb = !empty($k['miniatura']) ? self::img($p, $k['miniatura'], null, $abs) : ($vid ? "https://i.ytimg.com/vi/$vid/hqdefault.jpg" : '');

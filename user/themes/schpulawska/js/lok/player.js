@@ -311,6 +311,12 @@
     audioEl.addEventListener('waiting', function () { setMoving(false); });
     audioEl.addEventListener('pause', function () { setMoving(false); });
     audioEl.addEventListener('ended', function () { setMoving(false); });
+    /* Gdy przeglądarka nie może wczytać pliku (np. blokada reklam/śledzenia), pokaż to zamiast milczącego 0:00. */
+    audioEl.addEventListener('error', function () {
+      setMoving(false); setPlaying(false);
+      var s = $('.schp-asub', root);
+      if (s && mode === 'listen') s.textContent = 'Nie udało się wczytać nagrania. Spróbuj jeszcze raz albo wybierz „Obejrzyj”.';
+    });
 
     root.addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-act]');
