@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '4 kazania wygłoszone od 28 listopada do 19 grudnia 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn, Pastor Szymon Pietrzak i Pastor Marek Paśnik. Tematy kolejnych kazań: Pełnia życia; Nadzieja; Miłość; Pokój.'
 opis_dymek: '4 kazania, 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Szymon Pietrzak i inni.'
 cytaty: ''

@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '7 kazań wygłoszone od 12 września do 24 października 2021. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Święte niezadowolenie - Nehemiasz 1-2; Siła wszystkich - Nehemiasz 3;1-38; Zmagania z opozycją - Nehemiasz 4-6; Wokół słowa - Nehemiasz 7-8; Odpowiadając Bogu - Nehemiasz 9-10; Świętując Bożą obecność - Nehemiasz 11-12; Niepamięć - Nehemiasz 13.'
 opis_dymek: '7 kazań, 2021. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: ''

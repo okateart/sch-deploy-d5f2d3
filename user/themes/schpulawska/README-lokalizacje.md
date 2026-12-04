@@ -384,3 +384,9 @@ Spotify z linku „Spotify”; odświeżane co 24 h (`user/data/spotify-cache`),
 Opcjonalnie w `user/config/themes/schpulawska.yaml`: `spotify: {wlaczone: false, rss: https://…, cache_godziny: 24}`.
 Odsłuchań ani słuchaczy Spotify nie da się pobrać publicznie (tylko Spotify for Creators), więc ich nie używamy.
 Serie z nagłówkiem `opis_auto: true` mają opis złożony automatycznie z prawdziwych danych (liczba, daty, mówcy, tytuły); wpisz własny opis w panelu, a znacznik zniknie po zapisie.
+
+## Okładki serii
+Okładka serii (`okladka.jpg`) pochodzi z dedykowanej grafiki na stronie Mokotowa „Serie nauczań”
+(https://mokotow.schpulawska.pl/?page_id=3763), tej samej co na Ursynowie (`/serie-nabozenstw/`).
+To kwadratowe miniatury serii (często 1080×1080, nazwy w stylu „FB-Seria-…-square”, „Miniatura-…”),
+a nie okładka pierwszego kazania z podcastu. Gdy grafiki serii nie ma, karta używa gradientu.

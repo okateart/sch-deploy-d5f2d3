@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '3 kazania wygłoszone od 14 marca do 28 marca 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Kazimierz Barczuk i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Chciwość; Gniew; Wyznanie i przebaczenie.'
 opis_dymek: '3 kazania, 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Kazimierz Barczuk i Pastor Szymon Pietrzak.'
 cytaty: ''

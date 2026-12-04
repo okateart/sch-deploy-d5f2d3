@@ -17,7 +17,7 @@
   if (others.length < 4) others = others.concat(SERIES.filter(function (x) { return x.id !== s.id && others.indexOf(x) < 0; }).slice(0, 4 - others.length));
   document.getElementById('seria-root').innerHTML =
     '<nav class="crumbs" aria-label="Okruszki"><a href="' + L.home + '">Strona główna</a> › <a href="' + L.nauczanie + '">Nauczanie</a> › <a href="' + L.nauczanie + '#serie">Serie nauczań</a> › <span aria-current="page">' + T.esc(s.title) + '</span></nav>' +
-    '<div class="sr-box"><div class="sr-cover" data-tip="series:' + T.esc(s.id) + '"><div class="cover">' + T.cover(s) + '</div></div><div><p class="eyebrow">Seria nauczań · ' + s.year + '</p><h1>' + T.esc(s.title) + '</h1>' +
+    '<div class="sr-box"><div class="sr-cover" data-tip="series:' + T.esc(s.id) + '"><div class="cover">' + T.cover(s) + '</div></div><div><p class="eyebrow">' + (s.kind === 'pojedyncze' ? 'Pojedyncze kazania' : 'Seria nauczań') + ' · ' + s.year + '</p><h1>' + T.esc(s.title) + '</h1>' +
     '<p class="sr-meta"><span class="chip">' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + '</span>' + (s.sample ? '<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>' : '') + '</p>' +
     (descHtml ? '<div class="sr-desc">' + descHtml + '</div>' : '') + (s.speakers.length ? '<p class="sr-spk">Mówcy: ' + s.speakers.map(T.esc).join(', ') + '</p>' : '') +
     '<div class="row">' + (s.playlist && s.playlist !== '#' ? '<a class="btn btn-primary" href="' + T.esc(s.playlist) + '" rel="noopener">' + YT + ' Playlista na YouTube</a>' : '') + '<a class="btn btn-line" href="' + L.nauczanie + '#serie">← Wszystkie serie</a></div></div></div>' +

@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '10 kazań wygłoszone od 18 kwietnia do 27 czerwca 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Paśnik, Pastor Kazimierz Barczuk i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Siewca; Ziarno; Wielkie przyjęcie; Koszt bycia uczniem; Czekając na pana młodego; Wytrwała modlitwa; Samarytanin; Dobry pasterz…'
 opis_dymek: '10 kazań, 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Paśnik i Pastor Kazimierz Barczuk i inni.'
 cytaty: ''

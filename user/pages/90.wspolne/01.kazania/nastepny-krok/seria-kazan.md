@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '3 kazania wygłoszone od 8 listopada do 22 listopada 2020. Głoszą: Pastor Zbyszek Tarkowski i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: Dysfunkcyjna duchowość; Dorastanie duchowe; Duchowe inwestycje.'
 opis_dymek: '3 kazania, 2020. Głoszą: Pastor Zbyszek Tarkowski i Pastor Kazimierz Barczuk.'
 cytaty: |-

@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfuutam3_zOiaylDpybsBF7
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '3 kazania wygłoszone od 26 maja do 9 czerwca 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Wayne Kent i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: Marzenia matki; Błogosławienie dzieci; Troska ojca.'
 opis_dymek: '3 kazania, 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Wayne Kent i Pastor Kazimierz Barczuk.'
 cytaty: ''

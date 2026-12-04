@@ -85,9 +85,15 @@
     var part = list.slice(0, shown);
     $('sgrid').innerHTML = part.map(function (s) {
       var h = hit(s, words);
-      return '<li><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover">' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + (s.sample ? '<span class="ex">PRZYKŁAD</span>' : '') + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
+      var badge = s.sample ? '<span class="ex">PRZYKŁAD</span>' : (s.kind === 'pojedyncze' ? '<span class="ex ex-single">Pojedyncze</span>' : '');
+      return '<li class="' + (s.kind === 'pojedyncze' ? 'is-single' : '') + '"><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover">' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + badge + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
     }).join('');
-    $('res').textContent = list.length ? 'Znaleziono ' + list.length + ' ' + T.plural(list.length, 'serię', 'serie', 'serii') + (q ? ' dla „' + $('q').value.trim() + '”' : '') + '.' : '';
+    var nSer = list.filter(function (s) { return s.kind !== 'pojedyncze'; }).length;
+    var nSing = list.length - nSer;
+    var bits = [];
+    if (nSer) bits.push(nSer + ' ' + T.plural(nSer, 'serię', 'serie', 'serii'));
+    if (nSing) bits.push(nSing + ' ' + T.plural(nSing, 'zbiór pojedynczych kazań', 'zbiory pojedynczych kazań', 'zbiorów pojedynczych kazań'));
+    $('res').textContent = bits.length ? 'Znaleziono ' + bits.join(' i ') + (q ? ' dla „' + $('q').value.trim() + '”' : '') + '.' : '';
     $('none').hidden = list.length > 0;
     $('more').parentNode.hidden = list.length <= shown;
     if (window.schReveal) window.schReveal($('sgrid'));

@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdajuNd2gGUNrqtzm3bNBzT
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: |-
   JAK BYĆ UCZNIEM CHRYSTUSA W ZABIEGANYM ŚWIECIE.
 

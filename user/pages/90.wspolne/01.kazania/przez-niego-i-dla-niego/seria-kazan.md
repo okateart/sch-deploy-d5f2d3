@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '10 kazań wygłoszone od 3 stycznia do 7 marca 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Paśnik, Maciej Ciesielski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Kiedy budzi się nadzieja; Modlitwa o Kościół; Wyjątkowość Chrystusa; Chrystus w was, nadzieja chwały; Ekscytujące życie; Jezus wystarczy; Wzbudzeni do życia; Niezbędna zmiana…'
 opis_dymek: '10 kazań, 2021. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Paśnik i Maciej Ciesielski i inni.'
 cytaty: ''

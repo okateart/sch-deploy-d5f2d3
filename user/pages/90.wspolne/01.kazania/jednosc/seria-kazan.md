@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '3 kazania wygłoszone od 16 stycznia do 30 stycznia 2022. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Podziały; Konflikty; Daremna wiara.'
 opis_dymek: '3 kazania, 2022. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: ''

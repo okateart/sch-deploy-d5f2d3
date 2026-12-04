@@ -79,6 +79,8 @@
 .gen small { position: relative; margin-top: .5rem; font-family: var(--display); font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
 .cover .yc { position: absolute; left: .6rem; top: .6rem; background: #fff; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: .72rem; padding: .22rem .6rem; border-radius: 99px; box-shadow: 0 .2rem .6rem rgba(0,0,0,.25); }
 .cover .ex { position: absolute; right: .6rem; top: .6rem; background: #1A1A1A; color: #FFD27A; font-family: var(--display); font-weight: 800; font-size: .6rem; letter-spacing: .1em; padding: .22rem .55rem; border-radius: 99px; }
+.cover .ex-single { background: rgba(26,26,26,.78); color: #fff; letter-spacing: .06em; font-weight: 700; }
+
 .sb { padding: .85rem 1rem 1.1rem; }
 .sb b { display: block; font-family: var(--display); font-size: 1rem; line-height: 1.25; margin-bottom: .3rem; color: var(--ink); }
 .sb span { display: block; color: var(--muted); font-size: .84rem; line-height: 1.4; }

@@ -6,7 +6,6 @@ aktualna: false
 rodzaj: seria
 playlista: ''
 pobieraj_z_youtube: false
-okladka: okladka.jpg
 opis: '10 kazań wygłoszone od 8 października 2023 do 10 marca 2024. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Kiedyś i teraz; Kochamy Boga i Jego Słowo; Mówimy prawdę w miłości; Istniejemy po to, by ludzie mogli poznać Jezusa; Wzrastamy Razem; Dajemy z siebie, to co najlepsze; Cenimy współpracę; Naszymi słowami zachęcamy…'
 opis_dymek: '10 kazań, 2023–2024. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak.'
 cytaty: ''
