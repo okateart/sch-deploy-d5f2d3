@@ -51,6 +51,8 @@
     function mkClone(el) {
       var c = el.cloneNode(true);
       c.classList.add('is-clone');
+      /* kopie nie przechodzą przez reveal (fx.js): bez tego zostają niewidoczne */
+      [c].concat([].slice.call(c.querySelectorAll('.rv'))).forEach(function (x) { x.classList.remove('rv'); x.classList.add('in'); });
       c.setAttribute('aria-hidden', 'true');
       c.removeAttribute('id');
       [].forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
@@ -73,8 +75,8 @@
       if (setPx < 2) return 1;
       return Math.max(1, Math.ceil(need / setPx));
     }
-    function addClones() {
-      copies = copiesNeeded();
+    function addClones(minCopies) {
+      copies = Math.max(minCopies || 1, copiesNeeded());
       var pre = [], post = [], first = orig[0], i, j;
       for (i = 0; i < copies; i++) {
         for (j = 0; j < n; j++) pre.push(mkClone(orig[j]));
@@ -300,6 +302,15 @@
       root.classList.toggle('car-static', fits);
       if (!fits) {
         addClones(); measure();
+        /* zabezpieczenie: za ostatnią kartą musi być zawsze co najmniej szerokość widoku treści */
+        for (var guard = 0; guard < 6; guard++) {
+          var lastOrig = orig[n - 1];
+          var trailing = vp.scrollWidth - (targetLeft(lastOrig) + vp.clientWidth);
+          var leading = targetLeft(orig[0]);
+          if (trailing >= 0 && leading >= vp.clientWidth * 0.5) break;
+          var more = copies + 1;
+          removeClones(); addClones(more); measure();
+        }
         var dest = orig[Math.min(keep, n - 1)] || orig[0];
         jump(targetLeft(dest));
         buildDots(); marks(); snap(false);

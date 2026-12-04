@@ -623,3 +623,6 @@ html[data-live] .btn-watch .w-on { display: inline; }
 #evd-add { margin-top: 1rem; }
 .row .cal-add { margin: 0; }
 .tip-meta { margin: 0 0 .3rem; font-size: .8rem; color: #6a6a6a; line-height: 1.35; }
+/* karty karuzeli zawsze widoczne (także kopie pętli), niezależnie od reveal */
+.js .car-slide .rv, .js .car-slide.is-clone, .js .car-slide.is-clone * { opacity: 1 !important; transform: none; }
+.js .car-slide .rv:hover.card, .js .car-slide .rv:hover.news { transform: none; }
