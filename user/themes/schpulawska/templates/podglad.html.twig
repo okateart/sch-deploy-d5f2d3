@@ -1,0 +1,91 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# Podgląd niezapisanej edycji z panelu (tylko /panel/podglad). #}
+{% block title %}Podgląd: {{ typ == 'aktualnosc' ? (one.tytul ?? 'aktualność') : (typ == 'wydarzenie' ? (ev.title ?? 'wydarzenie') : (seria.title ?? 'seria')) }}{% endblock %}
+{% block css %}
+  {% if typ == 'seria' %}<link rel="stylesheet" href="{{ url('theme://css/lok-teaching.css') }}?v={{ asset_ver('theme://css/lok-teaching.css') }}">{% endif %}
+{% endblock %}
+{% block content %}
+{% import 'partials/lok/macros.html.twig' as m %}
+{% if typ == 'aktualnosc' %}
+  {% if widok != 'karta' %}
+    <article class="sec page-art">
+      <div class="wrap narrow">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/aktualnosci">Aktualności</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
+        <p class="eyebrow">Aktualności · {{ one.data_tekst }}</p>
+        <h1 class="page-h1">{{ one.tytul }}</h1>
+        <p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}</p>
+        {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+        <div class="prose">{{ one.tresc_html|raw }}</div>
+        <p class="row">
+          {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}
+        </p>
+      </div>
+    </article>
+  {% endif %}
+  {% if widok != 'artykul' %}
+    <section class="sec">
+      <div class="wrap">
+        <p class="eyebrow">{{ one.wyroznij ? 'Wyróżniona karta na stronie głównej' : 'Karta na stronie głównej i liście Aktualności' }}</p>
+        <div class="news-grid" style="max-width:{{ one.wyroznij ? '100%' : '24rem' }}">
+          {% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: one.wyroznij} %}
+        </div>
+        {% if one.wyroznij %}
+          <p class="eyebrow" style="margin-top:2rem">Karta na liście Aktualności</p>
+          <div class="news-grid" style="max-width:24rem">
+            {% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+{% elseif typ == 'wydarzenie' %}
+    <section class="sec">
+      <div class="wrap">
+        <p class="eyebrow">Karta w kalendarzu</p>
+        <div class="grid g3" style="max-width:24rem">
+          <article class="card ev-card">
+            <div class="ev-card-hit">
+              <span class="im">{% if ev.img %}<img src="{{ ev.img }}" alt="" data-pv-slot="zdjecie">{% else %}<img src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}<span class="dbadge"><b>{{ ev.day }}</b><span>{{ ev.mon }}</span></span></span>
+              <span class="cb"><b>{{ ev.title }}</b><span class="when">{{ ev.dow }}, {{ ev.time }}{% if ev.place %} · {{ ev.place }}{% endif %}</span>{% if ev.rytm %}<span class="rytm">↻ {{ ev.rytm }}</span>{% endif %}<span class="chips">{% if ev.scope == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ ev.etykieta }}</span>{% endif %}</span></span>
+            </div>
+          </article>
+        </div>
+        <p class="eyebrow" style="margin-top:2rem">Okno ze szczegółami</p>
+        <div class="evd evd-static" style="position:relative;display:grid;max-width:36rem;background:#fff;border-radius:1rem;overflow:hidden;box-shadow:0 1rem 2.4rem rgba(0,0,0,.12)">
+          {% if ev.img %}<img src="{{ ev.img }}" alt="" data-pv-slot="zdjecie" style="width:100%;aspect-ratio:16/9;object-fit:cover">{% else %}<img src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+          <div class="evd-b" style="padding:1.1rem 1.2rem 1.3rem">
+            <p class="chips">{% if ev.scope == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ ev.etykieta }}</span>{% endif %}</p>
+            <h3>{{ ev.title }}</h3>
+            <p class="evd-when">{{ ev.when }}</p>
+            {% if ev.rytm %}<p class="evd-rytm">Powtarza się: {{ ev.rytm }}</p>{% endif %}
+            <div class="evd-desc prose">{{ ev.descHtml|raw }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+{% elseif typ == 'seria' %}
+    <section class="sec sr-head">
+      <div class="wrap" style="display:grid;gap:1.6rem;grid-template-columns:minmax(0,1fr);align-items:start">
+        <div>
+          {% if seria.aktualna %}<p class="eyebrow">Aktualna seria</p>{% endif %}
+          <h1>{{ seria.title }}</h1>
+          {% if seria.year %}<p class="lead">{{ seria.year }}{% if seria.count %} · {{ seria.count }} {{ seria.count == 1 ? 'nauczanie' : (seria.count % 10 in [2,3,4] and seria.count % 100 not in [12,13,14] ? 'nauczania' : 'nauczań') }}{% endif %}{% if seria.kaznodzieja %} · {{ seria.kaznodzieja }}{% endif %}</p>{% endif %}
+          <div class="sr-desc prose">{{ seria.descHtml|raw }}</div>
+        </div>
+        <div class="sl-cover" style="display:block;max-width:18rem">
+          {% if seria.cover %}<img src="{{ seria.cover }}" alt="" width="800" height="800" data-pv-slot="zdjecie">{% else %}<img src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+        </div>
+      </div>
+    </section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (a && a.getAttribute('href') && a.getAttribute('href') !== '#') e.preventDefault();
+  }, true);
+</script>
+{% endblock %}

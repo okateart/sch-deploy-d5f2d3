@@ -1,0 +1,338 @@
+<?php
+namespace Grav\Plugin\Panel;
+
+use Grav\Common\Grav;
+use Grav\Plugin\Panel\Sanitizer;
+use Grav\Theme\Schpulawska\Tresci;
+use Grav\Theme\Schpulawska\Wybor;
+
+/**
+ * Podgląd niezapisanej edycji: składa HTML z prawdziwych szablonów motywu, nic nie zapisuje na dysku.
+ */
+class Podglad
+{
+    private const MIES = [1=>'stycznia',2=>'lutego',3=>'marca',4=>'kwietnia',5=>'maja',6=>'czerwca',7=>'lipca',8=>'sierpnia',9=>'września',10=>'października',11=>'listopada',12=>'grudnia'];
+    private const DNI = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+    private const DNI_KROTKO = [1=>'pon.',2=>'wt.',3=>'śr.',4=>'czw.',5=>'pt.',6=>'sob.',7=>'niedz.'];
+
+    public function __construct(private Grav $grav, private array $ctx) {}
+
+    public function render(array $post): string
+    {
+        $typ = (string)($post['typ'] ?? $post['_typ'] ?? '');
+        $widok = (string)($post['widok'] ?? 'artykul');
+        try {
+            return match ($typ) {
+                'aktualnosc' => $this->twig('podglad.html.twig', ['typ' => 'aktualnosc', 'widok' => $widok, 'one' => $this->aktualnosc($post)]),
+                'wydarzenie' => $this->twig('podglad.html.twig', ['typ' => 'wydarzenie', 'ev' => $this->wydarzenie($post)]),
+                'seria' => $this->twig('podglad.html.twig', ['typ' => 'seria', 'seria' => $this->seria($post)]),
+                'strona' => $this->strona($post),
+                'glowna' => $this->glowna($post),
+                default => $this->blad('Nie wiem, którego wpisu dotyczy podgląd.'),
+            };
+        } catch (\Throwable $e) {
+            $this->grav['log']->error('panel-podglad: ' . $e->getMessage());
+            return $this->blad('Nie udało się złożyć podglądu. Sprawdź, czy wszystkie wymagane pola są wypełnione, i spróbuj jeszcze raz.');
+        }
+    }
+
+    /* ---------------- typy ---------------- */
+
+    private function aktualnosc(array $p): array
+    {
+        $slug = trim((string)($p['slug'] ?? ''));
+        $title = trim((string)($p['tytul'] ?? '')) ?: 'Bez tytułu';
+        $gdzie = in_array($p['gdzie'] ?? '', ['razem', 'mokotow', 'ursynow'], true) ? $p['gdzie'] : 'razem';
+        $data = (string)($p['data'] ?? date('Y-m-d'));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data)) $data = date('Y-m-d');
+        $termD = (string)($p['termin_dzien'] ?? ''); $termT = (string)($p['termin_godz'] ?? '');
+        $term = ($termD && $termT) ? $termD . ' ' . $termT : '';
+        $file = $slug !== '' ? ($this->ctx['itemFile'])('aktualnosc', $slug) : null;
+        $dir = $file ? dirname($file) : null;
+        $html = ($this->ctx['saveHtml'])((string)($p['tresc'] ?? ''), $dir);
+        $html = $this->sciezkiObrazow($html, $dir);
+        $img = $this->obraz($p, $file, 'obraz');
+        $etykiety = ['razem' => 'Mokotów + Ursynów', 'mokotow' => 'Tylko Mokotów', 'ursynow' => 'Tylko Ursynów'];
+        return [
+            'id' => $slug ?: 'podglad',
+            'tytul' => $title,
+            'data' => $data,
+            'data_tekst' => $this->dataPl($data),
+            'termin' => $term ? @strtotime($term) : null,
+            'wstep' => trim((string)($p['wstep'] ?? '')),
+            'obraz' => $img, 'obraz_duzy' => $img, 'obraz_w' => 0, 'obraz_h' => 0,
+            'wyroznij' => !empty($p['wyroznij']),
+            'na_glownej' => !isset($p['na_glownej']) || $p['na_glownej'] !== '',
+            'gdzie' => $gdzie,
+            'etykieta' => $etykiety[$gdzie] ?? $gdzie,
+            'przycisk_tekst' => trim((string)($p['przycisk_tekst'] ?? '')),
+            'przycisk_link' => trim((string)($p['przycisk_link'] ?? '')),
+            'przyklad' => false,
+            'tresc_html' => $html,
+        ];
+    }
+
+    private function wydarzenie(array $p): array
+    {
+        $slug = trim((string)($p['slug'] ?? ''));
+        $file = $slug !== '' ? ($this->ctx['itemFile'])('wydarzenie', $slug) : null;
+        $d = (string)($p['data'] ?? date('Y-m-d'));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $d = date('Y-m-d');
+        $t0 = (string)($p['od'] ?? '18:00'); if (!preg_match('/^\d{1,2}:\d{2}$/', $t0)) $t0 = '18:00';
+        $t1 = (string)($p['do'] ?? ''); if ($t1 !== '' && !preg_match('/^\d{1,2}:\d{2}$/', $t1)) $t1 = '';
+        $miejsce = trim((string)($p['miejsce'] ?? ''));
+        if ($miejsce === '__inne__') $miejsce = trim((string)($p['miejsce_inne'] ?? ''));
+        $locs = $p['lokalizacje'] ?? [];
+        if (!is_array($locs)) $locs = $locs === '' ? [] : [$locs];
+        $locs = array_values(array_intersect($locs, ['mokotow', 'ursynow']));
+        $gdzie = count($locs) >= 2 ? 'razem' : ($locs[0] ?? (string)($p['gdzie'] ?? 'razem'));
+        $rep = (string)($p['powtarzaj'] ?? 'nie');
+        $dni = class_exists(Wybor::class) ? Wybor::dni($p['dni'] ?? []) : [];
+        $rytm = class_exists(Wybor::class) ? Wybor::rytm($rep, $dni) : '';
+        $opis = ($this->ctx['inlineHtml'])((string)($p['opis'] ?? ''));
+        $opis = $this->sciezkiObrazow($opis, $file ? dirname($file) : null);
+        $ts = strtotime($d . ' ' . $t0) ?: time();
+        $when = self::DNI[(int)date('w', $ts)] . ', ' . (int)date('j', $ts) . ' ' . self::MIES[(int)date('n', $ts)] . ' ' . date('Y', $ts);
+        $godz = $t1 !== '' ? $t0 . '–' . $t1 : $t0;
+        $etykiety = ['razem' => 'Mokotów + Ursynów', 'mokotow' => 'Tylko Mokotów', 'ursynow' => 'Tylko Ursynów'];
+        return [
+            'title' => trim((string)($p['tytul'] ?? '')) ?: 'Bez nazwy',
+            'img' => $this->obraz($p, $file, 'obraz'),
+            'place' => $miejsce,
+            'when' => $when . ', ' . $godz . ($miejsce !== '' ? ' · ' . $miejsce : ''),
+            'day' => (int)date('j', $ts),
+            'mon' => mb_substr(self::MIES[(int)date('n', $ts)], 0, 3),
+            'dow' => self::DNI[(int)date('w', $ts)],
+            'time' => $godz,
+            'rytm' => $rytm,
+            'descHtml' => $opis,
+            'scope' => $gdzie,
+            'etykieta' => $etykiety[$gdzie] ?? $gdzie,
+        ];
+    }
+
+    private function seria(array $p): array
+    {
+        $slug = trim((string)($p['slug'] ?? ''));
+        $file = $slug !== '' ? ($this->ctx['itemFile'])('seria', $slug) : null;
+        $h = []; $kazania = [];
+        if ($file) { [$h] = ($this->ctx['readMd'])($file); $kazania = (array)($h['kazania'] ?? []); }
+        $opis = ($this->ctx['inlineHtml'])((string)($p['opis'] ?? ''));
+        $opis = $this->sciezkiObrazow($opis, $file ? dirname($file) : null);
+        return [
+            'title' => trim((string)($p['tytul'] ?? '')) ?: 'Bez tytułu',
+            'year' => (int)($p['rok'] ?? ($h['rok'] ?? date('Y'))),
+            'cover' => $this->obraz($p, $file, 'okladka'),
+            'descHtml' => $opis,
+            'playlista' => trim((string)($p['playlista'] ?? '')),
+            'aktualna' => !empty($p['aktualna']),
+            'kaznodzieja' => trim((string)($p['kaznodzieja'] ?? '')),
+            'count' => count($kazania),
+        ];
+    }
+
+    private function strona(array $p): string
+    {
+        $rel = rawurldecode(trim((string)($p['rel'] ?? '')));
+        $pages = ($this->ctx['editablePages'])();
+        if ($rel === '' || !isset($pages[$rel])) return $this->blad('Nie znaleziono tej strony.');
+        $file = $this->ctx['pagesRoot'] . '/' . $rel . '/tresc.md';
+        [$h] = ($this->ctx['readMd'])($file);
+        $h['title'] = trim((string)($p['tytul'] ?? '')) ?: (string)($h['title'] ?? 'Strona');
+        $h['nadtytul'] = trim((string)($p['nadtytul'] ?? ''));
+        $w = trim((string)($p['wstep'] ?? ''));
+        if ($w === '') unset($h['wstep']); else $h['wstep'] = $w;
+        if (!empty($p['usun_zdjecie'])) unset($h['zdjecie']);
+        $real = $this->grav['pages']->get(dirname($file));
+        if (!$real) {
+            // spróbuj po trasie z listy
+            $route = (string)($pages[$rel]['route'] ?? '');
+            $real = $route !== '' ? $this->grav['pages']->find($route) : null;
+        }
+        if (!$real) return $this->blad('Nie udało się wczytać strony do podglądu.');
+        $html = ($this->ctx['saveHtml'])((string)($p['tresc'] ?? ''), dirname($file));
+        $html = $this->sciezkiObrazow($html, dirname($file));
+        $grupy = ($this->ctx['isGrupyPage'])($rel, $h);
+        if ($grupy) $h = ($this->ctx['grupyFromPost'])($h);
+        $tpl = $grupy ? 'grupy.html.twig' : 'tresc.html.twig';
+        return $this->twig($tpl, [
+            'page' => $real,
+            'podglad_h' => $h,
+            'podglad_title' => (string)$h['title'],
+            'podglad_html' => $html,
+        ], $real);
+    }
+
+    private function glowna(array $p): string
+    {
+        $name = trim((string)($p['loc'] ?? 'mokotow'));
+        $files = ($this->ctx['homeFiles'])();
+        if (!isset($files[$name])) $name = (string)array_key_first($files);
+        if (!$name || !isset($files[$name])) return $this->blad('Nie znaleziono strony głównej.');
+        $file = $files[$name];
+        [$h] = ($this->ctx['readMd'])($file);
+        $in = function (string $k, int $max = 200) use ($p) {
+            return mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($p[$k] ?? '')))), 0, $max);
+        };
+        $H = (array)($h['hero'] ?? []);
+        foreach (['plakietka' => 40, 'tytul' => 80, 'tytul_wyrozniony' => 60, 'opis' => 400, 'przycisk_dojazd' => 40, 'zdjecie_opis' => 160] as $k => $max) {
+            if (isset($p['hero_' . $k])) $H[$k] = $in('hero_' . $k, $max);
+        }
+        foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
+            if (isset($p['fakt_tytul_' . $i])) $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
+            if (isset($p['fakt_opis_' . $i])) $H['fakty'][$i]['opis'] = $in('fakt_opis_' . $i, 120);
+        }
+        $h['hero'] = $H;
+        $S = (array)($h['sekcje'] ?? []);
+        foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) {
+            if (isset($p['sekcje_' . $k])) $S[$k] = $in('sekcje_' . $k, $max);
+        }
+        if (isset($p['sekcje_aktualnosci_liczba'])) $S['aktualnosci_liczba'] = max(1, min(20, (int)$p['sekcje_aktualnosci_liczba']));
+        if (isset($p['sekcje_kazania_liczba'])) $S['kazania_liczba'] = max(1, min(16, (int)$p['sekcje_kazania_liczba']));
+        $h['sekcje'] = $S;
+        $R = (array)($h['rodzina'] ?? []);
+        if (array_key_exists('rodzina_pokaz', $p) || array_key_exists('rodzina_tytul', $p)) {
+            $R['pokaz'] = !empty($p['rodzina_pokaz']);
+            foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) {
+                if (isset($p['rodzina_' . $k])) $R[$k] = $in('rodzina_' . $k, $max);
+            }
+        }
+        $h['rodzina'] = $R;
+        $Gp = (array)($h['pas_grupy'] ?? []);
+        if (array_key_exists('pas_grupy_pokaz', $p) || array_key_exists('pas_grupy_tytul', $p)) {
+            $Gp['pokaz'] = !empty($p['pas_grupy_pokaz']);
+            foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) {
+                if (isset($p['pas_grupy_' . $k])) $Gp[$k] = $in('pas_grupy_' . $k, $max);
+            }
+        }
+        $h['pas_grupy'] = $Gp;
+        $O = (array)($h['o_nas'] ?? []);
+        foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) {
+            if (isset($p['o_nas_' . $k])) $O[$k] = $in('o_nas_' . $k, $max);
+        }
+        $h['o_nas'] = $O;
+        $Wg = (array)($h['wyglad'] ?? []);
+        if (isset($p['wyglad_paleta']) && in_array($p['wyglad_paleta'], ['a', 'b', 'c', 'czerwona'], true)) $Wg['paleta'] = $p['wyglad_paleta'];
+        if (array_key_exists('wyglad_paralaksa', $p)) $Wg['paralaksa'] = !empty($p['wyglad_paralaksa']);
+        $h['wyglad'] = $Wg;
+        $loc = class_exists(Tresci::class) ? Tresci::locByKey($name) : $this->grav['pages']->find('/' . $name);
+        if (!$loc) return $this->blad('Nie znaleziono strony głównej lokalizacji.');
+        return $this->twig('lokalizacja.html.twig', ['page' => $loc, 'podglad_L' => $h], $loc);
+    }
+
+    /* ---------------- pomocnicze ---------------- */
+
+    private function obraz(array $p, ?string $file, string $headerKey): string
+    {
+        if (!empty($p['usun_zdjecie'])) return '';
+        $gal = trim((string)($p['galeria_plik'] ?? ''));
+        if ($gal !== '') {
+            $G = $this->ctx['galeria'];
+            $z = $G->znajdz($gal) ?? $G->poNazwie(basename($gal));
+            if ($z) {
+                $rel = (string)($z['rel'] ?? '');
+                if ($rel !== '') return $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', $rel)));
+            }
+        }
+        $cur = '';
+        if ($file) {
+            [$h] = ($this->ctx['readMd'])($file);
+            $cur = (string)($h[$headerKey] ?? '');
+        }
+        if ($cur !== '' && $file && is_file(dirname($file) . '/' . $cur)) {
+            $rel = substr(dirname($file), strlen($this->ctx['pagesRoot']) + 1);
+            return $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', $rel . '/' . $cur)));
+        }
+        return '';
+    }
+
+    private function sciezkiObrazow(string $html, ?string $dir): string
+    {
+        if ($dir === null || $html === '') return $html;
+        $prefix = $this->ctx['pagesUrl'] . substr($dir, strlen($this->ctx['pagesRoot']) + 1) . '/';
+        return (string)preg_replace_callback('~(<img\b[^>]*?\bsrc=")([^"]+)(")~i', function ($m) use ($prefix) {
+            $u = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (str_starts_with($u, '/') || str_starts_with($u, 'http') || str_starts_with($u, 'data:') || str_starts_with($u, 'blob:')) return $m[0];
+            if (str_contains($u, '/') || str_contains($u, '..')) return $m[0];
+            return $m[1] . htmlspecialchars($prefix . rawurlencode($u), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . $m[3];
+        }, $html);
+    }
+
+    private function dataPl(string $d): string
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $d, $m)) return $d;
+        return ((int)$m[3]) . ' ' . (self::MIES[(int)$m[2]] ?? $m[2]) . ' ' . $m[1];
+    }
+
+    private function twig(string $tpl, array $vars, $page = null): string
+    {
+        $locKey = 'mokotow';
+        if (isset($vars['one']['gdzie']) && in_array($vars['one']['gdzie'], ['mokotow', 'ursynow'], true)) $locKey = $vars['one']['gdzie'];
+        if (isset($vars['ev']['scope']) && in_array($vars['ev']['scope'], ['mokotow', 'ursynow'], true)) $locKey = $vars['ev']['scope'];
+        $loc = class_exists(Tresci::class) ? Tresci::locByKey($locKey) : $this->grav['pages']->find('/' . $locKey);
+        if (!$page) {
+            $host = $this->grav['pages']->find('/' . $locKey . '/aktualnosci') ?: $loc;
+            $page = $host;
+        }
+        if (!$page) return $this->blad('Nie znaleziono strony lokalizacji do podglądu.');
+        $this->grav['page'] = $page;
+        $this->grav['twig']->init();
+        $vars += [
+            'page' => $page,
+            'podglad' => true,
+        ];
+        return (string)$this->grav['twig']->processTemplate($tpl, $vars);
+    }
+
+    private function blad(string $msg): string
+    {
+        $m = htmlspecialchars($msg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Podgląd</title>'
+            . '<style>body{font:1rem/1.45 system-ui,sans-serif;margin:2rem;color:#222}p{max-width:36rem}</style></head><body><p>' . $m . '</p></body></html>';
+    }
+}
+
+/** Strona-widmo: nagłówek i treść z formularza, reszta (media, rodzic, trasa) z prawdziwej strony. */
+class PodgladStrona
+{
+    public function __construct(private $page, private array $h, private string $html) {}
+    public function title() { return (string)($this->h['title'] ?? $this->page->title()); }
+    public function getTitle() { return $this->title(); }
+    public function menu() { return $this->title(); }
+    public function header($var = null, $default = null) {
+        if ($var !== null) return $this->h[(string)$var] ?? $default;
+        return new PodgladBag($this->h);
+    }
+    public function getHeader() { return $this->header(); }
+    public function content($var = null) { return $this->html; }
+    public function getRawContent() { return $this->html; }
+    public function getContent() { return $this->html; }
+    public function slug() { return $this->page->slug(); }
+    public function folder() { return $this->page->folder(); }
+    public function path() { return $this->page->path(); }
+    public function route() { return $this->page->route(); }
+    public function rawRoute() { return $this->page->rawRoute(); }
+    public function template() { return (string)($this->h['template'] ?? $this->page->template()); }
+    public function parent() { return $this->page->parent(); }
+    public function children() { return $this->page->children(); }
+    public function media() { return $this->page->media(); }
+    public function url($absolute = false, $includeExtension = true) { return $this->page->url($absolute, $includeExtension); }
+    public function published() { return true; }
+    public function visible() { return true; }
+    public function isPage() { return true; }
+    public function __call(string $n, array $a) { return $this->page->$n(...$a); }
+}
+
+class PodgladBag implements \ArrayAccess, \IteratorAggregate, \JsonSerializable
+{
+    public function __construct(private array $d) {}
+    public function __get(string $k): mixed { return $this->d[$k] ?? null; }
+    public function __isset(string $k): bool { return isset($this->d[$k]); }
+    public function offsetExists(mixed $o): bool { return isset($this->d[$o]); }
+    public function offsetGet(mixed $o): mixed { return $this->d[$o] ?? null; }
+    public function offsetSet(mixed $o, mixed $v): void { $this->d[$o] = $v; }
+    public function offsetUnset(mixed $o): void { unset($this->d[$o]); }
+    public function getIterator(): \Traversable { return new \ArrayIterator($this->d); }
+    public function jsonSerialize(): mixed { return $this->d; }
+    public function toArray(): array { return $this->d; }
+}

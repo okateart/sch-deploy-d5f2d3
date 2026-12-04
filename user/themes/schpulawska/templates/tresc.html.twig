@@ -1,16 +1,19 @@
 {% extends 'partials/lok/base.html.twig' %}
 {# Zwykła podstrona z treścią (O nas, Małe grupy, Poradnia, Kontakt…). Edycja: panel → Strony → wybrana strona. #}
 {% block content %}
-{% set img = page.header.zdjecie ?? '' ? sch_img(page, page.header.zdjecie) : '' %}
+{% set h = podglad_h is defined ? podglad_h : page.header %}
+{% set tytul = podglad_title is defined ? podglad_title : page.title %}
+{% set tresc = podglad_html is defined ? podglad_html : page.content %}
+{% set img = h.zdjecie ?? '' ? sch_img(page, h.zdjecie) : '' %}
 {% set par = page.parent %}
     <article class="sec page-art page-{{ page.slug }}{% if page.parent.slug == 'zespol' %} page-profil{% endif %}">
       <div class="wrap narrow">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% endif %} <span aria-current="page">{{ page.title }}</span></nav>
-        {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
-        <h1 class="page-h1">{{ page.title }}</h1>
-        {% if page.header.wstep %}<p class="lead">{{ page.header.wstep }}</p>{% endif %}
-        {% if img %}<img class="page-hero-img{{ par and par.route != loc.route ? ' portrait' : '' }}" src="{{ img }}" alt="">{% endif %}
-        <div class="prose">{{ page.content|raw }}</div>
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% endif %} <span aria-current="page">{{ tytul }}</span></nav>
+        {% if h.nadtytul %}<p class="eyebrow">{{ h.nadtytul }}</p>{% endif %}
+        <h1 class="page-h1">{{ tytul }}</h1>
+        {% if h.wstep %}<p class="lead">{{ h.wstep }}</p>{% endif %}
+        {% if img %}<img class="page-hero-img{{ par and par.route != loc.route ? ' portrait' : '' }}" src="{{ img }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+        <div class="prose">{{ tresc|raw }}</div>
         {% set kids = page.children.published %}
         {% if kids|length %}
         <ul class="kids">

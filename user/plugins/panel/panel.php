@@ -89,15 +89,19 @@ class PanelPlugin extends Plugin
         exit;
     }
 
-    private function headers(): void
+    private function headers(bool $wIframe = false): void
     {
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store, private');
         header('X-Robots-Tag: noindex, nofollow');
-        header('X-Frame-Options: DENY');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: same-origin');
-        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'");
+        header($wIframe ? 'X-Frame-Options: SAMEORIGIN' : 'X-Frame-Options: DENY');
+        // Podgląd na żywo jest w ramce z tego samego adresu (frame-src 'self' / blob). Odpowiedź podglądu pozwala się osadzić tylko u siebie (frame-ancestors 'self').
+        $fonts = $wIframe ? " font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;" : " font-src 'self' data:; style-src 'self' 'unsafe-inline';";
+        $frames = "'self' blob: https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com";
+        $anc = $wIframe ? "'self'" : "'none'";
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:;" . $fonts . " script-src 'self' 'unsafe-inline'; frame-src $frames; frame-ancestors $anc; form-action 'self'; base-uri 'self'; object-src 'none'");
     }
 
     /* ---------------------------- logowanie ---------------------------- */
@@ -149,11 +153,11 @@ class PanelPlugin extends Plugin
 
     private function handle(string $route, string $sub): void
     {
-        $this->headers();
+        $parts = $sub === '' ? [] : explode('/', $sub);
+        $this->headers(($parts[0] ?? '') === 'podglad');
         if (!$this->grav['session']->isStarted()) { try { $this->grav['session']->start(); } catch (\Throwable $e) {} }
         $this->user = $this->currentUser();
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        $parts = $sub === '' ? [] : explode('/', $sub);
 
         if (($parts[0] ?? '') === 'wyloguj') {
             if ($method === 'POST' && $this->checkCsrf()) { $this->sset('panel_user', null); $this->sset('panel_csrf', null); }
@@ -176,6 +180,7 @@ class PanelPlugin extends Plugin
             if ($a === 'kazania') { $this->sermonChoice(); return; }
             if ($a === 'strony') { $this->pagesList(); return; }
             if ($a === 'strona' && !empty($parts[1])) { $this->editPage(implode('/', array_slice($parts, 1)), $method); return; }
+            if ($a === 'podglad') { $this->preview($method); return; }
         } catch (\Throwable $e) {
             $this->grav['log']->error('panel: ' . $e->getMessage());
             $this->msg[] = ['err', 'Coś poszło nie tak i nie udało się wykonać tej czynności. Spróbuj jeszcze raz. Jeśli to się powtarza, napisz do osoby, która opiekuje się stroną.'];
@@ -729,7 +734,7 @@ class PanelPlugin extends Plugin
             $o .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
         }
         $o .= '<div class="actions"><button class="btn big" type="submit">' . ($edit ? 'Zapisz zmiany' : 'Zapisz i opublikuj') . '</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
-        return $o;
+        return $this->previewShell($o, $type, ['slug' => (string)($slug ?? '')]);
     }
 
     private function gdzieField(string $cur): string
@@ -1022,7 +1027,7 @@ class PanelPlugin extends Plugin
             . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"')
             . '</fieldset>';
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
-        $this->render('Strona główna: ' . $label, $o);
+        $this->render('Strona główna: ' . $label, $this->previewShell($o, 'glowna', ['loc' => $name]));
     }
 
     /** Tekst z nagłówka lokalizacji (HTML z edytora albo stary Markdown) → HTML do edytora. */
@@ -1374,10 +1379,10 @@ class PanelPlugin extends Plugin
         $h['_dir'] = dirname($file);
         $o .= $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)');
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '/strony">Anuluj</a></div></form>';
-        $this->render('Edycja strony: ' . ($h['title'] ?? ''), $o);
+        $this->render('Edycja strony: ' . ($h['title'] ?? ''), $this->previewShell($o, 'strona', ['rel' => $rel]));
     }
 
-    /* ---------------------------- wskazówka na telefon ---------------------------- */
+    /* ---------------------------- podgląd na żywo i wskazówka na telefon ---------------------------- */
 
     private function phoneHint(): string
     {
@@ -1385,6 +1390,54 @@ class PanelPlugin extends Plugin
         return '<aside class="phone-hint" data-phone-hint><button type="button" aria-label="Zamknij wskazówkę">×</button>'
             . '<p>Edycja na telefonie jest niezalecana z powodu grubych paluchów i nieskoordynowanych ruchów 🙂</p>'
             . '<p>Lepiej usiądź do komputera, ale jeśli musisz — dasz radę.</p></aside>';
+    }
+
+    /** Opakowuje formularz edycji: po lewej pola, po prawej (na telefonie po przycisku „Podgląd”) ramka z niezapisanej treści. */
+    private function previewShell(string $form, string $typ, array $meta = []): string
+    {
+        $data = '';
+        foreach ($meta as $k => $v) if ($v !== '' && $v !== null) $data .= ' data-pv-' . $k . '="' . $this->h((string)$v) . '"';
+        $views = '';
+        if ($typ === 'aktualnosc') {
+            $views = '<div class="ed-prev-views" role="tablist" aria-label="Rodzaj podglądu">'
+                . '<button type="button" class="chip-btn" data-pv-widok="artykul" aria-pressed="true">Wpis</button>'
+                . '<button type="button" class="chip-btn" data-pv-widok="karta" aria-pressed="false">Karta na stronie głównej</button>'
+                . '</div>';
+        }
+        return '<div class="ed-split" data-podglad data-pv-typ="' . $this->h($typ) . '"' . $data . '>'
+            . $form
+            . '<button type="button" class="btn big ed-prev-open" data-pv-open>Podgląd</button>'
+            . '<aside class="ed-prev" data-pv-pane>'
+            . '<div class="ed-prev-bar"><div><p class="ed-prev-h">Podgląd</p><p class="hint">Tak będzie wyglądać po zapisaniu. Na stronie prawdziwej zmiana pojawi się dopiero po „Zapisz zmiany”.</p></div>'
+            . $views
+            . '<button type="button" class="btn small ghost" data-pv-close>Wróć do edycji</button></div>'
+            . '<iframe class="ed-prev-frame" title="Podgląd strony" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="same-origin"></iframe>'
+            . '<p class="ed-prev-status hint" data-pv-status aria-live="polite"></p>'
+            . '</aside></div>';
+    }
+
+    /** POST /panel/podglad – HTML podglądu z niezapisanych pól (nic nie zapisuje, nic nie zostaje na dysku). */
+    private function preview(string $method): void
+    {
+        if ($method !== 'POST') { http_response_code(405); echo 'Podgląd jest dostępny tylko z formularza edycji.'; exit; }
+        if (!$this->checkCsrf()) { http_response_code(403); echo 'Formularz był otwarty zbyt długo. Odśwież stronę i spróbuj jeszcze raz.'; exit; }
+        require_once __DIR__ . '/classes/Podglad.php';
+        $html = (new \Grav\Plugin\Panel\Podglad($this->grav, [
+            'pagesRoot' => $this->pagesRoot(),
+            'pagesUrl' => $this->pagesUrl(),
+            'itemFile' => fn(string $t, string $s) => $this->itemFile($t, $s),
+            'readMd' => fn(string $f) => $this->readMd($f),
+            'saveHtml' => fn(string $h, ?string $d) => $this->saveHtml($h, $d),
+            'inlineHtml' => fn(string $h) => $this->inlineHtml($h),
+            'isGrupyPage' => fn(string $r, array $h) => $this->isGrupyPage($r, $h),
+            'grupyFromPost' => fn(array $h) => $this->saveGrupyFields($h),
+            'editablePages' => fn() => $this->editablePages(),
+            'homeFiles' => fn() => $this->homeFiles(),
+            'galeria' => $this->galeria(),
+        ]))->render($_POST);
+        while (ob_get_level() > 0) @ob_end_clean();
+        echo $html;
+        exit;
     }
 
     /* ---------------------------- widok ---------------------------- */

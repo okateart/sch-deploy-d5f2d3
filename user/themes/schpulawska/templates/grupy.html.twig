@@ -1,6 +1,7 @@
 {% extends 'partials/lok/base.html.twig' %}
 {# Małe grupy / grupy domowe. Edycja: panel → Strony → Małe grupy (pola listy) albo Admin (szablon „grupy”). #}
-{% block description %}{{ page.header.wstep ?? (page.title ~ ' w Społeczności Chrześcijańskiej Puławska, ' ~ LOK.nazwa ~ '.') }}{% endblock %}
+{% if podglad_h is defined %}{% set H = podglad_h %}{% set tytul_strony = podglad_title %}{% else %}{% set H = page.header %}{% set tytul_strony = page.title %}{% endif %}
+{% block description %}{{ H.wstep ?? (tytul_strony ~ ' w Społeczności Chrześcijańskiej Puławska, ' ~ LOK.nazwa ~ '.') }}{% endblock %}
 {% block css %}
   <link rel="stylesheet" href="{{ url('theme://css/lok-grupy.css') }}?v={{ asset_ver('theme://css/lok-grupy.css') }}">
 {% endblock %}
@@ -8,7 +9,6 @@
   <script src="{{ url('theme://js/lok/grupy.js') }}?v={{ asset_ver('theme://js/lok/grupy.js') }}"></script>
 {% endblock %}
 {% block content %}
-{% set H = page.header %}
 {% set img = H.zdjecie ?? '' ? sch_img(page, H.zdjecie) : (loc ? sch_img(loc, 'pas-grupy.jpg') : '') %}
 {% set grupy = H.grupy ?? [] %}
 {% set mail = H.pytania_email ?? 'malagrupa@schpulawska.pl' %}
@@ -47,9 +47,9 @@
         {% if img %}<img class="g-hero-img" src="{{ img }}" alt="Spotkanie małej grupy przy stole" width="1920" height="1080">{% endif %}
         <div class="g-hero-in">
           <div class="wrap">
-            <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ page.title }}</span></nav>
+            <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ tytul_strony }}</span></nav>
             {% if H.nadtytul %}<p class="eyebrow">{{ H.nadtytul }}</p>{% endif %}
-            <h1 class="page-h1">{{ page.title }}</h1>
+            <h1 class="page-h1">{{ tytul_strony }}</h1>
             {% if H.wstep %}<p class="lead">{{ H.wstep }}</p>{% endif %}
             <p class="g-hero-actions">
               <a class="btn btn-primary" href="#lista-grup">Zobacz grupy</a>

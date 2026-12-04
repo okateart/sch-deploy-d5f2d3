@@ -368,6 +368,7 @@ document.addEventListener('change', function (e) {
   }
 })();
 
+
 /* Wskazówka na telefonie: nie blokuje edycji, można ją zamknąć (zapamiętane w tej przeglądarce). */
 (function () {
   var el = document.querySelector('[data-phone-hint]');
@@ -378,4 +379,101 @@ document.addEventListener('change', function (e) {
     el.hidden = true;
     try { localStorage.setItem('sch-panel-phone-hint-ok', '1'); } catch (e) {}
   });
+})();
+
+/* Podgląd na żywo: co 500 ms z niezapisanych pól formularza, bez zapisu na stronę. */
+(function () {
+  var box = document.querySelector('[data-podglad]');
+  var form = box && box.querySelector('form.form');
+  if (!box || !form) return;
+  var frame = box.querySelector('.ed-prev-frame');
+  var status = box.querySelector('[data-pv-status]');
+  var url = (document.querySelector('.brand') && document.querySelector('.brand').getAttribute('href') || '/panel').replace(/\/$/, '') + '/podglad';
+  var token = (document.currentScript && document.currentScript.getAttribute('data-token')) || (form.querySelector('input[name="_t"]') || {}).value || '';
+  var widok = 'artykul';
+  var t = null, last = '', localUrl = '';
+  var typ = box.getAttribute('data-pv-typ') || '';
+
+  function setStatus(s) { if (status) status.textContent = s || ''; }
+
+  function applyLocalImage(doc) {
+    if (!doc) return;
+    var usun = form.querySelector('input[name="usun_zdjecie"]');
+    var inp = form.querySelector('input[name="zdjecie"]');
+    var slots = doc.querySelectorAll('[data-pv-slot="zdjecie"], .news-im img, .page-hero-img');
+    if (usun && usun.checked) {
+      slots.forEach(function (img) { img.removeAttribute('src'); img.hidden = true; });
+      return;
+    }
+    if (inp && inp.files && inp.files[0]) {
+      if (localUrl) try { URL.revokeObjectURL(localUrl); } catch (e) {}
+      localUrl = URL.createObjectURL(inp.files[0]);
+      slots.forEach(function (img) { img.src = localUrl; img.hidden = false; img.style.display = ''; });
+      var hero = doc.querySelector('.hero');
+      if (hero) hero.style.setProperty('--hero-img', 'url(' + localUrl + ')');
+    }
+  }
+
+  function collect() {
+    if (window.tinymce) try { window.tinymce.triggerSave(); } catch (e) {}
+    var fd = new FormData(form);
+    fd.set('typ', typ);
+    fd.set('widok', widok);
+    fd.set('_t', token);
+    form.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.name && !c.checked && !fd.has(c.name)) fd.set(c.name, ''); });
+    var slug = box.getAttribute('data-pv-slug'); if (slug) fd.set('slug', slug);
+    var rel = box.getAttribute('data-pv-rel'); if (rel) fd.set('rel', rel);
+    var loc = box.getAttribute('data-pv-loc'); if (loc) fd.set('loc', loc);
+    // nowego pliku nie wysyłamy – podgląd wstawia go lokalnie, nic nie zapisuje na serwerze
+    fd.delete('zdjecie');
+    return fd;
+  }
+
+  function render() {
+    var fd = collect();
+    var sig = '';
+    fd.forEach(function (v, k) { if (typeof v === 'string') sig += k + '=' + v + '\n'; });
+    var inp = form.querySelector('input[name="zdjecie"]');
+    sig += inp && inp.files && inp.files[0] ? 'file:' + inp.files[0].name + inp.files[0].size : '';
+    if (sig === last) return;
+    last = sig;
+    setStatus('Odświeżam podgląd…');
+    fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+      .then(function (html) {
+        frame.srcdoc = html;
+        frame.addEventListener('load', function once() { frame.removeEventListener('load', once); applyLocalImage(frame.contentDocument); }, { once: true });
+        setStatus('');
+      })
+      .catch(function () { setStatus('Nie udało się odświeżyć podglądu. Sprawdź połączenie i spróbuj jeszcze raz.'); });
+  }
+
+  function sched() { clearTimeout(t); t = setTimeout(render, 500); }
+  form.addEventListener('input', sched);
+  form.addEventListener('change', sched);
+  if (window.tinymce) {
+    var hook = function () {
+      var eds = window.tinymce.editors || [];
+      (eds.forEach ? eds : Object.values(eds)).forEach(function (ed) {
+        if (ed && ed.on) ed.on('keyup change undo redo SetContent', sched);
+      });
+    };
+    if (window.tinymce.editors && window.tinymce.editors.length) hook();
+    else document.addEventListener('DOMContentLoaded', function () { setTimeout(hook, 400); });
+  }
+  box.querySelectorAll('[data-pv-widok]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      widok = b.getAttribute('data-pv-widok');
+      box.querySelectorAll('[data-pv-widok]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      last = ''; render();
+    });
+  });
+  var open = box.querySelector('[data-pv-open]');
+  var close = box.querySelector('[data-pv-close]');
+  if (open) open.addEventListener('click', function () { box.classList.add('is-prev'); document.body.classList.add('ed-prev-on'); last = ''; render(); });
+  if (close) close.addEventListener('click', function () { box.classList.remove('is-prev'); document.body.classList.remove('ed-prev-on'); });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && box.classList.contains('is-prev')) { box.classList.remove('is-prev'); document.body.classList.remove('ed-prev-on'); }
+  });
+  if (window.matchMedia && window.matchMedia('(min-width: 1100px)').matches) setTimeout(render, 200);
 })();

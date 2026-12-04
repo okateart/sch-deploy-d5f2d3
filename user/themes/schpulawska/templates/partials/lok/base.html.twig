@@ -3,7 +3,7 @@
    Stopka „Website: okate.art” jest wpisana na stałe w tym pliku i nie ma jej w żadnym polu panelu. #}
 {% import 'partials/lok/macros.html.twig' as m %}
 {% set loc = sch_loc(page) %}
-{% set L = loc.header %}
+{% set L = podglad_L is defined ? podglad_L : loc.header %}
 {% set LOK = L.lokalizacja ?? {} %}
 {% set key = sch_key(loc) %}
 {% set base = loc.url %}
@@ -32,6 +32,7 @@
 <body class="lok lok-{{ key }} t-{{ page.template }}">
   <a class="skip" href="#tresc">Przejdź do treści</a>
   {% if sch_noindex() %}<div class="mock-banner">Wersja testowa strony · {{ LOK.nazwa }} · niewidoczna dla wyszukiwarek</div>{% endif %}
+  {% if podglad is defined %}<div class="mock-banner" style="background:#3b5bdb">To jest podgląd. Na stronie prawdziwej te zmiany pojawią się dopiero po „Zapisz zmiany”.</div>{% endif %}
 
   <header class="top" id="top">
     <a class="logo" href="{{ base }}" aria-label="Witamy – Społeczność Chrześcijańska Puławska, {{ LOK.nazwa }}, strona główna">
@@ -115,6 +116,10 @@
   <script src="{{ url('theme://js/lok/nav.js') }}?v={{ asset_ver('theme://js/lok/nav.js') }}"></script>
   {% block scripts %}{% endblock %}
   <script src="{{ url('theme://js/lok/fx.js') }}?v={{ asset_ver('theme://js/lok/fx.js') }}"></script>
+  {% if podglad is defined %}
+  <script>document.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') && a.getAttribute('href') !== '#') e.preventDefault(); }, true);</script>
+  {% else %}
   <script>window.SCHNav && window.SCHNav.ready();</script>
+  {% endif %}
 </body>
 </html>
