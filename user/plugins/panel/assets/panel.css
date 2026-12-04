@@ -102,8 +102,9 @@ details.past .items li{opacity:.8}
 .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .6rem; margin: .8rem 0; }
 .gal-item { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; color: var(--muted, #555); cursor: pointer; border: 1px solid #e4ddd4; border-radius: .6rem; padding: .35rem; background: #fff; }
 .gal-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; background: #f3eee8; }
-.gal-item:has(input:checked) { outline: 2px solid #1a1a1a; }
+.gal-item:has(input:checked) { outline: 2.5px solid var(--acc); background: #fdf1ec; }
 .gal-item input { margin: 0; }
+.gal-item[hidden] { display: none; }
 
 /* Edycja listy małych grup */
 .g-ed { border: 1px solid #e4ddd4; border-radius: .8rem; padding: 1rem 1rem .6rem; margin: 0 0 1.2rem; background: #fff; }
@@ -133,3 +134,38 @@ details.past .items li{opacity:.8}
   .phone-hint[data-phone-hint]{display:block}
   .phone-hint[hidden]{display:none}
 }
+
+/* Galeria: tagi, filtr, zaznaczanie */
+.gal-grid{grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr))}
+.gal-item .nm{font-weight:600;color:var(--ink);font-size:.8rem;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gal-item .use{color:var(--mut);font-size:.7rem;line-height:1.25;overflow-wrap:anywhere}
+.gal-item .sel{position:relative;display:block;margin:0;cursor:pointer}
+.gal-item .sel input{position:absolute;left:.4rem;top:.4rem;width:24px;height:24px;accent-color:var(--acc);z-index:1}
+.gal-item .btn.small{align-self:flex-start;min-height:44px}
+.gal-item label.nm{cursor:pointer}
+.gal-item>input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.gal-item{position:relative}
+.tg{display:flex;flex-wrap:wrap;gap:.2rem}
+.tg-chip{display:inline-flex;align-items:center;gap:.25rem;background:#f1ece4;border:1px solid #ddd3c6;color:#3b362f;border-radius:999px;padding:.05rem .5rem;font-size:.72rem;line-height:1.5}
+.tg-chip.x{font-size:.85rem;padding:.2rem .3rem .2rem .7rem;background:#fdf1ec;border-color:#f3cbbd}
+.tg-chip button{border:0;background:transparent;font:inherit;font-size:1.1rem;line-height:1;cursor:pointer;color:var(--acc2);min-width:32px;min-height:32px;border-radius:50%}
+.tg-chip button:hover{background:#f3cbbd}
+.te-chips{display:flex;flex-wrap:wrap;gap:.35rem;min-height:.5rem}
+.gf-bar{margin:0 0 .6rem}
+.gf-bar input[type=search]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid #c9c1b6;border-radius:10px;min-height:50px;margin:0 0 .6rem}
+.chip-btn{display:inline-flex;align-items:center;gap:.35rem;font:inherit;font-size:.9rem;font-weight:500;border:1.5px solid #c9c1b6;background:#fff;border-radius:999px;padding:.3rem .8rem;min-height:44px;cursor:pointer;color:var(--ink)}
+.chip-btn small{color:var(--mut)}
+.chip-btn[aria-pressed=true]{border-color:var(--acc);background:#fdf1ec;box-shadow:0 0 0 2px #f3cbbd inset;font-weight:700}
+.gal-bulk[hidden]{display:none}
+.gal-bulk{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;background:#fff;border-top:1.5px solid var(--line);margin:.6rem -22px -22px;padding:.7rem 22px;border-radius:0 0 var(--r) var(--r);box-shadow:0 -4px 10px rgba(0,0,0,.05)}
+.gal-bulk .cnt{font-weight:700}
+.gal-bulk .bk-tag{display:flex;gap:.5rem;flex:1 1 16rem}
+.gal-bulk .bk-tag input{min-height:44px;flex:1 1 auto;min-width:0}
+.gal-dlg{border:0;border-radius:var(--r);padding:20px;width:min(34rem,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gal-dlg::backdrop{background:rgba(29,27,25,.55)}
+.dlg-head{display:flex;gap:14px;align-items:center;margin:0 0 1rem}
+.dlg-head img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none;background:#f3eee8}
+.dlg-head h2{margin:0 0 .2rem;overflow-wrap:anywhere}
+.cal-empty{padding:.6rem 0}
+@media(max-width:480px){.gal-grid{grid-template-columns:repeat(2,1fr)}.gal-bulk{margin:.6rem -16px -16px;padding:.7rem 16px}}
+@media(max-width:720px){.gf-tags{max-height:11.5rem;overflow:auto;padding:2px}}

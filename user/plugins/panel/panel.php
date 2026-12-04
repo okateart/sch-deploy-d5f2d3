@@ -5,10 +5,12 @@ use Grav\Common\Plugin;
 use Grav\Common\Yaml;
 use Grav\Events\PermissionsRegisterEvent;
 use Grav\Framework\Acl\PermissionsReader;
+use Grav\Plugin\Panel\Galeria;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Wybor;
 
 require_once __DIR__ . '/classes/Sanitizer.php';
+require_once __DIR__ . '/classes/Galeria.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 
@@ -168,6 +170,7 @@ class PanelPlugin extends Plugin
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
+            if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
@@ -271,7 +274,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, kazania, paleta kolorów</small></a>'
-            . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wspólne zdjęcia Mokotowa i Ursynowa, do wyboru we wpisach</small></a>'
+            . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
@@ -396,7 +399,12 @@ class PanelPlugin extends Plugin
     /** Wgrywa zdjęcie z pola $field do katalogu $dir. Zwraca nazwę pliku, '' gdy brak pliku; rzuca \DomainException z komunikatem dla redaktora. */
     private function upload(string $field, string $dir): string
     {
-        $f = $_FILES[$field] ?? null;
+        return $this->uploadOne($_FILES[$field] ?? null, $dir);
+    }
+
+    /** Zapisuje jeden wgrany plik ($f = wpis z $_FILES). Zwraca nazwę pliku albo '' gdy nic nie wybrano. */
+    private function uploadOne(?array $f, string $dir): string
+    {
         if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return '';
         $max = (int)$this->config->get('plugins.panel.max_mb', 12);
         if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE || $f['size'] > $max * 1048576) throw new \DomainException("Zdjęcie jest za duże. Wybierz plik mniejszy niż $max MB.");
@@ -1391,103 +1399,256 @@ class PanelPlugin extends Plugin
 
     /* ---------------------------- galeria ---------------------------- */
 
-    private function galleryDir(): string
+    private $galeriaObj = null;
+
+    private function galeria(): Galeria
     {
-        return $this->pagesRoot() . '/90.wspolne/00.galeria';
+        if (!$this->galeriaObj) $this->galeriaObj = new Galeria($this->pagesRoot(), (string)$this->grav['locator']->findResource('user://data', true));
+        return $this->galeriaObj;
     }
 
-    /** Lista plików graficznych we wspólnej galerii (tylko nazwa pliku). */
-    private function galleryFiles(): array
+    private function galleryDir(): string { return $this->galeria()->katalogGalerii(); }
+
+    /** GET /panel/galeria/mini/<id> – miniatura (tylko dla zalogowanych). */
+    private function galleryThumb(string $id): void
     {
-        $dir = $this->galleryDir();
-        if (!is_dir($dir)) return [];
-        $out = [];
-        foreach (scandir($dir) ?: [] as $f) {
-            if ($f[0] === '.') continue;
-            if (!preg_match('/\.(jpe?g|png|webp|gif)$/i', $f)) continue;
-            $out[] = $f;
-        }
-        sort($out, SORT_NATURAL | SORT_FLAG_CASE);
-        return $out;
+        $m = $this->galeria()->mini($id);
+        if (!$m || !is_file($m[0])) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Brak miniatury.'; exit; }
+        while (ob_get_level() > 0) @ob_end_clean();
+        header('Content-Type: ' . $m[1]);
+        header('Cache-Control: private, max-age=86400');
+        header('Content-Length: ' . filesize($m[0]));
+        readfile($m[0]);
+        exit;
     }
 
-    private function galleryUrl(string $file): string
-    {
-        $rel = substr($this->galleryDir(), strlen($this->pagesRoot()) + 1);
-        return rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel))) . '/' . rawurlencode($file);
-    }
+    private function thumbUrl(string $id): string { return $this->base() . '/galeria/mini/' . rawurlencode($id); }
 
-    /** Kopiuje wybrane zdjęcie z galerii do katalogu wpisu. Zwraca nazwę pliku albo ''. */
-    private function copyFromGallery(string $name, string $destDir): string
+    /** Kopiuje wybrane zdjęcie z galerii (po identyfikatorze) do katalogu wpisu. Zwraca nazwę pliku albo ''. */
+    private function copyFromGallery(string $val, string $destDir): string
     {
-        $name = basename(str_replace("\0", '', $name));
-        if ($name === '' || !preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|webp|gif)$/i', $name)) return '';
-        $src = $this->galleryDir() . '/' . $name;
+        $val = trim(str_replace("\0", '', $val));
+        if ($val === '') return '';
+        $z = $this->galeria()->znajdz($val) ?? $this->galeria()->poNazwie(basename($val));
+        if (!$z) return '';
+        $src = $this->galeria()->sciezka($z);
         if (!is_file($src)) return '';
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', basename($src)) ?: ('zdjecie.' . pathinfo($src, PATHINFO_EXTENSION));
+        if (!preg_match('/\.(jpe?g|png|webp|gif)$/i', $name)) return '';
         if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
         $dest = $destDir . '/' . $name;
+        if (is_file($dest)) {
+            if (md5_file($dest) === md5_file($src)) return $name;
+            $name = pathinfo($name, PATHINFO_FILENAME) . '-' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . pathinfo($name, PATHINFO_EXTENSION);
+            $dest = $destDir . '/' . $name;
+        }
         if (!@copy($src, $dest)) return '';
         return $name;
     }
 
+    private function tagChips(array $tags): string
+    {
+        if (!$tags) return '';
+        $o = '<span class="tg">';
+        foreach ($tags as $t) $o .= '<span class="tg-chip">' . $this->h($t) . '</span>';
+        return $o . '</span>';
+    }
+
+    /** Edytor tagów: chipsy z możliwością usunięcia + pole z podpowiedziami (datalist #gal-tags). */
+    private function tagEditor(array $tags, string $name = 'tagi', string $label = 'Tagi', string $hint = ''): string
+    {
+        $o = '<div class="fld tagedit" data-tagedit><span class="lab">' . $this->h($label) . '</span>';
+        $o .= '<div class="te-chips" data-te-chips>';
+        foreach ($tags as $t) $o .= '<span class="tg-chip x" data-tag="' . $this->h($t) . '">' . $this->h($t) . ' <button type="button" aria-label="Usuń tag ' . $this->h($t) . '" data-te-del>×</button></span>';
+        $o .= '</div>';
+        $o .= '<div class="chip-add"><input type="text" data-te-in list="gal-tags" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Wpisz tag, np. szabat" aria-label="Nowy tag"><button type="button" class="btn small ghost" data-te-add>Dodaj</button></div>';
+        $o .= '<input type="hidden" name="' . $this->h($name) . '" data-te-val value="' . $this->h(implode(',', $tags)) . '">';
+        if ($hint !== '') $o .= '<p class="hint">' . $this->h($hint) . '</p>';
+        return $o . '</div>';
+    }
+
+    private function tagDatalist(array $all): string
+    {
+        $o = '<datalist id="gal-tags">';
+        foreach (array_keys($all) as $t) $o .= '<option value="' . $this->h((string)$t) . '">';
+        return $o . '</datalist>';
+    }
+
+    /** Wyszukiwarka + filtr tagów (działa w przeglądarce, bez przeładowania). */
+    private function galleryFilterBar(array $all, bool $source): string
+    {
+        $o = '<div class="gf-bar">';
+        $o .= '<label class="sr-only" for="gf-q-' . ($source ? 'g' : 'p') . '">Szukaj zdjęcia</label><input type="search" id="gf-q-' . ($source ? 'g' : 'p') . '" data-gf-q placeholder="Szukaj po nazwie, tagu lub wpisie…" autocomplete="off">';
+        $o .= '<div class="chip-opts gf-tags" role="group" aria-label="Filtr tagów">';
+        if ($source) {
+            $o .= '<button type="button" class="chip-btn" data-gf-src="gal" aria-pressed="false">Wgrane do galerii</button><button type="button" class="chip-btn" data-gf-src="uz" aria-pressed="false">Użyte na stronie</button>';
+        }
+        foreach ($all as $t => $n) $o .= '<button type="button" class="chip-btn" data-gf-tag="' . $this->h((string)$t) . '" aria-pressed="false">' . $this->h((string)$t) . ' <small>' . (int)$n . '</small></button>';
+        $o .= '<button type="button" class="chip-btn" data-gf-tag="__brak" aria-pressed="false">bez tagów</button>';
+        $o .= '</div><p class="hint" data-gf-count aria-live="polite"></p></div>';
+        return $o;
+    }
+
+    private function galleryUsedText(array $z, int $max = 2): string
+    {
+        $u = $z['uzyte'];
+        if (!$u) return 'Tylko w galerii';
+        $parts = [];
+        foreach (array_slice($u, 0, $max) as $x) $parts[] = $x['rodzaj'] . ': ' . $x['tytul'];
+        $s = 'Użyte: ' . implode('; ', $parts);
+        if (count($u) > $max) $s .= ' (+' . (count($u) - $max) . ')';
+        return $s;
+    }
+
+    private function galleryQ(array $z): string
+    {
+        $q = [$z['plik'], $z['etykieta'], implode(' ', $z['tagi'])];
+        foreach ($z['uzyte'] as $u) { $q[] = $u['rodzaj']; $q[] = $u['tytul']; }
+        return mb_strtolower(implode(' ', $q), 'UTF-8');
+    }
+
     private function galleryPicker(): string
     {
-        $files = $this->galleryFiles();
-        $o = '<details class="gal-pick"><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
-        if (!$files) {
+        $G = $this->galeria();
+        $idx = $G->indeks();
+        $o = '<details class="gal-pick" data-galfilter><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
+        if (!$idx) {
             $o .= '<p class="hint">Galeria jest na razie pusta. Zdjęcia wgrywa się w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p></details>';
             return $o;
         }
-        $o .= '<p class="hint">Zaznacz miniaturę i zapisz formularz – zdjęcie zostanie dołączone do tego wpisu. Nowe pliki dodasz w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p>';
+        $all = $G->wszystkieTagi();
+        $o .= '<p class="hint">Wyszukaj albo wybierz tag, zaznacz miniaturę i zapisz formularz – zdjęcie zostanie dołączone do tego wpisu (kopia, oryginał zostaje). Nowe pliki dodasz w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p>';
+        $o .= $this->galleryFilterBar($all, true);
         $o .= '<div class="gal-grid">';
-        foreach ($files as $f) {
-            $o .= '<label class="gal-item"><input type="radio" name="galeria_plik" value="' . $this->h($f) . '"><img src="' . $this->h($this->galleryUrl($f)) . '" alt="' . $this->h($f) . '" loading="lazy"><span>' . $this->h($f) . '</span></label>';
+        foreach ($idx as $z) {
+            $o .= '<label class="gal-item" data-gi data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '"><input type="radio" name="galeria_plik" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->tagChips($z['tagi']) . '</label>';
         }
-        $o .= '</div></details>';
+        $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>' . $this->tagDatalist($all) . '</details>';
         return $o;
+    }
+
+    /** Tablica $_FILES[$field] (multiple) → lista pojedynczych wpisów. */
+    private function filesList(string $field): array
+    {
+        $f = $_FILES[$field] ?? null;
+        if (!$f || !is_array($f['name'] ?? null)) return $f && ($f['name'] ?? '') !== '' ? [$f] : [];
+        $out = [];
+        foreach ($f['name'] as $i => $n) {
+            $out[] = ['name' => $n, 'type' => $f['type'][$i] ?? '', 'tmp_name' => $f['tmp_name'][$i] ?? '', 'error' => $f['error'][$i] ?? UPLOAD_ERR_NO_FILE, 'size' => $f['size'][$i] ?? 0];
+        }
+        return $out;
     }
 
     private function gallery(string $method): void
     {
+        $G = $this->galeria();
         $dir = $this->galleryDir();
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $errors = [];
+        $flash = '';
         if ($method === 'POST') {
+            $akcja = (string)($_POST['akcja'] ?? '');
+            $ids = array_values(array_filter(array_map('strval', (array)($_POST['ids'] ?? [])), fn($i) => preg_match('/^[a-f0-9]{16}$/', $i)));
+            $tagi = Galeria::parsujTagi($_POST['tagi'] ?? '');
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Spróbuj jeszcze raz.';
-            elseif (!empty($_POST['usun']) && is_array($_POST['usun'])) {
-                foreach ($_POST['usun'] as $f) {
-                    $f = basename((string)$f);
-                    $path = $dir . '/' . $f;
-                    if (is_file($path) && preg_match('/\.(jpe?g|png|webp|gif)$/i', $f)) @unlink($path);
+            elseif ($akcja === 'usun') {
+                if (!$ids) $errors[] = 'Zaznacz zdjęcia, które chcesz usunąć.';
+                else {
+                    $del = 0; $skip = 0;
+                    foreach ($ids as $id) { if ($G->usun($id)) $del++; else $skip++; }
+                    $flash = $del ? 'Usunięto z galerii: ' . $del . '.' : 'Nic nie usunięto.';
+                    if ($skip) $flash .= ' Zdjęć użytych na stronie nie usuwa się stąd (' . $skip . ') – zostają przy swoich wpisach.';
                 }
-                if (!$errors) $this->redirect('galeria', 'Usunięto wybrane zdjęcia z galerii.');
+            } elseif ($akcja === 'dodaj_tag') {
+                if (!$ids) $errors[] = 'Zaznacz zdjęcia, którym chcesz dodać tag.';
+                elseif (!$tagi) $errors[] = 'Wpisz tag, który mam dodać.';
+                else $flash = 'Dodano tag „' . implode(', ', $tagi) . '” (' . $G->dodajTagi($ids, $tagi) . ' zdjęć).';
+            } elseif ($akcja === 'tagi') {
+                $id = (string)($_POST['id'] ?? '');
+                if (!$G->ustawTagi($id, $tagi)) $errors[] = 'Nie znalazłem tego zdjęcia.';
+                else $flash = 'Zapisano tagi.';
+            } elseif ($akcja === 'podpowiedzi') {
+                $flash = 'Dodano podpowiedziane tagi do zdjęć bez tagów: ' . $G->zastosujPodpowiedzi() . '.';
             } else {
-                try {
-                    $img = $this->upload('zdjecie', $dir);
-                    if ($img === '') $errors[] = 'Wybierz plik zdjęcia (JPG, PNG lub WebP).';
-                    else $this->redirect('galeria', 'Dodano do galerii: ' . $img . '. Możesz je teraz wybrać przy aktualności, wydarzeniu lub serii.');
-                } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+                $files = $this->filesList('zdjecia');
+                $files = array_values(array_filter($files, fn($f) => ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE));
+                if (!$files) $errors[] = 'Wybierz jedno lub kilka zdjęć (JPG, PNG lub WebP).';
+                else {
+                    $nowe = []; $dup = 0;
+                    foreach ($files as $f) {
+                        $nm = (string)$f['name'];
+                        try {
+                            $md5 = ($f['error'] === UPLOAD_ERR_OK && is_file((string)$f['tmp_name'])) ? md5_file((string)$f['tmp_name']) : '';
+                            $ist = $md5 !== '' ? $G->istniejeSkrot($md5) : null;
+                            if ($ist) { $nowe[$ist] = true; $dup++; continue; }
+                            $saved = $this->uploadOne($f, $dir);
+                            if ($saved === '') continue;
+                            $sid = substr(md5_file($dir . '/' . $saved), 0, 16);
+                            $ist2 = $G->istniejeSkrot(md5_file($dir . '/' . $saved));
+                            if ($ist2 && $ist2 !== $sid) { @unlink($dir . '/' . $saved); $nowe[$ist2] = true; $dup++; continue; }
+                            $G->odswiez();
+                            if ($md5 !== '') $G->zapamietajOryginal($md5, $sid);
+                            $nowe[$sid] = true;
+                        } catch (\DomainException $e) { $errors[] = ($nm !== '' ? $nm . ': ' : '') . $e->getMessage(); }
+                    }
+                    $G->odswiez();
+                    if ($tagi && $nowe) $G->dodajTagi(array_keys($nowe), $tagi);
+                    $n = count($nowe);
+                    if ($n) {
+                        $flash = 'Nowych zdjęć w galerii: ' . ($n - $dup) . ($tagi ? ' (tagi: ' . implode(', ', $tagi) . ')' : '') . '.';
+                        if ($dup) $flash .= ' Zdjęć, które już były w galerii albo na stronie: ' . $dup . ' – nie dublowałem plików' . ($tagi ? ', ale dostały te tagi.' : '.');
+                    }
+                }
             }
+            if (!$errors && $flash !== '') $this->redirect('galeria', $flash);
+            if ($flash !== '') $this->msg[] = ['ok', $flash];
         }
-        $files = $this->galleryFiles();
+        $G->odswiez();
+        $idx = $G->indeks();
+        $all = $G->wszystkieTagi();
+        $nGal = 0; $nSug = 0;
+        foreach ($idx as $z) { if ($z['galeria']) $nGal++; if (!$z['tagi'] && $z['sugestie']) $nSug++; }
+
         $o = '';
-        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
-        $o .= '<p class="lead">Wspólna galeria zdjęć dla Mokotowa i Ursynowa. Wgrane tu pliki można wybierać przy edycji aktualności, wydarzeń i serii (pole „Wybierz z galerii”).</p>';
-        $o .= '<form method="post" enctype="multipart/form-data" class="card form">' . $this->tok();
-        $o .= $this->field('zdjecie', 'Dodaj zdjęcie do galerii', '<input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp">', 'JPG, PNG lub WebP. Duże zdjęcia strona sama zmniejszy.');
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $o .= '<p class="lead">Wspólna galeria zdjęć dla Mokotowa i Ursynowa. Są tu zdjęcia wgrane do galerii i te, które już są na stronie (aktualności, wydarzenia, okładki serii, grupy, zdjęcie główne). Każde można oznaczyć tagami i wybrać potem przy edycji wpisu.</p>';
+
+        $o .= '<form method="post" enctype="multipart/form-data" class="card form">' . $this->tok() . '<input type="hidden" name="akcja" value="wgraj">';
+        $o .= '<h2 class="sub">Dodaj zdjęcia</h2>';
+        $o .= $this->field('zdjecia', 'Zdjęcia (możesz wybrać kilka naraz)', '<input id="zdjecia" name="zdjecia[]" type="file" multiple accept="image/jpeg,image/png,image/webp">', 'JPG, PNG lub WebP, do 20 zdjęć naraz. Duże zdjęcia strona sama zmniejszy. Zdjęcie, które już jest na stronie, nie zostanie zdublowane.');
+        $o .= $this->tagEditor([], 'tagi', 'Tagi dla wszystkich wgrywanych zdjęć', 'Np. „szabat”, „święta”, „młodzież”. Tagi ułatwiają potem znalezienie zdjęć.');
         $o .= '<div class="actions"><button class="btn big" type="submit">Wgraj do galerii</button></div></form>';
-        if ($files) {
-            $o .= '<form method="post" class="card form" style="margin-top:1.2rem">' . $this->tok();
-            $o .= '<h2 class="sub">Zdjęcia w galerii (' . count($files) . ')</h2>';
-            $o .= '<div class="gal-grid">';
-            foreach ($files as $f) {
-                $o .= '<label class="gal-item"><input type="checkbox" name="usun[]" value="' . $this->h($f) . '"><img src="' . $this->h($this->galleryUrl($f)) . '" alt="' . $this->h($f) . '"><span>' . $this->h($f) . '</span></label>';
+
+        $o .= '<form method="post" class="card form gal-main" data-galfilter style="margin-top:1.2rem">' . $this->tok();
+        $o .= '<h2 class="sub">Wszystkie zdjęcia (' . count($idx) . ')</h2>';
+        if (!$idx) $o .= '<p class="hint">Na razie nic tu nie ma.</p>';
+        else {
+            $o .= $this->galleryFilterBar($all, true);
+            if ($nSug) $o .= '<p class="hint">Mam podpowiedzi tagów dla ' . $nSug . ' zdjęć bez tagów (z rodzaju wpisu i tytułu). <button type="submit" class="btn small ghost" name="akcja" value="podpowiedzi">Dodaj podpowiedziane tagi</button></p>';
+            $o .= '<div class="gal-grid" data-gal-grid>';
+            foreach ($idx as $z) {
+                $o .= '<div class="gal-item" data-gi data-id="' . $this->h($z['id']) . '" data-label="' . $this->h($z['etykieta']) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-sug="' . $this->h(implode('|', $z['sugestie'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '">'
+                    . '<label class="sel"><input type="checkbox" name="ids[]" value="' . $this->h($z['id']) . '" data-gal-sel><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"></label>'
+                    . '<span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->tagChips($z['tagi'])
+                    . '<small class="use">' . $this->h($this->galleryUsedText($z)) . '</small>'
+                    . '<button type="button" class="btn small ghost" data-gal-edit>Tagi</button></div>';
             }
-            $o .= '</div><p class="hint">Zaznacz miniatury, które chcesz usunąć z galerii (wpisy, które już z nich skorzystały, zachowują swoją kopię).</p>';
-            $o .= '<div class="actions"><button class="btn big" type="submit">Usuń zaznaczone</button></div></form>';
+            $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>';
+            $o .= '<div class="gal-bulk" data-gal-bulk hidden><span class="cnt" data-gal-cnt>Zaznaczono: 0</span>'
+                . '<div class="bk-tag"><input type="text" name="tagi" list="gal-tags" maxlength="40" placeholder="Tag dla zaznaczonych" aria-label="Tag dla zaznaczonych zdjęć" autocomplete="off"><button class="btn small" type="submit" name="akcja" value="dodaj_tag">Dodaj tag</button></div>'
+                . '<button class="btn small danger" type="submit" name="akcja" value="usun" data-gal-del data-n-gal="' . $nGal . '">Usuń zaznaczone z galerii</button></div>';
+            $o .= '<p class="hint">Usunąć można tylko zdjęcia wgrane do galerii. Zdjęcia, które są na stronie (aktualność, wydarzenie, seria…), zostają przy swoich wpisach – zmienisz je w edycji tego wpisu. Wpisy, które wybrały zdjęcie z galerii, mają własną kopię.</p>';
         }
+        $o .= '</form>';
+
+        // okno edycji tagów jednego zdjęcia
+        $o .= '<dialog class="gal-dlg" id="gal-dlg"><form method="post" class="form">' . $this->tok() . '<input type="hidden" name="akcja" value="tagi"><input type="hidden" name="id" value="" data-dlg-id>'
+            . '<div class="dlg-head"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" data-dlg-img width="120" height="120"><div><h2 class="sub" data-dlg-title>Tagi zdjęcia</h2><p class="hint" data-dlg-use></p></div></div>'
+            . $this->tagEditor([], 'tagi', 'Tagi', 'Wpisz tag i naciśnij Enter albo „Dodaj”. Zmienisz je tylko w tej galerii – nie ruszam wpisów na stronie.')
+            . '<div class="fld" data-dlg-sug hidden><span class="lab">Podpowiedzi</span><div class="chip-opts" data-dlg-sug-list></div></div>'
+            . '<div class="actions"><button class="btn big" type="submit">Zapisz tagi</button><button class="btn big ghost" type="button" data-dlg-close>Anuluj</button></div></form></dialog>';
+        $o .= $this->tagDatalist($all);
         $this->render('Galeria', $o);
     }
-
 
 }
