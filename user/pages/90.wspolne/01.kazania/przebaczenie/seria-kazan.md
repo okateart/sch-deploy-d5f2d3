@@ -17,6 +17,7 @@ kazania:
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2020-03-08'
   fragment: Ewangelia Marka 2,1-12
+  link: https://schpulawska.pl/kazania/kazania2019/20200308_Tarkowski.mp3
   nr: 1
   cytaty: Ewangelia Marka 2,1-12
 ---

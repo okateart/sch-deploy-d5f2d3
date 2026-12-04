@@ -19,27 +19,27 @@ kazania:
   data: '2026-08-09'
   czas: '32:15'
   link: https://www.youtube.com/watch?v=5ysjDp1ToRk
-  miniatura: k-5ysjDp1ToRk.jpg
+  miniatura: k-ep-f3440c9c902a8154.jpg
   nr: 1
 - tytul: Świętość w ludzkiej postaci
   kaznodzieja: Zdzisław Miara
   data: '2026-08-16'
   czas: '31:06'
   link: https://www.youtube.com/watch?v=QvI8kypbKdQ
-  miniatura: k-QvI8kypbKdQ.jpg
+  miniatura: k-ep-64b8855a3aef460c.jpg
   nr: 2
 - tytul: Świętość odzwierciedlona
   kaznodzieja: Pastor Marek Paśnik
   data: '2026-08-23'
   czas: '37:44'
   link: https://www.youtube.com/watch?v=mXghai3Hs4g
-  miniatura: k-mXghai3Hs4g.jpg
+  miniatura: k-ep-1204c3627d81b32b.jpg
   nr: 3
 - tytul: Świętość w nas
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2026-08-30'
   czas: '37:33'
   link: https://www.youtube.com/watch?v=lwE9yCwtUdg
-  miniatura: k-lwE9yCwtUdg.jpg
+  miniatura: k-ep-b79adb4e2f3dca9e.jpg
   nr: 4
 ---

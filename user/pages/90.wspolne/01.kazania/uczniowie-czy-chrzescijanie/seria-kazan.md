@@ -19,27 +19,27 @@ kazania:
   data: '2026-06-07'
   czas: '28:25'
   link: https://www.youtube.com/watch?v=ZMNuTNDyess
-  miniatura: k-ZMNuTNDyess.jpg
+  miniatura: k-ep-25761ab3358663b8.jpg
   nr: 1
 - tytul: Część 2
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2026-06-14'
   czas: '35:17'
   link: https://www.youtube.com/watch?v=ISsPA5bLyXs
-  miniatura: k-ISsPA5bLyXs.jpg
+  miniatura: k-ep-18fb8d27317990cf.jpg
   nr: 2
 - tytul: Równowaga
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2026-06-21'
   czas: '35:18'
   link: https://www.youtube.com/watch?v=_L2nQ1PCePo
-  miniatura: k-_L2nQ1PCePo.jpg
+  miniatura: k-ep-260df69df73fbcad.jpg
   nr: 3
 - tytul: Zależność
   kaznodzieja: Pastor Kazimierz Barczuk
   data: '2026-06-28'
   czas: '35:54'
   link: https://www.youtube.com/watch?v=VJd5ca3SvP0
-  miniatura: k-VJd5ca3SvP0.jpg
+  miniatura: k-ep-7f863674a34d0edf.jpg
   nr: 4
 ---

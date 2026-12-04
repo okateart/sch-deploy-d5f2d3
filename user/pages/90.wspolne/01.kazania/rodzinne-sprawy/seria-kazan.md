@@ -18,20 +18,20 @@ kazania:
   data: '2024-05-26'
   czas: '34:31'
   link: https://www.youtube.com/watch?v=vIOFfTo4k8g
-  miniatura: k-vIOFfTo4k8g.jpg
+  miniatura: k-ep-1edd7217444849cd.jpg
   nr: 1
 - tytul: Błogosławienie dzieci
   kaznodzieja: Pastor Wayne Kent
   data: '2024-06-02'
   czas: '24:17'
   link: https://www.youtube.com/watch?v=4-CVXVKszTM
-  miniatura: k-4-CVXVKszTM.jpg
+  miniatura: k-ep-75d4123fc8753ced.jpg
   nr: 2
 - tytul: Troska ojca
   kaznodzieja: Pastor Kazimierz Barczuk
   data: '2024-06-09'
   czas: '29:27'
   link: https://www.youtube.com/watch?v=OLsBL5SR73I
-  miniatura: k-OLsBL5SR73I.jpg
+  miniatura: k-ep-8dea74e981ebb3bf.jpg
   nr: 3
 ---

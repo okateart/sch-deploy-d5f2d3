@@ -19,34 +19,34 @@ kazania:
   data: '2025-03-02'
   czas: '30:46'
   link: https://www.youtube.com/watch?v=quEGJwPeUEg
-  miniatura: k-quEGJwPeUEg.jpg
+  miniatura: k-ep-adf7b26fc22816ef.jpg
   nr: 1
 - tytul: Chrystus a nie ja
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2025-03-10'
   czas: '26:21'
   link: https://www.youtube.com/watch?v=pS7PuUqLSJw
-  miniatura: k-pS7PuUqLSJw.jpg
+  miniatura: k-ep-aba084cb5b90e689.jpg
   nr: 2
 - tytul: Chrystus, a nie inni
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-03-16'
   czas: '32:41'
   link: https://www.youtube.com/watch?v=xD0ti4rJPP8
-  miniatura: k-xD0ti4rJPP8.jpg
+  miniatura: k-ep-9f65cb119f633693.jpg
   nr: 3
 - tytul: Chrystus, a nie płeć
   kaznodzieja: Pastor Grzegorz Baczewski
   data: '2025-03-23'
   czas: '34:21'
   link: https://www.youtube.com/watch?v=FaOhjvbShCU
-  miniatura: k-FaOhjvbShCU.jpg
+  miniatura: k-ep-3725d0ddd66e1a06.jpg
   nr: 4
 - tytul: Chrystus, a nie grzech
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-03-30'
   czas: '29:51'
   link: https://www.youtube.com/watch?v=omBQW3OpO58
-  miniatura: k-omBQW3OpO58.jpg
+  miniatura: k-ep-45da2d0cf2ac35df.jpg
   nr: 5
 ---

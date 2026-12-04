@@ -19,27 +19,27 @@ kazania:
   data: '2026-10-04'
   czas: '32:57'
   link: https://www.youtube.com/watch?v=5iaHOmIodU8
-  miniatura: k-5iaHOmIodU8.jpg
+  miniatura: k-ep-abb4911a1c002e3a.jpg
   nr: 1
 - tytul: Ból, który prowadzi do Boga
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2026-10-11'
   czas: '34:32'
   link: https://www.youtube.com/watch?v=sG-ucn_yiVY
-  miniatura: k-sG-ucn_yiVY.jpg
+  miniatura: k-ep-42bed02722919fb9.jpg
   nr: 2
 - tytul: Nie jesteś sam
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2026-10-18'
   czas: '26:19'
   link: https://www.youtube.com/watch?v=9gLfyRxCLPY
-  miniatura: k-9gLfyRxCLPY.jpg
+  miniatura: k-ep-9fec55ee9e363641.jpg
   nr: 3
 - tytul: Siły by iść dalej
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2026-10-25'
   czas: '31:07'
   link: https://www.youtube.com/watch?v=KMhcV5HGDxU
-  miniatura: k-KMhcV5HGDxU.jpg
+  miniatura: k-ep-2b0111522c3cedaf.jpg
   nr: 4
 ---

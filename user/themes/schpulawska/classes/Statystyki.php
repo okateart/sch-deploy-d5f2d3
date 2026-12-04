@@ -76,9 +76,9 @@ class Statystyki
 
         $k = [];
         $k[] = ['n' => $nSerii, 'wartosc' => self::liczba($nSerii), 'etykieta' => self::pl($nSerii, 'seria nauczania', 'serie nauczania', 'serii nauczania'),
-                'tytul' => 'Liczba serii kazań w archiwum (bez zbiorów pojedynczych kazań).'];
+                'tytul' => 'Liczba serii kazań w archiwum (bez zbiorów nauczania bez serii).'];
         $k[] = ['n' => $nKazan, 'wartosc' => self::liczba($nKazan), 'etykieta' => self::pl($nKazan, 'kazanie w archiwum', 'kazania w archiwum', 'kazań w archiwum'),
-                'tytul' => 'Wszystkie kazania zapisane w archiwum, także pojedyncze, spoza serii.'];
+                'tytul' => 'Wszystkie kazania zapisane w archiwum, także nauczanie bez serii.'];
         if ($mowcy) $k[] = ['n' => count($mowcy), 'wartosc' => self::liczba(count($mowcy)), 'etykieta' => self::pl(count($mowcy), 'mówca', 'mówców', 'mówców'),
                 'tytul' => 'Liczba różnych osób, które głosiły kazania z archiwum.'];
         if ($godz > 0) $k[] = ['n' => $godz, 'wartosc' => self::liczba($godz), 'etykieta' => self::pl($godz, 'godzina nagrań', 'godziny nagrań', 'godzin nagrań'),

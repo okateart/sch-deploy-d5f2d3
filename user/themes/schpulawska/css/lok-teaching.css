@@ -79,7 +79,7 @@
 .gen small { position: relative; margin-top: .5rem; font-family: var(--display); font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
 .cover .yc { position: absolute; left: .6rem; top: .6rem; background: #fff; color: var(--ink); font-family: var(--display); font-weight: 800; font-size: .72rem; padding: .22rem .6rem; border-radius: 99px; box-shadow: 0 .2rem .6rem rgba(0,0,0,.25); }
 .cover .ex { position: absolute; right: .6rem; top: .6rem; background: #1A1A1A; color: #FFD27A; font-family: var(--display); font-weight: 800; font-size: .6rem; letter-spacing: .1em; padding: .22rem .55rem; border-radius: 99px; }
-.cover .ex-single { background: rgba(26,26,26,.78); color: #fff; letter-spacing: .06em; font-weight: 700; }
+.cover .ex-single { background: rgba(26,26,26,.78); color: #fff; letter-spacing: .03em; font-weight: 700; font-size: .58rem; line-height: 1.15; white-space: normal; text-align: center; max-width: calc(100% - .4rem); padding: .18rem .35rem; }
 
 .sb { padding: .85rem 1rem 1.1rem; }
 .sb b { display: block; font-family: var(--display); font-size: 1rem; line-height: 1.25; margin-bottom: .3rem; color: var(--ink); }
@@ -105,6 +105,7 @@
 .sr-spk { color: var(--muted); font-size: .95rem; margin-bottom: 1.2rem; }
 .sr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
 .srow { display: grid; grid-template-columns: auto 1fr; gap: .9rem 1.1rem; align-items: center; background: #fff; border-radius: var(--r); box-shadow: var(--sh); padding: .8rem; transition: transform .25s, box-shadow .25s; }
+.srow.is-linked { cursor: pointer; }
 .srow:hover { transform: translateY(-3px); box-shadow: var(--sh-h); }
 @media (min-width: 720px) { .srow { grid-template-columns: auto 1fr auto; padding: .8rem 1.2rem .8rem .8rem; } }
 .srow .sth { position: relative; width: 7.5rem; aspect-ratio: 16 / 9; border-radius: .7rem; overflow: hidden; background: #333; display: grid; place-items: center; color: #fff; }

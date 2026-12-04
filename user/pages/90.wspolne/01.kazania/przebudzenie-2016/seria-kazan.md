@@ -17,18 +17,21 @@ kazania:
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-01-09'
   fragment: 2 List do Koryntian 6, 14-7,1 oraz wybrane teksty
+  link: https://schpulawska.pl/kazania/kazania2016/20160110_tarkowski.mp3
   nr: 1
   cytaty: 2 List do Koryntian 6, 14-7,1 oraz wybrane teksty
 - tytul: Przebudzona dusza
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-01-16'
   fragment: 2 List do Koryntian 6, 14-7,1 oraz wybrane teksty
+  link: https://schpulawska.pl/kazania/kazania2016/20160117_tarkowski.mp3
   nr: 2
   cytaty: 2 List do Koryntian 6, 14-7,1 oraz wybrane teksty
 - tytul: Przebudzone ciało
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-01-23'
   fragment: 2 List do Koryntian 6, 14-7,1 oraz wybrane teksty
+  link: https://www.schpulawska.pl/kazania/kazania2016/20160124_tarkowski.mp3
   nr: 3
   cytaty: 2 List do Koryntian 6, 14-7,1 oraz wybrane teksty
 ---

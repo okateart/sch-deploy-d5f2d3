@@ -19,27 +19,27 @@ kazania:
   data: '2026-02-15'
   czas: '28:48'
   link: https://www.youtube.com/watch?v=aSLEN7b2eQk
-  miniatura: k-aSLEN7b2eQk.jpg
+  miniatura: k-ep-01c9cf3a12f99364.jpg
   nr: 1
 - tytul: Presja rówieśnicza
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2026-02-22'
   czas: '31:50'
   link: https://www.youtube.com/watch?v=MLmKX6TrYlk
-  miniatura: k-MLmKX6TrYlk.jpg
+  miniatura: k-ep-c79c49581110ff7a.jpg
   nr: 2
 - tytul: Kultura odrzucenia i życie w prawdzie
   kaznodzieja: Pastor Arek Kotlewski
   data: '2026-03-01'
   czas: '36:47'
   link: https://www.youtube.com/watch?v=zRrQL7txGVk
-  miniatura: k-zRrQL7txGVk.jpg
+  miniatura: k-ep-caffa5df34f9da99.jpg
   nr: 3
 - tytul: Połączona izolacja
   kaznodzieja: Kyle Duba
   data: '2026-03-08'
   czas: '40:32'
   link: https://www.youtube.com/watch?v=cflLx_poD10
-  miniatura: k-cflLx_poD10.jpg
+  miniatura: k-ep-deddbe5d96492f66.jpg
   nr: 4
 ---

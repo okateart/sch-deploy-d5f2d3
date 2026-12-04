@@ -19,20 +19,20 @@ kazania:
   data: '2026-09-06'
   czas: '35:41'
   link: https://www.youtube.com/watch?v=B-F-0u2jNS0
-  miniatura: k-B-F-0u2jNS0.jpg
+  miniatura: k-ep-544f54fee485ce9d.jpg
   nr: 1
 - tytul: Dlaczego ludzie potrzebują Ewangelii?
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2026-09-13'
   czas: '31:00'
   link: https://www.youtube.com/watch?v=nHsdpD3ioJU
-  miniatura: k-nHsdpD3ioJU.jpg
+  miniatura: k-ep-54786786c7b0c63c.jpg
   nr: 2
 - tytul: Jak Ewangelia dociera do człowieka
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2026-09-20'
   czas: '25:56'
   link: https://www.youtube.com/watch?v=GJmnfjjJwlo
-  miniatura: k-GJmnfjjJwlo.jpg
+  miniatura: k-ep-1a68d00e303759d1.jpg
   nr: 3
 ---

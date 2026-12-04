@@ -18,15 +18,21 @@ kazania:
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2023-12-17'
   czas: '30:31'
+  link: https://podcasts.apple.com/pl/podcast/narodzi%C5%82-si%C4%99-1-ten-kt%C3%B3ry-wyrzek%C5%82-si%C4%99-siebie-pastor/id1550119758?i=1000638912061&uo=4
+  miniatura: k-ep-e246806d94509192.jpg
   nr: 1
 - tytul: Ten, który zamieszkał wśród nas
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2023-12-24'
   czas: '33:18'
+  link: https://podcasts.apple.com/pl/podcast/narodzi%C5%82-si%C4%99-2-ten-kt%C3%B3ry-zamieszka%C5%82-w%C5%9Br%C3%B3d-nas-zbyszek/id1550119758?i=1000639649467&uo=4
+  miniatura: k-ep-dbf1b32c1bf71920.jpg
   nr: 2
 - tytul: Ten, który pokazał nam Boga
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2023-12-31'
   czas: '33:35'
+  link: https://podcasts.apple.com/pl/podcast/narodzi%C5%82-si%C4%99-3-ten-kt%C3%B3ry-pokaza%C5%82-nam-boga-les%C5%82aw-juszczyszyn/id1550119758?i=1000640163533&uo=4
+  miniatura: k-ep-af53b81318077468.jpg
   nr: 3
 ---

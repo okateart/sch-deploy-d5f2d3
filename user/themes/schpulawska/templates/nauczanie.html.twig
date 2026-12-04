@@ -29,7 +29,7 @@
               <div class="sl-txt">
                 <p class="eyebrow">Biblioteka nauczania</p>
                 <h2>{{ ST.dane.kazan }} {{ ST.dane.kazan == 1 ? 'kazanie' : (ST.dane.kazan % 10 in [2,3,4] and ST.dane.kazan % 100 not in [12,13,14] ? 'kazania' : 'kazań') }} w archiwum</h2>
-                <p class="sl-sub">{% if ST.dane.od_roku %}Od {{ ST.dane.od_roku }} roku: {{ ST.dane.serii }} {{ ST.dane.serii == 1 ? 'seria' : (ST.dane.serii % 10 in [2,3,4] and ST.dane.serii % 100 not in [12,13,14] ? 'serie' : 'serii') }} i kazania pojedyncze. {% endif %}Szukaj po tytule, mówcy albo fragmencie Biblii.</p>
+                <p class="sl-sub">{% if ST.dane.od_roku %}Od {{ ST.dane.od_roku }} roku: {{ ST.dane.serii }} {{ ST.dane.serii == 1 ? 'seria' : (ST.dane.serii % 10 in [2,3,4] and ST.dane.serii % 100 not in [12,13,14] ? 'serie' : 'serii') }} i nauczanie bez serii. {% endif %}Szukaj po tytule, mówcy albo fragmencie Biblii.</p>
                 <div class="row"><a class="btn btn-primary" href="#serie">Przeglądaj serie</a></div>
               </div>
               {% set img = '' %}{% for x in serie|filter(x => x.cover and x.id != (cur.id ?? '')) %}{% if not img %}{% set img = x.cover %}{% endif %}{% endfor %}

@@ -19,27 +19,27 @@ kazania:
   data: '2024-12-01'
   czas: '35:26'
   link: https://www.youtube.com/watch?v=_c78sCPTQhk
-  miniatura: k-_c78sCPTQhk.jpg
+  miniatura: k-ep-a759bad99ee0768d.jpg
   nr: 1
 - tytul: Jezus nie jest jednym z wielu
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2024-12-08'
   czas: '32:18'
   link: https://www.youtube.com/watch?v=aRd_OSAhX1o
-  miniatura: k-aRd_OSAhX1o.jpg
+  miniatura: k-ep-60951ddd1e21ad98.jpg
   nr: 2
 - tytul: Jezus nie jest odklejony
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2024-12-15'
   czas: '30:46'
   link: https://www.youtube.com/watch?v=wUiDhJ6r96w
-  miniatura: k-wUiDhJ6r96w.jpg
+  miniatura: k-ep-16342553418d1e9f.jpg
   nr: 3
 - tytul: Jezus nie jest tylko człowiekiem
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2024-12-22'
   czas: '21:26'
   link: https://www.youtube.com/watch?v=hGwTAeTyRuI
-  miniatura: k-hGwTAeTyRuI.jpg
+  miniatura: k-ep-baa0c08b417fe8d5.jpg
   nr: 4
 ---

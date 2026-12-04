@@ -16,19 +16,23 @@ kazania:
 - tytul: Zimny, gorący, czy letni?
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-01-04'
+  link: https://www.schpulawska.pl/kazania/kazania2015/20150104_tarkowski.mp3
   nr: 1
 - tytul: Sprawa o duchowym znaczeniu
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-01-11'
+  link: https://schpulawska.pl/kazania/kazania2015/20150111_tarkowski.mp3
   nr: 2
 - tytul: Kto jest twoim szefem? Własności Wartość
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-01-18'
+  link: https://schpulawska.pl/kazania/kazania2015/20150118_tarkowski.mp3
   nr: 3
 - tytul: Właściwy fundament domu życia
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-01'
   fragment: Ewangelia Mateusza 7, 24-28
+  link: https://www.schpulawska.pl/kazania/kazania2015/20150201_tarkowski.mp3
   nr: 4
   cytaty: Ewangelia Mateusza 7, 24-28
 ---

@@ -19,20 +19,20 @@ kazania:
   data: '2025-07-06'
   czas: '32:48'
   link: https://www.youtube.com/watch?v=m39OybBHKhg
-  miniatura: k-m39OybBHKhg.jpg
+  miniatura: k-ep-b7e8768f2475e968.jpg
   nr: 1
 - tytul: Czytanie Biblii
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2025-07-13'
   czas: '30:11'
   link: https://www.youtube.com/watch?v=tIUexOUPHlg
-  miniatura: k-tIUexOUPHlg.jpg
+  miniatura: k-ep-7b8dee6fcfa9c801.jpg
   nr: 2
 - tytul: Modlitwa
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2025-07-20'
   czas: '31:37'
   link: https://www.youtube.com/watch?v=8nyjEJDk4sk
-  miniatura: k-8nyjEJDk4sk.jpg
+  miniatura: k-ep-4f69a57927a57cbf.jpg
   nr: 3
 ---

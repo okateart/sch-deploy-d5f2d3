@@ -19,20 +19,20 @@ kazania:
   data: '2025-09-07'
   czas: '29:01'
   link: https://www.youtube.com/watch?v=ElMu1YEEdMs
-  miniatura: k-ElMu1YEEdMs.jpg
+  miniatura: k-ep-eb11582dee1e08fc.jpg
   nr: 1
 - tytul: Dlaczego potrzebujemy innych?
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-09-14'
   czas: '30:34'
   link: https://www.youtube.com/watch?v=yx6ft_ieQ_Q
-  miniatura: k-yx6ft_ieQ_Q.jpg
+  miniatura: k-ep-636ff599df4c39fb.jpg
   nr: 2
 - tytul: Jak rośniemy?
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-09-21'
   czas: '32:03'
   link: https://www.youtube.com/watch?v=YxDaFIfZNT4
-  miniatura: k-YxDaFIfZNT4.jpg
+  miniatura: k-ep-ea961680b9e4e8a5.jpg
   nr: 3
 ---

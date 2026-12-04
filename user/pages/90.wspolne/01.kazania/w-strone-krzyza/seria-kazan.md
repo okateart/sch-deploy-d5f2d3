@@ -20,24 +20,28 @@ kazania:
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2019-04-07'
   fragment: Ewangelia Mateusza 27,3-10
+  link: https://schpulawska.pl/kazania/kazania2019/20190407_Pietrzak.mp3
   nr: 1
   cytaty: Ewangelia Mateusza 27,3-10
 - tytul: Jak brzmi werdykt?
   kaznodzieja: Piotr Suchorolski
   data: '2019-04-14'
   fragment: Ewangelia Mateusza 27,1-26
+  link: https://schpulawska.pl/kazania/kazania2019/20190414_Piotr_Suchorolski.mp3
   nr: 2
   cytaty: Ewangelia Mateusza 27,1-26
 - tytul: Najwyższa cena
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-04-19'
   fragment: Ewangelia Jana 18,15-27
+  link: https://schpulawska.pl/kazania/kazania2019/20190419_Tarkowski.mp3
   nr: 3
   cytaty: Ewangelia Jana 18,15-27
 - tytul: Spotkanie ze Zmartwychwstałym
   kaznodzieja: Pastor Rafał Sadowski
   data: '2019-04-21'
   fragment: Ewangelia Łukasza 24,13-35
+  link: https://schpulawska.pl/kazania/kazania2019/20190421_Sadowski.mp3
   nr: 4
   cytaty: Ewangelia Łukasza 24,13-35
 ---

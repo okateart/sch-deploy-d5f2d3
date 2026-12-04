@@ -19,34 +19,34 @@ kazania:
   data: '2025-01-05'
   czas: '36:03'
   link: https://www.youtube.com/watch?v=k03Y6OYCVMY
-  miniatura: k-k03Y6OYCVMY.jpg
+  miniatura: k-ep-465ec96e5856dc31.jpg
   nr: 1
 - tytul: Duch Święty nie jest zbędnym dodatkiem
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-01-12'
   czas: '35:40'
   link: https://www.youtube.com/watch?v=ZdEbjsV58Os
-  miniatura: k-ZdEbjsV58Os.jpg
+  miniatura: k-ep-0221011783fa684d.jpg
   nr: 2
 - tytul: Duch Święty nie jest szablonowy
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-01-19'
   czas: '29:44'
   link: https://www.youtube.com/watch?v=3yrEJkNTPkE
-  miniatura: k-3yrEJkNTPkE.jpg
+  miniatura: k-ep-d1520cf5c51ca8af.jpg
   nr: 3
 - tytul: Duch Święty nie jest szalony
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2025-01-26'
   czas: '37:14'
   link: https://www.youtube.com/watch?v=4K_xT2SImtU
-  miniatura: k-4K_xT2SImtU.jpg
+  miniatura: k-ep-b6192f0e4bd9f31a.jpg
   nr: 4
 - tytul: Duch Święty nie jest udzielany automatycznie
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2025-02-02'
   czas: '34:28'
   link: https://www.youtube.com/watch?v=KBJIkrzCqgg
-  miniatura: k-KBJIkrzCqgg.jpg
+  miniatura: k-ep-0c9cc0bc406f40ed.jpg
   nr: 5
 ---

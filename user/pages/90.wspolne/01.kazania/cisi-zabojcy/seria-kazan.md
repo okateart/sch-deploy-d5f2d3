@@ -19,27 +19,27 @@ kazania:
   data: '2026-07-12'
   czas: '31:56'
   link: https://www.youtube.com/watch?v=-oarHkm-APY
-  miniatura: k--oarHkm-APY.jpg
+  miniatura: k-ep-bc1f86a61612607e.jpg
   nr: 1
 - tytul: Maski pobożności
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2026-07-19'
   czas: '30:30'
   link: https://www.youtube.com/watch?v=lsMTDVgIIhg
-  miniatura: k-lsMTDVgIIhg.jpg
+  miniatura: k-ep-e226b386ff8f96bf.jpg
   nr: 2
 - tytul: Maski pobożności
   kaznodzieja: Pastor Kazimierz Barczuk
   data: '2026-07-26'
   czas: '27:52'
   link: https://www.youtube.com/watch?v=3WjklSPBgQg
-  miniatura: k-3WjklSPBgQg.jpg
+  miniatura: k-ep-6d1112618a4ad76d.jpg
   nr: 3
 - tytul: Współcześni bogowie
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2026-08-02'
   czas: '31:37'
   link: https://www.youtube.com/watch?v=DQVxi4la70g
-  miniatura: k-DQVxi4la70g.jpg
+  miniatura: k-ep-a9f45265b9272601.jpg
   nr: 4
 ---

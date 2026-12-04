@@ -19,27 +19,27 @@ kazania:
   data: '2024-09-01'
   czas: '31:06'
   link: https://www.youtube.com/watch?v=DIpVnJdAANU
-  miniatura: k-DIpVnJdAANU.jpg
+  miniatura: k-ep-38e32dc95c014551.jpg
   nr: 1
 - tytul: Nie uciekam od Kościoła
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2024-09-08'
   czas: '33:58'
   link: https://www.youtube.com/watch?v=sk5VP-xvTlA
-  miniatura: k-sk5VP-xvTlA.jpg
+  miniatura: k-ep-d4d7b89393599184.jpg
   nr: 2
 - tytul: Chcę poznać Go lepiej
   kaznodzieja: Pastor Nathan Berry
   data: '2024-09-15'
   czas: '29:43'
   link: https://www.youtube.com/watch?v=Dr6vWRAhkY4
-  miniatura: k-Dr6vWRAhkY4.jpg
+  miniatura: k-ep-33ac39876720ce0e.jpg
   nr: 3
 - tytul: Żyję dla Jego Królestwa
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2024-09-22'
   czas: '33:34'
   link: https://www.youtube.com/watch?v=HlH8UUHHnbI
-  miniatura: k-HlH8UUHHnbI.jpg
+  miniatura: k-ep-54a1885d36184068.jpg
   nr: 4
 ---

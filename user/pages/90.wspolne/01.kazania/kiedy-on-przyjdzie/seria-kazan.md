@@ -16,17 +16,21 @@ kazania:
 - tytul: Kim jest Duch Święty?
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-05-09'
+  link: https://schpulawska.pl/kazania/kazania2015/20150510_tarkowski.mp3
   nr: 1
 - tytul: Świeży powiew
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-05-16'
+  link: https://www.schpulawska.pl/kazania/kazania2015/20150517_tarkowski.mp3
   nr: 2
 - tytul: Dary Ducha Św
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-05-23'
+  link: https://www.schpulawska.pl/kazania/kazania2015/20150524_tarkowski.mp3
   nr: 3
 - tytul: Duch Św we mnie
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-05-30'
+  link: https://www.schpulawska.pl/kazania/kazania2015/20150531_tarkowski.mp3
   nr: 4
 ---

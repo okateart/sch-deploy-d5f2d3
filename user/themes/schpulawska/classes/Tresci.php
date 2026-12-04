@@ -132,15 +132,23 @@ class Tresci
         if (preg_match('~^(https?:)?//~', $file)) return $file;
         $m = $p->media()->get(basename($file));
         if (!$m) return '';
+        // ?v=mtime pliku źródłowego, żeby po zmianie okładki/miniatury przeglądarka nie trzymała starego obrazka (ten sam URL)
+        $ver = 0;
+        try {
+            $src = method_exists($m, 'path') ? (string)$m->path() : '';
+            if ($src !== '' && is_file($src)) $ver = (int)filemtime($src);
+        } catch (\Throwable $e) {}
         try {
             if ($crop && method_exists($m, 'cropZoom')) {
                 $m = $m->cropZoom($crop[0], $crop[1]);
                 if (method_exists($m, 'quality')) $m = $m->quality(82);
             }
-            return (string)$m->url(true, $abs);
+            $url = (string)$m->url(true, $abs);
         } catch (\Throwable $e) {
             return '';
         }
+        if ($url !== '' && $ver > 0) $url .= (str_contains($url, '?') ? '&' : '?') . 'v=' . $ver;
+        return $url;
     }
 
     public static function dataPl(string $ymd): string
@@ -309,7 +317,7 @@ class Tresci
                     'dur' => (string)($k['czas'] ?? ''),
                     'n' => (int)($k['nr'] ?? ($i + 1)),
                     'thumb' => $thumb,
-                    'kind' => $vid ? 'video' : (preg_match('~\.mp3($|\?)~i', $url) ? 'audio' : ($url ? 'link' : 'none')),
+                    'kind' => $vid ? 'video' : (preg_match('~(?:open\.)?spotify\.com/(?:episode|show)~i', $url) ? 'spotify' : (preg_match('~(?:podcasts\.apple\.com|itunes\.apple\.com)~i', $url) ? 'apple' : (preg_match('~\.mp3($|\?)~i', $url) || str_contains($url, 'anchor.fm/') || str_contains($url, 'd3ctxlq1ktw2nl.cloudfront.net') ? 'audio' : ($url ? 'link' : 'none')))),
                     'url' => $url ?: '#',
                     'opis' => (string)($k['opis'] ?? ''),
                     'fragmenty' => self::lines($k['cytaty'] ?? []),
@@ -402,7 +410,7 @@ class Tresci
         foreach (self::serie($key) as $s) {
             foreach ($s['sermons'] as $e) {
                 // wideo i nagrania audio (mp3 ze starej strony) – wcześniej tylko wideo, więc na głównej były tylko 4 odcinki „Kwestii życia”
-                if ($e['date'] === '' || !in_array($e['kind'], ['video', 'audio'], true)) continue;
+                if ($e['date'] === '' || !in_array($e['kind'], ['video', 'audio', 'spotify', 'apple', 'link'], true)) continue;
                 $e['series'] = $s['id'];
                 $e['seriesTitle'] = $s['title'];
                 $e['playlist'] = $s['playlist'];

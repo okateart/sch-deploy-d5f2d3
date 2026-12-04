@@ -85,14 +85,14 @@
     var part = list.slice(0, shown);
     $('sgrid').innerHTML = part.map(function (s) {
       var h = hit(s, words);
-      var badge = s.sample ? '<span class="ex">PRZYKŁAD</span>' : (s.kind === 'pojedyncze' ? '<span class="ex ex-single">Pojedyncze</span>' : '');
+      var badge = s.sample ? '<span class="ex">PRZYKŁAD</span>' : (s.kind === 'pojedyncze' ? '<span class="ex ex-single">Nauczanie bez serii</span>' : '');
       return '<li class="' + (s.kind === 'pojedyncze' ? 'is-single' : '') + '"><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover">' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + badge + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
     }).join('');
     var nSer = list.filter(function (s) { return s.kind !== 'pojedyncze'; }).length;
     var nSing = list.length - nSer;
     var bits = [];
     if (nSer) bits.push(nSer + ' ' + T.plural(nSer, 'serię', 'serie', 'serii'));
-    if (nSing) bits.push(nSing + ' ' + T.plural(nSing, 'zbiór pojedynczych kazań', 'zbiory pojedynczych kazań', 'zbiorów pojedynczych kazań'));
+    if (nSing) bits.push(nSing + ' ' + T.plural(nSing, 'zbiór nauczania bez serii', 'zbiory nauczania bez serii', 'zbiorów nauczania bez serii'));
     $('res').textContent = bits.length ? 'Znaleziono ' + bits.join(' i ') + (q ? ' dla „' + $('q').value.trim() + '”' : '') + '.' : '';
     $('none').hidden = list.length > 0;
     $('more').parentNode.hidden = list.length <= shown;

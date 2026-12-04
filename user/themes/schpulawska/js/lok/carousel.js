@@ -1,13 +1,20 @@
 /* Karuzele na stronie głównej (aktualności, ostatnie kazania) – bez bibliotek.
-   Pętla: lista jest powielana (kopie aria-hidden); po ostatniej karcie animacja jedzie na kopię pierwszej,
-   a potem pozycja jest po cichu przenoszona na oryginał (bez luki i bez widocznego skoku).
-   Animacja: requestAnimationFrame, easeInOutCubic, ok. 700 ms; przy pętli scroll-snap jest wyłączony.
-   Natywne przesuwanie (palec, trackpad, kółko) też musi zawijać: przy każdym scrolle pozycja w strefie
-   kopii jest natychmiast przenoszona o szerokość jednego zestawu (skok niewidoczny, karty są identyczne).
-   Auto: co data-interval sekund LICZONE OD KOŃCA animacji (domyślnie 3 s). Pauza: hover nad torem,
-   przycisk Wstrzymaj, fokus klawiatury, dotyk, poza ekranem, karta w tle. Po „Odtwórz” rusza w ciągu 1 cyklu.
-   Kliknięcia strzałek w trakcie animacji nie giną: dokładają się do celu i animacja jedzie do nowej karty.
-   prefers-reduced-motion: skok bez animacji, interwał min. 8 s, przycisk Wstrzymaj zostaje. */
+   Pętla: oryginalne karty są powielane po obu stronach tyle razy, żeby kopie
+   zawsze zakrywały co najmniej szerokość widoku plus jedną kartę (liczone
+   z szerokości pojemnika i karty, ponownie przy zmianie rozmiaru okna).
+   Po ostatniej karcie animacja jedzie na kopię pierwszej, potem pozycja jest
+   po cichu przenoszona na oryginał (bez luki i bez widocznego skoku).
+   Po zatrzymaniu karty dociągają się do krawędzi (lewa krawędź widoku nie
+   tnie karty).
+   Animacja: requestAnimationFrame, easeInOutCubic, ok. 700 ms; przy pętli
+   scroll-snap jest wyłączony (dociągamy sami).
+   Natywne przesuwanie (palec, trackpad, kółko) też zawija: pozycja w strefie
+   kopii jest przenoszona o wielokrotność szerokości jednego zestawu.
+   Auto: co data-interval sekund LICZONE OD KOŃCA animacji (domyślnie 3 s).
+   Pauza: hover nad torem, przycisk Wstrzymaj, fokus klawiatury, dotyk, poza
+   ekranem, karta w tle. Po „Odtwórz” rusza w ciągu 1 cyklu.
+   Kliknięcia strzałek w trakcie animacji nie giną: dokładają się do celu.
+   prefers-reduced-motion: skok bez animacji, interwał min. 8 s, Wstrzymaj zostaje. */
 (function () {
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function reduce() { return !!mq.matches; }
@@ -23,13 +30,23 @@
     var wantAuto = root.getAttribute('data-auto') !== '0';
     var baseInterval = Math.max(2, Math.min(30, parseInt(root.getAttribute('data-interval'), 10) || 3)) * 1000;
     var userPaused = !wantAuto, hovering = false, focusIn = false, touching = false, inView = true;
-    var all = orig.slice(), cloned = false, setW = 0, padL = 0, dots = [], anim = 0, timer = null, busy = false;
+    var all = orig.slice(), cloned = false, setW = 0, padL = 0, copies = 1, dots = [], anim = 0, timer = null, busy = false;
     var pending = 0, destLogical = null;
 
     function interval() { return reduce() ? Math.max(baseInterval, 8000) : baseInterval; }
     function duration() { return reduce() ? 0 : 700; }
+    function snapDur() { return reduce() ? 0 : 280; }
     function snap(on) { vp.style.scrollSnapType = on ? '' : 'none'; }
     function jump(x) { snap(false); vp.scrollLeft = x; void vp.offsetWidth; }
+
+    /* Wcięcie, do którego dociągamy lewą krawędź karty (padding / scroll-padding). */
+    function viewPad() {
+      var s = getComputedStyle(vp);
+      var v = parseFloat(s.scrollPaddingInlineStart);
+      if (!v) v = parseFloat(s.scrollPaddingLeft);
+      if (!v) v = parseFloat(s.paddingLeft);
+      return v || 0;
+    }
 
     function mkClone(el) {
       var c = el.cloneNode(true);
@@ -42,21 +59,47 @@
     }
     function removeClones() {
       [].slice.call(track.querySelectorAll('.is-clone')).forEach(function (c) { c.remove(); });
-      all = orig.slice(); cloned = false; setW = 0;
+      all = orig.slice(); cloned = false; setW = 0; copies = 1;
+    }
+    function oneSetWidth() {
+      if (!orig[0]) return 0;
+      return orig[n - 1].offsetLeft + orig[n - 1].offsetWidth - orig[0].offsetLeft;
+    }
+    /* Ile pełnych zestawów po każdej stronie, by zakryć widok + jedną kartę. */
+    function copiesNeeded() {
+      var setPx = oneSetWidth();
+      var cardW = orig[0] ? orig[0].offsetWidth : 0;
+      var need = vp.clientWidth + cardW;
+      if (setPx < 2) return 1;
+      return Math.max(1, Math.ceil(need / setPx));
     }
     function addClones() {
-      var pre = orig.map(mkClone), post = orig.map(mkClone), first = orig[0];
+      copies = copiesNeeded();
+      var pre = [], post = [], first = orig[0], i, j;
+      for (i = 0; i < copies; i++) {
+        for (j = 0; j < n; j++) pre.push(mkClone(orig[j]));
+      }
+      for (i = 0; i < copies; i++) {
+        for (j = 0; j < n; j++) post.push(mkClone(orig[j]));
+      }
       pre.forEach(function (c) { track.insertBefore(c, first); });
       post.forEach(function (c) { track.appendChild(c); });
       all = pre.concat(orig, post);
       cloned = true;
-      padL = pre[0].offsetLeft;
-      setW = post[0].offsetLeft - orig[0].offsetLeft;
+      measure();
+    }
+    function copiesOf(logical) {
+      var list = [], s;
+      for (s = 0; s <= copies * 2; s++) {
+        var el = all[s * n + logical];
+        if (el) list.push(el);
+      }
+      return list;
     }
     function nearest() {
       var l = vp.scrollLeft, best = 0, bd = 1e9;
       all.forEach(function (s, i) {
-        var d = Math.abs(s.offsetLeft - padL - l);
+        var d = Math.abs(targetLeft(s) - l);
         if (d < bd) { bd = d; best = i; }
       });
       return best;
@@ -68,17 +111,24 @@
     function measure() {
       if (!cloned) { padL = orig[0] ? orig[0].offsetLeft : 0; setW = 0; return; }
       padL = all[0].offsetLeft;
-      setW = all[n * 2].offsetLeft - orig[0].offsetLeft;
+      var mid = orig[0];
+      var nextSet = all[(copies + 1) * n];
+      setW = nextSet ? (nextSet.offsetLeft - mid.offsetLeft) : oneSetWidth();
     }
     var settling = false, scrollRaf = 0, scrollStopT = null;
-    /* Przenosi scrollLeft z zestawu kopii na ten sam widok w zestawie oryginałów. Wolno wołać
-       w trakcie gestu: skok o setW nie zmienia pikseli (pre/orig/post są identyczne). */
+
+    /* Przenosi scrollLeft z zestawu kopii na ten sam widok w zestawie oryginałów.
+       Wolno wołać w trakcie gestu: skok o wielokrotność setW nie zmienia pikseli. */
+    function midStart() {
+      return targetLeft(orig[0]);
+    }
     function normalize() {
       if (!cloned || busy || settling) return false;
       measure();
       if (setW < 2) return false;
       var l = vp.scrollLeft;
-      var l2 = ((l - setW) % setW + setW) % setW + setW;
+      var mid = midStart();
+      var l2 = ((l - mid) % setW + setW) % setW + mid;
       if (Math.abs(l2 - l) < 1) return false;
       settling = true;
       jump(l2);
@@ -92,11 +142,16 @@
         else d.removeAttribute('aria-current');
       });
     }
-    function targetLeft(slide) { return Math.max(0, slide.offsetLeft - padL); }
+    function targetLeft(slide) {
+      /* Mierzone z getBoundingClientRect, żeby lewa krawędź karty stanęła
+         w miejscu paddingu (bez uciętej poprzedniej karty i bez podwójnego odjęcia). */
+      var desired = vp.getBoundingClientRect().left + viewPad();
+      return Math.max(0, vp.scrollLeft + slide.getBoundingClientRect().left - desired);
+    }
 
-    function animateTo(x, done) {
-      var from = vp.scrollLeft, dur = duration();
-      if (Math.abs(x - from) < 1 || dur === 0) {
+    function animateTo(x, done, dur) {
+      var from = vp.scrollLeft, d = dur == null ? duration() : dur;
+      if (Math.abs(x - from) < 1 || d === 0) {
         jump(x); normalize(); marks(); if (done) done(); return;
       }
       busy = true; snap(false);
@@ -105,7 +160,7 @@
       var id = anim;
       function frame(now) {
         if (id !== anim) return;
-        var p = Math.min(1, (now - t0) / dur);
+        var p = Math.min(1, (now - t0) / d);
         vp.scrollLeft = from + (x - from) * ease(p);
         if (p < 1) requestAnimationFrame(frame);
         else {
@@ -119,11 +174,9 @@
       }
       requestAnimationFrame(frame);
     }
-    function goTo(slide, done) { measure(); animateTo(targetLeft(slide), done); }
+    function goTo(slide, done, dur) { measure(); animateTo(targetLeft(slide), done, dur); }
     function pickInDir(logical, dir) {
-      var from = vp.scrollLeft, cands, best = null, bd = 1e9;
-      if (cloned) cands = [all[logical], all[logical + n], all[logical + 2 * n]];
-      else cands = [all[logical]];
+      var from = vp.scrollLeft, cands = cloned ? copiesOf(logical) : [all[logical]], best = null, bd = 1e9;
       cands.forEach(function (s) {
         if (!s) return;
         var d = targetLeft(s) - from;
@@ -133,8 +186,10 @@
         if (ad < bd) { bd = ad; best = s; }
       });
       if (best) return best;
-      /* awaryjnie: kopia w kierunku zawinięcia (post przy next, pre przy prev) */
-      if (cloned) return dir > 0 ? (all[logical + 2 * n] || all[logical + n]) : all[logical];
+      if (cloned) {
+        var fallbacks = copiesOf(logical);
+        return dir > 0 ? fallbacks[fallbacks.length - 1] : fallbacks[0];
+      }
       return all[logical];
     }
     function cancelAnim() {
@@ -149,7 +204,6 @@
         moveBy(d, done);
       } else if (done) done();
     }
-    /* dir to suma kroków (może być >1, gdy kolejne kliknięcia przyszły w trakcie ruchu). */
     function moveBy(delta, done) {
       if (!delta) { afterMove(done); return; }
       var dir = delta > 0 ? 1 : -1;
@@ -177,16 +231,31 @@
       cancelAnim();
       if (!cloned) { goTo(all[i], function () { destLogical = null; if (done) done(); }); return; }
       measure();
-      var from = vp.scrollLeft, cands = [all[i], all[i + n], all[i + 2 * n]], best = cands[1] || cands[0], bd = 1e9;
+      var from = vp.scrollLeft, cands = copiesOf(i), best = cands[copies] || cands[0], bd = 1e9;
       cands.forEach(function (s) {
         if (!s) return;
         var d = Math.abs(targetLeft(s) - from);
         if (d < bd) { bd = d; best = s; }
       });
-      /* przy skoku z ostatniej na pierwszą (i=0) wybierz kopię z przodu, nie cofaj */
-      if (i === 0 && targetLeft(best) < from - 2 && all[i + 2 * n]) best = all[i + 2 * n];
-      if (i === n - 1 && targetLeft(best) > from + 2 && all[i]) best = all[i];
+      /* przy skoku z ostatniej na pierwszą nie cofaj; z pierwszej na ostatnią nie jedź w przód przez cały zestaw */
+      if (i === 0 && targetLeft(best) < from - 2) {
+        cands.forEach(function (s) { if (targetLeft(s) >= from - 2) best = s; });
+      }
+      if (i === n - 1 && targetLeft(best) > from + 2) {
+        cands.forEach(function (s) { if (targetLeft(s) <= from + 2) best = s; });
+      }
       goTo(best, function () { destLogical = null; if (done) done(); });
+    }
+
+    /* Po gestu / zatrzymaniu: dociągnij do najbliższej krawędzi karty. */
+    function settleAlign() {
+      if (busy || touching || settling) return;
+      normalize();
+      if (!all.length) return;
+      var i = nearest();
+      var x = targetLeft(all[i]);
+      if (Math.abs(vp.scrollLeft - x) > 2) animateTo(x, null, snapDur());
+      else marks();
     }
 
     function buildDots() {
@@ -212,10 +281,10 @@
       timer = setTimeout(function () {
         timer = null;
         if (!canPlay()) return;
-        step(1, arm); // kolejny cykl od końca animacji
+        step(1, arm);
       }, interval());
     }
-    function hold() { /* po ręcznym ruchu: jeden pełny interwał od końca animacji */ clearTimer(); arm(); }
+    function hold() { clearTimer(); arm(); }
 
     function layout() {
       var keep = 0;
@@ -273,8 +342,7 @@
       clearTimeout(scrollStopT);
       scrollStopT = setTimeout(function () {
         touching = false;
-        normalize();
-        marks();
+        settleAlign();
         arm();
       }, 220);
     }
@@ -282,8 +350,7 @@
     vp.addEventListener('scrollend', function () {
       touching = false;
       clearTimeout(scrollStopT);
-      normalize();
-      marks();
+      settleAlign();
       arm();
     });
     vp.addEventListener('mouseenter', function () { hovering = true; arm(); });
@@ -306,8 +373,7 @@
       if (e.pointerType === 'touch' || e.pointerType === 'pen') { touching = true; anim++; busy = false; clearTimer(); }
     }, { passive: true });
     function endGesture() {
-      /* Momentum może jeszcze chwilę iść; normalize jest też na scroll/scrollend. */
-      setTimeout(function () { touching = false; normalize(); marks(); arm(); }, 320);
+      setTimeout(function () { touching = false; settleAlign(); arm(); }, 320);
     }
     vp.addEventListener('touchend', endGesture, { passive: true });
     vp.addEventListener('touchcancel', endGesture, { passive: true });

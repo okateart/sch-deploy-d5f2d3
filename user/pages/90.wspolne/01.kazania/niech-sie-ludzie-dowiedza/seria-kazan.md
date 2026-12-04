@@ -19,20 +19,20 @@ kazania:
   data: '2024-10-06'
   czas: '27:58'
   link: https://www.youtube.com/watch?v=_xnIPpu1Gsc
-  miniatura: k-_xnIPpu1Gsc.jpg
+  miniatura: k-ep-4d185031f317cd73.jpg
   nr: 1
 - tytul: Kto ma szansę?
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2024-10-13'
   czas: '31:45'
   link: https://www.youtube.com/watch?v=6f2RZXyLsng
-  miniatura: k-6f2RZXyLsng.jpg
+  miniatura: k-ep-9953936ebe7ee14b.jpg
   nr: 2
 - tytul: Bo jak nie my to kto?
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2024-10-20'
   czas: '27:58'
   link: https://www.youtube.com/watch?v=qZRLpxi9vmI
-  miniatura: k-qZRLpxi9vmI.jpg
+  miniatura: k-ep-a6af39c3c159d81f.jpg
   nr: 3
 ---

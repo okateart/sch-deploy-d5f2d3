@@ -19,34 +19,34 @@ kazania:
   data: '2024-04-14'
   czas: '39:48'
   link: https://www.youtube.com/watch?v=cEo_ZikGgi0
-  miniatura: k-cEo_ZikGgi0.jpg
+  miniatura: k-ep-e0d5f3dcb10affc9.jpg
   nr: 1
 - tytul: Musi być coś więcej
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2024-04-21'
   czas: '31:44'
   link: https://www.youtube.com/watch?v=QwaKF3YOJvI
-  miniatura: k-QwaKF3YOJvI.jpg
+  miniatura: k-ep-88cc200f484281f1.jpg
   nr: 2
 - tytul: Nie dam rady samodzielnie
   kaznodzieja: Kyle Duba
   data: '2024-04-28'
   czas: '25:08'
   link: https://www.youtube.com/watch?v=Q2f-HKG-2xs
-  miniatura: k-Q2f-HKG-2xs.jpg
+  miniatura: k-ep-43ac37975bfd47a0.jpg
   nr: 3
 - tytul: Czy Bóg nadal mnie kocha
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2024-05-05'
   czas: '27:52'
   link: https://www.youtube.com/watch?v=HlOEN2JWeac
-  miniatura: k-HlOEN2JWeac.jpg
+  miniatura: k-ep-d4a5c30d5bd3c053.jpg
   nr: 4
 - tytul: Teraz to jest życie
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2024-05-12'
   czas: '34:36'
   link: https://www.youtube.com/watch?v=8pUXeYv2pl0
-  miniatura: k-8pUXeYv2pl0.jpg
+  miniatura: k-ep-af3e857963632857.jpg
   nr: 5
 ---

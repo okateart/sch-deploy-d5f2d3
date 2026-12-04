@@ -19,27 +19,27 @@ kazania:
   data: '2026-03-15'
   czas: '35:16'
   link: https://www.youtube.com/watch?v=c-6Hb4gWX9E
-  miniatura: k-c-6Hb4gWX9E.jpg
+  miniatura: k-ep-86395c83b5242447.jpg
   nr: 1
 - tytul: Od teraz będzie łatwiej
   kaznodzieja: Pastor Szymon Pietrzak
   data: '2026-03-22'
   czas: '30:51'
   link: https://www.youtube.com/watch?v=htbMqzC0K3s
-  miniatura: k-htbMqzC0K3s.jpg
+  miniatura: k-ep-927e4cf17f2450a6.jpg
   nr: 2
 - tytul: Przyszedłem spełnić wasze oczekiwania
   kaznodzieja: Pastor Lesław Juszczyszyn
   data: '2026-03-29'
   czas: '23:04'
   link: https://www.youtube.com/watch?v=F8Evpwmaevs
-  miniatura: k-F8Evpwmaevs.jpg
+  miniatura: k-ep-6f592bf7c90f9ba5.jpg
   nr: 3
 - tytul: Nie potrzebujesz się zmieniać
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2026-04-05'
   czas: '22:49'
   link: https://www.youtube.com/watch?v=cmKq3y2VfKY
-  miniatura: k-cmKq3y2VfKY.jpg
+  miniatura: k-ep-7364bfb79729e405.jpg
   nr: 5
 ---

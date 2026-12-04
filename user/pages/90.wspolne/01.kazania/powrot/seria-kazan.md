@@ -20,18 +20,21 @@ kazania:
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-09-08'
   fragment: 1 List do Tymoteusza 1,1-17
+  link: https://schpulawska.pl/kazania/kazania2019/20190908_Tarkowski.mp3
   nr: 1
   cytaty: 1 List do Tymoteusza 1,1-17
 - tytul: Powrót do dziedzictwa
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-09-15'
   fragment: 2 List do Tymoteusza 1,5-10
+  link: https://schpulawska.pl/kazania/kazania2019/20190915_Tarkowski.mp3
   nr: 2
   cytaty: 2 List do Tymoteusza 1,5-10
 - tytul: Powrót do przyszłości
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-09-22'
   fragment: 1 List do Tymoteusza 4,7-16
+  link: https://schpulawska.pl/kazania/kazania2019/20190922_Tarkowski.mp3
   nr: 3
   cytaty: 1 List do Tymoteusza 4,7-16
 ---

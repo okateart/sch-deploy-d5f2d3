@@ -19,12 +19,14 @@ kazania:
   kaznodzieja: Prezbiter Andrzej Bajeński
   data: '2019-10-06'
   fragment: Księga Sędziów 9, 1-57
+  link: https://schpulawska.pl/kazania/kazania2019/20191006_Bajenski.mp3
   nr: 1
   cytaty: Księga Sędziów 9, 1-57
 - tytul: Część 2
   kaznodzieja: Prezbiter Andrzej Bajeński
   data: '2019-10-13'
   fragment: Ewangelia Mateusza 5,13-16, Ew. Łukasza 6,27-38
+  link: https://schpulawska.pl/kazania/kazania2019/20191013_Bajenski.mp3
   nr: 2
   cytaty: Ewangelia Mateusza 5,13-16, Ew. Łukasza 6,27-38
 ---
