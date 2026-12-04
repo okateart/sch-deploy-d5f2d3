@@ -21,6 +21,7 @@ kazania:
   data: '2017-01-29'
   fragment: Ewangelia Jana 18,37b
   link: https://schpulawska.pl/kazania/kazania2017/20170129_Merecz.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170129_Merecz.mp3"
   nr: 1
   cytaty: Ewangelia Jana 18,37b
 - tytul: Czy jestem w stanie kontrolować swoje emocje?
@@ -28,6 +29,7 @@ kazania:
   data: '2017-02-05'
   fragment: Ewangelia Jana 15, 10-11
   link: https://schpulawska.pl/kazania/kazania2017/20170205_Barczuk_nabo1.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170205_Barczuk_nabo1.mp3"
   nr: 2
   cytaty: Ewangelia Jana 15, 10-11
 - tytul: Poprostu z Jezusem żyć
@@ -35,6 +37,7 @@ kazania:
   data: '2017-02-12'
   fragment: List do Tymoteusza
   link: https://schpulawska.pl/kazania/kazania2017/20170212_Naumiuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170212_Naumiuk.mp3"
   nr: 3
   cytaty: List do Tymoteusza
 - tytul: Sens życia według świętego Jana [Puławska Wieczorem]
@@ -42,6 +45,7 @@ kazania:
   data: '2017-02-26'
   fragment: 1 List Jana 2, 15-17
   link: https://schpulawska.pl/kazania/kazania2017/20170226_Ciesielski_PW.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170226_Ciesielski_PW.mp3"
   miniatura: k-wp-4e61e9519eef2451.jpg
   nr: 4
   cytaty: 1 List Jana 2, 15-17
@@ -50,6 +54,7 @@ kazania:
   data: '2017-03-05'
   fragment: 1 List do Tesaloniczan 5, 1-11
   link: https://schpulawska.pl/kazania/kazania2017/20170305_Dwulat.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170305_Dwulat.mp3"
   nr: 5
   cytaty: 1 List do Tesaloniczan 5, 1-11
 - tytul: Pokora
@@ -57,6 +62,7 @@ kazania:
   data: '2017-04-02'
   fragment: List do Filipian 2
   link: https://schpulawska.pl/kazania/kazania2017/20170402_Zoltko_nabo2.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170402_Zoltko_nabo2.mp3"
   miniatura: k-wp-7bc274278929f2a7.jpg
   nr: 6
   cytaty: List do Filipian 2
@@ -65,6 +71,7 @@ kazania:
   data: '2017-04-02'
   fragment: List do Hebrajczyków 11, 6
   link: https://schpulawska.pl/kazania/kazania2017/20170402_Naumiuk_nabo_1.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170402_Naumiuk_nabo_1.mp3"
   nr: 7
   cytaty: List do Hebrajczyków 11, 6
 - tytul: 'Niedziela Palmowa: Czekając na więcej'
@@ -72,6 +79,7 @@ kazania:
   data: '2017-04-09'
   fragment: Ewangelia Łukasza 19,38
   link: https://schpulawska.pl/kazania/kazania2017/20170409_Dwulat.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170409_Dwulat.mp3"
   nr: 8
   cytaty: Ewangelia Łukasza 19,38
 - tytul: 'Niedziela Wielkanocna: Niewygodna prawda'
@@ -79,6 +87,7 @@ kazania:
   data: '2017-04-17'
   fragment: List do Filipian 3, 10-11
   link: https://schpulawska.pl/kazania/kazania2017/20170416_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170416_Tarkowski.mp3"
   nr: 9
   cytaty: List do Filipian 3, 10-11
 - tytul: Stawiając czoła obawom
@@ -86,6 +95,7 @@ kazania:
   data: '2017-04-23'
   fragment: Psalm 23, 4
   link: https://schpulawska.pl/kazania/kazania2017/20170423_Ben_Sigman.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170423_Ben_Sigman.mp3"
   miniatura: k-wp-6554548bf6ade0ce.jpg
   nr: 10
   cytaty: Psalm 23, 4
@@ -94,6 +104,7 @@ kazania:
   data: '2017-04-30'
   fragment: Księga Izajasza 53, 12c
   link: https://schpulawska.pl/kazania/kazania2017/20170430_Barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170430_Barczuk.mp3"
   nr: 11
   cytaty: Księga Izajasza 53, 12c
 - tytul: Pocztówka z Rzymu [Puławska Wieczorem]
@@ -101,6 +112,7 @@ kazania:
   data: '2017-05-07'
   fragment: List do Rzymian 14,1-15,1
   link: https://schpulawska.pl/kazania/kazania2017/20170507_Ciesielski_PW.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170507_Ciesielski_PW.mp3"
   miniatura: k-wp-4e61e9519eef2451.jpg
   nr: 12
   cytaty: List do Rzymian 14,1-15,1
@@ -109,6 +121,7 @@ kazania:
   data: '2017-05-14'
   fragment: List do Rzymian 5,3
   link: https://schpulawska.pl/kazania/kazania2017/20170514_Naumiuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170514_Naumiuk.mp3"
   nr: 13
   cytaty: List do Rzymian 5,3
 - tytul: Współpraca w wyznaczonym przez Boga zadaniu
@@ -116,6 +129,7 @@ kazania:
   data: '2017-06-04'
   fragment: Dzieje Apostolskie 1,8
   link: https://schpulawska.pl/kazania/kazania2017/20170604_Barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170604_Barczuk.mp3"
   nr: 14
   cytaty: Dzieje Apostolskie 1,8
 - tytul: Zaufanie
@@ -123,6 +137,7 @@ kazania:
   data: '2017-09-04'
   fragment: 2 List do Koryntian 1, 19-20
   link: https://schpulawska.pl/kazania/kazania2017/20170903_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170903_Tarkowski.mp3"
   nr: 15
   cytaty: 2 List do Koryntian 1, 19-20
 - tytul: W poszukiwaniu bezpiecznego życia
@@ -130,6 +145,7 @@ kazania:
   data: '2017-10-01'
   fragment: 2 Księga Mojżeszowa 3-7
   link: https://schpulawska.pl/kazania/kazania2017/20171001_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171001_Sadowski.mp3"
   nr: 16
   cytaty: 2 Księga Mojżeszowa 3-7
 - tytul: 'Święto Dziękczynienia: Wdzięczni na co dzień'
@@ -137,6 +153,7 @@ kazania:
   data: '2017-10-08'
   fragment: Księga Psalmów 103,1-2
   link: https://schpulawska.pl/kazania/kazania2017/20171008_Dwulat.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171008_Dwulat.mp3"
   nr: 17
   cytaty: Księga Psalmów 103,1-2
 - tytul: W drodze po szacunek
@@ -144,6 +161,7 @@ kazania:
   data: '2017-11-05'
   fragment: List do Rzymian 12,10
   link: https://schpulawska.pl/kazania/kazania2017/20171105_Dwulat.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171105_Dwulat.mp3"
   nr: 18
   cytaty: List do Rzymian 12,10
 - tytul: Wyzwanie na nowy rok
@@ -151,6 +169,7 @@ kazania:
   data: '2017-12-31'
   fragment: Księga Jozuego 23,1-24.28
   link: https://schpulawska.pl/kazania/kazania2017/20171231_Ciesielski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171231_Ciesielski.mp3"
   nr: 19
   cytaty: Księga Jozuego 23,1-24.28
 ---

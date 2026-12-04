@@ -19,6 +19,8 @@ kazania:
   data: '2026-11-08'
   czas: '43:58'
   link: https://www.youtube.com/watch?v=1CL3FQGwZeM
+  youtube: 1CL3FQGwZeM
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/129046138/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-8%2F2290288d-1914-ac4f-73d0-fb8db69e9a46.mp3"
   miniatura: k-ep-9410086fc15bd8bf.jpg
   nr: 1
 - tytul: Czy ludzie naprawdę zasługują na wieczne potępienie? cz. 1
@@ -26,6 +28,8 @@ kazania:
   data: '2026-11-15'
   czas: '39:04'
   link: https://www.youtube.com/watch?v=NuN8JLAt9zE
+  youtube: NuN8JLAt9zE
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/129478399/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-15%2Fd89e51d1-7a9e-c8b2-2e0c-e192468fc8e8.mp3"
   miniatura: k-ep-52281586c6f6792c.jpg
   nr: 2
 - tytul: Czy ludzie naprawdę zasługują na wieczne potępienie? cz. 2
@@ -33,6 +37,8 @@ kazania:
   data: '2026-11-22'
   czas: '38:24'
   link: https://www.youtube.com/watch?v=ueY1RfuPVEs
+  youtube: ueY1RfuPVEs
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/129899511/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-22%2F37098113-7a10-c968-c3e4-c26f31bf22bd.mp3"
   miniatura: k-ep-d28c99c0532187da.jpg
   nr: 3
 - tytul: Czy Jezus jest jedyną drogą do Boga?
@@ -40,6 +46,8 @@ kazania:
   data: '2026-11-29'
   czas: '34:52'
   link: https://www.youtube.com/watch?v=s9mKVPAJLEg
+  youtube: s9mKVPAJLEg
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/130316697/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-29%2F34b58188-36da-338c-5dfd-1106c1ebb2ba.mp3"
   miniatura: k-ep-178c5987bbbc216a.jpg
   nr: 4
 ---

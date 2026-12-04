@@ -19,6 +19,8 @@ kazania:
   data: '2025-04-27'
   czas: '35:17'
   link: https://www.youtube.com/watch?v=zxyw98dg5zw
+  youtube: zxyw98dg5zw
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/101872676/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2025-3-28%2F0df50ffa-e754-704b-f4c1-a788d852410c.mp3"
   miniatura: k-ep-1c6df97df31d514a.jpg
   nr: 1
 - tytul: Szef zmian
@@ -26,6 +28,8 @@ kazania:
   data: '2025-05-04'
   czas: '27:50'
   link: https://www.youtube.com/watch?v=Owq587F589U
+  youtube: Owq587F589U
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/102158021/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2025-4-4%2Fa70f595b-b975-ae9c-8d5c-e399f82ce50f.mp3"
   miniatura: k-ep-b031d8c93f6d644b.jpg
   nr: 2
 - tytul: Proces zmian
@@ -33,6 +37,8 @@ kazania:
   data: '2025-05-11'
   czas: '33:05'
   link: https://www.youtube.com/watch?v=sCQVhYgYx9A
+  youtube: sCQVhYgYx9A
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/102496992/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2025-4-11%2F7a69bbb2-a565-eb81-e51e-8592a0f7a9e1.mp3"
   miniatura: k-ep-7e639a5e0486d599.jpg
   nr: 3
 - tytul: Efekt Zmiany
@@ -40,6 +46,8 @@ kazania:
   data: '2025-05-18'
   czas: '31:06'
   link: https://www.youtube.com/watch?v=OWUdBI96B1w
+  youtube: OWUdBI96B1w
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/102919241/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2025-4-20%2F2b798168-7b0a-4e90-c70c-e66cfe718de4.mp3"
   miniatura: k-ep-211bbcde24829e3a.jpg
   nr: 4
 ---

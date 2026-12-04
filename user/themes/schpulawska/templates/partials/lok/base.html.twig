@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="{{ url('theme://css/lok.css') }}?v={{ asset_ver('theme://css/lok.css') }}">
   {% block css %}{% endblock %}
   <link rel="stylesheet" href="{{ url('theme://css/lok-strony.css') }}?v={{ asset_ver('theme://css/lok-strony.css') }}">
+  <link rel="stylesheet" href="{{ url('theme://css/lok-player.css') }}?v={{ asset_ver('theme://css/lok-player.css') }}">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="lok lok-{{ key }} t-{{ page.template }}">
@@ -109,6 +110,8 @@
     window.SCH_LINKS = {{ {home: base, nauczanie: base ~ '/nauczanie', seria: base ~ '/nauczanie/seria', kalendarz: base ~ '/kalendarz', aktualnosci: base ~ '/aktualnosci'}|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
   </script>
   <script src="{{ url('theme://js/lok/menu.js') }}?v={{ asset_ver('theme://js/lok/menu.js') }}"></script>
+  <script>window.SCH_PLAYER_ITEMS = {{ sch_odtwarzacz(key)|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
+  <script src="{{ url('theme://js/lok/player.js') }}?v={{ asset_ver('theme://js/lok/player.js') }}"></script>
   {% block scripts %}{% endblock %}
   <script src="{{ url('theme://js/lok/fx.js') }}?v={{ asset_ver('theme://js/lok/fx.js') }}"></script>
 </body>

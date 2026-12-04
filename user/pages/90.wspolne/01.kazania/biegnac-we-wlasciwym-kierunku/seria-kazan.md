@@ -23,6 +23,7 @@ kazania:
   fragment: Księga Jonasza 1
   czas: '31:29'
   link: https://anchor.fm/s/45f9b4fc/podcast/play/25557130/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147794287-44100-2-66e7fe3ff04bf.m4a
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/25557130/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147794287-44100-2-66e7fe3ff04bf.m4a"
   miniatura: k-ep-88cfa792b6295401.jpg
   nr: 1
   cytaty: Księga Jonasza 1
@@ -32,6 +33,7 @@ kazania:
   fragment: Księga Jonasza 2
   czas: '29:52'
   link: https://anchor.fm/s/45f9b4fc/podcast/play/25557226/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147794946-44100-2-12ca181db8415.m4a
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/25557226/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147794946-44100-2-12ca181db8415.m4a"
   miniatura: k-ep-e74785dc846cb88e.jpg
   nr: 2
   cytaty: Księga Jonasza 2
@@ -41,6 +43,7 @@ kazania:
   fragment: Księga Jonasza 3
   czas: '31:31'
   link: https://anchor.fm/s/45f9b4fc/podcast/play/25557295/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147795405-44100-2-656097459fa0b.m4a
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/25557295/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147795405-44100-2-656097459fa0b.m4a"
   miniatura: k-ep-ba760d9d1c590733.jpg
   nr: 3
   cytaty: Księga Jonasza 3
@@ -50,6 +53,7 @@ kazania:
   fragment: Księga Jonasza 4
   czas: '30:32'
   link: https://anchor.fm/s/45f9b4fc/podcast/play/25557403/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147796039-44100-2-98d74de6c1492.m4a
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/25557403/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-22%2F147796039-44100-2-98d74de6c1492.m4a"
   miniatura: k-ep-2629ff7d95cf19a5.jpg
   nr: 4
   cytaty: Księga Jonasza 4

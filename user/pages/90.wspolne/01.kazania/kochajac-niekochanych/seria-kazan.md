@@ -21,6 +21,7 @@ kazania:
   data: '2018-10-14'
   fragment: Ewangelia Łukasza 8, 40-55
   link: https://schpulawska.pl/kazania/kazania2018/20181014_Tarkowski_URS.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20181014_Tarkowski_URS.mp3"
   nr: 1
   cytaty: Ewangelia Łukasza 8, 40-55
 - tytul: Niepewni
@@ -28,6 +29,7 @@ kazania:
   data: '2018-10-21'
   fragment: Ewangelia Łukasza 7,18-30
   link: https://schpulawska.pl/kazania/kazania2018/20181021_Tarkowski_URS.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20181021_Tarkowski_URS.mp3"
   nr: 2
   cytaty: Ewangelia Łukasza 7,18-30
 - tytul: Niegodni
@@ -35,6 +37,7 @@ kazania:
   data: '2018-10-28'
   fragment: Ewangelia Łukasza 23, 32-43
   link: https://schpulawska.pl/kazania/kazania2018/20181028_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20181028_Tarkowski.mp3"
   nr: 3
   cytaty: Ewangelia Łukasza 23, 32-43
 ---

@@ -17,15 +17,18 @@ kazania:
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-09-04'
   link: https://schpulawska.pl/kazania/kazania2016/20160904_tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2016/20160904_tarkowski.mp3"
   nr: 1
 - tytul: Pomnażanie
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-09-11'
   link: https://schpulawska.pl/kazania/kazania2016/20160911_tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2016/20160911_tarkowski.mp3"
   nr: 2
 - tytul: Niepozorne początki
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-09-18'
   link: https://schpulawska.pl/kazania/kazania2016/20160918_tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2016/20160918_tarkowski.mp3"
   nr: 3
 ---

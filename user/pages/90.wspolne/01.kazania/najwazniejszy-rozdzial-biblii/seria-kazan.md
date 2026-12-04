@@ -21,6 +21,7 @@ kazania:
   data: '2018-09-02'
   fragment: List do Rzymian 8,1-4
   link: https://schpulawska.pl/kazania/kazania2018/20180902_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180902_Tarkowski.mp3"
   nr: 1
   cytaty: List do Rzymian 8,1-4
 - tytul: Duch czy ciało?
@@ -28,6 +29,7 @@ kazania:
   data: '2018-09-09'
   fragment: List do Rzymian 8,5-17
   link: https://schpulawska.pl/kazania/kazania2018/20180909_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180909_Tarkowski.mp3"
   nr: 2
   cytaty: List do Rzymian 8,5-17
 - tytul: Nadzieja czy rozpacz
@@ -35,6 +37,7 @@ kazania:
   data: '2018-09-16'
   fragment: List do Rzymian 8,18-25
   link: https://schpulawska.pl/kazania/kazania2018/20180916_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180916_Tarkowski.mp3"
   nr: 3
   cytaty: List do Rzymian 8,18-25
 - tytul: Wiara czy strach
@@ -42,6 +45,7 @@ kazania:
   data: '2018-09-23'
   fragment: List do Rzymian 8,22-30
   link: https://schpulawska.pl/kazania/kazania2018/20180923_Piotr_Suchorolski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180923_Piotr_Suchorolski.mp3"
   nr: 4
   cytaty: List do Rzymian 8,22-30
 - tytul: Zwycięstwo czy porażka
@@ -49,6 +53,7 @@ kazania:
   data: '2018-09-30'
   fragment: List do Rzymian 8,31-39
   link: https://schpulawska.pl/kazania/kazania2018/20180930_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180930_Tarkowski.mp3"
   nr: 5
   cytaty: List do Rzymian 8,31-39
 ---

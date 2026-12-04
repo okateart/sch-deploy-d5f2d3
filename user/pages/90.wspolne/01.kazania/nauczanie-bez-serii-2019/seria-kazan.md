@@ -21,6 +21,7 @@ kazania:
   data: '2019-01-27'
   fragment: Ewangelia Mateusza 4,1-11
   link: https://schpulawska.pl/kazania/kazania2019/20190127_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190127_Sadowski.mp3"
   nr: 1
   cytaty: Ewangelia Mateusza 4,1-11
 - tytul: Ostrzeżenie Abdiasza
@@ -28,6 +29,7 @@ kazania:
   data: '2019-02-03'
   fragment: Księga Abdiasza
   link: https://schpulawska.pl/kazania/kazania2019/20190203_Piotr_Suchorolski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190203_Piotr_Suchorolski.mp3"
   nr: 2
   cytaty: Księga Abdiasza
 - tytul: Sięgając wyższych celów
@@ -35,6 +37,7 @@ kazania:
   data: '2019-02-10'
   fragment: List do Efezjan 3,14-19
   link: https://schpulawska.pl/kazania/kazania2019/20190210_Barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190210_Barczuk.mp3"
   nr: 3
   cytaty: List do Efezjan 3,14-19
 - tytul: No i co teraz?
@@ -42,6 +45,7 @@ kazania:
   data: '2019-02-17'
   fragment: Księga Aggeusza 1,1-2,17
   link: https://schpulawska.pl/kazania/kazania2019/20190217_Pietrzak.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190217_Pietrzak.mp3"
   nr: 4
   cytaty: Księga Aggeusza 1,1-2,17
 - tytul: Życie z wizją końca
@@ -49,6 +53,7 @@ kazania:
   data: '2019-02-24'
   fragment: 1 List Piotra 4,7-11
   link: https://schpulawska.pl/kazania/kazania2019/20190224_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190224_Sadowski.mp3"
   nr: 5
   cytaty: 1 List Piotra 4,7-11
 - tytul: Zasłużona kara
@@ -56,6 +61,7 @@ kazania:
   data: '2019-04-28'
   fragment: Księga Amosa 1-2
   link: https://schpulawska.pl/kazania/kazania2019/20190428_Ciesielski_URS.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190428_Ciesielski_URS.mp3"
   nr: 6
   cytaty: Księga Amosa 1-2
 - tytul: Musisz komuś służyć!
@@ -63,6 +69,7 @@ kazania:
   data: '2019-04-28'
   fragment: List do Efezjan 2, 10
   link: https://schpulawska.pl/kazania/kazania2019/20190428_Naumiuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190428_Naumiuk.mp3"
   nr: 7
   cytaty: List do Efezjan 2, 10
 - tytul: Szczęśliwy człowiek
@@ -70,6 +77,7 @@ kazania:
   data: '2019-05-05'
   fragment: Psalm 1
   link: https://schpulawska.pl/kazania/kazania2019/20190505_Andrzej%20Bialecki.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190505_Andrzej%20Bialecki.mp3"
   nr: 8
   cytaty: Psalm 1
 - tytul: Bądźcie pełni Ducha! Święto zesłania Ducha Świętego
@@ -77,6 +85,7 @@ kazania:
   data: '2019-06-09'
   fragment: Dzieje Apostolskie 2,1-8
   link: https://schpulawska.pl/kazania/kazania2019/20190609_Tarkowski_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190609_Tarkowski_Sadowski.mp3"
   nr: 9
   cytaty: Dzieje Apostolskie 2,1-8
 - tytul: Pójdź za mną!
@@ -84,6 +93,7 @@ kazania:
   data: '2019-06-16'
   fragment: Ewangelia Marka 1,14-20
   link: https://schpulawska.pl/kazania/kazania2019/20190616_Grzegorz%20Gigol%20oraz%20MG.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190616_Grzegorz%20Gigol%20oraz%20MG.mp3"
   nr: 10
   cytaty: Ewangelia Marka 1,14-20
 - tytul: Podążanie za Jezusem
@@ -91,6 +101,7 @@ kazania:
   data: '2019-06-23'
   fragment: Psalm 139
   link: https://schpulawska.pl/kazania/kazania2019/20190623_Barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190623_Barczuk.mp3"
   nr: 11
   cytaty: Psalm 139
 - tytul: Ból nie do zniesienia
@@ -98,6 +109,7 @@ kazania:
   data: '2019-08-18'
   fragment: 1 Księga Samuela 1,1-28
   link: https://schpulawska.pl/kazania/kazania2019/20190818_Bartlomiej%20Robel.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190818_Bartlomiej%20Robel.mp3"
   nr: 12
   cytaty: 1 Księga Samuela 1,1-28
 - tytul: Święto Dziękczynienia
@@ -105,6 +117,8 @@ kazania:
   data: '2019-09-29'
   fragment: Ewangelia Łukasza 17,11-19
   link: https://schpulawska.pl/kazania/kazania2019/20190929_Juszczyszyn.mp3
+  youtube: ADHqmknLIPw
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190929_Juszczyszyn.mp3"
   nr: 13
   cytaty: Ewangelia Łukasza 17,11-19
 ---

@@ -19,6 +19,8 @@ kazania:
   data: '2026-01-04'
   czas: '27:25'
   link: https://www.youtube.com/watch?v=04uXIKyVr-I
+  youtube: 04uXIKyVr-I
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/113477391/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-0-4%2F2265b918-4ca9-8f15-aba4-9045b201f868.mp3"
   miniatura: k-ep-fa8c44255386e8ba.jpg
   nr: 1
 - tytul: Kiedy zaczynasz od nowa
@@ -26,6 +28,8 @@ kazania:
   data: '2026-01-11'
   czas: '30:00'
   link: https://www.youtube.com/watch?v=_jv-EPnJopQ
+  youtube: _jv-EPnJopQ
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/113868723/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-0-12%2F0bec6e90-df47-a3cd-a11d-5f2a5a10b2ad.mp3"
   miniatura: k-ep-606c62003e1dac67.jpg
   nr: 2
 - tytul: Kiedy Bóg odnawia serce
@@ -33,6 +37,8 @@ kazania:
   data: '2026-01-18'
   czas: '29:41'
   link: https://www.youtube.com/watch?v=g33EYesTvsY
+  youtube: g33EYesTvsY
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/114182285/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-0-18%2F817d038b-9b2d-7510-c603-ad50c9c497ba.mp3"
   miniatura: k-ep-106ca1891da274b0.jpg
   nr: 3
 - tytul: Życie w Bożym rytmie
@@ -40,6 +46,8 @@ kazania:
   data: '2026-01-25'
   czas: '27:04'
   link: https://www.youtube.com/watch?v=I0eYvazr6qA
+  youtube: I0eYvazr6qA
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/114517219/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-0-25%2F4694091e-eed3-b827-4bb5-9657bd795090.mp3"
   miniatura: k-ep-ca8f0cb2fef34cc5.jpg
   nr: 4
 ---

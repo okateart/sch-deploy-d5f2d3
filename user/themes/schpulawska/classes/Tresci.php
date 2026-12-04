@@ -393,10 +393,34 @@ class Tresci
         return '';
     }
 
+    /** Adres pliku audio (enclosure mp3/m4a z podcastu albo stary mp3). */
+    private static function audioUrl(string $url): string
+    {
+        if ($url === '') return '';
+        if (preg_match('~\.(?:mp3|m4a)(?:$|\?)~i', $url) || str_contains($url, 'd3ctxlq1ktw2nl.cloudfront.net') || (str_contains($url, 'anchor.fm/') && str_contains($url, '/play/'))) return $url;
+        return '';
+    }
+
     private static function lines($v): array
     {
         if (is_array($v)) return array_values(array_filter(array_map('trim', $v), 'strlen'));
         return array_values(array_filter(array_map('trim', preg_split('/\r\n|\n|\r/', (string)$v)), 'strlen'));
+    }
+
+    /** Czy pokazywać kazania tylko audio (mp3, Apple, Spotify). Domyślnie nie — tylko filmy z YouTube. */
+    public static function pokazAudio(): bool
+    {
+        return (bool)self::grav()['config']->get('themes.schpulawska.nauczanie.pokaz_audio', false);
+    }
+
+    /** Widoczność kazania: ukryj=true chowa zawsze; pokaz_audio=true na kazaniu pokazuje je mimo globalnego wyłączenia. */
+    public static function kazanieWidoczne(array $s, ?bool $pokazAudio = null): bool
+    {
+        if (!empty($s['ukryj'])) return false;
+        if (!empty($s['pokaz_audio'])) return true;
+        $pokazAudio ??= self::pokazAudio();
+        if ($pokazAudio) return true;
+        return ($s['kind'] ?? '') === 'video';
     }
 
     /** Wszystkie serie widoczne w lokalizacji, w formacie używanym przez skrypty Nauczania (window.SCH_SERIES). */
@@ -416,7 +440,10 @@ class Tresci
             foreach (array_values($manual) as $i => $k) {
                 $k = (array)$k;
                 $url = (string)($k['link'] ?? '');
-                $vid = self::ytId($url);
+                $vid = self::ytId($url) ?: preg_replace('~[^A-Za-z0-9_-]~', '', (string)($k['youtube'] ?? ''));
+                if (strlen($vid) !== 11) $vid = self::ytId($url);
+                $audio = trim((string)($k['audio'] ?? ''));
+                if ($audio === '') $audio = self::audioUrl($url);
                 $date = !empty($k['data']) ? date('Y-m-d', strtotime((string)$k['data'])) : '';
                 $thumb = !empty($k['miniatura']) ? self::img($p, $k['miniatura'], null, $abs) : ($vid ? "https://i.ytimg.com/vi/$vid/hqdefault.jpg" : '');
                 $s = [
@@ -428,12 +455,16 @@ class Tresci
                     'dur' => (string)($k['czas'] ?? ''),
                     'n' => (int)($k['nr'] ?? ($i + 1)),
                     'thumb' => $thumb,
-                    'kind' => $vid ? 'video' : (preg_match('~(?:open\.)?spotify\.com/(?:episode|show)~i', $url) ? 'spotify' : (preg_match('~(?:podcasts\.apple\.com|itunes\.apple\.com)~i', $url) ? 'apple' : (preg_match('~\.mp3($|\?)~i', $url) || str_contains($url, 'anchor.fm/') || str_contains($url, 'd3ctxlq1ktw2nl.cloudfront.net') ? 'audio' : ($url ? 'link' : 'none')))),
-                    'url' => $url ?: '#',
+                    'kind' => $vid ? 'video' : (preg_match('~(?:open\.)?spotify\.com/(?:episode|show)~i', $url) ? 'spotify' : (preg_match('~(?:podcasts\.apple\.com|itunes\.apple\.com)~i', $url) ? 'apple' : ($audio || preg_match('~\.mp3($|\?)~i', $url) || str_contains($url, 'anchor.fm/') || str_contains($url, 'd3ctxlq1ktw2nl.cloudfront.net') ? 'audio' : ($url ? 'link' : 'none')))),
+                    'url' => $vid ? ('https://www.youtube.com/watch?v=' . $vid) : ($url ?: '#'),
+                    'video' => $vid,
+                    'audio' => $audio,
                     'opis' => (string)($k['opis'] ?? ''),
                     'fragmenty' => self::lines($k['cytaty'] ?? []),
                     'opisSample' => !empty($k['przyklad']),
                     'fragmentySample' => !empty($k['przyklad']),
+                    'ukryj' => !empty($k['ukryj']),
+                    'pokaz_audio' => !empty($k['pokaz_audio']),
                 ];
                 $sermons[] = $s;
                 if ($vid) $byVid[$vid] = count($sermons) - 1;
@@ -456,11 +487,16 @@ class Tresci
                     $sermons[] = [
                         'title' => $v['tytul'], 'preacher' => (string)($h['kaznodzieja_domyslny'] ?? ''), 'date' => $v['data'], 'dateText' => self::dataPl($v['data']),
                         'passage' => '', 'dur' => '', 'n' => $n, 'thumb' => 'https://i.ytimg.com/vi/' . $v['video'] . '/hqdefault.jpg',
-                        'kind' => 'video', 'url' => 'https://www.youtube.com/watch?v=' . $v['video'], 'opis' => self::short($v['opis']),
+                        'kind' => 'video', 'url' => 'https://www.youtube.com/watch?v=' . $v['video'], 'video' => $v['video'], 'audio' => '',
+                        'opis' => self::short($v['opis']),
                         'fragmenty' => [], 'opisSample' => false, 'fragmentySample' => false, 'auto' => true,
                     ];
                 }
             }
+            $pokazAudio = self::pokazAudio();
+            $sermons = array_values(array_filter($sermons, fn($s) => self::kazanieWidoczne($s, $pokazAudio)));
+            if (!$sermons) continue;
+
             $speakers = [];
             $passages = [];
             $latest = '';
@@ -520,8 +556,7 @@ class Tresci
         $all = [];
         foreach (self::serie($key) as $s) {
             foreach ($s['sermons'] as $e) {
-                // wideo i nagrania audio (mp3 ze starej strony) – wcześniej tylko wideo, więc na głównej były tylko 4 odcinki „Kwestii życia”
-                if ($e['date'] === '' || !in_array($e['kind'], ['video', 'audio', 'spotify', 'apple', 'link'], true)) continue;
+                if ($e['date'] === '' || !self::kazanieWidoczne($e)) continue;
                 $e['series'] = $s['id'];
                 $e['seriesTitle'] = $s['title'];
                 $e['playlist'] = $s['playlist'];
@@ -531,6 +566,32 @@ class Tresci
         }
         usort($all, fn($a, $b) => strcmp($b['date'], $a['date']) ?: ($b['n'] <=> $a['n']));
         return array_slice($all, 0, $n);
+    }
+
+    /** Zwięzła lista widocznych nauczań do odtwarzacza na stronie (wideo i/lub audio). */
+    public static function odtwarzacz(string $key): array
+    {
+        $items = [];
+        foreach (self::serie($key) as $s) {
+            foreach ($s['sermons'] as $e) {
+                if (!self::kazanieWidoczne($e)) continue;
+                $items[] = [
+                    'id' => $s['id'] . ':' . $e['n'],
+                    'sid' => $s['id'],
+                    'series' => $s['title'],
+                    'n' => $e['n'],
+                    'title' => $e['title'],
+                    'preacher' => $e['preacher'],
+                    'date' => $e['date'],
+                    'dateText' => $e['dateText'],
+                    'dur' => $e['dur'],
+                    'thumb' => $e['thumb'],
+                    'video' => $e['video'] ?? '',
+                    'audio' => $e['audio'] ?? '',
+                ];
+            }
+        }
+        return $items;
     }
 
     /* ======================= WYDARZENIA ======================= */

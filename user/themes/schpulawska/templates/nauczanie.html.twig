@@ -40,7 +40,7 @@
                 <p class="eyebrow">Najnowsza seria</p>
                 <h1>{{ s.title }}</h1>
                 {% if f and f.series == s.id %}<p class="sl-sub">Część {{ f.n }}: <b>{{ f.title }}</b><br>{{ f.preacher }} · {{ f.dateText }}</p>{% else %}<p class="sl-sub">{{ s.desc }}</p>{% endif %}
-                <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" rel="noopener">Oglądaj najnowsze kazanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">Zobacz serię</a></div>
+                <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj najnowsze nauczanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">Zobacz serię</a></div>
               </div>
               <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}" tabindex="-1" aria-hidden="true"{% if s.cover %} style="--art:url('{{ s.cover }}')"{% endif %}>{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>
             {% else %}
@@ -85,19 +85,20 @@
           <div><p class="eyebrow">Nauczanie</p><h2 id="h-naj">Najnowsze nauczanie</h2><p class="lead">Ostatnie niedzielne kazanie z naszego kanału YouTube.</p></div>
         </header>
         <article class="feat-sermon" data-tip="sermon:{{ f.series }}:{{ f.n }}">
-          <a class="thumb" href="{{ f.url }}" rel="noopener" aria-label="Odtwórz na YouTube: {{ f.title }}"{% if f.thumb %} style="--art:url('{{ f.thumb }}')"{% endif %}>
+          <a class="thumb" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}" aria-label="Obejrzyj: {{ f.title }}"{% if f.thumb %} style="--art:url('{{ f.thumb }}')"{% endif %}>
             <img src="{{ f.thumb }}" alt="">
             <span class="play" aria-hidden="true">{{ m.play() }}</span>
-            <span class="watch-tag" aria-hidden="true">Oglądaj na YouTube</span>
+            <span class="watch-tag" aria-hidden="true">Obejrzyj</span>
             {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
           </a>
           <div class="feat-body">
             <p class="tag">Najnowsze kazanie</p>
             <p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">Seria: {{ f.seriesTitle }}</a> · część {{ f.n }}</p>
-            <h3><a href="{{ f.url }}" rel="noopener">{{ f.title }}</a></h3>
+            <h3><a href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">{{ f.title }}</a></h3>
             <p class="by">{{ f.preacher }} · {{ f.dateText }}</p>
             <div class="row">
-              <a class="btn btn-primary" href="{{ f.url }}" rel="noopener">▶ Oglądaj</a>
+              <a class="btn btn-primary" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj</a>
+              {% if f.audio %}<button type="button" class="btn btn-line" data-sch-play="listen" data-id="{{ f.series }}:{{ f.n }}">Posłuchaj</button>{% endif %}
               <a class="btn btn-line" href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">Cała seria</a>
             </div>
           </div>

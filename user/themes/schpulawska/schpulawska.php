@@ -78,6 +78,7 @@ class Schpulawska extends Theme
         $f('sch_aktualnosci', fn($key) => Tresci::aktualnosci((string)$key));
         $f('sch_serie', fn($key) => Tresci::serie((string)$key));
         $f('sch_ostatnie_kazania', fn($key, $n = 4) => Tresci::ostatnieKazania((string)$key, (int)$n));
+        $f('sch_odtwarzacz', fn($key) => Tresci::odtwarzacz((string)$key));
         // Statystyki w banerze Nauczania: liczone przy każdym renderowaniu z aktualnych stron (nic na stałe) + Spotify (RSS, cache 24 h)
         $f('sch_nauczanie_stats', function ($key, $podcasts = []) {
             $r = Statystyki::policz(Tresci::serie((string)$key, false, false));

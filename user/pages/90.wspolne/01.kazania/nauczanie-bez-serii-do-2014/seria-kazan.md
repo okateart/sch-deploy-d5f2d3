@@ -23,11 +23,13 @@ kazania:
   data: '2009-01-04'
   fragment: 1 List Piotra 2
   link: https://new.schpulawska.pl/wp-content/uploads/sermons/20090104_barczuk.mp3
+  audio: "https://new.schpulawska.pl/wp-content/uploads/sermons/20090104_barczuk.mp3"
   nr: 2
   cytaty: 1 List Piotra 2
 - tytul: Wszystko usunęło się na drugi plan
   kaznodzieja: Pastor Kazimierz Barczuk
   data: '2014-12-28'
   link: https://schpulawska.pl/kazania/kazania2014/20141228_barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2014/20141228_barczuk.mp3"
   nr: 3
 ---

@@ -21,6 +21,7 @@ kazania:
   data: '2017-12-03'
   fragment: Ewangelia Mateusza 17,1-9
   link: https://schpulawska.pl/kazania/kazania2017/20171203_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171203_Tarkowski.mp3"
   nr: 1
   cytaty: Ewangelia Mateusza 17,1-9
 - tytul: Radość Nieba
@@ -28,6 +29,7 @@ kazania:
   data: '2017-12-11'
   fragment: Ewangelia Łukasza 15
   link: https://schpulawska.pl/kazania/kazania2017/20171210_Don_Orr.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171210_Don_Orr.mp3"
   nr: 2
   cytaty: Ewangelia Łukasza 15
 - tytul: Radość człowieka
@@ -35,6 +37,7 @@ kazania:
   data: '2017-12-17'
   fragment: Ewangelia Łukasza 10,17-24
   link: https://schpulawska.pl/kazania/kazania2017/20171218_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171218_Sadowski.mp3"
   nr: 3
   cytaty: Ewangelia Łukasza 10,17-24
 - tytul: Radość z Nieba
@@ -42,6 +45,7 @@ kazania:
   data: '2017-12-24'
   fragment: Ewangelia Łukasza 2,1-14
   link: https://schpulawska.pl/kazania/kazania2017/20171224_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171224_Tarkowski.mp3"
   nr: 4
   cytaty: Ewangelia Łukasza 2,1-14
 ---

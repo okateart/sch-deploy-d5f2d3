@@ -21,6 +21,7 @@ kazania:
   data: '2017-01-01'
   fragment: Księga Psalmów 1, 1-3
   link: https://schpulawska.pl/kazania/kazania2016/kazanie%201%20stycznia%20(online-audio-converter.com)%20(1).mp3
+  audio: "https://schpulawska.pl/kazania/kazania2016/kazanie%201%20stycznia%20(online-audio-converter.com)%20(1).mp3"
   nr: 1
   cytaty: Księga Psalmów 1, 1-3
 - tytul: Nie masz tego co potrzeba [Puławska Wieczorem]
@@ -28,6 +29,7 @@ kazania:
   data: '2017-01-15'
   fragment: List do Filipian 4, 13
   link: https://schpulawska.pl/kazania/kazania2017/20170115_Tarkowski_PW.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170115_Tarkowski_PW.mp3"
   nr: 2
   cytaty: List do Filipian 4, 13
 - tytul: Daj sobie spokój [Puławska Wieczorem]
@@ -35,6 +37,7 @@ kazania:
   data: '2017-02-12'
   fragment: Księga Hioba 19, 25-27
   link: https://schpulawska.pl/kazania/kazania2017/20170212_Tarkowski_PW.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170212_Tarkowski_PW.mp3"
   nr: 4
   cytaty: Księga Hioba 19, 25-27
 ---

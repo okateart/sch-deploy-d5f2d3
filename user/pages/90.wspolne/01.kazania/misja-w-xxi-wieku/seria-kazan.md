@@ -19,6 +19,8 @@ kazania:
   data: '2023-01-15'
   czas: '31:25'
   link: https://anchor.fm/s/45f9b4fc/podcast/play/63527800/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2023-0-15%2F307632746-44100-2-eb65a82634397.m4a
+  youtube: vZpjPE6abkE
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/63527800/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2023-0-15%2F307632746-44100-2-eb65a82634397.m4a"
   miniatura: k-ep-ac296949b1efd82e.jpg
   nr: 1
 - tytul: On naprawdę jest zbawcą świata
@@ -26,6 +28,8 @@ kazania:
   data: '2023-01-22'
   czas: '30:03'
   link: https://anchor.fm/s/45f9b4fc/podcast/play/63873343/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2023-0-22%2F308812989-44100-2-f91c35b7b5c13.m4a
+  youtube: pi7RdpvHgG4
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/63873343/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2023-0-22%2F308812989-44100-2-f91c35b7b5c13.m4a"
   miniatura: k-ep-1df83bbe13ab1aa0.jpg
   nr: 2
 - tytul: Przyjdź i sam się przekonaj
@@ -33,6 +37,8 @@ kazania:
   data: '2023-01-29'
   czas: '1:16:32'
   link: https://podcasts.apple.com/pl/podcast/misja-w-xxi-wieku-3-przyjd%C5%BA-i-sam-si%C4%99-przekonaj-pastor/id1550119758?i=1000597129165&uo=4
+  youtube: Hqmlg9EU4qE
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/64209919/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2023-0-29%2F310011901-44100-2-fbdb5deb8db8a.m4a"
   miniatura: k-ep-1f98937041301ef3.jpg
   nr: 3
 ---

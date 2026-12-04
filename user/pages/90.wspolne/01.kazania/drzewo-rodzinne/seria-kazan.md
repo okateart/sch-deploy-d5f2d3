@@ -21,6 +21,7 @@ kazania:
   data: '2019-12-01'
   fragment: Księga Rodzaju 12,1-4
   link: https://schpulawska.pl/kazania/kazania2019/20191201_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20191201_Tarkowski.mp3"
   nr: 1
   cytaty: Księga Rodzaju 12,1-4
 - tytul: Dawid
@@ -28,6 +29,7 @@ kazania:
   data: '2019-12-08'
   fragment: 2 Księga Samuela 11-12
   link: https://schpulawska.pl/kazania/kazania2019/20191208_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20191208_Tarkowski.mp3"
   nr: 2
   cytaty: 2 Księga Samuela 11-12
 - tytul: Zorobabel
@@ -35,6 +37,7 @@ kazania:
   data: '2019-12-15'
   fragment: Księga Ezdrasza
   link: https://schpulawska.pl/kazania/kazania2019/20191215_Barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20191215_Barczuk.mp3"
   nr: 3
   cytaty: Księga Ezdrasza
 - tytul: Maria i Józef
@@ -42,6 +45,7 @@ kazania:
   data: '2019-12-22'
   fragment: Ewangelia Łukasza 1,26-38, Ew. Mateusza 1,18-24
   link: https://schpulawska.pl/kazania/kazania2019/20191222_Juszczyszyn.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20191222_Juszczyszyn.mp3"
   nr: 4
   cytaty: Ewangelia Łukasza 1,26-38, Ew. Mateusza 1,18-24
 - tytul: Jezus
@@ -49,6 +53,7 @@ kazania:
   data: '2019-12-25'
   fragment: Ewangelia Łukasza 2,1-21
   link: https://schpulawska.pl/kazania/kazania2019/20191225_Juszczyszyn.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20191225_Juszczyszyn.mp3"
   nr: 5
   cytaty: Ewangelia Łukasza 2,1-21
 - tytul: Wyzwalająca wiara
@@ -56,6 +61,7 @@ kazania:
   data: '2019-12-29'
   fragment: List do Galacjan 4,4-7
   link: https://schpulawska.pl/kazania/kazania2019/20191229_Suchorolski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20191229_Suchorolski.mp3"
   nr: 6
   cytaty: List do Galacjan 4,4-7
 ---

@@ -78,11 +78,11 @@ class Statystyki
         $k[] = ['n' => $nSerii, 'wartosc' => self::liczba($nSerii), 'etykieta' => self::pl($nSerii, 'seria nauczania', 'serie nauczania', 'serii nauczania'),
                 'tytul' => 'Liczba serii kazań w archiwum (bez zbiorów nauczania bez serii).'];
         $k[] = ['n' => $nKazan, 'wartosc' => self::liczba($nKazan), 'etykieta' => self::pl($nKazan, 'kazanie w archiwum', 'kazania w archiwum', 'kazań w archiwum'),
-                'tytul' => 'Wszystkie kazania zapisane w archiwum, także nauczanie bez serii.'];
+                'tytul' => 'Kazania widoczne w archiwum (gdy nagrania audio są ukryte — tylko filmy z YouTube), także nauczanie bez serii.'];
         if ($mowcy) $k[] = ['n' => count($mowcy), 'wartosc' => self::liczba(count($mowcy)), 'etykieta' => self::pl(count($mowcy), 'mówca', 'mówców', 'mówców'),
                 'tytul' => 'Liczba różnych osób, które głosiły kazania z archiwum.'];
         if ($godz > 0) $k[] = ['n' => $godz, 'wartosc' => self::liczba($godz), 'etykieta' => self::pl($godz, 'godzina nagrań', 'godziny nagrań', 'godzin nagrań'),
-                'tytul' => "Suma długości kazań, dla których znamy czas trwania ($zCzasem z $nKazan)."];
+                'tytul' => "Suma długości widocznych kazań, dla których znamy czas trwania ($zCzasem z $nKazan)."];
         if ($lat > 0) $k[] = ['n' => $lat, 'wartosc' => self::liczba($lat), 'etykieta' => self::pl($lat, 'rok nauczania', 'lata nauczania', 'lat nauczania') . ' · od ' . $od,
                 'tytul' => "Od $od roku archiwum ma regularne nagrania; liczone do bieżącego roku ($rok)."];
         if ($wRoku > 0) $k[] = ['n' => $wRoku, 'wartosc' => self::liczba($wRoku), 'etykieta' => self::pl($wRoku, 'kazanie', 'kazania', 'kazań') . " w $rok roku",

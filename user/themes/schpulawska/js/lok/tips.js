@@ -25,7 +25,7 @@
     var e = null;
     for (i = 0; i < s.sermons.length; i++) if (String(s.sermons[i].n) === String(p[2])) { e = s.sermons[i]; break; }
     if (!e) return null;
-    return { kind: 'Kazanie', title: e.title, meta: [e.preacher, e.dateText, e.dur, e.passage].filter(Boolean).join(' · '), opis: e.opis, fragmenty: e.fragmenty || [], sample: !!(e.opisSample || e.fragmentySample) };
+    return { kind: 'Nauczanie', title: e.title, meta: [e.preacher, e.dateText, e.dur, e.passage].filter(Boolean).join(' · '), opis: e.opis, fragmenty: e.fragmenty || [], sample: !!(e.opisSample || e.fragmentySample) };
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function render(d) {

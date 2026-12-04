@@ -21,6 +21,7 @@ kazania:
   data: '2020-01-13'
   fragment: Ewangelia Łukasza 10,38-42
   link: https://schpulawska.pl/kazania/kazania2019/20200112_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20200112_Tarkowski.mp3"
   nr: 1
   cytaty: Ewangelia Łukasza 10,38-42
 - tytul: Poważne zakłócenia
@@ -28,6 +29,7 @@ kazania:
   data: '2020-01-19'
   fragment: Ewangelia Mateusza 4, 1-11
   link: https://schpulawska.pl/kazania/kazania2019/20200119_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20200119_Tarkowski.mp3"
   nr: 2
   cytaty: Ewangelia Mateusza 4, 1-11
 - tytul: Modlitwa z innej perspektywy
@@ -35,6 +37,7 @@ kazania:
   data: '2020-01-26'
   fragment: List do Rzymian 8,26-38
   link: https://schpulawska.pl/kazania/kazania2019/20200126_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20200126_Tarkowski.mp3"
   nr: 3
   cytaty: List do Rzymian 8,26-38
 ---

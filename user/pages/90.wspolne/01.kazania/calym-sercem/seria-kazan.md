@@ -21,6 +21,7 @@ kazania:
   data: '2018-01-07'
   fragment: 1 Księga Samuela 16,1-13
   link: https://schpulawska.pl/kazania/kazania2018/20180107_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180107_Tarkowski.mp3"
   nr: 1
   cytaty: 1 Księga Samuela 16,1-13
 - tytul: Tajemnica pewności
@@ -28,6 +29,7 @@ kazania:
   data: '2018-01-14'
   fragment: 1 Księga Samuela 17,32-47
   link: https://schpulawska.pl/kazania/kazania2018/20180114_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180114_Tarkowski.mp3"
   nr: 2
   cytaty: 1 Księga Samuela 17,32-47
 - tytul: Zmarnowane powołanie
@@ -35,6 +37,7 @@ kazania:
   data: '2018-01-21'
   fragment: 1 Księga Samuela 13, 1-14
   link: https://schpulawska.pl/kazania/kazania2018/20180121_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180121_Tarkowski.mp3"
   nr: 3
   cytaty: 1 Księga Samuela 13, 1-14
 - tytul: Zgubione i odnalezione
@@ -42,6 +45,7 @@ kazania:
   data: '2018-01-29'
   fragment: Psalm 51,1-19
   link: https://schpulawska.pl/kazania/kazania2018/20180128_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180128_Tarkowski.mp3"
   nr: 4
   cytaty: Psalm 51,1-19
 ---

@@ -21,6 +21,7 @@ kazania:
   data: '2017-03-12'
   fragment: 1 List do Koryntian 1,1-3
   link: https://schpulawska.pl/kazania/kazania2017/20170312_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170312_Tarkowski.mp3"
   nr: 1
   cytaty: 1 List do Koryntian 1,1-3
 - tytul: Wszyscy włączeni
@@ -28,6 +29,7 @@ kazania:
   data: '2017-03-19'
   fragment: List do Filipian 1, 9-11
   link: https://schpulawska.pl/kazania/kazania2017/20170319_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170319_Tarkowski.mp3"
   nr: 2
   cytaty: List do Filipian 1, 9-11
 - tytul: Wszyscy aktywni
@@ -35,6 +37,7 @@ kazania:
   data: '2017-03-26'
   fragment: 1 List do Tesaloniczan 1, 8-10
   link: https://schpulawska.pl/kazania/kazania2017/20170326_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170326_Tarkowski.mp3"
   nr: 3
   cytaty: 1 List do Tesaloniczan 1, 8-10
 ---

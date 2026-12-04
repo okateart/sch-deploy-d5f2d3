@@ -17,30 +17,36 @@ kazania:
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-14'
   link: https://schpulawska.pl/kazania/kazania2015/20150215_tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2015/20150215_tarkowski.mp3"
   nr: 1
 - tytul: Miłość, która buduje
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-21'
   link: https://www.schpulawska.pl/kazania/kazania2015/20150222_tarkowski.mp3
+  audio: "https://www.schpulawska.pl/kazania/kazania2015/20150222_tarkowski.mp3"
   nr: 2
 - tytul: Miłość, która przebacza
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-28'
   link: https://www.schpulawska.pl/kazania/kazania2015/20150301_tarkowski.mp3
+  audio: "https://www.schpulawska.pl/kazania/kazania2015/20150301_tarkowski.mp3"
   nr: 3
 - tytul: Miłość, która służy
   kaznodzieja: Pastor Rafał Sadowski
   data: '2015-03-07'
   link: https://www.schpulawska.pl/kazania/kazania2015/20150308_sadowski.mp3
+  audio: "https://www.schpulawska.pl/kazania/kazania2015/20150308_sadowski.mp3"
   nr: 4
 - tytul: Miłość, która jest hojna
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-03-15'
   link: https://www.schpulawska.pl/kazania/kazania2015/20150315_tarkowski.mp3
+  audio: "https://www.schpulawska.pl/kazania/kazania2015/20150315_tarkowski.mp3"
   nr: 5
 - tytul: Miłość, która się nie ukrywa
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-03-22'
   link: https://www.schpulawska.pl/kazania/kazania2015/20150322_tarkowski.mp3
+  audio: "https://www.schpulawska.pl/kazania/kazania2015/20150322_tarkowski.mp3"
   nr: 6
 ---

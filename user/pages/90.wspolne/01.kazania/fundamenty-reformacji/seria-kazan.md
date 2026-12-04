@@ -21,6 +21,7 @@ kazania:
   data: '2017-10-29'
   fragment: Ewangelia Jana 8,29-32
   link: https://schpulawska.pl/kazania/kazania2017/20171029_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171029_Tarkowski.mp3"
   miniatura: k-wp-218892cbb880e3a2.jpg
   nr: 1
   cytaty: Ewangelia Jana 8,29-32
@@ -29,6 +30,7 @@ kazania:
   data: '2017-11-12'
   fragment: List do Kolosan 2,8-10
   link: https://schpulawska.pl/kazania/kazania2017/20171112_W_Tasak.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171112_W_Tasak.mp3"
   miniatura: k-wp-218892cbb880e3a2.jpg
   nr: 2
   cytaty: List do Kolosan 2,8-10
@@ -37,6 +39,7 @@ kazania:
   data: '2017-11-19'
   fragment: List do Rzymian 3,23-25
   link: https://schpulawska.pl/kazania/kazania2017/20171119_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171119_Tarkowski.mp3"
   miniatura: k-wp-218892cbb880e3a2.jpg
   nr: 3
   cytaty: List do Rzymian 3,23-25
@@ -45,6 +48,7 @@ kazania:
   data: '2017-11-26'
   fragment: List do Rzymian 11,33-36
   link: https://schpulawska.pl/kazania/kazania2017/20171126_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20171126_Tarkowski.mp3"
   miniatura: k-wp-218892cbb880e3a2.jpg
   nr: 4
   cytaty: List do Rzymian 11,33-36

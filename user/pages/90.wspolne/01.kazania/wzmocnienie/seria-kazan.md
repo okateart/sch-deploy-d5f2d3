@@ -21,6 +21,7 @@ kazania:
   data: '2019-01-06'
   fragment: 2 Księga Kronik 20,1-30
   link: https://schpulawska.pl/kazania/kazania2019/20190106_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190106_Tarkowski.mp3"
   nr: 1
   cytaty: 2 Księga Kronik 20,1-30
 - tytul: Wpływ uwielbienia
@@ -28,6 +29,7 @@ kazania:
   data: '2019-01-13'
   fragment: Dzieje Apostolskie 16,16-36
   link: https://schpulawska.pl/kazania/kazania2019/20190113_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190113_Tarkowski.mp3"
   nr: 2
   cytaty: Dzieje Apostolskie 16,16-36
 - tytul: Boża obecność
@@ -35,6 +37,7 @@ kazania:
   data: '2019-01-20'
   fragment: 2 Księga Samuela 6,1-23
   link: https://schpulawska.pl/kazania/kazania2019/20190120_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190120_Tarkowski.mp3"
   nr: 3
   cytaty: 2 Księga Samuela 6,1-23
 ---

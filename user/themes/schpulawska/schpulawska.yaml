@@ -7,3 +7,8 @@ youtube:
   wlaczone: true
   cache_godziny: 6
 strefa_czasowa: Europe/Warsaw
+
+# Nauczanie: czy pokazywać kazania tylko audio (mp3, Apple Podcasts) na stronie, w statystykach i w kanale JSON.
+# false = tylko kazania z filmem na YouTube (nagrania zostają w plikach i można je włączyć później).
+nauczanie:
+  pokaz_audio: false

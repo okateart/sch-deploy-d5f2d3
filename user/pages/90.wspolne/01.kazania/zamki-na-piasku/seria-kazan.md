@@ -20,6 +20,7 @@ kazania:
   data: '2017-05-21'
   fragment: Ewangelia Mateusza 7, 24-27
   link: https://schpulawska.pl/kazania/kazania2017/20170521_Tarkowski_PW.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170521_Tarkowski_PW.mp3"
   nr: 1
   cytaty: Ewangelia Mateusza 7, 24-27
 - tytul: Pieniądze [Puławska Wieczorem]
@@ -27,6 +28,7 @@ kazania:
   data: '2017-06-04'
   fragment: Ewangelia Mateusza 6, 19-34
   link: https://schpulawska.pl/kazania/kazania2017/20170604_Pietrzak_PW.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2017/20170604_Pietrzak_PW.mp3"
   nr: 2
   cytaty: Ewangelia Mateusza 6, 19-34
 ---

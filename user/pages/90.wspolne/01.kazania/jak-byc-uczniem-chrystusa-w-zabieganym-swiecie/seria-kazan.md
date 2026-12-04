@@ -24,18 +24,23 @@ kazania:
   kaznodzieja: Pastor Jozsef Steiner
   data: '2025-06-18'
   link: https://www.youtube.com/watch?v=JqCP-OXx-Cs
+  youtube: JqCP-OXx-Cs
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/25617917/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-23%2F148181157-44100-2-a9216b70b673e.m4a"
   miniatura: k-JqCP-OXx-Cs.jpg
   nr: 1
 - tytul: Część 2
   kaznodzieja: Pastor Jozsef Steiner
   data: '2025-06-18'
   link: https://www.youtube.com/watch?v=u93zGGIuawE
+  youtube: u93zGGIuawE
   miniatura: k-u93zGGIuawE.jpg
   nr: 2
 - tytul: Część 3
   kaznodzieja: Pastor Jozsef Steiner
   data: '2025-06-18'
   link: https://www.youtube.com/watch?v=tGfZtSji26E
+  youtube: tGfZtSji26E
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/25618398/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2021-0-23%2F148185071-44100-2-409430f45008.m4a"
   miniatura: k-tGfZtSji26E.jpg
   nr: 3
 ---

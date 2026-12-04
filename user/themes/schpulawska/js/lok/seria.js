@@ -5,21 +5,21 @@
   var s = SERIES.filter(function (x) { return x.id === id; })[0] || SERIES.filter(function (x) { return x.id === 'kwestia-zycia'; })[0];
   var YT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="20" height="20"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg>';
   document.title = s.title + ' – ' + (s.kind === 'pojedyncze' ? 'nauczanie bez serii' : 'seria nauczań') + ' – Społeczność Chrześcijańska Puławska, Mokotów';
-  function btnLabel(e) {
-    if (e.kind === 'video') return 'Obejrzyj';
-    if (e.kind === 'spotify') return 'Posłuchaj na Spotify';
-    if (e.kind === 'apple') return 'Posłuchaj w Apple Podcasts';
-    if (e.kind === 'audio' || e.kind === 'link') return 'Posłuchaj';
-    return '';
+  function playBtns(e) {
+    var id = s.id + ':' + e.n;
+    var out = '';
+    if (e.video) out += '<button type="button" class="btn btn-primary" data-sch-play="watch" data-id="' + T.esc(id) + '">Obejrzyj</button>';
+    if (e.audio) out += '<button type="button" class="btn btn-line" data-sch-play="listen" data-id="' + T.esc(id) + '">Posłuchaj</button>';
+    return out;
   }
   var sorted = s.sermons.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.n - a.n; });
   var rows = sorted.map(function (e) {
     var th = e.thumb ? '<img src="' + T.esc(e.thumb) + '" alt="">' : '<span class="gradbg" style="--g:' + T.grad(s.id) + '"></span>';
     var meta = [e.dateText, e.dur, e.passage].filter(Boolean).map(T.esc).join(' · ');
-    var href = (e.url && e.url !== '#') ? e.url : '';
-    var lab = href ? btnLabel(e) : '';
-    var btn = lab ? '<a class="btn btn-primary" href="' + T.esc(href) + '" target="_blank" rel="noopener">' + lab + '</a>' : '';
-    return '<li class="srow' + (href ? ' is-linked' : '') + '"' + (href ? ' data-href="' + T.esc(href) + '"' : '') + ' data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '<span class="n">' + (e.thumb ? '' : '#' + e.n) + '</span></span><div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher) + '</p><p class="sm">' + meta + '</p></div><span class="go">' + btn + '</span></li>';
+    var id = s.id + ':' + e.n;
+    var btn = playBtns(e);
+    var canWatch = !!e.video;
+    return '<li class="srow' + (canWatch ? ' is-linked' : '') + '"' + (canWatch ? ' data-sch-play="watch" data-id="' + T.esc(id) + '"' : '') + ' data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '<span class="n">' + (e.thumb ? '' : '#' + e.n) + '</span></span><div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher) + '</p><p class="sm">' + meta + '</p></div><span class="go">' + btn + '</span></li>';
   }).join('');
   var descHtml = s.descHtml ? s.descHtml : '';
   var others = SERIES.filter(function (x) { return x.id !== s.id && x.yearGroup === s.yearGroup; }).slice(0, 4);
@@ -30,15 +30,9 @@
     '<p class="sr-meta"><span class="chip">' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + '</span>' + (s.sample ? '<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>' : '') + '</p>' +
     (descHtml ? '<div class="sr-desc">' + descHtml + '</div>' : '') + (s.speakers.length ? '<p class="sr-spk">Mówcy: ' + s.speakers.map(T.esc).join(', ') + '</p>' : '') +
     '<div class="row">' + (s.playlist && s.playlist !== '#' ? '<a class="btn btn-primary" href="' + T.esc(s.playlist) + '" rel="noopener" target="_blank">' + YT + ' Playlista na YouTube</a>' : '') + '<a class="btn btn-line" href="' + L.nauczanie + '#serie">← Wszystkie serie</a></div></div></div>' +
-    '<h2 class="sr-h">' + (s.kind === 'pojedyncze' ? 'Kazania' : 'Kazania w serii') + '</h2><ul class="sr-list">' + rows + '</ul>' +
+    '<h2 class="sr-h">' + (s.kind === 'pojedyncze' ? 'Nauczania' : 'Nauczania w serii') + '</h2><ul class="sr-list" data-sch-queue>' + rows + '</ul>' +
     '<div class="sr-others"><h2 class="sr-h">Inne serie</h2><ul class="sgrid">' + others.map(function (x) {
       return '<li><a href="' + L.seria + '?s=' + encodeURIComponent(x.id) + '" data-tip="series:' + T.esc(x.id) + '"><span class="cover">' + T.cover(x, true) + '<span class="yc">' + x.year + '</span>' + (x.sample ? '<span class="ex">PRZYKŁAD</span>' : (x.kind === 'pojedyncze' ? '<span class="ex ex-single">Nauczanie bez serii</span>' : '')) + '</span><span class="sb"><b>' + T.esc(x.title) + '</b><span>' + x.count + ' ' + T.plural(x.count, 'kazanie', 'kazania', 'kazań') + '</span></span></a></li>'; }).join('') + '</ul></div>';
   if (window.schReveal) window.schReveal(document.getElementById('seria-root'));
-  document.getElementById('seria-root').addEventListener('click', function (ev) {
-    var row = ev.target.closest('.srow.is-linked');
-    if (!row) return;
-    if (ev.target.closest('a, button')) return;
-    var href = row.getAttribute('data-href');
-    if (href) window.open(href, '_blank', 'noopener');
-  });
+  /* Klik w wiersz (poza przyciskami) otwiera odtwarzacz — obsługuje to player.js przez data-sch-play na <li>. */
 })();

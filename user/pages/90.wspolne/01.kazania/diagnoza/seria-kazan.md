@@ -21,6 +21,7 @@ kazania:
   data: '2019-06-30'
   fragment: 1 Jana 1,1-4
   link: https://schpulawska.pl/kazania/kazania2019/20190630_Maciej_Ciesielski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190630_Maciej_Ciesielski.mp3"
   nr: 1
   cytaty: 1 Jana 1,1-4
 - tytul: Test prawdziwej więzi z Bogiem
@@ -28,6 +29,7 @@ kazania:
   data: '2019-07-07'
   fragment: 1 Jana 1,5-2,2
   link: https://schpulawska.pl/kazania/kazania2019/20190707_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190707_Sadowski.mp3"
   nr: 2
   cytaty: 1 Jana 1,5-2,2
 - tytul: Walka Światła z ciemnością
@@ -35,6 +37,7 @@ kazania:
   data: '2019-07-14'
   fragment: 1 List Jana 2,3-17
   link: https://schpulawska.pl/kazania/kazania2019/20190714_Pietrzak.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190714_Pietrzak.mp3"
   nr: 3
   cytaty: 1 List Jana 2,3-17
 - tytul: Test wierności
@@ -42,6 +45,7 @@ kazania:
   data: '2019-07-21'
   fragment: 1 List Jana 2,18-27
   link: https://schpulawska.pl/kazania/kazania2019/20190721_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190721_Sadowski.mp3"
   nr: 4
   cytaty: 1 List Jana 2,18-27
 - tytul: Test odrodzenia
@@ -49,6 +53,7 @@ kazania:
   data: '2019-07-28'
   fragment: 1 List Jana 2,28-3,10
   link: https://schpulawska.pl/kazania/kazania2019/20190728_Piotr_Suchorolski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190728_Piotr_Suchorolski.mp3"
   nr: 5
   cytaty: 1 List Jana 2,28-3,10
 - tytul: Test miłości praktycznej
@@ -56,6 +61,7 @@ kazania:
   data: '2019-08-04'
   fragment: 1 List Jana 3,11-24
   link: https://schpulawska.pl/kazania/kazania2019/20190804_Maciej_Ciesielski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190804_Maciej_Ciesielski.mp3"
   nr: 6
   cytaty: 1 List Jana 3,11-24
 - tytul: Nie czekaj na miłość
@@ -63,6 +69,7 @@ kazania:
   data: '2019-08-11'
   fragment: 1 List Jana 4,7-21
   link: https://schpulawska.pl/kazania/kazania2019/20190811_Pietrzak.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190811_Pietrzak.mp3"
   nr: 7
   cytaty: 1 List Jana 4,7-21
 - tytul: W jakich Jezusów wierzymy?
@@ -70,6 +77,7 @@ kazania:
   data: '2019-08-25'
   fragment: 1 Jana 5,1-12
   link: https://schpulawska.pl/kazania/kazania2019/20190825_Ciesielski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190825_Ciesielski.mp3"
   nr: 8
   cytaty: 1 Jana 5,1-12
 - tytul: Test pewności
@@ -77,6 +85,7 @@ kazania:
   data: '2019-09-01'
   fragment: 1 List Jana 5,13-21
   link: https://schpulawska.pl/kazania/kazania2019/20190901_Tarkowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2019/20190901_Tarkowski.mp3"
   nr: 9
   cytaty: 1 List Jana 5,13-21
 ---

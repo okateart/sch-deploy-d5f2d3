@@ -19,6 +19,8 @@ kazania:
   data: '2024-10-06'
   czas: '27:58'
   link: https://www.youtube.com/watch?v=_xnIPpu1Gsc
+  youtube: _xnIPpu1Gsc
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/92678442/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-9-7%2F10579dc2-f079-cdaa-3357-1737026d287d.mp3"
   miniatura: k-ep-4d185031f317cd73.jpg
   nr: 1
 - tytul: Kto ma szansę?
@@ -26,6 +28,8 @@ kazania:
   data: '2024-10-13'
   czas: '31:45'
   link: https://www.youtube.com/watch?v=6f2RZXyLsng
+  youtube: 6f2RZXyLsng
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/93005520/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-9-14%2Fc980925d-8ffb-6241-b380-4a6538bd1065.mp3"
   miniatura: k-ep-9953936ebe7ee14b.jpg
   nr: 2
 - tytul: Bo jak nie my to kto?
@@ -33,6 +37,8 @@ kazania:
   data: '2024-10-20'
   czas: '27:58'
   link: https://www.youtube.com/watch?v=qZRLpxi9vmI
+  youtube: qZRLpxi9vmI
+  audio: "https://anchor.fm/s/45f9b4fc/podcast/play/93319924/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2024-9-21%2Fb98e8c05-ffde-f04d-5496-247a4c39fd60.mp3"
   miniatura: k-ep-a6af39c3c159d81f.jpg
   nr: 3
 ---

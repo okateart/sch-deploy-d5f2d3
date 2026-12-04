@@ -21,6 +21,7 @@ kazania:
   data: '2018-07-02'
   fragment: Psalm 139
   link: https://schpulawska.pl/kazania/kazania2018/20180701_Ciesielski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180701_Ciesielski.mp3"
   nr: 1
   cytaty: Psalm 139
 - tytul: Słowa wypowiadane w chwilach słabości
@@ -28,6 +29,7 @@ kazania:
   data: '2018-07-08'
   fragment: Psalm 38
   link: https://schpulawska.pl/kazania/kazania2018/20180708_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180708_Sadowski.mp3"
   nr: 2
   cytaty: Psalm 38
 - tytul: Modlitwa ocalonego
@@ -35,6 +37,7 @@ kazania:
   data: '2018-07-15'
   fragment: Psalm 34
   link: https://schpulawska.pl/kazania/kazania2018/20180715_Piotr_Suchorolski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180715_Piotr_Suchorolski.mp3"
   nr: 3
   cytaty: Psalm 34
 - tytul: Droga do pobożności
@@ -42,6 +45,7 @@ kazania:
   data: '2018-07-22'
   fragment: Psalm 86
   link: https://schpulawska.pl/kazania/kazania2018/20180723_Barczuk.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180723_Barczuk.mp3"
   nr: 4
   cytaty: Psalm 86
 - tytul: Modlitwa opuszczonego
@@ -49,6 +53,7 @@ kazania:
   data: '2018-07-29'
   fragment: Psalm 42
   link: https://schpulawska.pl/kazania/kazania2018/20180729_Pietrzak.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180729_Pietrzak.mp3"
   nr: 5
   cytaty: Psalm 42
 - tytul: Jest więcej do powiedzenia Bogu – uwielbienie od A do Z
@@ -56,6 +61,7 @@ kazania:
   data: '2018-08-05'
   fragment: Psalm 145
   link: https://schpulawska.pl/kazania/kazania2018/20180805_Adam_Szumorek.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180805_Adam_Szumorek.mp3"
   nr: 6
   cytaty: Psalm 145
 - tytul: Modlitwa słusznego gniewu?
@@ -63,6 +69,7 @@ kazania:
   data: '2018-08-12'
   fragment: Psalm 109
   link: https://schpulawska.pl/kazania/kazania2018/20180812_Ciesielski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180812_Ciesielski.mp3"
   nr: 7
   cytaty: Psalm 109
 - tytul: Najlepsza kryjówka
@@ -70,6 +77,7 @@ kazania:
   data: '2018-08-19'
   fragment: Psalm 91
   link: https://schpulawska.pl/kazania/kazania2018/20180819_Sadowski.mp3
+  audio: "https://schpulawska.pl/kazania/kazania2018/20180819_Sadowski.mp3"
   nr: 8
   cytaty: Psalm 91
 ---
