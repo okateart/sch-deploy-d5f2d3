@@ -5,6 +5,10 @@ koniec: '20:00'
 miejsce: Kaplica
 gdzie: razem
 powtarzaj: tydzien
+dni:
+  - Piątek
+dla_kogo:
+  - Szabat
 powtarzaj_do: '2027-02-26'
 pomin:
 - data: '2026-11-20'

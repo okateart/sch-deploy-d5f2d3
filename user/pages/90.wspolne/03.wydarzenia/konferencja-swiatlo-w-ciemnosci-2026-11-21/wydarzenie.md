@@ -5,6 +5,8 @@ koniec: '17:00'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: nie
+dla_kogo:
+  - Konferencja
 opis: |-
   Serdecznie zapraszamy wszystkie kobiety na wyjątkową konferencję z cyklu
   „Światło w ciemności”

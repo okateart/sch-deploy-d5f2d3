@@ -235,3 +235,11 @@ document.addEventListener('change', function (e) {
   txt.hidden = !inne;
   if (inne) txt.focus();
 });
+
+document.addEventListener('change', function (e) {
+  var r = e.target.closest('[data-powtarzaj-opt]');
+  if (!r) return;
+  var wrap = document.querySelector('[data-dni-wrap]');
+  if (!wrap) return;
+  wrap.hidden = r.value === 'nie';
+});

@@ -5,6 +5,10 @@ koniec: '19:00'
 miejsce: Kaplica
 gdzie: razem
 powtarzaj: tydzien
+dni:
+  - Sobota
+dla_kogo:
+  - 'Młoda Generacja'
 powtarzaj_do: '2027-02-27'
 pomin:
 - data: '2026-09-12'

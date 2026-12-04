@@ -6,6 +6,9 @@ koniec: '12:00'
 miejsce: Kaplica
 gdzie: razem
 powtarzaj: nie
+dla_kogo:
+  - Nabożeństwo
+  - Święta
 opis: Świąteczne nabożeństwo z uwielbieniem i kolędami. Zapraszamy całą rodzinę.
 przyklad: true
 obraz: event-swiatlo-w-ciemnosci.jpg

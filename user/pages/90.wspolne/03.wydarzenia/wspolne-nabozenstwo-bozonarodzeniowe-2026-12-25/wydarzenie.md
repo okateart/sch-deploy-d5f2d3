@@ -5,6 +5,9 @@ koniec: '12:30'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: nie
+dla_kogo:
+  - Nabożeństwo
+  - Święta
 opis: Zapraszamy na wspólne (Ursynów i Mokotów razem) nabożeństwo, podczas którego będziemy radośnie oddawać Bogu chwałę,
   uczyć się z Jego Słowa i śpiewać kolędy.
 przyklad: false

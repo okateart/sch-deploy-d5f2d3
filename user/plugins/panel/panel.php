@@ -561,9 +561,30 @@ class PanelPlugin extends Plugin
                 if ($t1 !== '' && !preg_match('/^\d{1,2}:\d{2}$/', $t1)) $errors[] = 'Godzina zakończenia ma zły format, np. 20:00.';
                 $nh['poczatek'] = $d . ' ' . $t0;
                 $nh['koniec'] = $t1;
-                $nh['miejsce'] = $in('miejsce');
+                $miejsce = $in('miejsce');
+                if ($miejsce === '__inne__') $miejsce = $in('miejsce_inne');
+                $nh['miejsce'] = $miejsce;
+                $locs = $_POST['lokalizacje'] ?? [];
+                if (!is_array($locs)) $locs = $locs === '' ? [] : [$locs];
+                $locs = array_values(array_intersect($locs, ['mokotow', 'ursynow']));
+                if (count($locs) >= 2) $nh['gdzie'] = 'razem';
+                elseif (count($locs) === 1) $nh['gdzie'] = $locs[0];
+                else $errors[] = 'Zaznacz, gdzie pokazać wydarzenie: Mokotów, Ursynów albo obie lokalizacje.';
                 $rep = $in('powtarzaj');
                 $nh['powtarzaj'] = in_array($rep, ['nie', 'tydzien', '2tygodnie', 'miesiac'], true) ? $rep : 'nie';
+                if (class_exists(Wybor::class)) {
+                    $dni = Wybor::dni($_POST['dni'] ?? []);
+                    if ($nh['powtarzaj'] !== 'nie') {
+                        $startD = Wybor::dzienZDaty($d);
+                        if (!$dni && $startD !== '') $dni = [$startD];
+                        if ($startD !== '' && $dni && !in_array($startD, $dni, true)) array_unshift($dni, $startD);
+                        if ($dni) $nh['dni'] = $dni; else unset($nh['dni']);
+                    } else {
+                        unset($nh['dni']);
+                    }
+                    $dk = Wybor::dlaKogo($_POST['dla_kogo'] ?? []);
+                    if ($dk) $nh['dla_kogo'] = $dk; else unset($nh['dla_kogo']);
+                }
                 $until = $in('powtarzaj_do');
                 if ($until !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) $errors[] = 'Data „do kiedy” ma zły format.';
                 if ($until !== '' && $until < $d) $errors[] = 'Data „powtarzaj do” nie może być wcześniejsza niż pierwszy termin.';
@@ -628,7 +649,8 @@ class PanelPlugin extends Plugin
         if ($type === 'seria') {
             $o .= $this->field('playlista', 'Link do playlisty na YouTube', '<input id="playlista" name="playlista" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…" value="' . $v('playlista') . '">', 'Na YouTube otwórz playlistę, kliknij „Udostępnij” i „Kopiuj link”, potem wklej tutaj. Kazania z tej playlisty (tytuły, daty, miniatury) pojawią się na stronie same.');
         }
-        $o .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
+        if ($type === 'wydarzenie') $o .= $this->gdzieChips((string)($h['gdzie'] ?? 'razem'));
+        else $o .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
         if ($type === 'aktualnosc') {
             $o .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
             $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
@@ -657,12 +679,32 @@ class PanelPlugin extends Plugin
                 . $this->field('od', 'Od godziny', '<input id="od" name="od" type="time" required value="' . $this->h(substr($p, 11, 5)) . '">')
                 . $this->field('do', 'Do godziny', '<input id="do" name="do" type="time" value="' . $v('koniec') . '">')
                 . '</div>';
-            $o .= $this->field('miejsce', 'Miejsce', '<input id="miejsce" name="miejsce" placeholder="np. Kaplica, Kawiarenka" value="' . $v('miejsce') . '">');
+            $miejscaEv = ['Kaplica', 'Kawiarenka', 'Nowoursynowska 154a'];
+            $curM = (string)($h['miejsce'] ?? '');
+            if ($curM !== '' && !in_array($curM, $miejscaEv, true)) $miejscaEv[] = $curM;
+            $o .= $this->selectInneField('miejsce', 'Miejsce', 'miejsce', 'miejsce_inne', $miejscaEv, $curM);
             $rep = (string)($h['powtarzaj'] ?? 'nie');
-            $opts = ['nie' => 'Nie, to jednorazowe wydarzenie', 'tydzien' => 'Tak, co tydzień', '2tygodnie' => 'Tak, co dwa tygodnie', 'miesiac' => 'Tak, co miesiąc'];
-            $sel = '<select id="powtarzaj" name="powtarzaj">'; foreach ($opts as $k => $l) $sel .= '<option value="' . $k . '"' . ($rep === $k ? ' selected' : '') . '>' . $l . '</option>'; $sel .= '</select>';
-            $o .= $this->field('powtarzaj', 'Czy się powtarza?', $sel);
+            $opts = class_exists(Wybor::class) ? Wybor::POWTARZAJ : ['nie' => 'Nie, to jednorazowe wydarzenie', 'tydzien' => 'Tak, co tydzień', '2tygodnie' => 'Tak, co dwa tygodnie', 'miesiac' => 'Tak, co miesiąc'];
+            $o .= '<div class="fld g-ed-span"><span class="lab">Czy się powtarza?</span><div class="chip-opts" role="radiogroup">';
+            foreach ($opts as $k => $l) {
+                $oid = 'powtarzaj-' . $k;
+                $ck = $rep === $k ? ' checked' : '';
+                $o .= '<label class="chip-opt" for="' . $oid . '"><input id="' . $oid . '" type="radio" name="powtarzaj" value="' . $this->h($k) . '"' . $ck . ' data-powtarzaj-opt> ' . $this->h($l) . '</label>';
+            }
+            $o .= '</div></div>';
+            $dniSel = class_exists(Wybor::class) ? Wybor::dni($h['dni'] ?? []) : [];
+            if (!$dniSel && $rep !== 'nie' && class_exists(Wybor::class)) {
+                $d0 = Wybor::dzienZDaty((string)($h['poczatek'] ?? ''));
+                if ($d0 !== '') $dniSel = [$d0];
+            }
+            $dniOpts = class_exists(Wybor::class) ? Wybor::DNI : ['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'];
+            $o .= '<div data-dni-wrap' . ($rep === 'nie' ? ' hidden' : '') . '>';
+            $o .= $this->chipsField('dni', 'Dni tygodnia', 'dni[]', $dniOpts, $dniSel, true, 'Zaznacz wszystkie dni, w które odbywa się to wydarzenie. Jeśli brakuje dnia, dopisz go w „Inne”.');
+            $o .= '</div>';
             $o .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze dni bez wydarzenia (np. święta) może dopisać opiekun strony.');
+            $dkOpts = class_exists(Wybor::class) ? Wybor::opcje(Wybor::DLA_KOGO_WYDARZENIA, class_exists(Wybor::class) ? Wybor::dlaKogo($h['dla_kogo'] ?? []) : []) : [];
+            $dkSel = class_exists(Wybor::class) ? Wybor::dlaKogo($h['dla_kogo'] ?? []) : [];
+            $o .= $this->chipsField('dla_kogo', 'Dla kogo / typ wydarzenia', 'dla_kogo[]', $dkOpts, $dkSel, true, 'Możesz zaznaczyć kilka. Jeśli brakuje pozycji, dopisz ją w „Inne”.');
             $o .= $this->richField('opis', 'Opis', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go po kliknięciu wydarzenia w kalendarzu.', 'mini');
             $o .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
             $o .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
@@ -685,6 +727,22 @@ class PanelPlugin extends Plugin
             $o .= '<label class="ch"><input type="radio" name="gdzie" value="' . $k . '"' . ($cur === $k ? ' checked' : '') . '><span>' . $l . ($k === 'razem' ? ' <small>(najczęściej)</small>' : '') . '</span></label>';
         }
         return $o . '</div><p class="hint">Wpis „razem” pojawi się na stronach Mokotowa i Ursynowa.</p></fieldset>';
+    }
+
+    /** Gdzie pokazać jako wielokrotny wybór (Mokotów i Ursynów = „razem”). */
+    private function gdzieChips(string $cur): string
+    {
+        $sel = [];
+        if ($cur === 'razem' || $cur === '') $sel = ['mokotow', 'ursynow'];
+        elseif ($cur === 'mokotow' || $cur === 'ursynow') $sel = [$cur];
+        $o = '<fieldset class="grp gdzie"><legend>Gdzie pokazać</legend>';
+        $o .= '<div class="chip-opts" role="group">';
+        foreach (['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'] as $k => $l) {
+            $ck = in_array($k, $sel, true) ? ' checked' : '';
+            $o .= '<label class="chip-opt" for="lok-' . $k . '"><input id="lok-' . $k . '" type="checkbox" name="lokalizacje[]" value="' . $k . '"' . $ck . '> ' . $this->h($l) . '</label>';
+        }
+        $o .= '</div><p class="hint">Zaznacz obie lokalizacje, żeby wydarzenie było widoczne na Mokotowie i Ursynowie.</p></fieldset>';
+        return $o;
     }
     private function switchField(string $name, string $label, bool $on, string $hint): string
     {

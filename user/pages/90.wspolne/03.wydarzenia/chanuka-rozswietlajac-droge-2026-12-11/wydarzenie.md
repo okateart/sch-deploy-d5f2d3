@@ -5,6 +5,8 @@ koniec: '20:00'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: nie
+dla_kogo:
+  - Święta
 opis: Zapraszamy na wyjątkowy wieczór organizowany razem Misją Poślij Mnie, podczas którego będzie można dowiedzieć się więcej,
   na czym polega Święto Chanuka i co jest prawdziwym Światłem dla każdego człowieka.
 przyklad: false

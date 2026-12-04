@@ -5,6 +5,10 @@ koniec: '18:30'
 miejsce: Kawiarenka
 gdzie: razem
 powtarzaj: tydzien
+dni:
+  - Środa
+dla_kogo:
+  - Modlitwa
 powtarzaj_do: '2027-02-24'
 pomin:
 - data: '2026-10-21'

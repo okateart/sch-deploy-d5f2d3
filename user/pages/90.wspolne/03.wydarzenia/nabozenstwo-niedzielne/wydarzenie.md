@@ -5,6 +5,10 @@ koniec: '11:30'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: tydzien
+dni:
+  - Niedziela
+dla_kogo:
+  - Nabożeństwo
 powtarzaj_do: '2027-02-28'
 pomin:
 - data: '2026-12-27'

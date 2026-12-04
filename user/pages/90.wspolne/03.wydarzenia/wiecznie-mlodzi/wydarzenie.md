@@ -5,6 +5,10 @@ koniec: '13:00'
 miejsce: Kawiarenka
 gdzie: mokotow
 powtarzaj: tydzien
+dni:
+  - Czwartek
+dla_kogo:
+  - Seniorzy
 powtarzaj_do: '2027-02-25'
 opis: Spotkania dla seniorów, którzy chcą razem czytać Słowo Boże, śpiewać, modlić się i słuchać ciekawych opowieści.
 przyklad: false

@@ -262,7 +262,7 @@ class Wybor
         if (str_contains($t, 'modlitew')) $add('Modlitwa');
         if (str_contains($t, 'szabat')) $add('Szabat');
         if (str_contains($t, 'chanuk') || str_contains($t, 'kolęd') || str_contains($t, 'koled') || str_contains($t, 'bożonarodzen') || str_contains($t, 'bozonarodzen') || str_contains($t, 'świątecz') || str_contains($t, 'swiatecz') || str_contains($t, 'wigilia')) $add('Święta');
-        if (str_contains($t, 'młoda generacja') || str_contains($t, 'mloda generacja')) $add('Młoda Generacja');
+        if (str_contains($t, 'młoda generacj') || str_contains($t, 'mloda generacj') || str_contains($t, 'młodej generacj') || str_contains($t, 'mlodej generacj')) $add('Młoda Generacja');
         if (str_contains($t, 'wiecznie młod') || str_contains($t, 'wiecznie mlod') || str_contains($t, 'senior')) $add('Seniorzy');
         if (str_contains($t, 'rodzin')) $add('Rodziny');
         if (str_contains($t, 'dzieci') || str_contains($t, 'teatr') || str_contains($t, 'spektakl') || str_contains($t, 'cieni')) {

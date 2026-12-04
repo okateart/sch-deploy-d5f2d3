@@ -5,6 +5,9 @@ koniec: '13:00'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: nie
+dla_kogo:
+  - Święta
+  - Seniorzy
 opis: Spotkanie świąteczne dla seniorów, którzy chcą razem czytać Słowo Boże, śpiewać, modlić się i słuchać ciekawych opowieści.
 przyklad: false
 zrodlo: https://mokotow.schpulawska.pl/?tribe_events=wigilia-wiecznie-mlodych

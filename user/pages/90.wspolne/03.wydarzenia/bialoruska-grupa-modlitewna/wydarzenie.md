@@ -5,6 +5,11 @@ koniec: '20:30'
 miejsce: Kawiarenka
 gdzie: mokotow
 powtarzaj: tydzien
+dni:
+  - Czwartek
+dla_kogo:
+  - Modlitwa
+  - 'Język białoruski'
 powtarzaj_do: '2027-02-25'
 pomin:
 - data: '2026-10-29'

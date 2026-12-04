@@ -5,6 +5,8 @@ koniec: '19:00'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: nie
+dla_kogo:
+  - Święta
 opis: Wspólny czas nastolatków spędzany na budowaniu relacji, zabawie, poznawaniu Bożego przesłania dla młodego serca, uwielbieniu
   poprzez muzykę i śpiew.
 przyklad: false

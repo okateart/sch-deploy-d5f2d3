@@ -92,6 +92,11 @@ class Ics
         $rrule = null;
         if ($series) {
             $rrule = $repeat === 'miesiac' ? 'FREQ=MONTHLY' : ('FREQ=WEEKLY' . ($repeat === '2tygodnie' ? ';INTERVAL=2' : ''));
+            if ($repeat !== 'miesiac' && !empty($p['days'])) {
+                $codes = [];
+                foreach ((array)$p['days'] as $n) { $c = array_values(Wybor::BYDAY)[(int)$n - 1] ?? null; if ($c) $codes[] = $c; }
+                if (count($codes) > 1) $rrule .= ';BYDAY=' . implode(',', $codes);
+            }
             if ($until) $rrule .= ';UNTIL=' . gmdate('Ymd\THis\Z', $until);
         }
         $title = trim((string)$p['title']);
@@ -285,6 +290,7 @@ class Ics
             'url' => $url,
             'repeat' => (string)$def['repeat'],
             'until' => $def['until'],
+            'days' => $def['days'] ?? [],
             'skip' => $def['skip'],
         ]);
     }

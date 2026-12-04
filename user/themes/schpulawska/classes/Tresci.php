@@ -627,6 +627,8 @@ class Tresci
                 'sample' => !empty($h['przyklad']),
                 'start' => $start, 'dur' => $end - $start,
                 'repeat' => (string)($h['powtarzaj'] ?? 'nie'),
+                // dni tygodnia dla wydarzeń cotygodniowych / co 2 tygodnie (numery ISO 1=pon…7=ndz); puste = dzień rozpoczęcia
+                'days' => array_values(array_filter(array_map(fn($d) => (int)(array_search($d, Wybor::DNI, true) + 1), Wybor::dni($h['dni'] ?? [])))),
                 'until' => !empty($h['powtarzaj_do']) ? strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') : null,
                 'skip' => $skip,
                 'link' => (string)($h['link'] ?? ''),
@@ -640,12 +642,34 @@ class Tresci
     {
         $occ = [];
         foreach ($defs as $i => $d) {
-            $t = $d['start'];
-            $step = ['tydzien' => '+1 week', '2tygodnie' => '+2 weeks', 'miesiac' => '+1 month'][$d['repeat']] ?? null;
+            $start = $d['start'];
+            $rep = $d['repeat'];
+            $days = array_values(array_unique(array_map('intval', $d['days'] ?? [])));
+            $okSkip = fn($t) => empty($d['skip'][date('Y-m-d', $t)]);
+            if (in_array($rep, ['tydzien', '2tygodnie'], true) && count($days) > 0) {
+                // kilka dni w tygodniu: tydzień (lub co drugi) od poniedziałku tygodnia pierwszego terminu
+                $interval = $rep === '2tygodnie' ? 2 : 1;
+                $until = $d['until'] ?? $to;
+                $hm = date('H:i:s', $start);
+                $mon = strtotime(date('Y-m-d', strtotime('monday this week', $start)) . ' ' . $hm);
+                sort($days);
+                for ($w = 0, $guard = 0; $guard++ < 600; $w += $interval) {
+                    $weekMon = strtotime('+' . $w . ' weeks', $mon);
+                    if ($weekMon > min($until, $to)) break;
+                    foreach ($days as $n) {
+                        $t = strtotime('+' . ($n - 1) . ' days', $weekMon);
+                        if ($t < $start || $t > min($until, $to)) continue;
+                        if ($t + $d['dur'] >= $from && $okSkip($t)) $occ[] = [$i, $t, $t + $d['dur']];
+                    }
+                }
+                continue;
+            }
+            $t = $start;
+            $step = ['tydzien' => '+1 week', '2tygodnie' => '+2 weeks', 'miesiac' => '+1 month'][$rep] ?? null;
             $until = $d['until'] ?? ($step ? $to : $t);
             $guard = 0;
             while ($t <= min($until, $to) && $guard++ < 2000) {
-                if ($t + $d['dur'] >= $from && empty($d['skip'][date('Y-m-d', $t)])) $occ[] = [$i, $t, $t + $d['dur']];
+                if ($t + $d['dur'] >= $from && $okSkip($t)) $occ[] = [$i, $t, $t + $d['dur']];
                 if (!$step) break;
                 $t = strtotime($step, $t);
             }

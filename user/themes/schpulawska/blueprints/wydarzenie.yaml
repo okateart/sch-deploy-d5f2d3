@@ -40,11 +40,27 @@ form:
               default: nie
               options: { nie: "Nie, jednorazowe", tydzien: "Co tydzień", 2tygodnie: "Co 2 tygodnie", miesiac: "Co miesiąc" }
               ordering@: header.miejsce
+            header.dni:
+              type: select
+              multiple: true
+              selectize: true
+              label: "Dni tygodnia (dla wydarzeń cyklicznych)"
+              help: "Zaznacz wszystkie dni, w które wydarzenie się odbywa. Puste = dzień z daty rozpoczęcia."
+              ordering@: header.powtarzaj
+              options: { Poniedziałek: Poniedziałek, Wtorek: Wtorek, Środa: Środa, Czwartek: Czwartek, Piątek: Piątek, Sobota: Sobota, Niedziela: Niedziela }
+            header.dla_kogo:
+              type: select
+              multiple: true
+              selectize: true
+              label: "Dla kogo / typ wydarzenia"
+              help: "Możesz zaznaczyć kilka albo dopisać własną wartość."
+              ordering@: header.dni
+              options: { Nabożeństwo: Nabożeństwo, Modlitwa: Modlitwa, Szabat: Szabat, Święta: Święta, Młoda Generacja: Młoda Generacja, Seniorzy: Seniorzy, Rodziny: Rodziny, Dzieci: Dzieci, Konferencja: Konferencja, Teatr: Teatr, Wspólnota: Wspólnota, Język białoruski: Język białoruski, Wszyscy: Wszyscy }
             header.powtarzaj_do:
               type: date
               label: "Powtarzaj do dnia"
               help: "Puste = bez końca (kalendarz pokazuje kilka miesięcy naprzód)."
-              ordering@: header.powtarzaj
+              ordering@: header.dla_kogo
             header.pomin:
               type: list
               label: "Dni bez tego wydarzenia (np. święta)"

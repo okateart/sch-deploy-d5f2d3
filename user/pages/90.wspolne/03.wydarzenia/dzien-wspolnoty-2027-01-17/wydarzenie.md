@@ -6,6 +6,8 @@ koniec: '15:30'
 miejsce: Kawiarenka
 gdzie: razem
 powtarzaj: nie
+dla_kogo:
+  - Wspólnota
 opis: Obiad, rozmowy i gry po nabożeństwie. Każdy przynosi coś do wspólnego stołu.
 przyklad: true
 obraz: event-niedziela-wdziecznosci.jpg

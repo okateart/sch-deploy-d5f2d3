@@ -5,6 +5,9 @@ koniec: '21:00'
 miejsce: Kaplica
 gdzie: mokotow
 powtarzaj: nie
+dla_kogo:
+  - Teatr
+  - Dzieci
 opis: |-
   Serdecznie zapraszamy na wyjątkowy spektakl teatru cieni
   „Żółty piaseczek”
