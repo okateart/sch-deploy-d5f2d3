@@ -128,15 +128,70 @@
         '<button type="button" class="pv-more" data-i="' + id(e) + '">Szczegóły<span class="sr-only"> wydarzenia ' + esc(e.title) + '</span> →</button></div></article>';
     }).join('');
   }
+  function setInteractive(on) {
+    if (!pop) return;
+    if (on) pop.classList.add('is-interactive');
+    else pop.classList.remove('is-interactive');
+  }
   function place(btn) {
-    var cell = btn.closest('.cal-day').getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = pop.offsetWidth, h = pop.offsetHeight, g = 8, left, top;
-    if (cell.right + g + w <= vw - g) left = cell.right + g;
-    else if (cell.left - g - w >= g) left = cell.left - g - w;
-    else left = Math.min(Math.max(g, cell.left + cell.width / 2 - w / 2), vw - w - g);
-    var sideways = left >= cell.right || left + w <= cell.left;
-    top = sideways ? cell.top : (cell.bottom + g + h <= vh - g ? cell.bottom + g : cell.top - g - h);
-    top = Math.min(Math.max(g, top), Math.max(g, vh - h - g));
-    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    /* Dymek w luzie nad/pod rzędem (albo poza siatką). Nigdy z boku komórki i nigdy na sąsiednich dniach.
+       Gdy mało miejsca, skracamy wysokość dymka, zamiast wsuwać go na siatkę. */
+    var cellEl = btn.closest('.cal-day');
+    var cell = cellEl.getBoundingClientRect();
+    var days = grid ? [].slice.call(grid.querySelectorAll('.cal-day')) : [cellEl];
+    var i = days.indexOf(cellEl);
+    var rowEls = (i >= 0) ? days.slice(Math.floor(i / 7) * 7, Math.floor(i / 7) * 7 + 7) : [cellEl];
+    var rowR = { top: cell.top, bottom: cell.bottom };
+    rowEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < rowR.top) rowR.top = r.top;
+      if (r.bottom > rowR.bottom) rowR.bottom = r.bottom;
+    });
+    var gridR = grid ? grid.getBoundingClientRect() : rowR;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight, g = 10;
+    pop.style.maxHeight = '';
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var left = Math.min(Math.max(g, cell.left + cell.width / 2 - w / 2), Math.max(g, vw - w - g));
+    function overlaps(top, height) {
+      var box = { l: left, t: top, r: left + w, b: top + height }, n = 0;
+      days.forEach(function (el) {
+        if (el === cellEl) return;
+        var r = el.getBoundingClientRect();
+        if (!(r.right < box.l || r.left > box.r || r.bottom < box.t || r.top > box.b)) n++;
+      });
+      return n;
+    }
+    var slots = [
+      { side: 'below', edge: rowR.bottom, dir: 1 },
+      { side: 'above', edge: rowR.top, dir: -1 },
+      { side: 'below-grid', edge: gridR.bottom, dir: 1 },
+      { side: 'above-grid', edge: gridR.top, dir: -1 }
+    ];
+    var best = null, bestScore = 1e9;
+    slots.forEach(function (s) {
+      var room = s.dir > 0 ? (vh - g - (s.edge + g)) : (s.edge - g - g);
+      if (room < 120) return;
+      var usedH = Math.min(h, room);
+      var top = s.dir > 0 ? s.edge + g : s.edge - g - usedH;
+      if (top < g) { usedH -= (g - top); top = g; }
+      if (usedH < 120) return;
+      var o = overlaps(top, usedH);
+      var score = o * 1000 + (s.side.indexOf('grid') >= 0 ? 20 : 0) + (s.dir < 0 ? 1 : 0) - usedH / 80;
+      if (score < bestScore) { bestScore = score; best = { side: s.side, top: top, usedH: usedH }; }
+    });
+    if (!best) {
+      var room = Math.max(120, vh - g - (rowR.bottom + g));
+      best = { side: 'below', top: rowR.bottom + g, usedH: Math.min(h, room) };
+    }
+    /* Jeśli nadal nachodzi na inne dni, zsunąć na zewnątrz siatki (w prawo / w lewo). */
+    if (overlaps(best.top, best.usedH)) {
+      if (gridR.right + g + w <= vw - g) left = gridR.right + g;
+      else if (gridR.left - g - w >= g) left = gridR.left - g - w;
+    }
+    pop.style.maxHeight = best.usedH + 'px';
+    pop.style.left = left + 'px';
+    pop.style.top = best.top + 'px';
+    pop.setAttribute('data-side', best.side);
   }
   function showDay(btn, pin) {
     clearTimeout(hideT); clearTimeout(showT);
@@ -146,15 +201,17 @@
     [].forEach.call(document.querySelectorAll('.cal-day.sel'), function (c) { c.classList.remove('sel'); });
     btn.closest('.cal-day').classList.add('sel');
     if (inline()) {
+      setInteractive(false);
       pop.hidden = true; dayPanel.innerHTML = html; dayPanel.hidden = false;
       var r = dayPanel.getBoundingClientRect(); if (r.bottom > window.innerHeight || r.top < 0) dayPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     } else {
-      dayPanel.hidden = true; pop.innerHTML = html; pop.hidden = false; pop.setAttribute('aria-label', 'Wydarzenia: ' + btn.getAttribute('aria-label').split(':')[0]); place(btn);
+      dayPanel.hidden = true; pop.innerHTML = html; pop.hidden = false; pop.setAttribute('aria-label', 'Wydarzenia: ' + btn.getAttribute('aria-label').split(':')[0]); place(btn); requestAnimationFrame(function () { if (openBtn === btn && !pop.hidden) place(btn); });
+      setInteractive(!!pin);
     }
   }
   function closePop(refocus) {
     clearTimeout(hideT); clearTimeout(showT);
-    if (pop) pop.hidden = true; if (dayPanel) dayPanel.hidden = true;
+    if (pop) { pop.hidden = true; setInteractive(false); } if (dayPanel) dayPanel.hidden = true;
     [].forEach.call(document.querySelectorAll('.cal-day.sel'), function (c) { c.classList.remove('sel'); });
     if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); if (refocus && document.body.contains(openBtn)) openBtn.focus(); }
     openBtn = null; pinned = false;
@@ -162,17 +219,36 @@
   function softHide() { if (pinned) return; clearTimeout(hideT); hideT = setTimeout(function () { if (!pinned && !pop.matches(':hover') && !(pop.contains(document.activeElement))) closePop(); }, 220); }
 
   var grid = $('cal-grid');
-  grid.addEventListener('mouseover', function (x) { if (inline()) return; var b = x.target.closest('.cal-day.has'); if (!b) return; var btn = b.querySelector('.cal-hit'); if (btn === openBtn && !pop.hidden) { clearTimeout(hideT); return; } clearTimeout(showT); showT = setTimeout(function () { showDay(btn, false); }, 90); });
+  grid.addEventListener('mouseover', function (x) {
+    if (inline()) return;
+    var b = x.target.closest('.cal-day.has'); if (!b) return;
+    var btn = b.querySelector('.cal-hit');
+    if (btn === openBtn && !pop.hidden) { clearTimeout(hideT); clearTimeout(showT); return; }
+    clearTimeout(hideT); clearTimeout(showT);
+    /* inny dzień: od razu przełącz (żeby 13 nie blokował 12). pierwsze otwarcie: krótka zwłoka. */
+    if (openBtn && !pop.hidden) showDay(btn, false);
+    else showT = setTimeout(function () { showDay(btn, false); }, 180);
+  });
   grid.addEventListener('mouseout', function (x) { if (inline()) return; var b = x.target.closest('.cal-day.has'); if (b && !b.contains(x.relatedTarget)) { clearTimeout(showT); softHide(); } });
-  grid.addEventListener('focusin', function (x) { var btn = x.target.closest('.cal-hit'); if (btn && !inline()) showDay(btn, false); });
+  grid.addEventListener('focusin', function (x) { var btn = x.target.closest('.cal-hit'); if (btn && !inline()) { showDay(btn, false); setInteractive(true); } });
   grid.addEventListener('focusout', function (x) { if (!inline() && x.target.closest('.cal-hit') && !(x.relatedTarget && pop.contains(x.relatedTarget))) softHide(); });
   grid.addEventListener('click', function (x) {
     var btn = x.target.closest('.cal-hit'); if (!btn) return;
     if (openBtn === btn && pinned && (inline() ? !dayPanel.hidden : !pop.hidden)) { closePop(); return; }
     showDay(btn, true);
   });
-  pop.addEventListener('mouseenter', function () { clearTimeout(hideT); });
-  pop.addEventListener('mouseleave', softHide);
+  pop.addEventListener('mouseenter', function () { clearTimeout(hideT); setInteractive(true); });
+  pop.addEventListener('mouseleave', function () { if (!pinned) setInteractive(false); softHide(); });
+  document.addEventListener('mousemove', function (e) {
+    if (!openBtn || !pop || pop.hidden || inline() || pinned) return;
+    var r = pop.getBoundingClientRect();
+    var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) return;
+    var under = document.elementFromPoint(e.clientX, e.clientY);
+    var day = under && under.closest && under.closest('.cal-day');
+    if (day && day !== openBtn.closest('.cal-day')) return; /* dzień pod dymkiem ma pierwszeństwo */
+    setInteractive(true); clearTimeout(hideT);
+  }, { passive: true });
   pop.addEventListener('focusout', function (x) { if (!pop.contains(x.relatedTarget) && x.relatedTarget !== openBtn) softHide(); });
   document.addEventListener('keydown', function (x) { if (x.key === 'Escape' && openBtn && !(dlg && dlg.open)) closePop(true); });
   document.addEventListener('click', function (x) {

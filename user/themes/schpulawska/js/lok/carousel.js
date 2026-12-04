@@ -62,8 +62,15 @@
       var k = nearest();
       return cloned ? ((k % n) + n) % n : Math.min(k, n - 1);
     }
+    function measure() {
+      if (!cloned) { padL = orig[0] ? orig[0].offsetLeft : 0; setW = 0; return; }
+      padL = all[0].offsetLeft;
+      setW = all[n * 2].offsetLeft - orig[0].offsetLeft;
+    }
     function normalize() {
       if (!cloned || touching || busy) return;
+      measure();
+      if (setW < 2) return;
       var l = vp.scrollLeft;
       if (l < setW - 2) jump(l + setW);
       else if (l >= 2 * setW - 2) jump(l - setW);
@@ -102,21 +109,43 @@
       }
       requestAnimationFrame(frame);
     }
-    function goTo(slide, done) { animateTo(targetLeft(slide), done); }
+    function goTo(slide, done) { measure(); animateTo(targetLeft(slide), done); }
+    function pickInDir(logical, dir) {
+      var from = vp.scrollLeft, cands, best = null, bd = 1e9;
+      if (cloned) cands = [all[logical], all[logical + n], all[logical + 2 * n]];
+      else cands = [all[logical]];
+      cands.forEach(function (s) {
+        if (!s) return;
+        var d = targetLeft(s) - from;
+        if (dir > 0 && d < -2) return;
+        if (dir < 0 && d > 2) return;
+        var ad = Math.abs(d);
+        if (ad < bd) { bd = ad; best = s; }
+      });
+      if (best) return best;
+      /* awaryjnie: kopia w kierunku zawinięcia (post przy next, pre przy prev) */
+      if (cloned) return dir > 0 ? (all[logical + 2 * n] || all[logical + n]) : all[logical];
+      return all[logical];
+    }
     function step(dir, done) {
       if (busy) return;
-      var k = nearest() + dir;
-      if (k < 0) k = 0;
-      if (k > all.length - 1) k = all.length - 1;
-      goTo(all[k], done);
+      if (!cloned) { var k = current() + dir; if (k < 0 || k > n - 1) return; goTo(all[k], done); return; }
+      measure();
+      goTo(pickInDir((current() + dir + n) % n, dir), done);
     }
     function goIndex(i, done) {
-      var l = vp.scrollLeft, cand = cloned ? [all[i], all[i + n], all[i + 2 * n]] : [all[i]], best = cand[0], bd = 1e9;
-      cand.forEach(function (s) {
+      i = ((i % n) + n) % n;
+      if (!cloned) { goTo(all[i], done); return; }
+      measure();
+      var from = vp.scrollLeft, cands = [all[i], all[i + n], all[i + 2 * n]], best = cands[1] || cands[0], bd = 1e9;
+      cands.forEach(function (s) {
         if (!s) return;
-        var d = Math.abs(targetLeft(s) - l);
+        var d = Math.abs(targetLeft(s) - from);
         if (d < bd) { bd = d; best = s; }
       });
+      /* przy skoku z ostatniej na pierwszą (i=0) wybierz kopię z przodu, nie cofaj */
+      if (i === 0 && targetLeft(best) < from - 2 && all[i + 2 * n]) best = all[i + 2 * n];
+      if (i === n - 1 && targetLeft(best) > from + 2 && all[i]) best = all[i];
       goTo(best, done);
     }
 
@@ -149,16 +178,22 @@
     function hold() { /* po ręcznym ruchu: jeden pełny interwał od końca animacji */ clearTimer(); arm(); }
 
     function layout() {
+      var keep = 0;
+      try { keep = current(); } catch (e) { keep = 0; }
       anim++; busy = false; clearTimer();
       removeClones(); snap(false); vp.scrollLeft = 0;
       padL = orig[0].offsetLeft;
       var contentW = orig[n - 1].offsetLeft + orig[n - 1].offsetWidth - padL;
       var visW = vp.clientWidth - padL;
-      var fits = contentW <= visW + 2;
+      var fits = n < 2 || contentW <= visW + 2;
       ctl.hidden = fits;
       root.classList.toggle('car-static', fits);
-      if (!fits) { addClones(); jump(setW); buildDots(); marks(); snap(false); } /* snap zostaje wyłączony w pętli – mandatory snap ściągał na pierwszą kopię (luka / brak pętli) */
-      else snap(true);
+      if (!fits) {
+        addClones(); measure();
+        var dest = orig[Math.min(keep, n - 1)] || orig[0];
+        jump(targetLeft(dest));
+        buildDots(); marks(); snap(false);
+      } else snap(true);
       paintPause();
       arm();
     }
@@ -216,6 +251,15 @@
       rz = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }, 150);
     });
     window.addEventListener('load', layout);
+    if ('ResizeObserver' in window) {
+      var roT, lastTw = 0;
+      new ResizeObserver(function () {
+        var w = Math.round(vp.clientWidth);
+        if (w === lastTw) return;
+        clearTimeout(roT);
+        roT = setTimeout(function () { lastTw = Math.round(vp.clientWidth); layout(); }, 80);
+      }).observe(vp);
+    }
     layout();
   }
 })();

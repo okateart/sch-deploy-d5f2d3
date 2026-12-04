@@ -87,7 +87,8 @@
   <footer class="foot">
     <div class="foot-in">
       <div>
-        <a class="foot-logo" href="{{ base }}"><img src="{{ url('theme://img/' ~ logo_file) }}?v={{ asset_ver('theme://img/' ~ logo_file) }}" alt="{{ logo_alt }}" width="1600" height="439"></a>
+        {% set logo_foot = key == 'ursynow' ? 'logo-ursynow-foot.png' : 'logo-mokotow-foot.png' %}
+        <a class="foot-logo" href="{{ base }}"><img src="{{ url('theme://img/' ~ logo_foot) }}?v={{ asset_ver('theme://img/' ~ logo_foot) }}" alt="{{ logo_alt }}" width="1586" height="423"></a>
         <h2>{{ LOK.nazwa }}</h2>
         <p>{{ LOK.adres }}<br>{{ LOK.dzien }}, godz. {{ LOK.godzina }}<br><a href="{{ LOK.mapa }}" rel="noopener">Pokaż na mapie</a></p>
       </div>
