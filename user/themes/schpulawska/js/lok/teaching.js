@@ -26,6 +26,19 @@
   banner.addEventListener('focusin', function () { hover = true; clearTimeout(timer); });
   banner.addEventListener('focusout', function () { hover = false; sched(); });
   banner.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { go(i - 1); sched(); } if (e.key === 'ArrowRight') { go(i + 1); sched(); } });
+  /* przesunięcie palcem (lub myszą) w poziomie zmienia slajd; pionowe przewijanie strony zostaje bez zmian (touch-action: pan-y) */
+  var track = $('tb-track'), sx = null, sy = 0, swiped = 0;
+  track.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; sx = e.clientX; sy = e.clientY; });
+  track.addEventListener('pointercancel', function () { sx = null; });
+  track.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = Date.now(); go(i + (dx < 0 ? 1 : -1)); sched(); }
+  });
+  track.addEventListener('click', function (e) { if (Date.now() - swiped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+  track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  /* ukryta karta nie przewija slajdów w tle */
+  document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else sched(); });
   go(0); if (reduce) setPaused(true); else sched();
 
   /* ---- liczniki w banerze: krótkie „dobicie” do wartości policzonej przez serwer (bez ruchu przy reduced-motion) ---- */

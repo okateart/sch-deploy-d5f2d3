@@ -3,13 +3,21 @@
 
 /* BANER */
 .tb { position: relative; isolation: isolate; color: #fff; overflow: hidden; background: #2a0505; }
-.tb-track { position: relative; min-height: clamp(27rem, 58vh, 33rem); }
+.tb-track { touch-action: pan-y; position: relative; min-height: clamp(27rem, 58vh, 33rem); }
 .slide { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; visibility: hidden; transition: opacity .9s cubic-bezier(.2,.7,.2,1), visibility 0s .9s; }
 .slide.is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
 .slide::before { content: ""; position: absolute; inset: 0; z-index: -1; }
 .sl-1::before { background: radial-gradient(60rem 30rem at 85% 20%, rgb(var(--c-rgb) / .55), transparent 60%), linear-gradient(120deg, var(--c-night), var(--c-grad) 60%, var(--c-dark)); }
 .sl-2::before { background: radial-gradient(60rem 30rem at 15% 100%, rgba(255,120,60,.35), transparent 60%), linear-gradient(120deg, #1d0a12, #5b1020 55%, #a11a24); }
 .sl-3::before { background: radial-gradient(55rem 28rem at 80% 0%, rgb(var(--c-rgb) / .4), transparent 60%), linear-gradient(120deg, #141414, var(--c-night) 60%, var(--c-grad)); }
+/* slajdy z kolorem dopasowanym do okładki serii (kolory liczone w Kolor::tlo: biały tekst ma kontrast ≥ 7:1) */
+.sl-col::before { background: radial-gradient(58rem 30rem at 85% 15%, var(--sl-glow), transparent 62%), linear-gradient(120deg, var(--sl-bg2), var(--sl-bg) 58%, var(--sl-bg3)); }
+.slide.sl-col .eyebrow { color: var(--sl-acc); }
+.sl-fact-h { margin: 0 0 1rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.slide .sl-fact-h { font-size: 1rem; }
+.sl-big { display: block; font-family: var(--display); font-size: clamp(3.8rem, 12vw, 7.4rem); line-height: .92; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sl-big-t { font-size: clamp(2.1rem, 5.2vw, 3.8rem); line-height: 1.04; letter-spacing: -.02em; }
+.sl-unit { display: block; margin-top: .55rem; font-size: clamp(1.15rem, 2.5vw, 1.7rem); font-weight: 700; letter-spacing: -.005em; line-height: 1.15; }
 .sl-in { width: 100%; max-width: 74rem; margin-inline: auto; padding: 3.2rem var(--pad) 3rem; display: grid; gap: 2rem; grid-template-columns: 1fr; align-items: center; }
 .sl-txt { max-width: 38rem; }
 .slide .eyebrow { color: var(--c-hi); }
@@ -124,3 +132,18 @@
 .sr-h { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 1rem; }
 .sr-others { margin-top: clamp(2.2rem, 5vw, 3.4rem); }
 .hit{color:var(--c-dark)!important;font-weight:700}
+
+/* mobilne: okładka zostaje widoczna (mała, obok tekstu) na slajdach z kolorem serii */
+@media (max-width: 819px) {
+  .slide.sl-col .sl-in { grid-template-columns: minmax(0, 1fr) 6.6rem; gap: 1rem; padding-block: 2rem 1.6rem; align-items: center; }
+  .slide.sl-col .sl-cover { display: block; width: 6.6rem; border-radius: .9rem; box-shadow: 0 .8rem 1.8rem rgba(0,0,0,.45), 0 0 0 .22rem rgba(255,255,255,.16); }
+  .slide.sl-col .sl-sub { font-size: .98rem; margin-bottom: 1.1rem; }
+  .sl-big { font-size: clamp(3.2rem, 17vw, 4.6rem); }
+  .sl-big-t { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+  .tb-ctl { flex-wrap: wrap; row-gap: 0; }
+  .tb-dots { order: 5; width: 100%; justify-content: center; margin-top: -.2rem; }
+  .tb-dot { width: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide .sl-txt > *, .slide .sl-cover { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

@@ -13,8 +13,11 @@
 {% if (N.baner_auto ?? true) and cur %}
   {% set slides = slides|merge([{auto: true, s: cur}]) %}
 {% endif %}
-{# slajd „Biblioteka nauczania”: liczby liczone na bieżąco (nic wpisanego na stałe) #}
-{% if (N.baner_biblioteka ?? true) and ST.dane.kazan > 0 %}
+{# slajdy z faktami: liczone na bieżąco z widocznych kazań wideo, okładka losowa przy każdym wczytaniu (nic wpisanego na stałe) #}
+{% set FK = (N.baner_fakty ?? true) ? sch_baner_fakty(key, cur.id ?? '') : [] %}
+{% for x in FK %}{% set slides = slides|merge([{fakt: x}]) %}{% endfor %}
+{# gdy faktów nie da się policzyć, zostaje dawny slajd „Biblioteka nauczania” #}
+{% if not FK and (N.baner_biblioteka ?? true) and ST.dane.kazan > 0 %}
   {% set slides = slides|merge([{lib: true}]) %}
 {% endif %}
 {% for sl in N.slajdy ?? [] %}{% set slides = slides|merge([sl]) %}{% endfor %}
@@ -23,9 +26,21 @@
       <div class="tb-track" id="tb-track" aria-live="off">
         {% for sl in slides %}
         {% set i = loop.index %}
-        <article class="slide sl-{{ ((i - 1) % 3) + 1 }}{{ loop.first ? ' is-on' : '' }}" role="group" aria-roledescription="slajd" aria-label="{{ i }} z {{ slides|length }}">
+        {% set kk = sl.fakt is defined ? (sl.fakt.okladka.kolor ?? null) : ((sl.auto ?? false) ? (sl.s.kolor ?? null) : null) %}
+        <article class="slide {{ kk ? 'sl-col' : 'sl-' ~ (((i - 1) % 3) + 1) }}{{ sl.fakt is defined ? ' sl-fact' : '' }}{{ loop.first ? ' is-on' : '' }}" role="group" aria-roledescription="slajd" aria-label="{{ i }} z {{ slides|length }}"{% if kk %} style="--sl-bg:{{ kk.bg }};--sl-bg2:{{ kk.bg2 }};--sl-bg3:{{ kk.bg3 }};--sl-acc:{{ kk.acc }};--sl-glow:{{ kk.glow }}"{% endif %}>
           <div class="sl-in">
-            {% if sl.lib ?? false %}
+            {% if sl.fakt is defined %}
+              {% set x = sl.fakt %}
+              {% set ok = x.okladka ?? null %}
+              {% set lnk = x.seria ?? false ? base ~ '/nauczanie/seria?s=' ~ x.seria|url_encode : '#serie' %}
+              <div class="sl-txt">
+                <p class="eyebrow">{{ x.eyebrow }}</p>
+                <h2 class="sl-fact-h"><span class="sl-big{{ x.big|length > 6 ? ' sl-big-t' : '' }}">{{ x.big }}</span>{% if x.unit %} <span class="sl-unit">{{ x.unit }}</span>{% endif %}</h2>
+                <p class="sl-sub">{{ x.sub }}</p>
+                {% if x.btn ?? null %}<div class="row"><a class="btn btn-primary" href="{{ lnk }}"{% if x.seria ?? false %} data-tip="series:{{ x.seria }}"{% endif %}>{{ x.btn[0] }}</a></div>{% endif %}
+              </div>
+              {% if ok %}<a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ ok.id|url_encode }}" data-tip="series:{{ ok.id }}" tabindex="-1" aria-hidden="true" style="--art:url('{{ ok.url }}')"><img src="{{ ok.url }}" alt="" width="800" height="800" loading="lazy"></a>{% endif %}
+            {% elseif sl.lib ?? false %}
               <div class="sl-txt">
                 <p class="eyebrow">Biblioteka nauczania</p>
                 <h2>{{ ST.dane.kazan }} {{ ST.dane.kazan == 1 ? 'kazanie' : (ST.dane.kazan % 10 in [2,3,4] and ST.dane.kazan % 100 not in [12,13,14] ? 'kazania' : 'kazań') }} w archiwum</h2>

@@ -94,6 +94,28 @@ class Schpulawska extends Theme
             $r['info'] = $sp['info'];
             return $r;
         });
+        // Slajdy z faktami: fakty z widocznych kazań wideo + losowe (przy każdym wczytaniu strony) okładki serii z kolorem dominującym.
+        // Prawdziwe okładki mają pierwszeństwo przed wygenerowanymi (okladka_auto); okładki nie powtarzają się, dopóki starcza serii.
+        $f('sch_baner_fakty', function ($key, $pomin = '') {
+            $serie = Tresci::serie((string)$key, false, false);
+            $fakty = Statystyki::fakty($serie, null, (string)$pomin ?: null);
+            $prawdziwe = []; $auto = [];
+            foreach ($serie as $s) {
+                if (empty($s['cover']) || empty($s['kolor'])) continue;
+                if ($s['id'] === (string)$pomin) continue;
+                if (!empty($s['coverAuto'])) $auto[] = $s; else $prawdziwe[] = $s;
+            }
+            shuffle($prawdziwe); shuffle($auto);
+            $pula = array_merge($prawdziwe, $auto);
+            foreach ($fakty as &$x) {
+                if ($pula) {
+                    $c = array_shift($pula);
+                    $x['okladka'] = ['id' => $c['id'], 'url' => $c['cover'], 'tytul' => $c['title'], 'kolor' => $c['kolor']];
+                }
+            }
+            unset($x);
+            return $fakty;
+        });
         $f('sch_find', fn($route) => $this->grav['pages']->find((string)$route, true));
         $f('sch_img', fn($page, $file, $w = null, $h = null) => $page ? Tresci::img($page, $file, $w ? [(int)$w, (int)$h] : null) : '');
         $f('sch_is_html', fn($s) => ($c = Tresci::san()) ? $c::looksHtml((string)$s) : false);

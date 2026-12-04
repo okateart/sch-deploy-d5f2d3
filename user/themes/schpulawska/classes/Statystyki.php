@@ -91,6 +91,110 @@ class Statystyki
                 'od_roku' => $od, 'rok' => $rok, 'w_roku' => $wRoku, 'wideo' => $wideo, 'najnowsze' => $najnowsze]];
     }
 
+    private static function czas(int $s): string
+    {
+        $h = intdiv($s, 3600); $m = intdiv($s % 3600, 60);
+        return $h > 0 ? sprintf('%d:%02d h', $h, $m) : $m . ' min';
+    }
+
+    private static function dec(float $x): string { return rtrim(rtrim(number_format($x, 1, ',', ''), '0'), ','); }
+
+    /**
+     * Fakty do rotujących slajdów baneru Nauczania. Każdy fakt jest liczony tylko z widocznych kazań wideo
+     * (te same dane co reszta strony), więc nic nie jest wpisane na stałe. Fakt, którego nie da się policzyć, jest pomijany.
+     * Zwraca listę ['id','eyebrow','big','unit','sub','seria'?,'btn'?] (bez okładek i kolorów – dobiera je szablon/funkcja).
+     *
+     * @param array   $serie      wynik Tresci::serie()
+     * @param ?int    $rok        bieżący rok (domyślnie date('Y'))
+     * @param ?string $pominSerie id serii, która jest już pokazana na pierwszym slajdzie (nie powtarzamy jej jako „najnowszej”)
+     */
+    public static function fakty(array $serie, ?int $rok = null, ?string $pominSerie = null): array
+    {
+        $rok = $rok ?? (int)date('Y');
+        $nSerii = 0; $nKazan = 0; $sek = 0; $zCzasem = 0; $min = null; $max = null;
+        $lata = []; $mow = []; $nazwy = []; $naj = null; $najn = null;
+        foreach ($serie as $s) {
+            $wid = array_values(array_filter((array)($s['sermons'] ?? []), fn($e) => ($e['kind'] ?? '') === 'video'));
+            if (!$wid) continue;
+            $jestSeria = ($s['kind'] ?? 'seria') !== 'pojedyncze';
+            if ($jestSeria) {
+                $nSerii++;
+                $ile = count($wid);
+                $last = ''; foreach ($wid as $e) if ((string)($e['date'] ?? '') > $last) $last = (string)$e['date'];
+                if (!$naj || $ile > $naj['n'] || ($ile === $naj['n'] && $last > $naj['last'])) $naj = ['s' => $s, 'n' => $ile, 'last' => $last];
+                if ($last !== '' && (!$najn || $last > $najn['last'])) $najn = ['s' => $s, 'last' => $last];
+            }
+            foreach ($wid as $e) {
+                $nKazan++;
+                $d = (string)($e['date'] ?? '');
+                if ($d !== '') { $y = (int)substr($d, 0, 4); $lata[$y] = ($lata[$y] ?? 0) + 1; }
+                $c = self::sekundy((string)($e['dur'] ?? ''));
+                if ($c > 0) { $sek += $c; $zCzasem++; $min = $min === null ? $c : min($min, $c); $max = $max === null ? $c : max($max, $c); }
+                $raw = trim((string)($e['preacher'] ?? ''));
+                if ($raw !== '') {
+                    $k = self::mowca($raw);
+                    $mow[$k] = ($mow[$k] ?? 0) + 1;
+                    $nazwy[$k][$raw] = ($nazwy[$k][$raw] ?? 0) + 1;
+                }
+            }
+        }
+        if ($nKazan === 0) return [];
+        $nazwa = function (string $k) use ($nazwy): string { $a = $nazwy[$k]; arsort($a); return (string)array_key_first($a); };
+        $f = [];
+        $baza = ['btn' => ['Przeglądaj serie', '#serie']];
+
+        if ($nSerii > 0) $f[] = ['id' => 'serie', 'eyebrow' => 'Biblioteka nauczania', 'big' => self::liczba($nSerii),
+            'unit' => self::pl($nSerii, 'seria nauczania', 'serie nauczania', 'serii nauczania'),
+            'sub' => self::liczba($nKazan) . ' ' . self::pl($nKazan, 'kazanie', 'kazania', 'kazań') . ' do obejrzenia – szukaj po tytule, mówcy albo fragmencie Biblii.'] + $baza;
+
+        if ($naj && $naj['n'] > 1) $f[] = ['id' => 'najdluzsza', 'eyebrow' => 'Najdłuższa seria', 'big' => self::liczba($naj['n']),
+            'unit' => self::pl($naj['n'], 'kazanie', 'kazania', 'kazań') . ' w serii',
+            'sub' => '„' . $naj['s']['title'] . '” to największa seria w archiwum.', 'seria' => $naj['s']['id'], 'btn' => ['Zobacz serię', null]];
+
+        if ($mow) {
+            arsort($mow);
+            $k1 = (string)array_key_first($mow); $n1 = $mow[$k1];
+            $f[] = ['id' => 'mowca', 'eyebrow' => 'Najczęstszy mówca', 'big' => $nazwa($k1), 'unit' => '',
+                    'sub' => self::liczba($n1) . ' ' . self::pl($n1, 'kazanie', 'kazania', 'kazań') . ' – to ' . round($n1 / $nKazan * 100) . '% wszystkich kazań w archiwum.'] + $baza;
+            $top = array_slice(array_keys($mow), 0, 3);
+            $im = array_map(fn($k) => $nazwa($k), $top);
+            $lm = count($mow);
+            $f[] = ['id' => 'mowcy', 'eyebrow' => 'Mówcy', 'big' => self::liczba($lm), 'unit' => self::pl($lm, 'mówca', 'mówców', 'mówców'),
+                    'sub' => 'Tyle różnych osób głosiło w archiwum. Najwięcej kazań wygłosili: ' . (count($im) > 1 ? implode(', ', array_slice($im, 0, -1)) . ' i ' . end($im) : $im[0]) . '.'] + $baza;
+        }
+
+        if ($sek >= 3600) {
+            $g = (int)round($sek / 3600);
+            $f[] = ['id' => 'godziny', 'eyebrow' => 'Czas nagrań', 'big' => self::liczba($g), 'unit' => self::pl($g, 'godzina nagrań', 'godziny nagrań', 'godzin nagrań'),
+                    'sub' => 'To ok. ' . self::dec($sek / 86400) . ' doby nieprzerwanego słuchania (z ' . $zCzasem . ' ' . self::pl($zCzasem, 'kazania', 'kazań', 'kazań') . ', dla których znamy długość).'] + $baza;
+        }
+
+        if ($zCzasem > 0) {
+            $sr = (int)round($sek / $zCzasem / 60);
+            $f[] = ['id' => 'srednia', 'eyebrow' => 'Przeciętne kazanie', 'big' => (string)$sr, 'unit' => 'min',
+                    'sub' => 'Tyle trwa średnie kazanie. Najkrótsze: ' . self::czas((int)$min) . ', najdłuższe: ' . self::czas((int)$max) . '.'] + $baza;
+        }
+
+        if (($lata[$rok] ?? 0) > 0) {
+            $w = $lata[$rok]; $p = $lata[$rok - 1] ?? 0;
+            $f[] = ['id' => 'rok', 'eyebrow' => 'W tym roku', 'big' => self::liczba($w), 'unit' => self::pl($w, 'kazanie', 'kazania', 'kazań') . " w $rok roku",
+                    'sub' => $p > 0 ? 'W ' . ($rok - 1) . ' roku było ich ' . $p . '.' : 'Liczone od początku bieżącego roku.'] + $baza;
+        }
+
+        if ($lata) {
+            $ymax = null; foreach ($lata as $y => $n) if ($ymax === null || $n > $lata[$ymax] || ($n === $lata[$ymax] && $y > $ymax)) $ymax = $y;
+            $f[] = ['id' => 'najlepszy-rok', 'eyebrow' => 'Najbardziej pracowity rok', 'big' => (string)$ymax, 'unit' => '',
+                    'sub' => self::liczba($lata[$ymax]) . ' ' . self::pl($lata[$ymax], 'kazanie', 'kazania', 'kazań') . ' w jednym roku – najwięcej w całym archiwum.'] + $baza;
+        }
+
+        if ($najn && $najn['s']['id'] !== $pominSerie) {
+            $ostE = null; foreach ((array)$najn['s']['sermons'] as $e) if (($e['kind'] ?? '') === 'video' && (!$ostE || (string)$e['date'] > (string)$ostE['date'])) $ostE = $e;
+            $f[] = ['id' => 'najnowsza', 'eyebrow' => 'Najnowsza seria', 'big' => $najn['s']['title'], 'unit' => '',
+                    'sub' => 'Ostatnie kazanie: ' . ($ostE['dateText'] ?? '') . (($ostE['preacher'] ?? '') !== '' ? ' · ' . $ostE['preacher'] : '') . '.', 'seria' => $najn['s']['id'], 'btn' => ['Zobacz serię', null]];
+        }
+        return $f;
+    }
+
     /* ------------------------------ Spotify ------------------------------ */
 
     private static function http(string $url, int $timeout = 8): ?string
