@@ -20,16 +20,17 @@
     for (i = 0; i < list.length; i++) if (list[i].id === p[1]) { s = list[i]; break; }
     if (!s) return null;
     if (p[0] === 'series') {
-      return { kind: 'Seria', title: s.title, opis: s.opis, fragmenty: s.fragmenty || [], sample: !!(s.opisSample || s.fragmentySample) };
+      return { kind: 'Seria', title: s.title, meta: [s.count + ' ' + (s.count === 1 ? 'kazanie' : (s.count % 10 > 1 && s.count % 10 < 5 && (s.count % 100 < 12 || s.count % 100 > 14) ? 'kazania' : 'kazań')), (s.speakers || []).slice(0, 3).join(', ')].filter(Boolean).join(' · '), opis: s.opis, fragmenty: s.fragmenty || [], sample: !!(s.opisSample || s.fragmentySample) };
     }
     var e = null;
     for (i = 0; i < s.sermons.length; i++) if (String(s.sermons[i].n) === String(p[2])) { e = s.sermons[i]; break; }
     if (!e) return null;
-    return { kind: 'Kazanie', title: e.title, opis: e.opis, fragmenty: e.fragmenty || [], sample: !!(e.opisSample || e.fragmentySample) };
+    return { kind: 'Kazanie', title: e.title, meta: [e.preacher, e.dateText, e.dur, e.passage].filter(Boolean).join(' · '), opis: e.opis, fragmenty: e.fragmenty || [], sample: !!(e.opisSample || e.fragmentySample) };
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function render(d) {
     var html = '<p class="tip-kicker">' + esc(d.kind) + '</p><p class="tip-title">' + esc(d.title) + '</p>';
+    if (d.meta) html += '<p class="tip-meta">' + esc(d.meta) + '</p>';
     if (d.opis) html += '<p class="tip-desc">' + esc(d.opis) + '</p>';
     (d.fragmenty || []).slice(0, 2).forEach(function (f) { html += '<blockquote>' + esc(f) + '</blockquote>'; });
     if (d.sample) html += '<p class="tip-note">Opis lub cytat przykładowy</p>';

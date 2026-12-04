@@ -355,7 +355,10 @@ class Tresci
                 'id' => $p->slug(),
                 'title' => (string)$p->title(),
                 'year' => $year,
-                'yearGroup' => $year <= 2018 ? 'starsze' : (string)$year,
+                // grupy lat liczone dynamicznie: ostatnie 8 lat osobno, starsze razem (nic nie trzeba zmieniać co roku)
+                'yearGroup' => $year < ((int)date('Y') - 7) ? 'starsze' : (string)$year,
+                'kind' => in_array((string)($h['rodzaj'] ?? 'seria'), ['seria', 'pojedyncze'], true) ? (string)($h['rodzaj'] ?? 'seria') : 'seria',
+                'descAuto' => !empty($h['opis_auto']),
                 'cover' => self::img($p, $h['okladka'] ?? '', null, $abs),
                 'coverThumb' => self::img($p, $h['okladka'] ?? '', [480, 480], $abs),
                 'desc' => self::plainText((string)($h['opis'] ?? '')),

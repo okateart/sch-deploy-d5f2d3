@@ -5,10 +5,12 @@ use Grav\Common\Theme;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Theme\Schpulawska\Tresci;
 use Grav\Theme\Schpulawska\Ics;
+use Grav\Theme\Schpulawska\Statystyki;
 use RocketTheme\Toolbox\Event\Event;
 
 require_once __DIR__ . '/classes/Tresci.php';
 require_once __DIR__ . '/classes/Ics.php';
+require_once __DIR__ . '/classes/Statystyki.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -75,6 +77,21 @@ class Schpulawska extends Theme
         $f('sch_aktualnosci', fn($key) => Tresci::aktualnosci((string)$key));
         $f('sch_serie', fn($key) => Tresci::serie((string)$key));
         $f('sch_ostatnie_kazania', fn($key, $n = 4) => Tresci::ostatnieKazania((string)$key, (int)$n));
+        // Statystyki w banerze Nauczania: liczone przy każdym renderowaniu z aktualnych stron (nic na stałe) + Spotify (RSS, cache 24 h)
+        $f('sch_nauczanie_stats', function ($key, $podcasts = []) {
+            $r = Statystyki::policz(Tresci::serie((string)$key, false, false));
+            $cfg = (array)$this->config->get('themes.schpulawska.spotify', []);
+            foreach ((array)$podcasts as $p) {
+                $l = (string)($p['link'] ?? '');
+                if (stripos($l, 'open.spotify.com/show/') !== false && empty($cfg['spotify_url'])) $cfg['spotify_url'] = $l;
+                if (preg_match('~apple\.com/.*/id(\d+)~', $l, $m) && empty($cfg['apple_id'])) $cfg['apple_id'] = $m[1];
+            }
+            $dir = $this->grav['locator']->findResource('user://data', true) . '/spotify-cache';
+            $sp = Statystyki::kafelekSpotify(Statystyki::spotify($cfg, $dir));
+            if ($sp['kafelek']) $r['kafelki'][] = $sp['kafelek'];
+            $r['info'] = $sp['info'];
+            return $r;
+        });
         $f('sch_find', fn($route) => $this->grav['pages']->find((string)$route, true));
         $f('sch_img', fn($page, $file, $w = null, $h = null) => $page ? Tresci::img($page, $file, $w ? [(int)$w, (int)$h] : null) : '');
         $f('sch_is_html', fn($s) => ($c = Tresci::san()) ? $c::looksHtml((string)$s) : false);

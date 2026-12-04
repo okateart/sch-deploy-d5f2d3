@@ -3,37 +3,36 @@ title: Każdy potrzebuje Chrystusa
 rok: 2026
 gdzie: razem
 aktualna: false
-playlista: ''
-pobieraj_z_youtube: true
-okladka: seria-kazdy-potrzebuje-chrystusa.jpg
-opis: ''
-opis_dymek: Przypomnienie, że Evangelię potrzebuje każdy — niezależnie od wieku, historii i tego, jak „poukładane” jest życie.
-cytaty: «Wszyscy zgrzeszyli i brak im chwały Bożej, a dostępują usprawiedliwienia darmo, z Jego łaski.» — Rz 3,23-24
-opis_przyklad: true
-przyklad: true
+rodzaj: seria
+playlista: https://www.youtube.com/playlist?list=PLZNVt_4jLD0g
+pobieraj_z_youtube: false
+okladka: okladka.jpg
+opis: '3 kazania wygłoszone od 6 września do 20 września 2026. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Do czego Jezus mnie zaprasza?; Dlaczego ludzie potrzebują Ewangelii?; Jak Ewangelia dociera do człowieka.'
+opis_dymek: '3 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak.'
+cytaty: ''
+opis_przyklad: false
+przyklad: false
+opis_auto: true
 kazania:
-- tytul: Kazanie 1 (przykład)
+- tytul: Do czego Jezus mnie zaprasza?
   kaznodzieja: Pastor Zbyszek Tarkowski
-  data: '2026-10-04'
-  czas: '35:00'
+  data: '2026-09-06'
+  czas: '35:41'
+  link: https://www.youtube.com/watch?v=B-F-0u2jNS0
+  miniatura: k-B-F-0u2jNS0.jpg
   nr: 1
-  opis: Kazanie z serii «Każdy potrzebuje Chrystusa» — Pastor Zbyszek Tarkowski, 4 października 2026. Krótki opis jest przykładowy.
-  cytaty: «Wszyscy zgrzeszyli i brak im chwały Bożej, a dostępują usprawiedliwienia darmo, z Jego łaski.» — Rz 3,23-24
-  przyklad: true
-- tytul: Kazanie 2 (przykład)
+- tytul: Dlaczego ludzie potrzebują Ewangelii?
   kaznodzieja: Pastor Zbyszek Tarkowski
-  data: '2026-10-11'
-  czas: '35:00'
+  data: '2026-09-13'
+  czas: '31:00'
+  link: https://www.youtube.com/watch?v=nHsdpD3ioJU
+  miniatura: k-nHsdpD3ioJU.jpg
   nr: 2
-  opis: Kazanie z serii «Każdy potrzebuje Chrystusa» — Pastor Zbyszek Tarkowski, 11 października 2026. Krótki opis jest przykładowy.
-  cytaty: «Wszyscy zgrzeszyli i brak im chwały Bożej, a dostępują usprawiedliwienia darmo, z Jego łaski.» — Rz 3,23-24
-  przyklad: true
-- tytul: Kazanie 3 (przykład)
-  kaznodzieja: Pastor Zbyszek Tarkowski
-  data: '2026-10-25'
-  czas: '35:00'
+- tytul: Jak Ewangelia dociera do człowieka
+  kaznodzieja: Pastor Szymon Pietrzak
+  data: '2026-09-20'
+  czas: '25:56'
+  link: https://www.youtube.com/watch?v=GJmnfjjJwlo
+  miniatura: k-GJmnfjjJwlo.jpg
   nr: 3
-  opis: Kazanie z serii «Każdy potrzebuje Chrystusa» — Pastor Zbyszek Tarkowski, 25 października 2026. Krótki opis jest przykładowy.
-  cytaty: «Wszyscy zgrzeszyli i brak im chwały Bożej, a dostępują usprawiedliwienia darmo, z Jego łaski.» — Rz 3,23-24
-  przyklad: true
 ---

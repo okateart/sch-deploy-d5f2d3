@@ -3,45 +3,43 @@ title: Dotknięci świętością
 rok: 2026
 gdzie: razem
 aktualna: false
-playlista: ''
-pobieraj_z_youtube: true
-okladka: seria-dotknieci-swietoscia.jpg
-opis: ''
-opis_dymek: O świętości Boga, która nie odpycha, tylko przemienia tych, którzy się do Niego zbliżają.
-cytaty: «Świętymi bądźcie, bo Ja jestem święty.» — 1 P 1,16
-opis_przyklad: true
-przyklad: true
+rodzaj: seria
+playlista: https://www.youtube.com/playlist?list=PLQN1CKM4Hwsw
+pobieraj_z_youtube: false
+okladka: okladka.jpg
+opis: '4 kazania wygłoszone od 9 sierpnia do 30 sierpnia 2026. Głoszą: Pastor Lesław Juszczyszyn, Zdzisław Miara, Pastor Marek Paśnik i Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Kiedy świętość przemawia; Świętość w ludzkiej postaci; Świętość odzwierciedlona; Świętość w nas.'
+opis_dymek: '4 kazania, 2026. Głoszą: Pastor Lesław Juszczyszyn, Zdzisław Miara i Pastor Marek Paśnik i inni.'
+cytaty: ''
+opis_przyklad: false
+przyklad: false
+opis_auto: true
 kazania:
-- tytul: Kazanie 1 (przykład)
-  kaznodzieja: Pastor Kazimierz Barczuk
-  data: '2026-09-06'
-  czas: '36:00'
+- tytul: Kiedy świętość przemawia
+  kaznodzieja: Pastor Lesław Juszczyszyn
+  data: '2026-08-09'
+  czas: '32:15'
+  link: https://www.youtube.com/watch?v=5ysjDp1ToRk
+  miniatura: k-5ysjDp1ToRk.jpg
   nr: 1
-  opis: Kazanie z serii «Dotknięci świętością» — Pastor Kazimierz Barczuk, 6 września 2026. Krótki opis jest przykładowy.
-  cytaty: «Świętymi bądźcie, bo Ja jestem święty.» — 1 P 1,16
-  przyklad: true
-- tytul: Kazanie 2 (przykład)
-  kaznodzieja: Pastor Kazimierz Barczuk
-  data: '2026-09-13'
-  czas: '36:00'
+- tytul: Świętość w ludzkiej postaci
+  kaznodzieja: Zdzisław Miara
+  data: '2026-08-16'
+  czas: '31:06'
+  link: https://www.youtube.com/watch?v=QvI8kypbKdQ
+  miniatura: k-QvI8kypbKdQ.jpg
   nr: 2
-  opis: Kazanie z serii «Dotknięci świętością» — Pastor Kazimierz Barczuk, 13 września 2026. Krótki opis jest przykładowy.
-  cytaty: «Świętymi bądźcie, bo Ja jestem święty.» — 1 P 1,16
-  przyklad: true
-- tytul: Kazanie 3 (przykład)
-  kaznodzieja: Pastor Kazimierz Barczuk
-  data: '2026-09-20'
-  czas: '36:00'
+- tytul: Świętość odzwierciedlona
+  kaznodzieja: Pastor Marek Paśnik
+  data: '2026-08-23'
+  czas: '37:44'
+  link: https://www.youtube.com/watch?v=mXghai3Hs4g
+  miniatura: k-mXghai3Hs4g.jpg
   nr: 3
-  opis: Kazanie z serii «Dotknięci świętością» — Pastor Kazimierz Barczuk, 20 września 2026. Krótki opis jest przykładowy.
-  cytaty: «Świętymi bądźcie, bo Ja jestem święty.» — 1 P 1,16
-  przyklad: true
-- tytul: Kazanie 4 (przykład)
-  kaznodzieja: Pastor Kazimierz Barczuk
-  data: '2026-09-27'
-  czas: '36:00'
+- tytul: Świętość w nas
+  kaznodzieja: Pastor Zbyszek Tarkowski
+  data: '2026-08-30'
+  czas: '37:33'
+  link: https://www.youtube.com/watch?v=lwE9yCwtUdg
+  miniatura: k-lwE9yCwtUdg.jpg
   nr: 4
-  opis: Kazanie z serii «Dotknięci świętością» — Pastor Kazimierz Barczuk, 27 września 2026. Krótki opis jest przykładowy.
-  cytaty: «Świętymi bądźcie, bo Ja jestem święty.» — 1 P 1,16
-  przyklad: true
 ---

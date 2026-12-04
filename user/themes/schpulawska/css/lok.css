@@ -617,3 +617,4 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .pv-actions .cal-add-sm > summary.btn { min-height: 36px; }
 #evd-add { margin-top: 1rem; }
 .row .cal-add { margin: 0; }
+.tip-meta { margin: 0 0 .3rem; font-size: .8rem; color: #6a6a6a; line-height: 1.35; }

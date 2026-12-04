@@ -3,32 +3,28 @@ title: Ważne wybory. Trudne decyzje. Nieuchronne konsekwencje
 rok: 2019
 gdzie: razem
 aktualna: false
+rodzaj: seria
 playlista: ''
-pobieraj_z_youtube: true
-opis: ''
-opis_dymek: 'Seria «Ważne wybory. Trudne decyzje. Nieuchronne konsekwencje» z 2019 roku: 2 kazań. Krótki opis pojawi się, gdy redaktor uzupełni go w panelu.'
+pobieraj_z_youtube: false
+opis: '2 kazania wygłoszone od 6 października do 13 października 2019. Głoszą: Prezbiter Andrzej Bajeński.'
+opis_dymek: '2 kazania, 2019. Głoszą: Prezbiter Andrzej Bajeński.'
 cytaty: |-
-  Księga Sędziów 9:1-57
-  Ew. Mateusza 5,13-16, Ew. Łukasza 6,27-38
-opis_przyklad: true
+  Księga Sędziów 9, 1-57
+  Ewangelia Mateusza 5,13-16, Ew. Łukasza 6,27-38
+opis_przyklad: false
 przyklad: false
+opis_auto: true
 kazania:
-- tytul: Ważne wybory. Trudne decyzje. Nieuchronne konsekwencje – Część 1
+- tytul: Część 1
   kaznodzieja: Prezbiter Andrzej Bajeński
   data: '2019-10-06'
-  fragment: Księga Sędziów 9:1-57
-  link: http://schpulawska.pl/kazania/kazania2019/20191006_Bajenski.mp3
+  fragment: Księga Sędziów 9, 1-57
   nr: 1
-  opis: Kazanie z serii «Ważne wybory. Trudne decyzje. Nieuchronne konsekwencje». Prezbiter Andrzej Bajeński, 6 października 2019.
-  cytaty: Księga Sędziów 9:1-57
-  przyklad: true
-- tytul: Ważne wybory. Trudne decyzje. Nieuchronne konsekwencje – Część 2
+  cytaty: Księga Sędziów 9, 1-57
+- tytul: Część 2
   kaznodzieja: Prezbiter Andrzej Bajeński
   data: '2019-10-13'
-  fragment: Ew. Mateusza 5,13-16, Ew. Łukasza 6,27-38
-  link: http://schpulawska.pl/kazania/kazania2019/20191013_Bajenski.mp3
+  fragment: Ewangelia Mateusza 5,13-16, Ew. Łukasza 6,27-38
   nr: 2
-  opis: Kazanie z serii «Ważne wybory. Trudne decyzje. Nieuchronne konsekwencje». Prezbiter Andrzej Bajeński, 13 października 2019.
-  cytaty: Ew. Mateusza 5,13-16, Ew. Łukasza 6,27-38
-  przyklad: true
+  cytaty: Ewangelia Mateusza 5,13-16, Ew. Łukasza 6,27-38
 ---

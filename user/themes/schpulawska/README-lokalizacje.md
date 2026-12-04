@@ -373,3 +373,14 @@ Brakujących obrazów: 0.
 - Teksty ze starej strony głównej: „Nasi pastorzy” → sekcja „O nas” na głównej; „Dla całej rodziny” i „Wesprzyj nas” → pas dwóch kart na głównej; werset 2 Tm 3,16-17 → strona „Nauczanie”.
 - Formularze kontaktowe/zapisów ze starego WordPressa nie działają w Gravie – w treści zostały linki/adresy e-mail; formularze zewnętrzne (Google Forms itp.) działają przez link.
 - Osadzone mapy/filmy (iframe) są zachowane jako `<div class="embed">`.
+
+## Nauczanie: statystyki w banerze (liczone na bieżąco)
+
+Liczby w pasku pod banerem (`.tb-stats`) nie są nigdzie wpisane: `classes/Statystyki.php` liczy je przy każdym renderowaniu
+z aktualnych serii i kazań (liczba serii, kazań, mówców, godzin z pól `czas`, „lat nauczania” = bieżący rok − pierwszy rok z co najmniej 5 kazaniami,
+kazania z bieżącego roku). Dodanie kazania w panelu zmienia je od razu, a nowy rok przelicza się sam. Filtr lat na liście serii też powstaje z danych.
+Kafelek „odcinki podcastu” i ocena pochodzą z publicznego RSS podcastu (Apple lookup z linku „Apple Podcasts” w `nauczanie.md`) oraz publicznej strony
+Spotify z linku „Spotify”; odświeżane co 24 h (`user/data/spotify-cache`), przy awarii pokazywane są ostatnie dane albo kafelek znika.
+Opcjonalnie w `user/config/themes/schpulawska.yaml`: `spotify: {wlaczone: false, rss: https://…, cache_godziny: 24}`.
+Odsłuchań ani słuchaczy Spotify nie da się pobrać publicznie (tylko Spotify for Creators), więc ich nie używamy.
+Serie z nagłówkiem `opis_auto: true` mają opis złożony automatycznie z prawdziwych danych (liczba, daty, mówcy, tytuły); wpisz własny opis w panelu, a znacznik zniknie po zapisie.

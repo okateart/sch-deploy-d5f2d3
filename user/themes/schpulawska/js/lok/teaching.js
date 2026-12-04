@@ -28,8 +28,34 @@
   banner.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { go(i - 1); sched(); } if (e.key === 'ArrowRight') { go(i + 1); sched(); } });
   go(0); if (reduce) setPaused(true); else sched();
 
+  /* ---- liczniki w banerze: krótkie „dobicie” do wartości policzonej przez serwer (bez ruchu przy reduced-motion) ---- */
+  (function () {
+    var nums = [].slice.call(document.querySelectorAll('.tb-num[data-count]'));
+    if (!nums.length || reduce || !('IntersectionObserver' in window)) return;
+    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var el = en.target, to = +el.getAttribute('data-count'), final = el.textContent, t0 = null;
+        function step(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / 900), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+          el.textContent = k < 1 ? fmt(v) : final;
+          if (k < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: .4 });
+    nums.forEach(function (n) { io.observe(n); });
+  })();
+
   /* ---- serie ---- */
-  var YEARS = [['all', 'Wszystkie'], ['2026', '2026'], ['2025', '2025'], ['2024', '2024'], ['2023', '2023'], ['2022', '2022'], ['2020', '2020'], ['2019', '2019'], ['starsze', '2018 i starsze']];
+  // filtr lat budowany z danych (nic wpisanego na stałe): lata, w których są serie; najstarsze grupowane jako „… i starsze”
+  var YEARS = [['all', 'Wszystkie']], yset = {}, oldMax = 0;
+  SERIES.forEach(function (s) { if (s.yearGroup === 'starsze') oldMax = Math.max(oldMax, +s.year || 0); else yset[s.yearGroup] = 1; });
+  Object.keys(yset).sort(function (a, b) { return b - a; }).forEach(function (y) { YEARS.push([y, y]); });
+  if (oldMax) YEARS.push(['starsze', oldMax + ' i starsze']);
   var year = 'all', q = '', shown = 12, PAGE = 12;
   var yb = $('years');
   YEARS.forEach(function (y) {

@@ -1,70 +1,55 @@
 ---
-title: MOJA MISJA
+title: Moja misja
 rok: 2016
 gdzie: razem
 aktualna: false
+rodzaj: seria
 playlista: ''
-pobieraj_z_youtube: true
-opis: ''
-opis_dymek: 'Seria «MOJA MISJA» z 2016 roku: 6 kazań. Krótki opis pojawi się, gdy redaktor uzupełni go w panelu.'
+pobieraj_z_youtube: false
+opis: '6 kazań wygłoszone od 14 lutego do 20 marca 2016. Głoszą: Pastor Zbyszek Tarkowski i Pastor Nathan Berry. Tematy kolejnych kazań: Misja Jezusa; Misyjna modlitwa; Misyjny stół; Misyjne ucho; Misyjna ręka; Misyjna historia.'
+opis_dymek: '6 kazań, 2016. Głoszą: Pastor Zbyszek Tarkowski i Pastor Nathan Berry.'
 cytaty: |-
-  Ew. Jana 4,1-30
-  Ew. Łukasza 6,12-16
-opis_przyklad: true
+  Ewangelia Jana 4,1-30
+  Ewangelia Łukasza 6,12-16
+  Księga Objawienia 19,5-10, Ew. Łukasza 14,12-24
+opis_przyklad: false
 przyklad: false
+opis_auto: true
 kazania:
-- tytul: 'Moja misja Cz_1: Misja Jezusa'
+- tytul: Misja Jezusa
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-02-14'
-  fragment: Ew. Jana 4,1-30
-  link: http://www.schpulawska.pl/kazania/kazania2016/20160124_tarkowski.mp3
+  fragment: Ewangelia Jana 4,1-30
   nr: 1
-  opis: Kazanie z serii «MOJA MISJA». Pastor Zbyszek Tarkowski, 14 lutego 2016.
-  cytaty: Ew. Jana 4,1-30
-  przyklad: true
-- tytul: 'Moja misja Cz_2: Misyjna modlitwa'
+  cytaty: Ewangelia Jana 4,1-30
+- tytul: Misyjna modlitwa
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-02-21'
-  fragment: Ew. Łukasza 6,12-16
-  link: http://www.schpulawska.pl/kazania/kazania2016/20160221_tarkowski.mp3
+  fragment: Ewangelia Łukasza 6,12-16
   nr: 2
-  opis: Kazanie z serii «MOJA MISJA». Pastor Zbyszek Tarkowski, 21 lutego 2016.
-  cytaty: Ew. Łukasza 6,12-16
-  przyklad: true
-- tytul: 'Moja misja Cz_3: Misyjny stół'
-  kaznodzieja: Nathan Berry
+  cytaty: Ewangelia Łukasza 6,12-16
+- tytul: Misyjny stół
+  kaznodzieja: Pastor Nathan Berry
   data: '2016-02-28'
-  fragment: Ks. Objawienia 19,5-10, Ew. Łukasza 14,12-24
-  link: http://www.schpulawska.pl/kazania/kazania2016/20160228_berry.mp3
+  fragment: Księga Objawienia 19,5-10, Ew. Łukasza 14,12-24
   nr: 3
-  opis: Kazanie z serii «MOJA MISJA». Nathan Berry, 28 lutego 2016.
-  cytaty: Ks. Objawienia 19,5-10, Ew. Łukasza 14,12-24
-  przyklad: true
-- tytul: 'Moja misja Cz_4: Misyjne ucho'
+  cytaty: Księga Objawienia 19,5-10, Ew. Łukasza 14,12-24
+- tytul: Misyjne ucho
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-03-06'
-  fragment: Ew. Łuksza 18,35-40
-  link: http://www.schpulawska.pl/kazania/kazania2016/20160306_tarkowski.mp3
+  fragment: Ewangelia Łuksza 18,35-40
   nr: 4
-  opis: Kazanie z serii «MOJA MISJA». Pastor Zbyszek Tarkowski, 6 marca 2016.
-  cytaty: Ew. Łuksza 18,35-40
-  przyklad: true
-- tytul: 'Moja misja Cz_5: Misyjna ręka'
+  cytaty: Ewangelia Łuksza 18,35-40
+- tytul: Misyjna ręka
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-03-13'
-  fragment: Ew. Marka 7,31-37
-  link: http://www.schpulawska.pl/kazania/kazania2016/20160313_tarkowski.mp3
+  fragment: Ewangelia Marka 7,31-37
   nr: 5
-  opis: Kazanie z serii «MOJA MISJA». Pastor Zbyszek Tarkowski, 13 marca 2016.
-  cytaty: Ew. Marka 7,31-37
-  przyklad: true
-- tytul: 'Moja misja Cz_6: Misyjna historia'
+  cytaty: Ewangelia Marka 7,31-37
+- tytul: Misyjna historia
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2016-03-20'
-  fragment: Ew. Jana 3, 1-17
-  link: http://www.schpulawska.pl/kazania/kazania2016/20160320_tarkowski.mp3
+  fragment: Ewangelia Jana 3, 1-17
   nr: 6
-  opis: Kazanie z serii «MOJA MISJA». Pastor Zbyszek Tarkowski, 20 marca 2016.
-  cytaty: Ew. Jana 3, 1-17
-  przyklad: true
+  cytaty: Ewangelia Jana 3, 1-17
 ---

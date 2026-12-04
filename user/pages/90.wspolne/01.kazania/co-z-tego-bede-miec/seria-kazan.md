@@ -1,0 +1,38 @@
+---
+title: Co z tego będę mieć?
+rok: 2025
+gdzie: razem
+aktualna: false
+rodzaj: seria
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdzWFUbt4bi0_bqy1YNtkxA
+pobieraj_z_youtube: false
+okladka: okladka.jpg
+opis: '3 kazania wygłoszone od 6 lipca do 20 lipca 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Wiara; Czytanie Biblii; Modlitwa.'
+opis_dymek: '3 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn.'
+cytaty: ''
+opis_przyklad: false
+przyklad: false
+opis_auto: true
+kazania:
+- tytul: Wiara
+  kaznodzieja: Pastor Zbyszek Tarkowski
+  data: '2025-07-06'
+  czas: '32:48'
+  link: https://www.youtube.com/watch?v=m39OybBHKhg
+  miniatura: k-m39OybBHKhg.jpg
+  nr: 1
+- tytul: Czytanie Biblii
+  kaznodzieja: Pastor Szymon Pietrzak
+  data: '2025-07-13'
+  czas: '30:11'
+  link: https://www.youtube.com/watch?v=tIUexOUPHlg
+  miniatura: k-tIUexOUPHlg.jpg
+  nr: 2
+- tytul: Modlitwa
+  kaznodzieja: Pastor Lesław Juszczyszyn
+  data: '2025-07-20'
+  czas: '31:37'
+  link: https://www.youtube.com/watch?v=8nyjEJDk4sk
+  miniatura: k-8nyjEJDk4sk.jpg
+  nr: 3
+---

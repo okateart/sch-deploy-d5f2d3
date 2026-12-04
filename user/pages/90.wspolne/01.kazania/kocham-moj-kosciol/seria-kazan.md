@@ -3,54 +3,38 @@ title: Kocham mój kościół
 rok: 2015
 gdzie: razem
 aktualna: false
+rodzaj: seria
 playlista: ''
-pobieraj_z_youtube: true
-opis: ''
-opis_dymek: 'Seria «Kocham mój kościół» z 2015 roku: 6 kazań. Krótki opis pojawi się, gdy redaktor uzupełni go w panelu.'
+pobieraj_z_youtube: false
+opis: '6 kazań wygłoszone od 14 lutego do 22 marca 2015. Głoszą: Pastor Zbyszek Tarkowski i Pastor Rafał Sadowski. Tematy kolejnych kazań: Nowe Przykazanie; Miłość, która buduje; Miłość, która przebacza; Miłość, która służy; Miłość, która jest hojna; Miłość, która się nie ukrywa.'
+opis_dymek: '6 kazań, 2015. Głoszą: Pastor Zbyszek Tarkowski i Pastor Rafał Sadowski.'
 cytaty: ''
-opis_przyklad: true
+opis_przyklad: false
 przyklad: false
+opis_auto: true
 kazania:
-- tytul: Kocham mój Kościół – cz.1 Nowe Przykazanie
+- tytul: Nowe Przykazanie
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-14'
-  link: http://schpulawska.pl/kazania/kazania2015/20150215_tarkowski.mp3
   nr: 1
-  opis: Kazanie z serii «Kocham mój kościół». Pastor Zbyszek Tarkowski, 14 lutego 2015.
-  przyklad: true
-- tytul: Kocham mój Kościół – cz.2 Miłość, która buduje
+- tytul: Miłość, która buduje
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-21'
-  link: http://www.schpulawska.pl/kazania/kazania2015/20150222_tarkowski.mp3
   nr: 2
-  opis: Kazanie z serii «Kocham mój kościół». Pastor Zbyszek Tarkowski, 21 lutego 2015.
-  przyklad: true
-- tytul: Kocham mój Kościół – cz.3 Miłość, która przebacza
+- tytul: Miłość, która przebacza
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-02-28'
-  link: http://www.schpulawska.pl/kazania/kazania2015/20150301_tarkowski.mp3
   nr: 3
-  opis: Kazanie z serii «Kocham mój kościół». Pastor Zbyszek Tarkowski, 28 lutego 2015.
-  przyklad: true
-- tytul: Kocham mój Kościół – cz.4 Miłość, która służy
+- tytul: Miłość, która służy
   kaznodzieja: Pastor Rafał Sadowski
   data: '2015-03-07'
-  link: http://www.schpulawska.pl/kazania/kazania2015/20150308_sadowski.mp3
   nr: 4
-  opis: Kazanie z serii «Kocham mój kościół». Pastor Rafał Sadowski, 7 marca 2015.
-  przyklad: true
-- tytul: Kocham mój Kościół – cz.5 Miłość, która jest hojna
+- tytul: Miłość, która jest hojna
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-03-15'
-  link: http://www.schpulawska.pl/kazania/kazania2015/20150315_tarkowski.mp3
   nr: 5
-  opis: Kazanie z serii «Kocham mój kościół». Pastor Zbyszek Tarkowski, 15 marca 2015.
-  przyklad: true
-- tytul: Kocham mój Kościół – cz.6 Miłość, która się nie ukrywa
+- tytul: Miłość, która się nie ukrywa
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2015-03-22'
-  link: http://www.schpulawska.pl/kazania/kazania2015/20150322_tarkowski.mp3
   nr: 6
-  opis: Kazanie z serii «Kocham mój kościół». Pastor Zbyszek Tarkowski, 22 marca 2015.
-  przyklad: true
 ---

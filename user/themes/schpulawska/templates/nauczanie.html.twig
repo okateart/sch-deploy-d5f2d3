@@ -8,9 +8,14 @@
 {% set f = ost|first %}
 {% set cur = null %}{% for s in serie|filter(s => s.current) %}{% if cur is null %}{% set cur = s %}{% endif %}{% endfor %}
 {% if cur is null and f %}{% for s in serie|filter(s => s.id == f.series) %}{% set cur = s %}{% endfor %}{% endif %}
+{% set ST = sch_nauczanie_stats(key, N.podcast ?? []) %}
 {% set slides = [] %}
 {% if (N.baner_auto ?? true) and cur %}
   {% set slides = slides|merge([{auto: true, s: cur}]) %}
+{% endif %}
+{# slajd „Biblioteka nauczania”: liczby liczone na bieżąco (nic wpisanego na stałe) #}
+{% if (N.baner_biblioteka ?? true) and ST.dane.kazan > 0 %}
+  {% set slides = slides|merge([{lib: true}]) %}
 {% endif %}
 {% for sl in N.slajdy ?? [] %}{% set slides = slides|merge([sl]) %}{% endfor %}
 {% set byid = {} %}{% for s in serie %}{% set byid = byid|merge({(s.id): s}) %}{% endfor %}
@@ -20,7 +25,16 @@
         {% set i = loop.index %}
         <article class="slide sl-{{ ((i - 1) % 3) + 1 }}{{ loop.first ? ' is-on' : '' }}" role="group" aria-roledescription="slajd" aria-label="{{ i }} z {{ slides|length }}">
           <div class="sl-in">
-            {% if sl.auto ?? false %}
+            {% if sl.lib ?? false %}
+              <div class="sl-txt">
+                <p class="eyebrow">Biblioteka nauczania</p>
+                <h2>{{ ST.dane.kazan }} {{ ST.dane.kazan == 1 ? 'kazanie' : (ST.dane.kazan % 10 in [2,3,4] and ST.dane.kazan % 100 not in [12,13,14] ? 'kazania' : 'kazań') }} w archiwum</h2>
+                <p class="sl-sub">{% if ST.dane.od_roku %}Od {{ ST.dane.od_roku }} roku: {{ ST.dane.serii }} {{ ST.dane.serii == 1 ? 'seria' : (ST.dane.serii % 10 in [2,3,4] and ST.dane.serii % 100 not in [12,13,14] ? 'serie' : 'serii') }} i kazania pojedyncze. {% endif %}Szukaj po tytule, mówcy albo fragmencie Biblii.</p>
+                <div class="row"><a class="btn btn-primary" href="#serie">Przeglądaj serie</a></div>
+              </div>
+              {% set img = '' %}{% for x in serie|filter(x => x.cover and x.id != (cur.id ?? '')) %}{% if not img %}{% set img = x.cover %}{% endif %}{% endfor %}
+              <a class="sl-cover" href="#serie" tabindex="-1" aria-hidden="true">{% if img %}<img src="{{ img }}" alt="" width="800" height="800">{% endif %}</a>
+            {% elseif sl.auto ?? false %}
               {% set s = sl.s %}
               <div class="sl-txt">
                 <p class="eyebrow">Najnowsza seria</p>
@@ -46,6 +60,16 @@
         </article>
         {% endfor %}
       </div>
+      {% if ST.kafelki|length %}
+      <div class="tb-stats" role="group" aria-label="Nauczanie w liczbach">
+        <ul class="tb-stats-list">
+          {% for k in ST.kafelki %}
+          <li title="{{ k.tytul }}"><b class="tb-num" data-count="{{ k.n }}">{{ k.wartosc }}</b><span>{{ k.etykieta }}</span></li>
+          {% endfor %}
+        </ul>
+        {% if ST.info %}<p class="tb-stats-note">{{ ST.info }}</p>{% endif %}
+      </div>
+      {% endif %}
       <div class="tb-ctl">
         <button type="button" class="tb-btn" id="tb-prev" aria-label="Poprzedni slajd">‹</button>
         <div class="tb-dots" id="tb-dots" role="group" aria-label="Wybór slajdu"></div>

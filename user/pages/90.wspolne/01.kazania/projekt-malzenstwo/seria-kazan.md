@@ -3,59 +3,53 @@ title: Projekt Małżeństwo
 rok: 2019
 gdzie: razem
 aktualna: false
+rodzaj: seria
 playlista: ''
-pobieraj_z_youtube: true
-opis: ''
-opis_dymek: 'Seria «Projekt Małżeństwo» z 2019 roku: 5 kazań. Krótki opis pojawi się, gdy redaktor uzupełni go w panelu.'
+pobieraj_z_youtube: false
+okladka: okladka.jpg
+opis: '5 kazań wygłoszone od 3 marca do 31 marca 2019. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Jak to się zaczyna; Utracona bliskość; Układanie rozsypanych kawałków; Razem przez codzienność; Żyć długo i szczęśliwie.'
+opis_dymek: '5 kazań, 2019. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: |-
   Pieśń nad pieśniami 1,1-11
   Pieśń nad pieśniami 5,2-6,3
-opis_przyklad: true
+  Pieśń nad pieśniami 6,1-12
+opis_przyklad: false
 przyklad: false
+opis_auto: true
 kazania:
-- tytul: 'Projekt Małżeństwo Cz_1: Jak to się zaczyna?'
+- tytul: Jak to się zaczyna
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-03-03'
   fragment: Pieśń nad pieśniami 1,1-11
-  link: http://schpulawska.pl/kazania/kazania2019/20190303_Tarkowski.mp3
+  czas: '41:46'
   nr: 1
-  opis: Kazanie z serii «Projekt Małżeństwo». Pastor Zbyszek Tarkowski, 3 marca 2019.
   cytaty: Pieśń nad pieśniami 1,1-11
-  przyklad: true
-- tytul: 'Projekt Małżeństwo Cz_2: Utracona bliskość'
+- tytul: Utracona bliskość
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-03-10'
   fragment: Pieśń nad pieśniami 5,2-6,3
-  link: http://schpulawska.pl/kazania/kazania2019/20190310_Tarkowski.mp3
+  czas: '39:17'
   nr: 2
-  opis: Kazanie z serii «Projekt Małżeństwo». Pastor Zbyszek Tarkowski, 10 marca 2019.
   cytaty: Pieśń nad pieśniami 5,2-6,3
-  przyklad: true
-- tytul: 'Projekt Małżeństwo Cz_3: Układanie rozsypanych kawałków'
+- tytul: Układanie rozsypanych kawałków
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-03-17'
   fragment: Pieśń nad pieśniami 6,1-12
-  link: http://schpulawska.pl/kazania/kazania2019/20190317_Tarkowski.mp3
+  czas: '37:35'
   nr: 3
-  opis: Kazanie z serii «Projekt Małżeństwo». Pastor Zbyszek Tarkowski, 17 marca 2019.
   cytaty: Pieśń nad pieśniami 6,1-12
-  przyklad: true
-- tytul: 'Projekt Małżeństwo Cz_4: Razem przez codzienność'
+- tytul: Razem przez codzienność
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-03-24'
   fragment: Pieśń nad pieśniami 7,1-8,4
-  link: http://schpulawska.pl/kazania/kazania2019/20190324_Tarkowski.mp3
+  czas: '32:39'
   nr: 4
-  opis: Kazanie z serii «Projekt Małżeństwo». Pastor Zbyszek Tarkowski, 24 marca 2019.
   cytaty: Pieśń nad pieśniami 7,1-8,4
-  przyklad: true
-- tytul: 'Projekt Małżeństwo Cz_5: Żyć długo i szczęśliwie'
+- tytul: Żyć długo i szczęśliwie
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2019-03-31'
   fragment: Pieśń nad pieśniami 8,5-14
-  link: http://schpulawska.pl/kazania/kazania2019/20190331_Tarkowski.mp3
+  czas: '33:06'
   nr: 5
-  opis: Kazanie z serii «Projekt Małżeństwo». Pastor Zbyszek Tarkowski, 31 marca 2019.
   cytaty: Pieśń nad pieśniami 8,5-14
-  przyklad: true
 ---

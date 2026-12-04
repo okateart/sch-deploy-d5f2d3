@@ -3,21 +3,20 @@ title: Przebaczenie
 rok: 2020
 gdzie: razem
 aktualna: false
+rodzaj: seria
 playlista: ''
-pobieraj_z_youtube: true
-opis: ''
-opis_dymek: 'Seria «Przebaczenie» z 2020 roku: 1 kazań. Krótki opis pojawi się, gdy redaktor uzupełni go w panelu.'
-cytaty: Ew. Marka 2,1-12
-opis_przyklad: true
+pobieraj_z_youtube: false
+opis: '1 kazanie wygłoszone w dniu 8 marca 2020. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Autorytet do przebaczenia.'
+opis_dymek: '1 kazanie, 2020. Głoszą: Pastor Zbyszek Tarkowski.'
+cytaty: Ewangelia Marka 2,1-12
+opis_przyklad: false
 przyklad: false
+opis_auto: true
 kazania:
-- tytul: 'Przebaczenie Cz_1: Autorytet do przebaczenia'
+- tytul: Autorytet do przebaczenia
   kaznodzieja: Pastor Zbyszek Tarkowski
   data: '2020-03-08'
-  fragment: Ew. Marka 2,1-12
-  link: http://schpulawska.pl/kazania/kazania2019/20200308_Tarkowski.mp3
+  fragment: Ewangelia Marka 2,1-12
   nr: 1
-  opis: Kazanie z serii «Przebaczenie». Pastor Zbyszek Tarkowski, 8 marca 2020.
-  cytaty: Ew. Marka 2,1-12
-  przyklad: true
+  cytaty: Ewangelia Marka 2,1-12
 ---
