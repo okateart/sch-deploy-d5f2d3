@@ -629,6 +629,7 @@ class Tresci
                 'repeat' => (string)($h['powtarzaj'] ?? 'nie'),
                 // dni tygodnia dla wydarzeń cotygodniowych / co 2 tygodnie (numery ISO 1=pon…7=ndz); puste = dzień rozpoczęcia
                 'days' => array_values(array_filter(array_map(fn($d) => (int)(array_search($d, Wybor::DNI, true) + 1), Wybor::dni($h['dni'] ?? [])))),
+                'rytm' => Wybor::rytm((string)($h['powtarzaj'] ?? 'nie'), $h['dni'] ?? []),
                 'until' => !empty($h['powtarzaj_do']) ? strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') : null,
                 'skip' => $skip,
                 'link' => (string)($h['link'] ?? ''),

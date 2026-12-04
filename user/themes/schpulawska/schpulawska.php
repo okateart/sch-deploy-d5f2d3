@@ -150,7 +150,7 @@ class Schpulawska extends Theme
         $to = strtotime(date('Y-m-01 00:00:00') . ' +' . ($fwd + 1) . ' month') - 1;
         $occ = array_map(fn($o) => [$o[0], date('Y-m-d H:i:s', $o[1]), date('Y-m-d H:i:s', $o[2])], Tresci::wystapienia($defs, $from, $to));
         $used = array_flip(array_map(fn($o) => $o[0], $occ));
-        $d = array_map(fn($x) => ['id' => $x['id'], 'title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
+        $d = array_map(fn($x) => ['id' => $x['id'], 'title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link'], 'rytm' => $x['rytm'] ?? ''], $defs);
         // definicje bez żadnego terminu w zakresie (np. całkiem minione wydarzenia) nie trafiają do kodu strony
         foreach (array_keys($d) as $i) if (!isset($used[$i])) $d[$i] = null;
         return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s')];
@@ -219,7 +219,7 @@ class Schpulawska extends Theme
                 $d = $defs[$o[0]];
                 $items[] = ['id' => $d['id'] . '@' . date('Y-m-d', $o[1]), 'wydarzenie' => $d['id'], 'tytul' => $d['title'],
                     'poczatek' => date('c', $o[1]), 'koniec' => date('c', $o[2]), 'miejsce' => $d['place'], 'opis' => $d['desc'], 'opis_html' => $d['descHtml'],
-                    'obraz' => $abs($d['img']), 'gdzie' => $d['scope'], 'przyklad' => $d['sample'], 'link' => $abs($d['link'])];
+                    'obraz' => $abs($d['img']), 'gdzie' => $d['scope'], 'przyklad' => $d['sample'], 'link' => $abs($d['link']), 'rytm' => $d['rytm'] ?? ''];
             }
             $data['od'] = date('Y-m-d', $from);
             $data['do'] = date('Y-m-d', $to);

@@ -37,6 +37,7 @@
             <p class="chips" id="evd-chips"></p>
             <h3 id="evd-title"></h3>
             <p class="evd-when" id="evd-when"></p>
+            <p class="evd-rytm" id="evd-rytm" hidden></p>
             <div class="evd-desc" id="evd-desc"></div>
             <div id="evd-add"></div>
           </div>
@@ -47,6 +48,6 @@
     var D = {{ EV.defs|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};
     var O = {{ EV.occ|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
     window.SCH_CAL = { past: {{ EV.past ? 'true' : 'false' }}, now: {{ EV.now|json_encode|raw }}, icsBase: {{ (base ~ '/kalendarz/ics')|json_encode|raw }} };
-    window.SCH_EVENTS = O.map(function (o) { var d = D[o[0]]; return { id: d.id, title: d.title, start: o[1], end: o[2], place: d.place, img: d.img, desc: d.desc, descHtml: d.descHtml, scope: d.scope, sample: d.sample, link: d.link }; });
+    window.SCH_EVENTS = O.map(function (o) { var d = D[o[0]]; return { id: d.id, title: d.title, start: o[1], end: o[2], place: d.place, img: d.img, desc: d.desc, descHtml: d.descHtml, scope: d.scope, sample: d.sample, link: d.link, rytm: d.rytm || '' }; });
   })();
 </script>

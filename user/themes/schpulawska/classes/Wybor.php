@@ -148,6 +148,17 @@ class Wybor
         return implode(', ', $items) . ' i ' . $ostatni;
     }
 
+    /** Zdanie o powtarzaniu: „co tydzień, wtorek i czwartek”; pusty string dla wydarzeń jednorazowych. */
+    public static function rytm(string $powtarzaj, $dni = []): string
+    {
+        $dni = self::dni($dni);
+        if ($powtarzaj === 'miesiac') return 'co miesiąc';
+        if ($powtarzaj !== 'tydzien' && $powtarzaj !== '2tygodnie') return '';
+        $s = $powtarzaj === 'tydzien' ? 'co tydzień' : 'co 2 tygodnie';
+        if (count($dni) > 1) $s .= ', ' . self::złącz($dni, true);
+        return $s;
+    }
+
     public static function naMałe(string $s): string
     {
         if ($s === '') return $s;

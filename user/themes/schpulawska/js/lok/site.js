@@ -74,7 +74,7 @@
     $('upcoming').innerHTML = up.length ? up.map(function (e) {
       var sc = scopeChip(e);
       return '<article class="card ev-card"><button type="button" class="ev-card-hit" data-i="' + id(e) + '"><span class="im"><img src="' + e.img + '" alt="" loading="lazy"><span class="dbadge"><b>' + e.d.getDate() + '</b><span>' + MONS[e.d.getMonth()] + '</span></span></span>' +
-        '<span class="cb"><b>' + esc(e.title) + '</b><span class="when">' + DOW[e.d.getDay()] + ', ' + timeRange(e) + ' · ' + esc(e.place) + '</span>' + (sc ? '<span class="chips">' + sc + '</span>' : '') + '</span></button>' +
+        '<span class="cb"><b>' + esc(e.title) + '</b><span class="when">' + DOW[e.d.getDay()] + ', ' + timeRange(e) + ' · ' + esc(e.place) + '</span>' + (e.rytm ? '<span class="rytm">↻ ' + esc(e.rytm) + '</span>' : '') + (sc ? '<span class="chips">' + sc + '</span>' : '') + '</span></button>' +
         '<div class="ev-card-actions">' + addCalHtml(e, true) + '</div></article>';
     }).join('') : '<p class="cal-empty">Brak nadchodzących wydarzeń dla tego filtra.</p>';
   }
@@ -85,6 +85,7 @@
     $('evd-img').src = e.img; $('evd-img').alt = '';
     $('evd-title').textContent = e.title;
     $('evd-when').textContent = dateLong(e) + ', ' + timeRange(e) + ' · ' + e.place;
+    var ry = $('evd-rytm'); if (ry) { ry.textContent = e.rytm ? 'Powtarza się: ' + e.rytm : ''; ry.hidden = !e.rytm; }
     $('evd-desc').innerHTML = e.descHtml || ''; // HTML oczyszczony po stronie serwera (biała lista)
     $('evd-chips').innerHTML = e.scope === 'razem' ? scopeChip(e) : '<span class="chip">' + (e.scope === SITE ? 'Tylko ' + SNAME : LNAME[e.scope] || e.scope) + '</span>';
     var addBox = $('evd-add'); if (addBox) addBox.innerHTML = addCalHtml(e, false);
