@@ -151,6 +151,29 @@ class Tresci
         return $url;
     }
 
+    /** Szerokość i wysokość pliku graficznego (do zachowania proporcji na karcie). */
+    public static function imgDims(PageInterface $p, $file): array
+    {
+        if (is_array($file)) { $file = reset($file); $file = is_array($file) ? ($file['name'] ?? '') : $file; }
+        $file = (string)$file;
+        if ($file === '') return [0, 0];
+        try {
+            $m = $p->media()->get(basename($file));
+            if (!$m) return [0, 0];
+            $src = method_exists($m, 'path') ? (string)$m->path() : '';
+            if ($src !== '' && is_file($src)) {
+                $s = @getimagesize($src);
+                if ($s && (int)$s[0] > 0 && (int)$s[1] > 0) return [(int)$s[0], (int)$s[1]];
+            }
+            if (method_exists($m, 'width') && method_exists($m, 'height')) {
+                $w = (int)$m->width();
+                $h = (int)$m->height();
+                if ($w > 0 && $h > 0) return [$w, $h];
+            }
+        } catch (\Throwable $e) {}
+        return [0, 0];
+    }
+
     public static function dataPl(string $ymd): string
     {
         $t = strtotime($ymd);
@@ -190,6 +213,8 @@ class Tresci
                 'tresc_html' => null, // uzupełniane leniwie (detail)
                 'obraz' => self::img($p, $h['obraz'] ?? '', [800, 800], $abs),
                 'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
+                'obraz_w' => ($__d = self::imgDims($p, $h['obraz'] ?? ''))[0],
+                'obraz_h' => $__d[1],
                 'wyroznij' => !empty($h['wyroznij']),
                 'na_glownej' => !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']),
                 'gdzie' => $g,

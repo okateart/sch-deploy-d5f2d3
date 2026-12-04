@@ -4,7 +4,7 @@
 {% set scopechip %}{% if a.gdzie == 'razem' %}<span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
 {% if feat %}
         <article class="news news-feat">
-          {% if a.obraz %}<div class="news-im"><img src="{{ a.obraz }}" alt="Grafika: {{ a.tytul }}" width="800" height="800" loading="lazy"></div>{% endif %}
+          {% if a.obraz %}<div class="news-im"{% if a.obraz_w and a.obraz_h %} style="--art-ratio: {{ a.obraz_w }} / {{ a.obraz_h }}"{% endif %}><img src="{{ a.obraz_duzy ?: a.obraz }}" alt="Grafika: {{ a.tytul }}" width="{{ a.obraz_w ?: 800 }}" height="{{ a.obraz_h ?: 800 }}" loading="lazy"></div>{% endif %}
           <div class="nb">
             <p class="chips"><span class="chip chip-hi">★ Wyróżnione</span>{{ scopechip }}</p>
             <h3>{{ a.tytul }}</h3>

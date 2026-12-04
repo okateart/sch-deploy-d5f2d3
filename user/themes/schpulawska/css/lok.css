@@ -238,16 +238,21 @@ body.menu-lock { overflow: hidden; }
 .nb p:not(.chips) { color: #4a4a4a; font-size: .96rem; margin-bottom: 1rem; }
 .link { margin-top: auto; font-family: var(--display); font-weight: 700; font-size: .88rem; color: var(--c-dark); text-decoration: none; }
 .link:hover { text-decoration: underline; }
-.news-feat { display: grid; grid-template-columns: 1fr; margin-bottom: clamp(.9rem, 2vw, 1.5rem); border: 0; border-top: 3px solid var(--c2); box-shadow: var(--sh); overflow: hidden; }
-.news-feat .news-im { width: 100%; margin: 0; border-radius: 0; aspect-ratio: 4 / 3; height: auto; max-height: none; background: #f1ebe3; }
-.news-feat .news-im img { object-fit: cover; object-position: center; width: 100%; height: 100%; }
+.news-feat { display: grid; grid-template-columns: 1fr; margin-bottom: clamp(.9rem, 2vw, 1.5rem); border: 0; border-top: 3px solid var(--c2); box-shadow: var(--sh); overflow: hidden; background: var(--card); }
+.news-feat .news-im { position: relative; width: 100%; margin: 0; border-radius: 0; aspect-ratio: auto; height: auto; max-height: none; background: var(--card); overflow: hidden; }
+.news-feat .news-im img { position: relative; inset: auto; width: 100%; height: auto; max-width: none; object-fit: contain; object-position: center top; display: block; }
+.news-feat .news-im::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.8rem; background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / .4) 45%, var(--card)); pointer-events: none; z-index: 1; }
 .news-feat .nb { padding: clamp(1.3rem, 3vw, 2.4rem); justify-content: center; }
 .news-feat h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
 .news-feat .nb p:not(.chips) { font-size: 1.05rem; }
 .news-feat .btn { align-self: flex-start; }
 @media (min-width: 860px) {
-  .news-feat { grid-template-columns: minmax(16rem, 38%) 1fr; align-items: stretch; }
-  .news-feat .news-im { width: 100%; height: auto; min-height: 100%; aspect-ratio: auto; align-self: stretch; }
+  /* Wysokość karty zostaje od tekstu; grafika ma tę wysokość i własne proporcje (może być węższa). */
+  .news-feat { display: grid; grid-template-columns: auto 1fr; align-items: stretch; }
+  .news-feat .nb { min-width: 16rem; }
+  .news-feat .news-im { width: auto; height: auto; min-height: 0; max-width: none; aspect-ratio: var(--art-ratio, 1); align-self: stretch; background: var(--card); position: relative; overflow: hidden; }
+  .news-feat .news-im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+  .news-feat .news-im::after { left: auto; right: 0; top: 0; bottom: 0; width: 2.6rem; height: auto; background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / .4) 45%, var(--card)); }
 }
 
 /* kalendarz */
@@ -550,7 +555,7 @@ html[data-live] .btn-watch .w-on { display: inline; }
 #aktualnosci .sec-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
 #aktualnosci .sec-head .lead { font-size: .98rem; margin-top: .2rem; }
 @media (max-width: 859px) {
-  .news-feat .news-im { width: 100%; margin: 0; border-radius: 0; aspect-ratio: 4 / 3; }
+  .news-feat .news-im { width: 100%; margin: 0; border-radius: 0; aspect-ratio: auto; }
   .news-feat .nb { padding: .9rem 1.1rem 1.2rem; }
   .news-feat .nb .chip { font-size: .58rem; }
 }
