@@ -67,8 +67,8 @@
         {% if ost|length %}
         {% set f = ost|first %}
         <article class="feat-sermon" data-tip="sermon:{{ f.series }}:{{ f.n }}">
-          <a class="thumb" href="{{ f.url }}" rel="noopener" aria-label="Odtwórz na YouTube: {{ f.title }}">
-            <img src="{{ f.thumb }}" alt="" width="480" height="360">
+          <a class="thumb" href="{{ f.url }}" rel="noopener" aria-label="Odtwórz na YouTube: {{ f.title }}"{% if f.thumb %} style="--art:url('{{ f.thumb }}')"{% endif %}>
+            <img src="{{ f.thumb }}" alt="">
             <span class="play" aria-hidden="true">{{ m.play() }}</span>
             <span class="watch-tag" aria-hidden="true">Oglądaj na YouTube</span>
             {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
@@ -93,7 +93,7 @@
               {% for e in ost|slice(1) %}
               <li class="car-slide" role="group" aria-roledescription="slajd" aria-label="{{ loop.index }} z {{ ost|length - 1 }}">
                 <a class="card sermon" href="{{ e.url }}" rel="noopener" data-tip="sermon:{{ e.series }}:{{ e.n }}">
-                  <span class="thumb"><img src="{{ e.thumb }}" alt="" loading="lazy"><span class="play sm" aria-hidden="true">{{ m.play() }}</span>{% if e.dur %}<span class="dur">{{ e.dur }}</span>{% endif %}</span>
+                  <span class="thumb"{% if e.thumb %} style="--art:url('{{ e.thumb }}')"{% endif %}><img src="{{ e.thumb }}" alt="" loading="lazy"><span class="play sm" aria-hidden="true">{{ m.play() }}</span>{% if e.dur %}<span class="dur">{{ e.dur }}</span>{% endif %}</span>
                   <span class="cb"><span class="meta">{{ e.seriesTitle }}{% if e.n %} #{{ e.n }}{% endif %} · {{ e.dateText }}</span><b>{{ e.title }}</b><span class="by">{{ e.preacher }}</span></span>
                 </a>
               </li>
@@ -116,14 +116,14 @@
           {% for s in serie|filter(s => s.cover and not s.sample or s.current) %}
           {% if loop.index <= 4 %}
           {% set tipseries = tipseries|merge([s]) %}
-          <li><a href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}"><img src="{{ s.coverThumb ?: s.cover }}" alt="" loading="lazy"><span><b>{{ s.title }}</b><small>{{ s.current ? 'aktualna seria · ' : '' }}{{ s.playlist != '#' ? 'playlista' : s.count ~ ' ' ~ (s.count == 1 ? 'kazanie' : (s.count % 10 in [2,3,4] and s.count % 100 not in [12,13,14] ? 'kazania' : 'kazań')) }}</small></span></a></li>
+          <li><a href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">{% set sc = s.coverThumb ?: s.cover %}<img src="{{ sc }}" alt="" loading="lazy"{% if sc %} style="--art:url('{{ sc }}')"{% endif %}><span><b>{{ s.title }}</b><small>{{ s.current ? 'aktualna seria · ' : '' }}{{ s.playlist != '#' ? 'playlista' : s.count ~ ' ' ~ (s.count == 1 ? 'kazanie' : (s.count % 10 in [2,3,4] and s.count % 100 not in [12,13,14] ? 'kazania' : 'kazań')) }}</small></span></a></li>
           {% endif %}
           {% endfor %}
           {% set left = 4 - tipseries|length %}
           {% for s in serie|filter(s => s.cover and s.sample and not s.current) %}
           {% if loop.index <= left %}
           {% set tipseries = tipseries|merge([s]) %}
-          <li><a href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}"><img src="{{ s.coverThumb ?: s.cover }}" alt="" loading="lazy"><span><b>{{ s.title }}</b><small>{{ s.playlist != '#' ? 'playlista' : 'seria' }}</small></span></a></li>
+          <li><a href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">{% set sc = s.coverThumb ?: s.cover %}<img src="{{ sc }}" alt="" loading="lazy"{% if sc %} style="--art:url('{{ sc }}')"{% endif %}><span><b>{{ s.title }}</b><small>{{ s.playlist != '#' ? 'playlista' : 'seria' }}</small></span></a></li>
           {% endif %}
           {% endfor %}
         </ul>

@@ -16,8 +16,9 @@
 .slide h1, .slide h2 { font-weight: 800; font-size: clamp(2.2rem, 6vw, 4.2rem); margin-bottom: 1rem; }
 .sl-sub { font-size: clamp(1rem, 1.7vw, 1.2rem); color: #F4EEE8; margin-bottom: 1.5rem; }
 .sl-sub b { color: #fff; }
-.sl-cover { display: none; justify-self: center; width: min(22rem, 100%); border-radius: 1.4rem; overflow: hidden; box-shadow: 0 1.6rem 3.6rem rgba(0,0,0,.5), 0 0 0 .4rem rgba(255,255,255,.14); transform: rotate(2.5deg); }
-.sl-cover img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.sl-cover { position: relative; display: none; justify-self: center; width: min(22rem, 100%); border-radius: 1.4rem; overflow: hidden; background: #2f3337; box-shadow: 0 1.6rem 3.6rem rgba(0,0,0,.5), 0 0 0 .4rem rgba(255,255,255,.14); transform: rotate(2.5deg); }
+.sl-cover::before { content: ""; position: absolute; inset: -20%; z-index: 0; background: var(--art, none) center / cover no-repeat; filter: blur(22px) saturate(1.05); pointer-events: none; }
+.sl-cover img { position: relative; z-index: 1; width: 100%; aspect-ratio: 1; object-fit: contain; background: transparent; }
 @media (min-width: 820px) { .sl-in { grid-template-columns: 1.25fr .75fr; } .sl-cover { display: block; } }
 /* wejście elementów slajdu */
 .slide .sl-txt > * { opacity: 0; transform: translateY(1.1rem); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
@@ -70,9 +71,10 @@
 @media (min-width: 1000px) { .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .sgrid a { display: flex; flex-direction: column; height: 100%; text-decoration: none; background: #fff; border-radius: var(--r); box-shadow: var(--sh); overflow: hidden; transition: transform .25s, box-shadow .25s; }
 .sgrid a:hover, .sgrid a:focus-visible { transform: translateY(-6px); box-shadow: var(--sh-h); }
-.cover { position: relative; aspect-ratio: 1; overflow: hidden; background: #333; }
-.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-.sgrid a:hover .cover img { transform: scale(1.06); }
+.cover { position: relative; aspect-ratio: 1; overflow: hidden; background: #2f3337; }
+.cover img { width: 100%; height: 100%; object-fit: contain; }
+.cover::before { content: ""; position: absolute; inset: -20%; z-index: 0; background: var(--art, none) center / cover no-repeat; filter: blur(22px) saturate(1.05); pointer-events: none; }
+.cover img { position: relative; z-index: 1; }
 .gen { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem; color: #fff; background: var(--g); }
 .gen::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 85% 10%, rgba(255,255,255,.22), transparent 65%); }
 .gen b { position: relative; font-family: var(--display); font-weight: 800; font-size: clamp(1rem, 2.2vw, 1.45rem); line-height: 1.1; letter-spacing: -.02em; }
@@ -108,8 +110,10 @@
 .srow.is-linked { cursor: pointer; }
 .srow:hover { transform: translateY(-3px); box-shadow: var(--sh-h); }
 @media (min-width: 720px) { .srow { grid-template-columns: auto 1fr auto; padding: .8rem 1.2rem .8rem .8rem; } }
-.srow .sth { position: relative; width: 7.5rem; aspect-ratio: 16 / 9; border-radius: .7rem; overflow: hidden; background: #333; display: grid; place-items: center; color: #fff; }
-.srow .sth img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.01); }
+.srow .sth { position: relative; width: 7.5rem; aspect-ratio: 16 / 9; border-radius: .7rem; overflow: hidden; background: #2f3337; display: grid; place-items: center; color: #fff; }
+.srow .sth::before { content: ""; position: absolute; inset: -20%; z-index: 0; background: var(--art, none) center / cover no-repeat; filter: blur(22px) saturate(1.05); pointer-events: none; }
+.srow .sth img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.srow .sth .n { z-index: 2; }
 .srow .sth .n { position: relative; font-family: var(--display); font-weight: 800; font-size: 1.5rem; }
 .srow .sth .gradbg { position: absolute; inset: 0; background: var(--g); }
 .srow h3 { font-weight: 800; font-size: 1.05rem; line-height: 1.25; margin-bottom: .25rem; }

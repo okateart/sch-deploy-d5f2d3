@@ -33,7 +33,7 @@
                 <div class="row"><a class="btn btn-primary" href="#serie">Przeglądaj serie</a></div>
               </div>
               {% set img = '' %}{% for x in serie|filter(x => x.cover and x.id != (cur.id ?? '')) %}{% if not img %}{% set img = x.cover %}{% endif %}{% endfor %}
-              <a class="sl-cover" href="#serie" tabindex="-1" aria-hidden="true">{% if img %}<img src="{{ img }}" alt="" width="800" height="800">{% endif %}</a>
+              <a class="sl-cover" href="#serie" tabindex="-1" aria-hidden="true"{% if img %} style="--art:url('{{ img }}')"{% endif %}>{% if img %}<img src="{{ img }}" alt="" width="800" height="800">{% endif %}</a>
             {% elseif sl.auto ?? false %}
               {% set s = sl.s %}
               <div class="sl-txt">
@@ -42,7 +42,7 @@
                 {% if f and f.series == s.id %}<p class="sl-sub">Część {{ f.n }}: <b>{{ f.title }}</b><br>{{ f.preacher }} · {{ f.dateText }}</p>{% else %}<p class="sl-sub">{{ s.desc }}</p>{% endif %}
                 <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" rel="noopener">Oglądaj najnowsze kazanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">Zobacz serię</a></div>
               </div>
-              <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}" tabindex="-1" aria-hidden="true">{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>
+              <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}" tabindex="-1" aria-hidden="true"{% if s.cover %} style="--art:url('{{ s.cover }}')"{% endif %}>{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>
             {% else %}
               {% set s = byid[sl.seria ?? ''] ?? null %}
               {% set link = sl.przycisk_link ?: (s ? base ~ '/nauczanie/seria?s=' ~ s.id|url_encode : '#serie') %}
@@ -54,7 +54,7 @@
               </div>
               {% set img = sl.obraz ?? '' ? sch_img(page, sl.obraz) : (s ? s.cover : '') %}
               {% if not img %}{% for x in serie|filter(x => x.cover and x.id != (cur.id ?? '')) %}{% if not img %}{% set img = x.cover %}{% endif %}{% endfor %}{% endif %}
-              <a class="sl-cover" href="{{ m.href(link, base)|trim }}" tabindex="-1" aria-hidden="true">{% if img %}<img src="{{ img }}" alt="" width="800" height="800">{% endif %}</a>
+              <a class="sl-cover" href="{{ m.href(link, base)|trim }}" tabindex="-1" aria-hidden="true"{% if img %} style="--art:url('{{ img }}')"{% endif %}>{% if img %}<img src="{{ img }}" alt="" width="800" height="800">{% endif %}</a>
             {% endif %}
           </div>
         </article>
@@ -85,8 +85,8 @@
           <div><p class="eyebrow">Nauczanie</p><h2 id="h-naj">Najnowsze nauczanie</h2><p class="lead">Ostatnie niedzielne kazanie z naszego kanału YouTube.</p></div>
         </header>
         <article class="feat-sermon" data-tip="sermon:{{ f.series }}:{{ f.n }}">
-          <a class="thumb" href="{{ f.url }}" rel="noopener" aria-label="Odtwórz na YouTube: {{ f.title }}">
-            <img src="{{ f.thumb }}" alt="" width="480" height="360">
+          <a class="thumb" href="{{ f.url }}" rel="noopener" aria-label="Odtwórz na YouTube: {{ f.title }}"{% if f.thumb %} style="--art:url('{{ f.thumb }}')"{% endif %}>
+            <img src="{{ f.thumb }}" alt="">
             <span class="play" aria-hidden="true">{{ m.play() }}</span>
             <span class="watch-tag" aria-hidden="true">Oglądaj na YouTube</span>
             {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}

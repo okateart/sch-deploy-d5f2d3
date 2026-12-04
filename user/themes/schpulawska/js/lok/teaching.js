@@ -86,7 +86,7 @@
     $('sgrid').innerHTML = part.map(function (s) {
       var h = hit(s, words);
       var badge = s.sample ? '<span class="ex">PRZYKŁAD</span>' : (s.kind === 'pojedyncze' ? '<span class="ex ex-single">Nauczanie bez serii</span>' : '');
-      return '<li class="' + (s.kind === 'pojedyncze' ? 'is-single' : '') + '"><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover">' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + badge + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
+      return '<li class="' + (s.kind === 'pojedyncze' ? 'is-single' : '') + '"><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover"' + (s.cover ? ' style="--art:url(\'' + T.esc(s.cover) + '\')"' : '') + '>' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + badge + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
     }).join('');
     var nSer = list.filter(function (s) { return s.kind !== 'pojedyncze'; }).length;
     var nSing = list.length - nSer;
