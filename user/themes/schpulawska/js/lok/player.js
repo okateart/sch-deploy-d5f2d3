@@ -9,6 +9,7 @@
   ITEMS.forEach(function (it) { byId[it.id] = it; });
 
   var root, audioEl, ytPlayer = null, ytReady = false, ytWait = [];
+  var audioItem = null, lastFocus = null;
   var mode = '', current = null, contextIds = [], played = {}, rate = 1, seekLock = false;
 
   function $(sel, el) { return (el || document).querySelector(sel); }
@@ -30,14 +31,16 @@
     root.hidden = true;
     root.innerHTML =
       '<div class="schp-video" hidden>' +
-        '<div class="schp-vid-head"><p class="schp-kicker">Oglądasz</p><button type="button" class="schp-x" data-act="close" aria-label="Zamknij odtwarzacz">×</button></div>' +
-        '<div class="schp-stage"><div id="schp-yt"></div></div>' +
-        '<div class="schp-vid-meta"><b class="schp-vtitle"></b><span class="schp-vsub"></span></div>' +
-        '<div class="schp-vid-ctl">' +
-          '<button type="button" class="btn btn-line" data-act="prev">Poprzednie</button>' +
-          '<button type="button" class="btn btn-line" data-act="next">Następne</button>' +
+        '<div class="schp-modal" role="dialog" aria-modal="true" aria-labelledby="schp-mtitle" tabindex="-1">' +
+          '<div class="schp-vid-head"><p class="schp-kicker">Oglądasz</p><button type="button" class="schp-x" data-act="close" aria-label="Zamknij okno z wideo">×</button></div>' +
+          '<div class="schp-stage"><div id="schp-yt"></div></div>' +
+          '<div class="schp-vid-meta"><b class="schp-vtitle" id="schp-mtitle"></b><span class="schp-vsub"></span></div>' +
+          '<div class="schp-vid-ctl">' +
+            '<button type="button" class="btn btn-line" data-act="prev">‹ Poprzednie</button>' +
+            '<button type="button" class="btn btn-line" data-act="next">Następne ›</button>' +
+          '</div>' +
+          '<ol class="schp-queue" aria-label="Kolejka nauczań"></ol>' +
         '</div>' +
-        '<ol class="schp-queue" aria-label="Kolejka nauczań"></ol>' +
       '</div>' +
       '<div class="schp-bar" hidden>' +
         '<img class="schp-art" alt="">' +
@@ -70,12 +73,16 @@
       var btn = ev.target.closest('[data-act]');
       if (!btn) return;
       var act = btn.getAttribute('data-act');
-      if (act === 'close') close();
+      if (act === 'close') { if (btn.closest('.schp-video')) closeVideo(); else close(); }
       else if (act === 'play') toggle();
       else if (act === 'back10') skip(-10);
       else if (act === 'fwd10') skip(10);
       else if (act === 'prev') goAdj(-1);
       else if (act === 'next') goAdj(1);
+    });
+    root.addEventListener('click', function (ev) {
+      var vid = $('.schp-video', root);
+      if (ev.target === vid) closeVideo();
     });
     root.addEventListener('click', function (ev) {
       var q = ev.target.closest('[data-qid]');
@@ -103,7 +110,17 @@
     audioEl.addEventListener('ended', function () { finishAndNext(); });
     document.addEventListener('keydown', function (ev) {
       if (root.hidden) return;
-      if (ev.key === 'Escape') { close(); }
+      var vid = $('.schp-video', root);
+      if (vid.hidden) return; // Esc zamyka tylko okno wideo; pasek audio zamyka się krzyżykiem
+      if (ev.key === 'Escape') { ev.preventDefault(); closeVideo(); return; }
+      if (ev.key === 'Tab') { // fokus zostaje w oknie
+        var f = [].filter.call(vid.querySelectorAll('button:not([disabled]), [data-qid], iframe, [tabindex="0"]'), function (n) { return n.offsetParent !== null; });
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], a = document.activeElement;
+        if (!vid.contains(a)) { ev.preventDefault(); first.focus(); }
+        else if (ev.shiftKey && a === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && a === last) { ev.preventDefault(); first.focus(); }
+      }
     });
   }
 
@@ -131,7 +148,7 @@
     });
   }
 
-  function nextItem(dir) {
+  function nextItem(dir, manual) {
     if (!current) return null;
     var list = resolveContext(current.id, contextIds);
     var pos = -1;
@@ -139,7 +156,7 @@
     if (pos < 0) return null;
     if (dir > 0) {
       for (var j = pos + 1; j < list.length; j++) {
-        if (played[list[j].id]) continue;
+        if (!manual && played[list[j].id]) continue;
         if (mode === 'watch' && !list[j].video) continue;
         if (mode === 'listen' && !list[j].audio) continue;
         return list[j];
@@ -214,11 +231,15 @@
     document.documentElement.classList.toggle('schp-video-on', m === 'watch');
     renderMeta();
     if (m === 'watch') {
-      pauseAudio();
+      pauseAudio(); // pasek audio zostaje pod oknem, wstrzymany
+      var wasOpen = !$('.schp-video', root).hidden;
+      if (!wasOpen) lastFocus = document.activeElement;
       $('.schp-video', root).hidden = false;
-      $('.schp-bar', root).hidden = true;
+      $('.schp-bar', root).hidden = !audioItem;
       ensureYt(it.video, opts.t || 0);
+      if (!wasOpen) { var mo = $('.schp-modal', root); setTimeout(function () { var x = $('.schp-video .schp-x', root); (x || mo).focus(); }, 30); }
     } else {
+      audioItem = it;
       if (ytPlayer && ytPlayer.pauseVideo) try { ytPlayer.pauseVideo(); } catch (e) {}
       $('.schp-video', root).hidden = true;
       $('.schp-bar', root).hidden = false;
@@ -246,10 +267,13 @@
     var sub = [current.series, current.preacher, current.dateText].filter(Boolean).join(' · ');
     $('.schp-vtitle', root).textContent = current.title;
     $('.schp-vsub', root).textContent = sub;
-    $('.schp-atitle', root).textContent = current.title;
-    $('.schp-asub', root).textContent = sub;
+    var ai = mode === 'listen' ? current : audioItem;
+    if (ai) {
+      $('.schp-atitle', root).textContent = ai.title;
+      $('.schp-asub', root).textContent = [ai.series, ai.preacher, ai.dateText].filter(Boolean).join(' · ');
+    }
     var art = $('.schp-art', root);
-    if (current.thumb) { art.src = current.thumb; art.hidden = false; }
+    if (ai && ai.thumb) { art.src = ai.thumb; art.hidden = false; }
     else { art.removeAttribute('src'); art.hidden = true; }
     $('.schp-rate', root).value = String(rate);
     var qel = $('.schp-queue', root);
@@ -259,7 +283,7 @@
       var ok = (mode === 'watch' && x.video) || (mode === 'listen' && x.audio);
       return '<li class="schp-q' + on + (ok ? '' : ' is-off') + '" data-qid="' + esc(x.id) + '"><span class="schp-qn">' + esc(x.n || '') + '</span><span><b>' + esc(x.title) + '</b><small>' + esc(x.dateText || x.date || '') + (x.preacher ? ' · ' + esc(x.preacher) : '') + '</small></span></li>';
     }).join('');
-    var hasNext = !!nextItem(1), hasPrev = !!nextItem(-1);
+    var hasNext = !!nextItem(1, true), hasPrev = !!nextItem(-1, true);
     root.querySelectorAll('[data-act="next"]').forEach(function (b) { b.disabled = !hasNext; });
     root.querySelectorAll('[data-act="prev"]').forEach(function (b) { b.disabled = !hasPrev; });
   }
@@ -278,7 +302,7 @@
     audioEl.currentTime = clamp((audioEl.currentTime || 0) + delta, 0, dur || 0);
   }
   function goAdj(dir) {
-    var n = nextItem(dir);
+    var n = nextItem(dir, true);
     if (n) start(n.id, mode, contextIds);
   }
   function finishAndNext() {
@@ -330,11 +354,30 @@
       localStorage.setItem(STORE, JSON.stringify({ id: current.id, mode: mode, t: t, rate: rate, ctx: contextIds, ts: Date.now() }));
     } catch (e) {}
   }
+  /* Zamknięcie okna z wideo: wideo staje, a jeśli wcześniej było audio, pasek wraca (wstrzymany). */
+  function closeVideo() {
+    if (!root) return;
+    save();
+    if (ytPlayer && ytPlayer.stopVideo) try { ytPlayer.stopVideo(); } catch (e) {}
+    $('.schp-video', root).hidden = true;
+    document.documentElement.classList.remove('schp-video-on');
+    if (audioItem && audioEl && audioEl.src) {
+      current = audioItem; mode = 'listen';
+      $('.schp-bar', root).hidden = false;
+      renderMeta(); setPlaying(!audioEl.paused); onTime();
+    } else {
+      root.hidden = true;
+      document.documentElement.classList.remove('schp-on');
+    }
+    var lf = lastFocus; lastFocus = null;
+    if (lf && lf.focus && document.contains(lf)) try { lf.focus({ preventScroll: true }); } catch (e) {}
+  }
   function close() {
     save();
     pauseAudio();
     if (ytPlayer && ytPlayer.stopVideo) try { ytPlayer.stopVideo(); } catch (e) {}
     if (root) root.hidden = true;
+    audioItem = null;
     document.documentElement.classList.remove('schp-on', 'schp-video-on');
   }
 
@@ -356,7 +399,7 @@
     start(id, m, idsFromEl(a));
   });
 
-  window.SCHPlayer = { watch: function (id, ctx) { played = {}; start(id, 'watch', ctx); }, listen: function (id, ctx) { played = {}; start(id, 'listen', ctx); }, close: close };
+  window.SCHPlayer = { isPlaying: function () { return !!(audioEl && !audioEl.paused); }, watch: function (id, ctx) { played = {}; start(id, 'watch', ctx); }, listen: function (id, ctx) { played = {}; start(id, 'listen', ctx); }, close: close };
 
   /* Po przejściu na inną podstronę pokaż pasek wstrzymany, żeby można było kontynuować. */
   try {
@@ -372,6 +415,7 @@
           mode = 'listen';
         }
         contextIds = st.ctx || [];
+        audioItem = current.audio ? current : null;
         root.hidden = false;
         document.documentElement.classList.add('schp-on');
         $('.schp-video', root).hidden = true;
