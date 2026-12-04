@@ -102,7 +102,8 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-tip]');
     var coarse = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    if (a && coarse) {
+    var d = a && lookup(a.getAttribute('data-tip'));
+    if (a && coarse && d && (d.opis || (d.fragmenty && d.fragmenty.length))) { // tylko gdy jest co pokazać
       if (cur !== a) { e.preventDefault(); e.stopPropagation(); show(a); openedByTouch = true; return; }
       // drugie dotknięcie tej samej karty: idź do linku (nie blokuj)
       hide();

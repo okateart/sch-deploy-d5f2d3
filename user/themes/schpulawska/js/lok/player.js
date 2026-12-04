@@ -23,6 +23,107 @@
     return out;
   }
 
+  /* ---------- wygląd paska audio: magnetofon szpulowy + mini analizator ---------- */
+  var ICON_DOWN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_UP = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var REEL = { L: [52, 46], R: [188, 46], min: 12, max: 38 };
+  function reelSvg(side) {
+    var c = REEL[side], holes = '';
+    for (var k = 0; k < 3; k++) {
+      var a = k * 120 * Math.PI / 180, hx = c[0] + Math.cos(a) * 25, hy = c[1] + Math.sin(a) * 25;
+      holes += '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="8.5" class="rl-hole"/>';
+    }
+    return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + REEL.max + '" class="rl-pack" data-pack="' + side + '"/>' +
+      '<g class="rl-rot" data-rot="' + side + '">' +
+        '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="41" class="rl-flange"/>' + holes +
+        '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" class="rl-hub"/>' +
+        '<path d="M' + c[0] + ' ' + (c[1] - 9) + 'v-4M' + (c[0] + 7.8) + ' ' + (c[1] + 4.5) + 'l3.5 2M' + (c[0] - 7.8) + ' ' + (c[1] + 4.5) + 'l-3.5 2" class="rl-key"/>' +
+        '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.6" class="rl-axle"/>' +
+      '</g>';
+  }
+  function deckSvg() {
+    return '<svg class="schp-reels" viewBox="0 0 240 96" focusable="false">' +
+      '<path class="rl-tape" d=""/>' + reelSvg('L') + reelSvg('R') +
+      '<rect x="106" y="80" width="28" height="11" rx="2.5" class="rl-head"/>' +
+      '<circle cx="98" cy="86" r="3.2" class="rl-guide"/><circle cx="142" cy="86" r="3.2" class="rl-guide"/>' +
+      '</svg>';
+  }
+  var deck = { p: 0, ang: { L: 0, R: 0 }, moving: false, raf: 0, last: 0, bars: [], viz: null, ctx: null, w: 0, h: 0, ph: Math.random() * 10 };
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function packR(side) { var f = side === 'L' ? 1 - deck.p : deck.p; return Math.sqrt(REEL.min * REEL.min + (REEL.max * REEL.max - REEL.min * REEL.min) * clamp(f, 0, 1)); }
+  function drawDeck() {
+    if (!root) return;
+    var rl = packR('L'), rr = packR('R');
+    var pl = root.querySelector('[data-pack="L"]'), pr = root.querySelector('[data-pack="R"]'), tp = root.querySelector('.rl-tape');
+    if (!pl) return;
+    pl.setAttribute('r', rl.toFixed(2)); pr.setAttribute('r', rr.toFixed(2));
+    // taśma: z dołu lewej szpuli przez prowadnicę i głowicę do dołu prawej
+    tp.setAttribute('d', 'M' + (REEL.L[0] - rl * 0.35).toFixed(1) + ' ' + (REEL.L[1] + rl * 0.94).toFixed(1) + ' L98 89.2 L142 89.2 L' + (REEL.R[0] + rr * 0.35).toFixed(1) + ' ' + (REEL.R[1] + rr * 0.94).toFixed(1));
+    ['L', 'R'].forEach(function (s) { var g = root.querySelector('[data-rot="' + s + '"]'); if (g) g.setAttribute('transform', 'rotate(' + deck.ang[s].toFixed(2) + ' ' + REEL[s][0] + ' ' + REEL[s][1] + ')'); });
+    var mp = root.querySelector('.schp-mprog i'); if (mp) mp.style.width = (deck.p * 100).toFixed(2) + '%';
+  }
+  /* Analizator: serwer podcastu (anchor.fm → cloudfront) nie wysyła nagłówków CORS, więc Web Audio AnalyserNode
+     nie może czytać próbek (crossOrigin zablokowałby odtwarzanie). Słupki są więc animowane „na wzór mowy”:
+     tempo sylab rośnie z prędkością odtwarzania, przy pauzie opadają do zera. */
+  function vizSize() {
+    var c = deck.viz; if (!c) return;
+    var r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width) return;
+    if (deck.w !== Math.round(r.width * d) || deck.h !== Math.round(r.height * d)) { deck.w = c.width = Math.round(r.width * d); deck.h = c.height = Math.round(r.height * d); }
+  }
+  function drawViz(t, dt) {
+    var c = deck.viz, x = deck.ctx; if (!c || !x || !c.offsetParent) return false;
+    vizSize();
+    var n = 24, live = deck.moving && !reduceMotion.matches, any = false, rr = rate || 1;
+    if (deck.bars.length !== n) { deck.bars = []; for (var k = 0; k < n; k++) deck.bars.push(0); }
+    var s = t / 1000 * rr, syl = 0.55 + 0.45 * Math.sin(s * 2 * Math.PI * 3.9 + deck.ph) * Math.sin(s * 2 * Math.PI * 0.37 + 1.3);
+    var phrase = Math.sin(s * 2 * Math.PI * 0.11 + deck.ph) > -0.82 ? 1 : 0.12; // krótkie „pauzy oddechu”
+    x.clearRect(0, 0, deck.w, deck.h);
+    var gap = Math.max(1, deck.w / n * 0.28), bw = deck.w / n - gap;
+    var g = x.createLinearGradient(0, deck.h, 0, 0); g.addColorStop(0, '#c98a3c'); g.addColorStop(0.6, '#e8cd96'); g.addColorStop(1, '#fff3d6');
+    x.fillStyle = g;
+    for (var i = 0; i < n; i++) {
+      var f = i / (n - 1), prof = Math.exp(-Math.pow((f - 0.22) / 0.26, 2)) * 0.95 + 0.25 * (1 - f);
+      var noise = 0.6 + 0.4 * Math.sin(s * (7.3 + i * 1.7) + i * 2.1) * Math.sin(s * (2.9 + i * 0.61));
+      var target = live ? clamp(prof * Math.abs(syl) * phrase * noise * 1.15, 0.04, 1) : 0;
+      var v = deck.bars[i]; v += (target - v) * Math.min(1, dt / (target > v ? 70 : 190)); deck.bars[i] = v;
+      if (v > 0.012) any = true;
+      var h = Math.max(deck.h * 0.06, v * deck.h);
+      x.fillRect(i * (bw + gap) + gap / 2, deck.h - h, bw, h);
+    }
+    return live || any;
+  }
+  function loop(t) {
+    deck.raf = 0;
+    var dt = deck.last ? Math.min(100, t - deck.last) : 16; deck.last = t;
+    var spin = deck.moving && !reduceMotion.matches && !document.hidden;
+    if (spin) {
+      // stała prędkość taśmy: mniejszy nawój kręci się szybciej; tempo × prędkość odtwarzania
+      var w = 360 / 2.4 * (rate || 1) * dt / 1000;
+      deck.ang.L -= w * 26 / packR('L'); deck.ang.R -= w * 26 / packR('R');
+      drawDeck();
+    }
+    var more = drawViz(t, dt);
+    if ((spin || more) && !document.hidden) deck.raf = requestAnimationFrame(loop); else deck.last = 0;
+  }
+  function kick() { if (!deck.raf && !document.hidden) { deck.last = 0; deck.raf = requestAnimationFrame(loop); } }
+  function setMoving(on) { deck.moving = !!on; if (root) root.classList.toggle('schp-moving', deck.moving); kick(); }
+  function setMini(on, keep) {
+    var bar = $('.schp-bar', root), b = $('.schp-mini', root);
+    bar.classList.toggle('is-mini', on);
+    b.setAttribute('aria-expanded', on ? 'false' : 'true');
+    b.setAttribute('aria-label', on ? 'Rozwiń odtwarzacz' : 'Zwiń odtwarzacz');
+    b.title = on ? 'Rozwiń pełny odtwarzacz' : 'Zwiń do małego paska';
+    b.innerHTML = on ? ICON_UP : ICON_DOWN;
+    if (!keep) try { localStorage.setItem('sch-player-mini', on ? '1' : '0'); } catch (e) {}
+    padBar(); kick();
+  }
+  function padBar() {
+    var bar = root && $('.schp-bar', root);
+    if (!bar || bar.hidden) return;
+    document.documentElement.style.setProperty('--schp-h', bar.offsetHeight + 'px');
+  }
+
   function build() {
     if (root) return;
     root = document.createElement('div');
@@ -42,9 +143,10 @@
           '<ol class="schp-queue" aria-label="Kolejka nauczań"></ol>' +
         '</div>' +
       '</div>' +
-      '<div class="schp-bar" hidden>' +
-        '<img class="schp-art" alt="">' +
-        '<div class="schp-info"><b class="schp-atitle"></b><span class="schp-asub"></span></div>' +
+      '<div class="schp-bar" hidden role="region" aria-label="Odtwarzacz audio">' +
+        '<div class="schp-deck" aria-hidden="true">' + deckSvg() + '<img class="schp-art" alt=""></div>' +
+        '<div class="schp-info"><span class="schp-akick">Słuchasz</span><b class="schp-atitle"></b><span class="schp-asub"></span>' +
+          '<canvas class="schp-viz" aria-hidden="true"></canvas></div>' +
         '<div class="schp-ctl">' +
           '<button type="button" data-act="prev" aria-label="Poprzednie nauczanie">‹</button>' +
           '<button type="button" data-act="back10" aria-label="Cofnij 10 sekund">−10</button>' +
@@ -57,10 +159,14 @@
           '<input type="range" class="schp-seek" min="0" max="0" step="0.1" value="0" aria-label="Postęp">' +
           '<span class="schp-tdur">0:00</span>' +
         '</div>' +
-        '<label class="schp-rate-wrap">Prędkość <select class="schp-rate" aria-label="Prędkość odtwarzania">' +
-          RATES.map(function (r) { return '<option value="' + r + '"' + (r === 1 ? ' selected' : '') + '>' + (r === 1 ? '1×' : r + '×') + '</option>'; }).join('') +
+        '<label class="schp-rate-wrap"><span class="schp-rate-l">Prędkość</span> <select class="schp-rate" aria-label="Prędkość odtwarzania">' +
+          RATES.map(function (r) { return '<option value="' + r + '"' + (r === 1 ? ' selected' : '') + '>' + (r === 1 ? '1×' : String(r).replace('.', ',') + '×') + '</option>'; }).join('') +
         '</select></label>' +
-        '<button type="button" class="schp-x" data-act="close" aria-label="Zamknij odtwarzacz">×</button>' +
+        '<div class="schp-tools">' +
+          '<button type="button" class="schp-mini" data-act="mini" aria-expanded="true" aria-label="Zwiń odtwarzacz" title="Zwiń do małego paska">' + ICON_DOWN + '</button>' +
+          '<button type="button" class="schp-x" data-act="close" aria-label="Zamknij odtwarzacz">×</button>' +
+        '</div>' +
+        '<div class="schp-mprog" aria-hidden="true"><i></i></div>' +
       '</div>';
     document.body.appendChild(root);
     audioEl = document.createElement('audio');
@@ -68,6 +174,15 @@
     audioEl.preload = 'none';
     audioEl.setAttribute('playsinline', '');
     document.body.appendChild(audioEl);
+    deck.viz = $('.schp-viz', root); deck.ctx = deck.viz.getContext && deck.viz.getContext('2d');
+    drawDeck();
+    try { if (localStorage.getItem('sch-player-mini') === '1') setMini(true, true); } catch (e) {}
+    if (window.ResizeObserver) new ResizeObserver(padBar).observe($('.schp-bar', root));
+    document.addEventListener('visibilitychange', kick);
+    audioEl.addEventListener('playing', function () { setMoving(true); });
+    audioEl.addEventListener('waiting', function () { setMoving(false); });
+    audioEl.addEventListener('pause', function () { setMoving(false); });
+    audioEl.addEventListener('ended', function () { setMoving(false); });
 
     root.addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-act]');
@@ -79,6 +194,7 @@
       else if (act === 'fwd10') skip(10);
       else if (act === 'prev') goAdj(-1);
       else if (act === 'next') goAdj(1);
+      else if (act === 'mini') setMini(!$('.schp-bar', root).classList.contains('is-mini'));
     });
     root.addEventListener('click', function (ev) {
       var vid = $('.schp-video', root);
@@ -230,6 +346,7 @@
     document.documentElement.classList.add('schp-on');
     document.documentElement.classList.toggle('schp-video-on', m === 'watch');
     renderMeta();
+    setTimeout(padBar, 0);
     if (m === 'watch') {
       pauseAudio(); // pasek audio zostaje pod oknem, wstrzymany
       var wasOpen = !$('.schp-video', root).hidden;
@@ -325,6 +442,8 @@
     seek.value = cur;
     $('.schp-tcur', root).textContent = fmt(cur);
     $('.schp-tdur', root).textContent = fmt(dur);
+    deck.p = dur ? clamp(cur / dur, 0, 1) : 0;
+    if (!deck.raf) drawDeck();
     if (Math.floor(cur) % 5 === 0) save();
   }
   function mediaSession() {
