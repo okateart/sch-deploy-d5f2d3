@@ -367,3 +367,15 @@ document.addEventListener('change', function (e) {
     }
   }
 })();
+
+/* Wskazówka na telefonie: nie blokuje edycji, można ją zamknąć (zapamiętane w tej przeglądarce). */
+(function () {
+  var el = document.querySelector('[data-phone-hint]');
+  if (!el) return;
+  try { if (localStorage.getItem('sch-panel-phone-hint-ok')) { el.hidden = true; return; } } catch (e) {}
+  var btn = el.querySelector('button');
+  if (btn) btn.addEventListener('click', function () {
+    el.hidden = true;
+    try { localStorage.setItem('sch-panel-phone-hint-ok', '1'); } catch (e) {}
+  });
+})();

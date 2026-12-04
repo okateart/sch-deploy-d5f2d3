@@ -127,9 +127,10 @@ details.past .items li{opacity:.8}
 .chip-add input{flex:1 1 auto;min-width:0;min-height:44px}
 .chip-add .btn{flex:none}
 [data-select-inne] select{margin-bottom:.4rem}
-.phone-hint{display:none;background:#fdf1ec;border:1.5px solid #f3cbbd;color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:.98rem;line-height:1.45}
-.phone-hint p{margin:0 2.2rem 0 0}
-.phone-hint button{float:right;border:0;background:transparent;font:inherit;font-size:1.2rem;cursor:pointer;color:var(--mut);min-width:44px;min-height:44px}
+.phone-hint{display:none;position:relative;background:#fdf1ec;border:1.5px solid #f3cbbd;color:var(--ink);border-radius:12px;padding:12px 48px 12px 14px;margin:0 0 16px;font-size:.98rem;line-height:1.45}
+.phone-hint p{margin:0}
+.phone-hint p + p{margin-top:.35rem}
+.phone-hint button{position:absolute;top:2px;right:2px;border:0;background:transparent;font:inherit;font-size:1.2rem;cursor:pointer;color:var(--mut);min-width:44px;min-height:44px}
 @media (max-width:720px),(pointer:coarse){
   .phone-hint[data-phone-hint]{display:block}
   .phone-hint[hidden]{display:none}

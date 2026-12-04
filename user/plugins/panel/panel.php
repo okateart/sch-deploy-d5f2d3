@@ -1377,6 +1377,16 @@ class PanelPlugin extends Plugin
         $this->render('Edycja strony: ' . ($h['title'] ?? ''), $o);
     }
 
+    /* ---------------------------- wskazówka na telefon ---------------------------- */
+
+    private function phoneHint(): string
+    {
+        if (!$this->user) return '';
+        return '<aside class="phone-hint" data-phone-hint><button type="button" aria-label="Zamknij wskazówkę">×</button>'
+            . '<p>Edycja na telefonie jest niezalecana z powodu grubych paluchów i nieskoordynowanych ruchów 🙂</p>'
+            . '<p>Lepiej usiądź do komputera, ale jeśli musisz — dasz radę.</p></aside>';
+    }
+
     /* ---------------------------- widok ---------------------------- */
 
     private function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -1395,7 +1405,7 @@ class PanelPlugin extends Plugin
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body>'
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . $who . '</header>'
-            . '<main class="wrap">' . $home . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
+            . '<main class="wrap">' . $home . $this->phoneHint() . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
             . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a></footer>'
             . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
             . '<script src="' . $assets . '/panel.js?v=' . $ver . '" data-assets="' . $assets . '" data-token="' . $this->h($this->csrf()) . '"></script></body></html>';
