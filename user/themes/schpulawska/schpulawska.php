@@ -11,6 +11,7 @@ use RocketTheme\Toolbox\Event\Event;
 require_once __DIR__ . '/classes/Tresci.php';
 require_once __DIR__ . '/classes/Ics.php';
 require_once __DIR__ . '/classes/Statystyki.php';
+require_once __DIR__ . '/classes/Wybor.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -98,6 +99,12 @@ class Schpulawska extends Theme
         $f('sch_rich', fn($s) => Tresci::richHtml((string)$s));
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
         $f('sch_bez_duplikatu_obrazu', fn($page, $html = '', $obraz = '') => Tresci::bezDuplikatuObrazu($page, (string)$html, $obraz));
+        $f('sch_jako_lista', fn($v) => \Grav\Theme\Schpulawska\Wybor::jakoLista($v));
+        $f('sch_lista_pl', fn($v, $male = false) => \Grav\Theme\Schpulawska\Wybor::złącz(\Grav\Theme\Schpulawska\Wybor::jakoLista($v), (bool)$male));
+        $f('sch_dni', fn($v) => \Grav\Theme\Schpulawska\Wybor::dni($v));
+        $f('sch_czestotliwosci', fn($v) => \Grav\Theme\Schpulawska\Wybor::czestotliwosci($v));
+        $f('sch_dla_kogo', fn($v) => \Grav\Theme\Schpulawska\Wybor::dlaKogo($v));
+
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_paleta', [$this, 'paleta']);
         $f('sch_noindex', fn() => (bool)$this->config->get('themes.schpulawska.noindex', true));

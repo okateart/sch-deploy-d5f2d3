@@ -6,8 +6,11 @@ use Grav\Common\Yaml;
 use Grav\Events\PermissionsRegisterEvent;
 use Grav\Framework\Acl\PermissionsReader;
 use Grav\Plugin\Panel\Sanitizer;
+use Grav\Theme\Schpulawska\Wybor;
 
 require_once __DIR__ . '/classes/Sanitizer.php';
+$wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
+if (is_file($wybor)) require_once $wybor;
 
 /**
  * Panel redaktora (/panel) – prosty, polski panel dla osób bez wiedzy technicznej.
@@ -1056,13 +1059,75 @@ class PanelPlugin extends Plugin
             $id = (string)($r['id'] ?? '');
             if ($id === '') $id = 'grupa-' . ($i + 1);
             $g = ['id' => $id, 'prowadzacy' => (string)$r['prowadzacy']];
-            foreach (['nazwa', 'miejsce', 'dzien', 'godzina', 'czestotliwosc', 'dla_kogo'] as $k) {
+            foreach (['nazwa', 'godzina'] as $k) {
                 if (($r[$k] ?? '') !== '') $g[$k] = (string)$r[$k];
+            }
+            $miejsce = (string)($r['miejsce'] ?? '');
+            if ($miejsce === '__inne__') $miejsce = trim((string)($r['miejsce_inne'] ?? ''));
+            if ($miejsce !== '') $g['miejsce'] = $miejsce;
+            if (class_exists(Wybor::class)) {
+                $dni = Wybor::dni($r['dzien'] ?? []);
+                if ($dni) $g['dzien'] = $dni;
+                $cz = Wybor::czestotliwosci($r['czestotliwosc'] ?? []);
+                if ($cz) $g['czestotliwosc'] = $cz;
+                $dk = Wybor::dlaKogo($r['dla_kogo'] ?? []);
+                if ($dk) $g['dla_kogo'] = $dk;
+            } else {
+                foreach (['dzien', 'czestotliwosc', 'dla_kogo'] as $k) {
+                    $vals = $r[$k] ?? [];
+                    if (!is_array($vals)) $vals = $vals === '' ? [] : preg_split('/\s*,\s*/', (string)$vals);
+                    $vals = array_values(array_filter(array_map('trim', $vals), fn($v) => $v !== ''));
+                    if ($vals) $g[$k] = $vals;
+                }
             }
             if (!empty($r['obszary']) && is_array($r['obszary'])) $g['obszary'] = array_values($r['obszary']);
             $h['grupy'][] = $g;
         }
         return $h;
+    }
+
+    /** Wielokrotny wybór jako czytelne „chipsy”, z polem „Inne”. */
+    private function chipsField(string $id, string $label, string $name, array $options, array $selected, bool $multiple = true, string $hint = ''): string
+    {
+        $type = $multiple ? 'checkbox' : 'radio';
+        $o = '<div class="fld g-ed-span" data-chips data-chips-key="' . $this->h(preg_replace('/\[\d+\]/', '[]', $name) ?: $name) . '"><span class="lab" id="' . $this->h($id) . '-l">' . $this->h($label) . '</span>';
+        $o .= '<div class="chip-opts" role="group" aria-labelledby="' . $this->h($id) . '-l">';
+        foreach ($options as $opt) {
+            $opt = (string)$opt;
+            if ($opt === '') continue;
+            $oid = $id . '-' . substr(sha1($opt), 0, 8);
+            $ck = in_array($opt, $selected, true) ? ' checked' : '';
+            $o .= '<label class="chip-opt" for="' . $this->h($oid) . '"><input id="' . $this->h($oid) . '" type="' . $type . '" name="' . $this->h($name) . '" value="' . $this->h($opt) . '"' . $ck . '> ' . $this->h($opt) . '</label>';
+        }
+        $o .= '</div>';
+        $o .= '<div class="chip-add"><label class="sr-only" for="' . $this->h($id) . '-inne">Inne</label>';
+        $o .= '<input id="' . $this->h($id) . '-inne" type="text" data-chip-new maxlength="60" placeholder="Inne… (wpisz i dodaj)">';
+        $o .= '<button type="button" class="btn small ghost" data-chip-add>Dodaj</button></div>';
+        if ($hint !== '') $o .= '<p class="hint">' . $this->h($hint) . '</p>';
+        $o .= '</div>';
+        return $o;
+    }
+
+    /** Jednokrotny wybór z listy + własne „Inne”. */
+    private function selectInneField(string $id, string $label, string $name, string $nameInne, array $options, string $cur): string
+    {
+        $known = false;
+        $o = '<div class="fld" data-select-inne><label for="' . $this->h($id) . '">' . $this->h($label) . '</label>';
+        $o .= '<select id="' . $this->h($id) . '" name="' . $this->h($name) . '" data-select-inne-sel>';
+        $o .= '<option value="">— wybierz —</option>';
+        foreach ($options as $opt) {
+            $opt = (string)$opt;
+            if ($opt === '') continue;
+            $sel = ($cur !== '' && $cur === $opt) ? ' selected' : '';
+            if ($sel) $known = true;
+            $o .= '<option value="' . $this->h($opt) . '"' . $sel . '>' . $this->h($opt) . '</option>';
+        }
+        $inneSel = ($cur !== '' && !$known) ? ' selected' : '';
+        $o .= '<option value="__inne__"' . $inneSel . '>Inne…</option></select>';
+        $show = ($cur !== '' && !$known);
+        $o .= '<input id="' . $this->h($id) . '-inne" name="' . $this->h($nameInne) . '" type="text" data-select-inne-txt maxlength="80" placeholder="Wpisz miejsce" value="' . $this->h($show ? $cur : '') . '"' . ($show ? '' : ' hidden') . '>';
+        $o .= '</div>';
+        return $o;
     }
 
     private function listRow(string $name, string $i, array $row, array $fields): string
@@ -1083,6 +1148,30 @@ class PanelPlugin extends Plugin
                     $o .= '<label class="inline" for="' . $this->h($oid) . '"><input id="' . $this->h($oid) . '" type="checkbox" name="' . $this->h($name) . '[' . $i . '][' . $key . '][]" value="' . $this->h($opt) . '"' . $ck . '> ' . $this->h($opt) . '</label>';
                 }
                 $o .= '</div></div>';
+                continue;
+            }
+            if ($type === 'chips') {
+                $opts = $f[3] ?? [];
+                $cur = $row[$key] ?? [];
+                if (class_exists(Wybor::class)) {
+                    if ($key === 'dzien') $cur = Wybor::dni($cur);
+                    elseif ($key === 'czestotliwosc') $cur = Wybor::czestotliwosci($cur);
+                    elseif ($key === 'dla_kogo') $cur = Wybor::dlaKogo($cur);
+                    else $cur = Wybor::jakoLista($cur);
+                    $opts = Wybor::opcje((array)$opts, $cur);
+                } elseif (!is_array($cur)) {
+                    $cur = $cur === '' ? [] : preg_split('/\s*,\s*/', (string)$cur);
+                }
+                $nm = $name . '[' . $i . '][' . $key . '][]';
+                $o .= $this->chipsField($id, $label, $nm, (array)$opts, (array)$cur, true, 'Możesz zaznaczyć kilka. Jeśli brakuje pozycji, dopisz ją w „Inne”.');
+                continue;
+            }
+            if ($type === 'select-inne') {
+                $opts = $f[3] ?? [];
+                $cur = trim((string)($row[$key] ?? ''));
+                $known = array_values(array_filter(array_map('strval', (array)$opts), fn($v) => $v !== ''));
+                if ($cur !== '' && !in_array($cur, $known, true)) $known[] = $cur;
+                $o .= $this->selectInneField($id, $label, $name . '[' . $i . '][' . $key . ']', $name . '[' . $i . '][' . $key . '_inne]', $known, $cur);
                 continue;
             }
             $val = $this->h((string)($row[$key] ?? ''));
@@ -1126,17 +1215,33 @@ class PanelPlugin extends Plugin
         $o .= $this->listEditor('faq', 'Pytania i odpowiedzi', (array)($h['faq'] ?? []), [
             ['pytanie', 'Pytanie'], ['odpowiedz', 'Odpowiedź', 'textarea'],
         ], 'Odpowiedzi tylko na podstawie istniejącego tekstu.', 'Dodaj pytanie');
-        $o .= $this->listEditor('grupy', 'Lista grup', (array)($h['grupy'] ?? []), [
+        $grupy = (array)($h['grupy'] ?? []);
+        $miejsca = [];
+        $czestU = [];
+        $dkU = [];
+        foreach ($grupy as $gr) {
+            if (!empty($gr['miejsce'])) $miejsca[] = (string)$gr['miejsce'];
+            if (class_exists(Wybor::class)) {
+                $czestU = array_merge($czestU, Wybor::czestotliwosci($gr['czestotliwosc'] ?? []));
+                $dkU = array_merge($dkU, Wybor::dlaKogo($gr['dla_kogo'] ?? []));
+            }
+        }
+        $miejsca = array_values(array_unique($miejsca));
+        sort($miejsca, SORT_NATURAL | SORT_FLAG_CASE);
+        $dniOpts = class_exists(Wybor::class) ? Wybor::DNI : ['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'];
+        $czestOpts = class_exists(Wybor::class) ? Wybor::opcje(Wybor::CZESTOTLIWOSC_GRUPY, $czestU) : $czestU;
+        $dkOpts = class_exists(Wybor::class) ? Wybor::opcje(Wybor::DLA_KOGO_GRUPY, $dkU) : $dkU;
+        $o .= $this->listEditor('grupy', 'Lista grup', $grupy, [
             ['id', 'Identyfikator (np. dziekonscy)'],
             ['prowadzacy', 'Prowadzący (imiona i nazwiska jak na liście)'],
             ['nazwa', 'Nazwa grupy (jeśli jest)'],
-            ['miejsce', 'Miejsce / dzielnica'],
-            ['dzien', 'Dzień tygodnia'],
+            ['miejsce', 'Miejsce / dzielnica', 'select-inne', $miejsca],
+            ['dzien', 'Dzień tygodnia', 'chips', $dniOpts],
             ['godzina', 'Godzina (puste, jeśli nie ma na liście)'],
-            ['czestotliwosc', 'Częstotliwość (puste, jeśli nie ma na liście)'],
-            ['dla_kogo', 'Dla kogo (jak na liście, po przecinku)'],
+            ['czestotliwosc', 'Częstotliwość', 'chips', $czestOpts],
+            ['dla_kogo', 'Dla kogo', 'chips', $dkOpts],
             ['obszary', 'Gdzie pokazać', 'obszary'],
-        ], 'Jedna karta na grupę. Jeśli grupa jest na liście Mokotowa i Ursynowa, zaznacz oba obszary zamiast wpisywać ją dwa razy.', 'Dodaj grupę');
+        ], 'Jedna karta na grupę. Dzień, częstotliwość i „dla kogo” można zaznaczyć kilka naraz. Jeśli grupa jest na liście Mokotowa i Ursynowa, zaznacz oba obszary zamiast wpisywać ją dwa razy.', 'Dodaj grupę');
         return $o;
     }
 

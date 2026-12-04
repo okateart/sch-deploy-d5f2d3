@@ -157,3 +157,81 @@ document.querySelectorAll('.g-ed').forEach(function (box) {
     }
   });
 });
+
+/* Chips: „Inne” dopisuje zaznaczoną opcję w tym wierszu i w innych takich samych polach. */
+document.addEventListener('click', function (e) {
+  var add = e.target.closest('[data-chip-add]');
+  if (!add) return;
+  var box = add.closest('[data-chips]');
+  if (!box) return;
+  var inp = box.querySelector('[data-chip-new]');
+  var val = (inp && inp.value ? inp.value : '').trim();
+  if (!val) { if (inp) inp.focus(); return; }
+  function hasVal(root, v) {
+    var found = false;
+    root.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(function (el) {
+      if (el.value === v) found = true;
+    });
+    return found;
+  }
+  function addChip(root, v, check) {
+    if (hasVal(root, v)) {
+      if (check) root.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(function (el) { if (el.value === v) el.checked = true; });
+      return;
+    }
+    var opts = root.querySelector('.chip-opts');
+    if (!opts) return;
+    var first = opts.querySelector('input');
+    var name = first ? first.getAttribute('name') : '';
+    var type = first ? first.getAttribute('type') : 'checkbox';
+    var lab = document.createElement('label');
+    lab.className = 'chip-opt';
+    var id = 'chip-' + Math.random().toString(36).slice(2, 10);
+    lab.setAttribute('for', id);
+    lab.innerHTML = '<input id="' + id + '" type="' + type + '"' + (name ? ' name="' + name.replace(/"/g, '&quot;') + '"' : '') + ' value=""> ' ;
+    var input = lab.querySelector('input');
+    input.value = v;
+    if (check) input.checked = true;
+    lab.appendChild(document.createTextNode(' ' + v));
+    opts.appendChild(lab);
+  }
+  addChip(box, val, true);
+  var key = box.getAttribute('data-chips-key');
+  if (key) {
+    document.querySelectorAll('[data-chips][data-chips-key="' + key.replace(/"/g, '\\"') + '"]').forEach(function (other) {
+      if (other !== box) addChip(other, val, false);
+    });
+    document.querySelectorAll('.g-ed template').forEach(function (tpl) {
+      var probe = document.createElement('div');
+      probe.innerHTML = tpl.innerHTML;
+      var inner = probe.querySelector('[data-chips][data-chips-key="' + key.replace(/"/g, '\\"') + '"]');
+      if (inner && !hasVal(inner, val)) {
+        addChip(inner, val, false);
+        tpl.innerHTML = probe.innerHTML;
+      }
+    });
+  }
+  inp.value = '';
+  inp.focus();
+  var form = box.closest('form');
+  if (form) form.dispatchEvent(new Event('input', { bubbles: true }));
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  var inp = e.target.closest('[data-chip-new]');
+  if (!inp) return;
+  e.preventDefault();
+  var box = inp.closest('[data-chips]');
+  var btn = box && box.querySelector('[data-chip-add]');
+  if (btn) btn.click();
+});
+document.addEventListener('change', function (e) {
+  var sel = e.target.closest('[data-select-inne-sel]');
+  if (!sel) return;
+  var wrap = sel.closest('[data-select-inne]');
+  var txt = wrap && wrap.querySelector('[data-select-inne-txt]');
+  if (!txt) return;
+  var inne = sel.value === '__inne__';
+  txt.hidden = !inne;
+  if (inne) txt.focus();
+});

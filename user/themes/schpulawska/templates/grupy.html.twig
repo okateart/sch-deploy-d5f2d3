@@ -18,10 +18,11 @@
 {% set obszary_licz = {'Mokotów': 0, 'Ursynów': 0, 'Online': 0} %}
 {% set miejsca_wg = {'Mokotów': {}, 'Ursynów': {}, 'Online': {}} %}
 {% for g in grupy %}
-  {% if g.dzien and g.dzien not in dni %}{% set dni = dni|merge([g.dzien]) %}{% endif %}
+  {% for d in sch_dni(g.dzien ?? []) %}
+    {% if d not in dni %}{% set dni = dni|merge([d]) %}{% endif %}
+  {% endfor %}
   {% if g.miejsce and g.miejsce not in miejsca %}{% set miejsca = miejsca|merge([g.miejsce]) %}{% endif %}
-  {% for t in (g.dla_kogo ?? '')|split(',') %}
-    {% set tt = t|trim %}
+  {% for tt in sch_dla_kogo(g.dla_kogo ?? []) %}
     {% if tt and tt not in typy %}{% set typy = typy|merge([tt]) %}{% endif %}
   {% endfor %}
   {% for o in g.obszary ?? [] %}
@@ -124,14 +125,12 @@
           <p class="g-count" aria-live="polite"></p>
           <ul class="g-grid">
             {% for g in grupy %}
-            {% set tags = [] %}
-            {% for t in (g.dla_kogo ?? '')|split(',') %}
-              {% set tt = t|trim %}
-              {% if tt %}{% set tags = tags|merge([tt]) %}{% endif %}
-            {% endfor %}
+            {% set tags = sch_dla_kogo(g.dla_kogo ?? []) %}
+            {% set dni_g = sch_dni(g.dzien ?? []) %}
+            {% set czest_g = sch_czestotliwosci(g.czestotliwosc ?? []) %}
             <li class="gcard" id="grupa-{{ g.id|e }}"
                 data-obszar="{{ (g.obszary ?? [])|join('|') }}"
-                data-dzien="{{ g.dzien ?? '' }}"
+                data-dzien="{{ dni_g|join('|') }}"
                 data-miejsce="{{ g.miejsce ?? '' }}"
                 data-typ="{{ tags|join('|') }}">
               <div class="gcard-top">
@@ -153,7 +152,9 @@
                 <div>
                   <dt>Dzień i godzina</dt>
                   <dd><span class="k">Termin</span>
-                    {{ g.dzien ?? 'dzień niepodany' }}
+                    {% if dni_g %} {{ sch_lista_pl(dni_g, true) }}
+                    {% else %} dzień niepodany
+                    {% endif %}
                     {%- if g.godzina %} · {{ g.godzina }}
                     {%- else %} · <span class="g-miss">godzina niepodana na liście</span>
                     {%- endif %}
@@ -162,7 +163,7 @@
                 <div>
                   <dt>Częstotliwość</dt>
                   <dd><span class="k">Jak często</span>
-                    {%- if g.czestotliwosc %} {{ g.czestotliwosc }}
+                    {%- if czest_g %} {{ sch_lista_pl(czest_g) }}
                     {%- else %} <span class="g-miss">częstotliwość niepodana na liście</span>
                     {%- endif %}
                   </dd>

@@ -45,170 +45,272 @@ faq:
   - pytanie: Kto prowadzi grupy?
     odpowiedz: 'Małe grupy działające w ramach SCh Puławska prowadzą osoby, które zostały przeszkolone i przygotowane. Dzięki temu możemy otaczać opieką duszpasterską osoby biorące w nich udział.'
 grupy:
-  - id: dziekonscy
-    prowadzacy: Halina i Krzysztof Dziekońscy
+  -
+    id: dziekonscy
+    prowadzacy: 'Halina i Krzysztof Dziekońscy'
     miejsce: Komorów
-    dzien: Niedziela
+    dzien:
+      - Niedziela
     godzina: '17:00'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Małżeństw
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Małżeństwa
     obszary:
       - Mokotów
-  - id: grupa-modlitewna
-    prowadzacy: Magda Gajzler i Michalina Lengiewicz
-    nazwa: Grupa Modlitewna
-    miejsce: Mokotów (Kawiarenka)
-    dzien: Środa
+  -
+    id: grupa-modlitewna
+    prowadzacy: 'Magda Gajzler i Michalina Lengiewicz'
+    nazwa: 'Grupa Modlitewna'
+    miejsce: 'Mokotów (Kawiarenka)'
+    dzien:
+      - Środa
     godzina: '17:00–19:00'
-    czestotliwosc: Raz na tydzień
-    dla_kogo: Kobiet, Mężczyzn
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
     obszary:
       - Mokotów
       - Ursynów
-  - id: juszczyszyn
-    prowadzacy: Lesław Juszczyszyn
+  -
+    id: juszczyszyn
+    prowadzacy: 'Lesław Juszczyszyn'
     miejsce: Mokotów
-    dzien: Środa
+    dzien:
+      - Środa
     godzina: '18:30'
-    czestotliwosc: Raz na tydzień
-    dla_kogo: Kobiet, Mężczyzn, Małżeństw, Młodych-Dorosłych, Seniorów
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - Małżeństwa
+      - 'Młodzi dorośli'
+      - Seniorzy
     obszary:
       - Mokotów
-  - id: planiewscy
-    prowadzacy: Jana i Marian Płaniewscy
+  -
+    id: planiewscy
+    prowadzacy: 'Jana i Marian Płaniewscy'
     miejsce: Mokotów
-    dzien: Wtorek
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn
+    dzien:
+      - Wtorek
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
     obszary:
       - Mokotów
-  - id: planiewska
-    prowadzacy: Jana Płaniewska
+  -
+    id: planiewska
+    prowadzacy: 'Jana Płaniewska'
     miejsce: Mokotów
-    dzien: Wtorek
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Seniorów
+    dzien:
+      - Wtorek
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Seniorzy
     obszary:
       - Mokotów
-  - id: sadowscy
-    prowadzacy: Michał i Ania Sadowscy
+  -
+    id: sadowscy
+    prowadzacy: 'Michał i Ania Sadowscy'
     miejsce: Wesoła
-    dzien: Niedziela
+    dzien:
+      - Niedziela
     godzina: '18:00'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn, Małżeństw
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - Małżeństwa
     obszary:
       - Mokotów
-  - id: sobota
-    prowadzacy: Jerzy i Regina Sobota
+  -
+    id: sobota
+    prowadzacy: 'Jerzy i Regina Sobota'
     miejsce: Stegny
-    dzien: Sobota
+    dzien:
+      - Sobota
     godzina: '13:30'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn, Seniorów
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - Seniorzy
     obszary:
       - Mokotów
-  - id: zabroccy
-    prowadzacy: Arek i Maria Zabroccy
+  -
+    id: zabroccy
+    prowadzacy: 'Arek i Maria Zabroccy'
     miejsce: Mokotów
-    dzien: Wtorek
+    dzien:
+      - Wtorek
     godzina: '18:30'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn, Seniorów
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - Seniorzy
     obszary:
       - Mokotów
       - Ursynów
-  - id: wegiera
-    prowadzacy: Jarosław Wegiera
+  -
+    id: wegiera
+    prowadzacy: 'Jarosław Wegiera'
     miejsce: Grójec
-    dzien: Czwartek
+    dzien:
+      - Czwartek
     godzina: '17:00'
-    czestotliwosc: Raz na tydzień
-    dla_kogo: Kobiet, Mężczyzn, Młodych Małżeństw, Małżeństw z dziećmi, Seniorów
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - 'Młode małżeństwa'
+      - 'Rodziny z dziećmi'
+      - Seniorzy
     obszary:
       - Mokotów
-  - id: suchankova
-    prowadzacy: Pavlína Suchanková
+  -
+    id: suchankova
+    prowadzacy: 'Pavlína Suchanková'
     miejsce: Targówek
-    dzien: Sobota
+    dzien:
+      - Sobota
     godzina: '18:00'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
     obszary:
       - Mokotów
-  - id: zupp
-    prowadzacy: Scott Larue, Ivan Vaitovich
+  -
+    id: zupp
+    prowadzacy: 'Scott Larue, Ivan Vaitovich'
     miejsce: 'Puławska 114, ZUPP-coworking'
-    dzien: Wtorek
+    dzien:
+      - Wtorek
     godzina: '6:30–7:30'
-    dla_kogo: Dla mężczyzn
+    dla_kogo:
+      - Mężczyźni
     obszary:
       - Mokotów
-  - id: bialeccy
-    prowadzacy: Andrzej i Beata Białeccy
-    nazwa: Grupa dla Małżeństw
+  -
+    id: bialeccy
+    prowadzacy: 'Andrzej i Beata Białeccy'
+    nazwa: 'Grupa dla Małżeństw'
     miejsce: Robercin
-    dzien: Niedziela
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Małżeństwa, dzieci
+    dzien:
+      - Niedziela
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Małżeństwa
+      - 'Rodziny z dziećmi'
     obszary:
       - Ursynów
-  - id: piechota
-    prowadzacy: Agnieszka i Piotr Piechota
-    miejsce: Ursynów (Kabaty)
-    dzien: Czwartek
+  -
+    id: piechota
+    prowadzacy: 'Agnieszka i Piotr Piechota'
+    miejsce: 'Ursynów (Kabaty)'
+    dzien:
+      - Czwartek
     godzina: '19:30'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn, Małżeństw z dziećmi
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - 'Rodziny z dziećmi'
     obszary:
       - Ursynów
-  - id: nowak
-    prowadzacy: Agata i Kamil Nowak
+  -
+    id: nowak
+    prowadzacy: 'Agata i Kamil Nowak'
     miejsce: Ursynów
-    dzien: Niedziela
+    dzien:
+      - Niedziela
     godzina: '13:30'
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn, Małżeństw z dziećmi, Młodych
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - 'Rodziny z dziećmi'
+      - 'Młodzi dorośli'
     obszary:
       - Ursynów
-  - id: miara
-    prowadzacy: Zdzisław i Julia Miara
+  -
+    id: miara
+    prowadzacy: 'Zdzisław i Julia Miara'
     miejsce: Ursynów
-    dzien: Piątek
+    dzien:
+      - Piątek
     godzina: '19:00'
-    czestotliwosc: Raz w tygodniu
-    dla_kogo: Kobiet, Mężczyzn
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
     obszary:
       - Ursynów
-  - id: michalik
-    prowadzacy: Paula Michalik
-    dzien: Wtorek
+  -
+    id: michalik
+    prowadzacy: 'Paula Michalik'
+    dzien:
+      - Wtorek
     godzina: '16:00'
-    czestotliwosc: Raz na tydzień
-    dla_kogo: Kobiet
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
     obszary:
       - Online
-  - id: paweska
-    prowadzacy: Katarzyna Pawęska
-    dzien: Poniedziałek
+  -
+    id: paweska
+    prowadzacy: 'Katarzyna Pawęska'
+    dzien:
+      - Poniedziałek
     godzina: '19:15'
-    czestotliwosc: Raz na tydzień
-    dla_kogo: Kobiet
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
     obszary:
       - Online
-  - id: slomski
-    prowadzacy: Paul Slomski
-    dzien: Piątek
-    czestotliwosc: Raz na dwa tygodnie
-    dla_kogo: Kobiet, Mężczyzn, Rodzin z Dziećmi
+  -
+    id: slomski
+    prowadzacy: 'Paul Slomski'
+    dzien:
+      - Piątek
+    czestotliwosc:
+      - 'Co 2 tygodnie'
+    dla_kogo:
+      - Kobiety
+      - Mężczyźni
+      - 'Rodziny z dziećmi'
     obszary:
       - Online
-  - id: mokrzyszczak
-    prowadzacy: Monika Mokrzyszczak
-    dzien: Wtorek
+  -
+    id: mokrzyszczak
+    prowadzacy: 'Monika Mokrzyszczak'
+    dzien:
+      - Wtorek
     godzina: '19:00'
-    czestotliwosc: Raz na tydzień
-    dla_kogo: Kobiet
+    czestotliwosc:
+      - 'Co tydzień'
+    dla_kogo:
+      - Kobiety
     obszary:
       - Online
+
 ---

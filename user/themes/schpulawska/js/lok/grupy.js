@@ -34,7 +34,7 @@
   function match(card, key, val) {
     if (!val) return true;
     var raw = card.getAttribute("data-" + key) || "";
-    if (key === "typ" || key === "obszar") {
+    if (key === "typ" || key === "obszar" || key === "dzien" || key === "miejsce") {
       return raw.split("|").indexOf(val) !== -1;
     }
     return raw === val;

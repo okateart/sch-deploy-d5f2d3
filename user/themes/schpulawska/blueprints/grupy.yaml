@@ -75,11 +75,51 @@ form:
                 .id: { type: text, label: "Identyfikator (do adresu karty, np. dziekonscy)" }
                 .prowadzacy: { type: text, label: "Prowadzący (imiona i nazwiska jak na liście)" }
                 .nazwa: { type: text, label: "Nazwa grupy (jeśli jest, np. Grupa Modlitewna)" }
-                .miejsce: { type: text, label: "Miejsce / dzielnica" }
-                .dzien: { type: text, label: "Dzień tygodnia (np. Wtorek)" }
+                .miejsce:
+                  type: select
+                  selectize: true
+                  label: "Miejsce / dzielnica"
+                  help: "Możesz dopisać własne miejsce."
+                .dzien:
+                  type: select
+                  multiple: true
+                  selectize: true
+                  label: "Dzień tygodnia"
+                  options:
+                    Poniedziałek: Poniedziałek
+                    Wtorek: Wtorek
+                    Środa: Środa
+                    Czwartek: Czwartek
+                    Piątek: Piątek
+                    Sobota: Sobota
+                    Niedziela: Niedziela
                 .godzina: { type: text, label: "Godzina (zostaw puste, jeśli nie ma na liście)" }
-                .czestotliwosc: { type: text, label: "Częstotliwość (zostaw puste, jeśli nie ma na liście)" }
-                .dla_kogo: { type: text, label: "Dla kogo (jak na liście, po przecinku)" }
+                .czestotliwosc:
+                  type: select
+                  multiple: true
+                  selectize: true
+                  label: "Częstotliwość"
+                  help: "Możesz zaznaczyć kilka albo dopisać własną."
+                  options:
+                    "Co tydzień": "Co tydzień"
+                    "Co 2 tygodnie": "Co 2 tygodnie"
+                    "2 razy w miesiącu": "2 razy w miesiącu"
+                    "Raz w miesiącu": "Raz w miesiącu"
+                .dla_kogo:
+                  type: select
+                  multiple: true
+                  selectize: true
+                  label: "Dla kogo"
+                  help: "Możesz zaznaczyć kilka albo dopisać własną grupę."
+                  options:
+                    Kobiety: Kobiety
+                    Mężczyźni: Mężczyźni
+                    Małżeństwa: Małżeństwa
+                    "Młode małżeństwa": "Młode małżeństwa"
+                    "Młodzi dorośli": "Młodzi dorośli"
+                    "Rodziny z dziećmi": "Rodziny z dziećmi"
+                    Seniorzy: Seniorzy
+                    Wszyscy: Wszyscy
                 .obszary:
                   type: select
                   multiple: true
