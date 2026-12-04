@@ -4,20 +4,22 @@
 {% set scopechip %}{% if a.gdzie == 'razem' %}<span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
 {% if feat %}
         <article class="news news-feat">
+          <a class="news-hit" href="{{ href|trim }}" tabindex="-1" aria-hidden="true"></a>
           {% if a.obraz %}<div class="news-im"{% if a.obraz_w and a.obraz_h %} style="--art-ratio: {{ a.obraz_w }} / {{ a.obraz_h }}"{% endif %}><img src="{{ a.obraz_duzy ?: a.obraz }}" alt="Grafika: {{ a.tytul }}" width="{{ a.obraz_w ?: 800 }}" height="{{ a.obraz_h ?: 800 }}" loading="lazy"></div>{% endif %}
           <div class="nb">
-            <p class="chips"><span class="chip chip-hi">★ Wyróżnione</span>{{ scopechip }}</p>
+            <p class="chips">{{ scopechip }}</p>
             <h3>{{ a.tytul }}</h3>
             <p>{{ a.wstep }}</p>
             <div class="row">
-              <a class="btn btn-primary" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Czytaj więcej' }}</a>
+              <a class="btn btn-primary news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Czytaj więcej' }}</a>
               {% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}
             </div>
           </div>
         </article>
 {% else %}
           <article class="news">
+            <a class="news-hit" href="{{ href|trim }}" tabindex="-1" aria-hidden="true"></a>
             {% if a.obraz %}<div class="news-im"><img src="{{ a.obraz }}" alt="" width="800" height="800" loading="lazy"></div>{% endif %}
-            <div class="nb"><p class="chips">{{ scopechip }}</p><h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep }}</p>{% endif %}<a class="link" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
+            <div class="nb"><p class="chips">{{ scopechip }}</p><h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep }}</p>{% endif %}<a class="link news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
           </article>
 {% endif %}

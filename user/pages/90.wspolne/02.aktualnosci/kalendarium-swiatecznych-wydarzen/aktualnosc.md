@@ -60,5 +60,3 @@ Mokotów
 Zapiszcie te daty w swoich kalendarzach, zaproście rodziny, przyjaciół i znajomych. Niech ten świąteczny czas będzie okazją do spotkania z drugim człowiekiem, a przede wszystkim do odkrywania na nowo radości i nadziei płynących z przyjścia Jezusa Chrystusa na świat.
 
 Do zobaczenia! ❤️
-
-![Plakat Kalendarium Świątecznych Wydarzeń](kalendarium-plakat.jpg)

@@ -20,3 +20,29 @@
   };
   window.schReveal();
 })();
+
+/* Klik karty aktualności nie odpala się po przeciągnięciu (karuzela palcem/trackpadem). */
+(function () {
+  var TH = 10;
+  document.addEventListener('pointerdown', function (e) {
+    var a = e.target.closest && e.target.closest('.news .news-hit, .news .news-go');
+    if (!a) return;
+    var x = e.clientX, y = e.clientY, moved = false;
+    function mv(ev) {
+      if (Math.abs(ev.clientX - x) > TH || Math.abs(ev.clientY - y) > TH) moved = true;
+    }
+    function up() {
+      document.removeEventListener('pointermove', mv);
+      document.removeEventListener('pointerup', up, true);
+      if (moved) {
+        a.addEventListener('click', function stop(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          a.removeEventListener('click', stop, true);
+        }, true);
+      }
+    }
+    document.addEventListener('pointermove', mv);
+    document.addEventListener('pointerup', up, true);
+  }, true);
+})();

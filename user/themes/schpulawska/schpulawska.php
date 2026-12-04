@@ -97,6 +97,7 @@ class Schpulawska extends Theme
         $f('sch_is_html', fn($s) => ($c = Tresci::san()) ? $c::looksHtml((string)$s) : false);
         $f('sch_rich', fn($s) => Tresci::richHtml((string)$s));
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
+        $f('sch_bez_duplikatu_obrazu', fn($page, $html = '', $obraz = '') => Tresci::bezDuplikatuObrazu($page, (string)$html, $obraz));
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_paleta', [$this, 'paleta']);
         $f('sch_noindex', fn() => (bool)$this->config->get('themes.schpulawska.noindex', true));

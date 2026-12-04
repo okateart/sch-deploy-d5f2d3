@@ -174,6 +174,91 @@ class Tresci
         return [0, 0];
     }
 
+    /** Usuwa z treści artykułu zdjęcia, które powtarzają grafikę z nagłówka (ten sam plik albo ta sama kompozycja w innym kadrze). */
+    public static function bezDuplikatuObrazu($page, string $html, $obraz = ''): string
+    {
+        if (!$page || $html === '' || stripos($html, '<img') === false) return $html;
+        if (is_array($obraz)) { $obraz = reset($obraz); $obraz = is_array($obraz) ? (string)($obraz['name'] ?? '') : (string)$obraz; }
+        $heroBase = strtolower(basename((string)$obraz));
+        $heroPath = '';
+        if ($heroBase !== '') {
+            try {
+                $m = $page->media()->get(basename((string)$obraz));
+                if ($m && method_exists($m, 'path')) $heroPath = (string)$m->path();
+            } catch (\Throwable $e) {}
+        }
+        $out = preg_replace_callback('~(?:<p(?:\s[^>]*)?>\s*)?<img\b[^>]*>\s*(?:</p>)?~i', function ($m) use ($page, $heroBase, $heroPath) {
+            if (!preg_match('~\bsrc="([^"]+)"~i', $m[0], $s)) return $m[0];
+            $src = html_entity_decode($s[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $path = parse_url($src, PHP_URL_PATH);
+            $base = strtolower(basename($path ?: $src));
+            $base = preg_replace('~\?.*$~', '', $base) ?? $base;
+            if ($heroBase !== '' && ($base === $heroBase || str_ends_with($base, '-' . $heroBase))) return '';
+            $bodyPath = '';
+            try {
+                foreach ($page->media()->all() as $name => $file) {
+                    $n = strtolower((string)$name);
+                    if ($n === $base || str_ends_with($base, '-' . $n)) {
+                        if (method_exists($file, 'path')) $bodyPath = (string)$file->path();
+                        break;
+                    }
+                }
+            } catch (\Throwable $e) {}
+            if ($heroPath !== '' && $bodyPath !== '' && self::obrazyTaSamaKompozycja($heroPath, $bodyPath)) return '';
+            return $m[0];
+        }, $html);
+        if (!is_string($out)) return $html;
+        $out = preg_replace('~<p(?:\s[^>]*)?>\s*</p>~i', '', $out) ?? $out;
+        return $out;
+    }
+
+    /** Prosty aHash: niski dystans Hamminga = ta sama kompozycja (inny kadr lub rozmiar). */
+    private static function obrazyTaSamaKompozycja(string $a, string $b): bool
+    {
+        if ($a === $b || !is_file($a) || !is_file($b) || !function_exists('imagecreatefromstring')) return $a === $b;
+        $ha = self::ahashPliku($a);
+        $hb = self::ahashPliku($b);
+        if ($ha === null || $hb === null) return false;
+        return self::hamming($ha, $hb) <= 40; // 40/144 ≈ 28%
+    }
+
+    /** @return ?string 144-bit hash as binary string */
+    private static function ahashPliku(string $path): ?string
+    {
+        $raw = @file_get_contents($path);
+        if ($raw === false) return null;
+        $im = @imagecreatefromstring($raw);
+        if (!$im) return null;
+        $n = 12;
+        $rs = imagecreatetruecolor($n, $n);
+        if (!$rs) { imagedestroy($im); return null; }
+        imagecopyresampled($rs, $im, 0, 0, 0, 0, $n, $n, imagesx($im), imagesy($im));
+        imagedestroy($im);
+        $sum = 0;
+        $px = [];
+        for ($y = 0; $y < $n; $y++) {
+            for ($x = 0; $x < $n; $x++) {
+                $rgb = imagecolorat($rs, $x, $y);
+                $g = ((($rgb >> 16) & 255) * 30 + (($rgb >> 8) & 255) * 59 + ($rgb & 255) * 11) / 100;
+                $px[] = $g;
+                $sum += $g;
+            }
+        }
+        imagedestroy($rs);
+        $avg = $sum / count($px);
+        $bits = '';
+        foreach ($px as $g) $bits .= $g >= $avg ? '1' : '0';
+        return $bits;
+    }
+
+    private static function hamming(string $a, string $b): int
+    {
+        $d = 0;
+        $n = min(strlen($a), strlen($b));
+        for ($i = 0; $i < $n; $i++) if ($a[$i] !== $b[$i]) $d++;
+        return $d;
+    }
+
     public static function dataPl(string $ymd): string
     {
         $t = strtotime($ymd);

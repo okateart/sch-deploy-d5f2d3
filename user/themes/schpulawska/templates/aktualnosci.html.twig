@@ -12,9 +12,9 @@
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/aktualnosci">Aktualności</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
         <p class="eyebrow">Aktualności · {{ one.data_tekst }}</p>
         <h1 class="page-h1">{{ one.tytul }}</h1>
-        <p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.wyroznij %}<span class="chip chip-hi">★ Wyróżnione</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>
+        <p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>
         {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="">{% endif %}
-        <div class="prose">{{ one._page.content|raw }}</div>
+        <div class="prose">{{ sch_bez_duplikatu_obrazu(one._page, one._page.content, one._page.header.obraz)|raw }}</div>
         <p class="row">
           {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}
           {% if one.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ one.id|url_encode) }}{% endif %}
