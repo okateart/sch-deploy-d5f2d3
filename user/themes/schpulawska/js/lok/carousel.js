@@ -1,8 +1,9 @@
 /* Karuzele na stronie głównej (aktualności, ostatnie kazania) – bez bibliotek.
    Pętla: lista jest powielana (kopie aria-hidden); po ostatniej karcie animacja jedzie na kopię pierwszej,
    a potem pozycja jest po cichu przenoszona na oryginał (bez luki i bez widocznego skoku).
-   Animacja: requestAnimationFrame, easeInOutCubic, ok. 700 ms; na czas ruchu scroll-snap jest wyłączony
-   (natywne smooth + snap psuły pętlę: puste miejsce przy krawędzi i zatrzymanie na ostatniej karcie).
+   Animacja: requestAnimationFrame, easeInOutCubic, ok. 700 ms; przy pętli scroll-snap jest wyłączony.
+   Natywne przesuwanie (palec, trackpad, kółko) też musi zawijać: przy każdym scrolle pozycja w strefie
+   kopii jest natychmiast przenoszona o szerokość jednego zestawu (skok niewidoczny, karty są identyczne).
    Auto: co data-interval sekund LICZONE OD KOŃCA animacji (domyślnie 3 s). Pauza: hover, fokus klawiatury
    (:focus-visible), dotyk, poza ekranem, karta w tle, przycisk Wstrzymaj. Po „Odtwórz” rusza w ciągu 1 cyklu.
    prefers-reduced-motion: skok bez animacji, interwał min. 8 s, przycisk Wstrzymaj zostaje. */
@@ -67,13 +68,20 @@
       padL = all[0].offsetLeft;
       setW = all[n * 2].offsetLeft - orig[0].offsetLeft;
     }
+    var settling = false, scrollRaf = 0, scrollStopT = null;
+    /* Przenosi scrollLeft z zestawu kopii na ten sam widok w zestawie oryginałów. Wolno wołać
+       w trakcie gestu: skok o setW nie zmienia pikseli (pre/orig/post są identyczne). */
     function normalize() {
-      if (!cloned || touching || busy) return;
+      if (!cloned || busy || settling) return false;
       measure();
-      if (setW < 2) return;
+      if (setW < 2) return false;
       var l = vp.scrollLeft;
-      if (l < setW - 2) jump(l + setW);
-      else if (l >= 2 * setW - 2) jump(l - setW);
+      var l2 = ((l - setW) % setW + setW) % setW + setW;
+      if (Math.abs(l2 - l) < 1) return false;
+      settling = true;
+      jump(l2);
+      settling = false;
+      return true;
     }
     function marks() {
       var c = current();
@@ -131,6 +139,7 @@
       if (busy) return;
       if (!cloned) { var k = current() + dir; if (k < 0 || k > n - 1) return; goTo(all[k], done); return; }
       measure();
+      normalize();
       goTo(pickInDir((current() + dir + n) % n, dir), done);
     }
     function goIndex(i, done) {
@@ -181,6 +190,7 @@
       var keep = 0;
       try { keep = current(); } catch (e) { keep = 0; }
       anim++; busy = false; clearTimer();
+      root.classList.remove('car-loop');
       removeClones(); snap(false); vp.scrollLeft = 0;
       padL = orig[0].offsetLeft;
       var contentW = orig[n - 1].offsetLeft + orig[n - 1].offsetWidth - padL;
@@ -193,7 +203,8 @@
         var dest = orig[Math.min(keep, n - 1)] || orig[0];
         jump(targetLeft(dest));
         buildDots(); marks(); snap(false);
-      } else snap(true);
+        root.classList.add('car-loop');
+      } else { snap(true); root.classList.remove('car-loop'); }
       paintPause();
       arm();
     }
@@ -219,7 +230,31 @@
     paintPause();
     if (mq.addEventListener) mq.addEventListener('change', function () { arm(); });
 
-    vp.addEventListener('scroll', function () { if (!busy) marks(); }, { passive: true });
+    function onScroll() {
+      if (settling || busy) return;
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(function () {
+          scrollRaf = 0;
+          normalize();
+          marks();
+        });
+      }
+      clearTimeout(scrollStopT);
+      scrollStopT = setTimeout(function () {
+        touching = false;
+        normalize();
+        marks();
+        arm();
+      }, 220);
+    }
+    vp.addEventListener('scroll', onScroll, { passive: true });
+    vp.addEventListener('scrollend', function () {
+      touching = false;
+      clearTimeout(scrollStopT);
+      normalize();
+      marks();
+      arm();
+    });
     vp.addEventListener('mouseenter', function () { hovering = true; arm(); });
     vp.addEventListener('mouseleave', function () { hovering = false; arm(); });
     root.addEventListener('focusin', function (e) {
@@ -236,11 +271,15 @@
       }, 0);
     });
     vp.addEventListener('touchstart', function () { touching = true; anim++; busy = false; clearTimer(); }, { passive: true });
-    vp.addEventListener('touchend', function () {
-      touching = false;
-      setTimeout(function () { normalize(); marks(); arm(); }, 160);
+    vp.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') { touching = true; anim++; busy = false; clearTimer(); }
     }, { passive: true });
-    vp.addEventListener('touchcancel', function () { touching = false; arm(); }, { passive: true });
+    function endGesture() {
+      /* Momentum może jeszcze chwilę iść; normalize jest też na scroll/scrollend. */
+      setTimeout(function () { touching = false; normalize(); marks(); arm(); }, 320);
+    }
+    vp.addEventListener('touchend', endGesture, { passive: true });
+    vp.addEventListener('touchcancel', endGesture, { passive: true });
     document.addEventListener('visibilitychange', arm);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { inView = en[0].isIntersecting; arm(); }, { threshold: 0.2 }).observe(root);
