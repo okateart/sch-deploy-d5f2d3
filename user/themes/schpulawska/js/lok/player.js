@@ -124,6 +124,128 @@
     document.documentElement.style.setProperty('--schp-h', bar.offsetHeight + 'px');
   }
 
+  /* ---------- transkrypcja (automatyczna) zsynchronizowana z wideo i – gdy długości się zgadzają – z audio ---------- */
+  var TR_NAMES = { pl: 'Polski (oryginał)', en: 'English', uk: 'Українська', be: 'Беларуская' };
+  var tr = { el: null, vid: '', lang: 'pl', data: null, flat: [], idx: -1, open: false, userScroll: 0, cache: {}, timer: 0, req: 0 };
+  try { tr.lang = localStorage.getItem('sch-tr-lang') || 'pl'; } catch (e) {}
+  function trApi() { return ((window.SCH_LINKS && window.SCH_LINKS.api) || '/api-feed') + '/transkrypcja'; }
+  function trBuild() {
+    if (tr.el) return tr.el;
+    var s = document.createElement('section');
+    s.className = 'schp-tr'; s.id = 'schp-tr'; s.hidden = true;
+    s.innerHTML = '<button type="button" class="schp-tr-head" data-act="tr" aria-expanded="false" aria-controls="schp-tr-body">' +
+        '<span class="schp-tr-h">Transkrypcja</span><small class="schp-tr-lbl">automatyczna, może zawierać błędy</small><span class="schp-tr-chev" aria-hidden="true">' + ICON_DOWN + '</span></button>' +
+      '<div class="schp-tr-body" id="schp-tr-body" hidden>' +
+        '<div class="schp-tr-bar"><label class="schp-tr-langw">Język <select class="schp-tr-lang" aria-label="Język tekstu"></select></label><span class="schp-tr-note" role="status"></span></div>' +
+        '<div class="schp-tr-txt" tabindex="0" aria-label="Tekst nauczania"></div>' +
+      '</div>';
+    s.addEventListener('click', function (ev) {
+      var z = ev.target.closest('[data-t]');
+      if (!z || !s.contains(z)) return;
+      trSeek(parseFloat(z.getAttribute('data-t')) || 0);
+    });
+    s.querySelector('.schp-tr-lang').addEventListener('change', function (e) {
+      tr.lang = e.target.value; try { localStorage.setItem('sch-tr-lang', tr.lang); } catch (x) {}
+      trLoad(true);
+    });
+    var txt = s.querySelector('.schp-tr-txt');
+    ['wheel', 'touchmove', 'keydown'].forEach(function (n) { txt.addEventListener(n, function () { tr.userScroll = Date.now(); }, { passive: true }); });
+    tr.el = s;
+    return s;
+  }
+  function trItem() { return mode === 'listen' ? (audioItem || current) : current; }
+  function trAudioSync() { // audio ma tę samą treść co film tylko wtedy, gdy długości różnią się najwyżej o 1%
+    if (!tr.data || !audioEl) return false;
+    var vd = tr.data.wideo_dlugosc || 0, ad = audioEl.duration;
+    return !!(vd && isFinite(ad) && ad > 0 && Math.abs(ad - vd) / vd <= 0.01);
+  }
+  function trNow() {
+    if (mode === 'watch') { try { return ytPlayer && ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() || 0 : -1; } catch (e) { return -1; } }
+    if (mode === 'listen' && trAudioSync()) return audioEl.currentTime || 0;
+    return -1;
+  }
+  function trSeek(t) {
+    if (mode === 'watch' && ytPlayer && ytPlayer.seekTo) { try { ytPlayer.seekTo(t, true); ytPlayer.playVideo && ytPlayer.playVideo(); } catch (e) {} }
+    else if (mode === 'listen' && trAudioSync()) { audioEl.currentTime = t; if (audioEl.paused) toggle(); }
+    tr.userScroll = 0; trTick(true);
+  }
+  function trPlace() { // panel w oknie wideo albo nad paskiem audio
+    var s = trBuild(), slot = mode === 'watch' ? $('.schp-trslot', root) : $('.schp-trdock', root);
+    if (s.parentNode !== slot) slot.appendChild(s);
+    var it = trItem(), has = !!(it && it.video && it.tr && it.tr.length);
+    s.hidden = !has;
+    var bb = $('.schp-trbtn', root); if (bb) bb.hidden = !has;
+    var dock = $('.schp-trdock', root);
+    dock.hidden = !(mode === 'listen' && has && tr.open);
+    if (bb) bb.setAttribute('aria-expanded', String(mode === 'listen' && has && tr.open));
+    if (has && tr.open) trLoad(false);
+  }
+  function trSetOpen(on) {
+    tr.open = on;
+    var s = trBuild(), h = s.querySelector('.schp-tr-head');
+    h.setAttribute('aria-expanded', String(on));
+    s.querySelector('.schp-tr-body').hidden = !on;
+    s.classList.toggle('is-open', on);
+    try { localStorage.setItem('sch-tr-open', on ? '1' : '0'); } catch (e) {}
+    trPlace(); padBar();
+    if (on) trTick(true);
+  }
+  function trToggle() { trSetOpen(!tr.open); }
+  function trToggleDock() { trSetOpen(!tr.open); }
+  function trLoad(force) {
+    var it = trItem(); if (!it || !it.video) return;
+    var langs = it.tr || [], lang = langs.indexOf(tr.lang) >= 0 ? tr.lang : 'pl';
+    var sel = tr.el.querySelector('.schp-tr-lang');
+    sel.innerHTML = langs.map(function (l) { return '<option value="' + l + '"' + (l === lang ? ' selected' : '') + '>' + esc(TR_NAMES[l] || l) + (l === 'pl' ? '' : ' – tłumaczenie automatyczne') + '</option>'; }).join('');
+    tr.el.querySelector('.schp-tr-langw').hidden = langs.length < 2;
+    tr.el.querySelector('.schp-tr-lbl').textContent = lang === 'pl' ? 'automatyczna, może zawierać błędy' : 'tłumaczenie automatyczne, może zawierać błędy';
+    var k = it.video + '.' + lang;
+    if (!force && tr.vid === k && tr.data) { trNote(); return; }
+    tr.vid = k; tr.data = null; tr.flat = []; tr.idx = -1;
+    var box = tr.el.querySelector('.schp-tr-txt');
+    box.innerHTML = '<p class="schp-tr-wait">Wczytuję tekst…</p>';
+    var my = ++tr.req;
+    var done = function (d) {
+      if (my !== tr.req) return;
+      tr.cache[k] = d; tr.data = d;
+      var html = '';
+      (d.akapity || []).forEach(function (a) {
+        if (!a.length) return;
+        html += '<p><button type="button" class="schp-tr-t" data-t="' + a[0][0] + '" aria-label="Przejdź do ' + fmt(a[0][0]) + '">' + fmt(a[0][0]) + '</button> ' +
+          a.map(function (z) { return '<span class="schp-tr-s" data-t="' + z[0] + '">' + esc(z[1]) + '</span>'; }).join(' ') + '</p>';
+      });
+      box.innerHTML = html || '<p class="schp-tr-wait">Brak tekstu.</p>';
+      tr.flat = [].slice.call(box.querySelectorAll('.schp-tr-s')).map(function (n) { return [parseFloat(n.getAttribute('data-t')), n]; });
+      trNote(); trTick(true);
+    };
+    if (tr.cache[k]) { done(tr.cache[k]); return; }
+    fetch(trApi() + '?v=' + encodeURIComponent(it.video) + '&l=' + encodeURIComponent(lang)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(done).catch(function () { if (my === tr.req) box.innerHTML = '<p class="schp-tr-wait">Nie udało się wczytać tekstu.</p>'; });
+  }
+  function trNote() {
+    if (!tr.el) return;
+    var n = tr.el.querySelector('.schp-tr-note');
+    if (mode === 'listen' && tr.data && audioEl && isFinite(audioEl.duration) && audioEl.duration > 0 && !trAudioSync())
+      n.textContent = 'Nagranie audio ma inną długość niż film, więc tekst nie podąża za dźwiękiem.';
+    else n.textContent = '';
+    tr.el.classList.toggle('no-sync', mode === 'listen' && !trAudioSync());
+  }
+  function trTick(force) {
+    if (!tr.open || !tr.flat.length || !tr.el || tr.el.hidden) return;
+    var now = trNow(); if (now < 0) return;
+    var lo = 0, hi = tr.flat.length - 1, i = -1;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; if (tr.flat[mid][0] <= now + 0.25) { i = mid; lo = mid + 1; } else hi = mid - 1; }
+    if (i === tr.idx && !force) return;
+    if (tr.idx >= 0 && tr.flat[tr.idx]) tr.flat[tr.idx][1].classList.remove('is-now');
+    tr.idx = i;
+    if (i < 0) return;
+    var n = tr.flat[i][1]; n.classList.add('is-now');
+    if (Date.now() - tr.userScroll > 5000) {
+      var box = tr.el.querySelector('.schp-tr-txt'), top = n.offsetTop - box.offsetTop;
+      if (top < box.scrollTop + 8 || top > box.scrollTop + box.clientHeight * 0.66) box.scrollTo({ top: Math.max(0, top - box.clientHeight * 0.3), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    }
+  }
+
   function build() {
     if (root) return;
     root = document.createElement('div');
@@ -140,9 +262,11 @@
             '<button type="button" class="btn btn-line" data-act="prev">‹ Poprzednie</button>' +
             '<button type="button" class="btn btn-line" data-act="next">Następne ›</button>' +
           '</div>' +
+          '<div class="schp-trslot"></div>' +
           '<ol class="schp-queue" aria-label="Kolejka nauczań"></ol>' +
         '</div>' +
       '</div>' +
+      '<div class="schp-trdock" hidden></div>' +
       '<div class="schp-bar" hidden role="region" aria-label="Odtwarzacz audio">' +
         '<div class="schp-deck" aria-hidden="true">' + deckSvg() + '<img class="schp-art" alt=""></div>' +
         '<div class="schp-info"><span class="schp-akick">Słuchasz</span><b class="schp-atitle"></b><span class="schp-asub"></span>' +
@@ -162,6 +286,7 @@
         '<label class="schp-rate-wrap"><span class="schp-rate-l">Prędkość</span> <select class="schp-rate" aria-label="Prędkość odtwarzania">' +
           RATES.map(function (r) { return '<option value="' + r + '"' + (r === 1 ? ' selected' : '') + '>' + (r === 1 ? '1×' : String(r).replace('.', ',') + '×') + '</option>'; }).join('') +
         '</select></label>' +
+        '<button type="button" class="schp-trbtn" data-act="trbar" aria-expanded="false" aria-controls="schp-tr" title="Tekst nauczania (transkrypcja)" hidden>Tekst</button>' +
         '<div class="schp-tools">' +
           '<button type="button" class="schp-mini" data-act="mini" aria-expanded="true" aria-label="Zwiń odtwarzacz" title="Zwiń do małego paska">' + ICON_DOWN + '</button>' +
           '<button type="button" class="schp-x" data-act="close" aria-label="Zamknij odtwarzacz">×</button>' +
@@ -178,6 +303,9 @@
     drawDeck();
     try { if (localStorage.getItem('sch-player-mini') === '1') setMini(true, true); } catch (e) {}
     if (window.ResizeObserver) new ResizeObserver(padBar).observe($('.schp-bar', root));
+    setInterval(function () { trTick(false); }, 400);
+    audioEl.addEventListener('loadedmetadata', trNote);
+    try { tr.open = localStorage.getItem('sch-tr-open') === '1'; } catch (e) {}
     document.addEventListener('visibilitychange', kick);
     audioEl.addEventListener('playing', function () { setMoving(true); });
     audioEl.addEventListener('waiting', function () { setMoving(false); });
@@ -194,6 +322,8 @@
       else if (act === 'fwd10') skip(10);
       else if (act === 'prev') goAdj(-1);
       else if (act === 'next') goAdj(1);
+      else if (act === 'trbar') trToggleDock();
+      else if (act === 'tr') trToggle();
       else if (act === 'mini') setMini(!$('.schp-bar', root).classList.contains('is-mini'));
     });
     root.addEventListener('click', function (ev) {
@@ -403,6 +533,7 @@
     var hasNext = !!nextItem(1, true), hasPrev = !!nextItem(-1, true);
     root.querySelectorAll('[data-act="next"]').forEach(function (b) { b.disabled = !hasNext; });
     root.querySelectorAll('[data-act="prev"]').forEach(function (b) { b.disabled = !hasPrev; });
+    trPlace();
   }
 
   function pauseAudio() {
@@ -515,7 +646,9 @@
     ev.preventDefault();
     ev.stopPropagation();
     played = {};
-    start(id, m, idsFromEl(a));
+    var at = parseFloat(a.getAttribute('data-t') || '') || 0;
+    if (a.hasAttribute('data-tr')) { build(); trBuild(); tr.open = false; trSetOpen(true); }
+    start(id, m, idsFromEl(a), at ? { t: at } : null);
   });
 
   window.SCHPlayer = { isPlaying: function () { return !!(audioEl && !audioEl.paused); }, watch: function (id, ctx) { played = {}; start(id, 'watch', ctx); }, listen: function (id, ctx) { played = {}; start(id, 'listen', ctx); }, close: close };

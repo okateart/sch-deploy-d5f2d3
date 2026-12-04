@@ -79,7 +79,46 @@
   SERIES.forEach(function (s) {
     s._h = T.norm([s.title, s.speakers.join(' '), s.passages.join(' '), s.desc, s.sermons.map(function (e) { return e.title + ' ' + e.preacher + ' ' + e.passage; }).join(' '), s.year].join(' '));
   });
-  $('q').addEventListener('input', function (e) { q = T.norm(e.target.value).trim(); shown = PAGE; render(); });
+  $('q').addEventListener('input', function (e) { q = T.norm(e.target.value).trim(); shown = PAGE; render(); trSearch(e.target.value); });
+
+  /* ---- wyszukiwanie w treści nauczań (transkrypcje, po stronie serwera) ---- */
+  var trBox = $('tr-wyn'), trT = null, trReq = 0, ITEMS = {};
+  (window.SCH_PLAYER_ITEMS || []).forEach(function (it) { ITEMS[it.id] = it; });
+  function trEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function trFmt(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+  function trMark(txt, raw) {
+    var MAP = { a: '[aą]', c: '[cć]', e: '[eę]', l: '[lł]', n: '[nń]', o: '[oó]', s: '[sś]', z: '[zźż]' };
+    var out = trEsc(txt);
+    raw.toLowerCase().split(/[^0-9a-ząćęłńóśźż]+/i).filter(function (w) { return w.length >= 2; }).forEach(function (w) {
+      var src = w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').split('').map(function (c) { return MAP[c] || c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
+      try { out = out.replace(new RegExp('(' + src + ')', 'gi'), '<mark>$1</mark>'); } catch (e) {}
+    });
+    return out;
+  }
+  function trSearch(raw) {
+    if (!trBox) return;
+    clearTimeout(trT);
+    raw = (raw || '').trim();
+    if (raw.replace(/\s/g, '').length < 3) { trBox.hidden = true; trReq++; return; }
+    trT = setTimeout(function () {
+      var my = ++trReq;
+      $('tr-wyn-info').textContent = 'Szukam w treści nauczań…'; trBox.hidden = false;
+      fetch(trBox.getAttribute('data-api') + '&q=' + encodeURIComponent(raw)).then(function (r) { return r.json(); }).then(function (d) {
+        if (my !== trReq) return;
+        var w = d.wyniki || [];
+        $('tr-wyn-info').textContent = w.length ? 'Liczba nauczań, w których pada „' + raw + '”: ' + w.length + (w.length >= 30 ? ' (pokazujemy 30 najnowszych)' : '') + '. Kliknij fragment, żeby obejrzeć od tego miejsca.' : 'W treści nauczań nie ma „' + raw + '”.';
+        $('tr-wyn-list').innerHTML = w.map(function (x) {
+          var it = ITEMS[x.id] || {};
+          return '<li class="tr-hit"><p class="tr-hit-h"><b>' + trEsc(x.title) + '</b><span>' + trEsc([x.series, x.preacher, x.dateText].filter(Boolean).join(' · ')) + '</span></p><ul>' +
+            x.trafienia.map(function (h) {
+              var href = it.video ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(it.video) + '&t=' + Math.floor(h.t) + 's' : '#';
+              return '<li><a class="tr-hit-a" href="' + href + '" data-sch-play="watch" data-id="' + trEsc(x.id) + '" data-t="' + h.t + '" data-tr><span class="tr-hit-t">' + trFmt(h.t) + '</span> ' + trMark(h.tekst, raw) + '</a></li>';
+            }).join('') + '</ul></li>';
+        }).join('');
+        var none = $('none'); if (none && w.length) none.textContent = 'Brak serii o takim tytule lub mówcy – zobacz niżej fragmenty nauczań, w których to pada.';
+      }).catch(function () { if (my === trReq) trBox.hidden = true; });
+    }, 350);
+  }
   $('more').addEventListener('click', function () { shown += PAGE; render(true); });
 
   function hit(s, words) { // co pasuje poza tytułem serii (podpowiedź)

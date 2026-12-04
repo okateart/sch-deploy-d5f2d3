@@ -147,3 +147,19 @@
 @media (prefers-reduced-motion: reduce) {
   .slide, .slide .sl-txt > *, .slide .sl-cover { transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
+
+/* wyniki w treści nauczań (transkrypcje) */
+.tr-wyn { margin-top: 2.2rem; }
+.tr-wyn-h { font-size: 1.25rem; margin: 0 0 .3rem; }
+.tr-wyn-h small { display: block; font-family: var(--sans); font-weight: 400; font-size: .8rem; color: var(--muted); margin-top: .15rem; }
+.tr-wyn-info { color: var(--muted); font-size: .9rem; margin: 0 0 1rem; }
+.tr-wyn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.tr-hit { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: .9rem 1rem; }
+.tr-hit-h { margin: 0 0 .5rem; }
+.tr-hit-h b { display: block; font-family: var(--display); font-size: 1rem; }
+.tr-hit-h span { display: block; color: var(--muted); font-size: .82rem; }
+.tr-hit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.tr-hit-a { display: block; padding: .45rem .6rem; border-radius: .6rem; color: var(--ink); text-decoration: none; line-height: 1.5; font-size: .93rem; background: var(--c-soft, #f6f1ea); }
+.tr-hit-a:hover, .tr-hit-a:focus-visible { background: #efe6da; }
+.tr-hit-a mark { background: #f3dc9f; color: inherit; border-radius: .15rem; padding: 0; }
+.tr-hit-t { display: inline-block; font: 700 .75rem var(--display); font-variant-numeric: tabular-nums; color: var(--c-dark); margin-right: .3rem; }

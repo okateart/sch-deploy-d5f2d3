@@ -178,6 +178,31 @@ class Schpulawska extends Theme
         return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s')];
     }
 
+    /* ---------------- Transkrypcje: plik dla jednego nagrania i wyszukiwanie ---------------- */
+
+    private function serveTranskrypcje(string $path): void
+    {
+        $send = function (int $code, string $json, int $maxAge) {
+            while (ob_get_level() > 0) @ob_end_clean();
+            http_response_code($code);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Access-Control-Allow-Origin: *');
+            header('Cache-Control: public, max-age=' . $maxAge);
+            header('X-Robots-Tag: noindex, nofollow');
+            echo $json;
+            exit;
+        };
+        if ($path === '/api-feed/transkrypcja') {
+            $f = \Grav\Theme\Schpulawska\Transkrypcje::plik((string)($_GET['v'] ?? ''), (string)($_GET['l'] ?? 'pl'));
+            if (!$f) $send(404, '{"blad":"Brak transkrypcji"}', 300);
+            $send(200, (string)file_get_contents($f), 86400);
+        }
+        $key = (string)($_GET['lokalizacja'] ?? 'mokotow');
+        if (!isset(Tresci::NAZWY[$key])) $key = 'mokotow';
+        $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 120);
+        $send(200, json_encode(['q' => $q, 'wyniki' => \Grav\Theme\Schpulawska\Transkrypcje::szukaj($key, $q)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), 600);
+    }
+
     /* ---------------- Kanał JSON dla aplikacji ---------------- */
 
     public function onPagesInitialized(): void
@@ -191,6 +216,7 @@ class Schpulawska extends Theme
             $this->serveIcs($m[1]);
             return;
         }
+        if ($path === '/api-feed/transkrypcja' || $path === '/api-feed/szukaj-transkrypcje') { $this->serveTranskrypcje($path); return; }
         if (!preg_match('~^/api-feed/(aktualnosci|kazania|wydarzenia)(\.json)?$~', $path . ($ext && !str_ends_with($path, '.' . $ext) ? '.' . $ext : ''), $m)) return;
         $type = $m[1];
         $key = (string)($_GET['lokalizacja'] ?? 'mokotow');

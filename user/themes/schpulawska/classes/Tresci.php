@@ -3,6 +3,7 @@ namespace Grav\Theme\Schpulawska;
 
 require_once __DIR__ . '/Ics.php';
 require_once __DIR__ . '/Kolor.php';
+require_once __DIR__ . '/Transkrypcje.php';
 
 use Grav\Common\Grav;
 use Grav\Common\Page\Interfaces\PageInterface;
@@ -618,6 +619,7 @@ class Tresci
                     'thumb' => $e['thumb'],
                     'video' => $e['video'] ?? '',
                     'audio' => $e['audio'] ?? '',
+                    'tr' => Transkrypcje::jezyki((string)($e['video'] ?? '')),
                 ];
             }
         }

@@ -132,7 +132,7 @@
           <div class="search">
             <label for="q" class="sr-only">Szukaj w seriach i kazaniach</label>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 1 0 4.4 12.4l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
-            <input type="search" id="q" placeholder="Szukaj: tytuł, kaznodzieja, np. Rzymian 8" autocomplete="off">
+            <input type="search" id="q" placeholder="Szukaj: tytuł, kaznodzieja, Rzymian 8 albo słowa z nauczania" autocomplete="off">
           </div>
           <div class="years" id="years" role="group" aria-label="Filtr według roku"></div>
         </div>
@@ -141,6 +141,11 @@
         <noscript><ul class="noscript-list">{% for s in serie %}<li><a href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}">{{ s.title }} ({{ s.year }})</a></li>{% endfor %}</ul></noscript>
         <p class="none" id="none" hidden>Nic nie znaleziono. Spróbuj innego słowa albo wybierz „Wszystkie”.</p>
         <p class="more-wrap"><button type="button" class="btn btn-line" id="more">Pokaż więcej</button></p>
+        <div class="tr-wyn" id="tr-wyn" hidden data-api="{{ base_url }}/api-feed/szukaj-transkrypcje?lokalizacja={{ key|url_encode }}">
+          <h3 class="tr-wyn-h">W treści nauczań <small>transkrypcje automatyczne, mogą zawierać błędy</small></h3>
+          <p class="tr-wyn-info" id="tr-wyn-info" aria-live="polite"></p>
+          <ol class="tr-wyn-list" id="tr-wyn-list"></ol>
+        </div>
       </div>
     </section>
 

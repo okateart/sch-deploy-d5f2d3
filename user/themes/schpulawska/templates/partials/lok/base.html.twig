@@ -107,7 +107,7 @@
 
   <script>
     window.SCH_SITE = {{ {key: key, name: LOK.nazwa}|json_encode|raw }};
-    window.SCH_LINKS = {{ {home: base, nauczanie: base ~ '/nauczanie', seria: base ~ '/nauczanie/seria', kalendarz: base ~ '/kalendarz', aktualnosci: base ~ '/aktualnosci'}|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+    window.SCH_LINKS = {{ {home: base, nauczanie: base ~ '/nauczanie', seria: base ~ '/nauczanie/seria', kalendarz: base ~ '/kalendarz', aktualnosci: base ~ '/aktualnosci', api: base_url ~ '/api-feed'}|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
   </script>
   <script src="{{ url('theme://js/lok/menu.js') }}?v={{ asset_ver('theme://js/lok/menu.js') }}"></script>
   <script>window.SCH_PLAYER_ITEMS = {{ sch_odtwarzacz(key)|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
