@@ -39,8 +39,10 @@
 @media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } }
 .duo-card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: clamp(1.4rem, 3vw, 2.4rem); }
 .duo-card h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: .8rem; }
-.duo-dark { background: linear-gradient(145deg, var(--c-night), var(--c-grad)); color: #fff; }
+.duo-dark { background: var(--foot); color: var(--foot-ink); }
 .duo-dark .eyebrow { color: var(--c-hi); }
+.duo-dark .btn-line { background: transparent; border-color: rgba(255,255,255,.45); color: var(--foot-ink); }
+.duo-dark .btn-line:hover { background: rgba(255,255,255,.1); border-color: #fff; color: #fff; }
 .duo .row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0 0; }
 .pastors-h { font-size: 1.05rem; margin: 1.6rem 0 .8rem; }
 .pastors { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; }

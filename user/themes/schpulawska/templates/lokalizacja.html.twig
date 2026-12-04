@@ -188,9 +188,7 @@
 {# ---------------- DLA RODZIN + WESPRZYJ (teksty ze starej strony głównej) ---------------- #}
 {% set R = L.rodzina ?? {} %}
 {% if R.pokaz ?? false %}
-    {% set rimg = sch_img(loc, R.zdjecie ?? 'pas-rodzina.jpg') %}
-    <section class="sec sec-px" id="rodzina" aria-label="Dla rodzin i wsparcie">
-      <div class="px-bg"><div class="px-img"{% if rimg %} style="--px-img:url('{{ rimg }}')"{% endif %}></div></div>
+    <section class="sec sec-rodzina" id="rodzina" aria-label="Dla rodzin i wsparcie">
       <div class="wrap duo">
         <div class="duo-card">
           <p class="eyebrow">Dla najmłodszych</p>

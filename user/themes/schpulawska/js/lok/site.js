@@ -120,7 +120,8 @@
   function dayHtml(k) {
     var evs = byDay[k] || []; if (!evs.length) return '';
     var d = evs[0].d;
-    return '<h4 class="pv-h">' + DOW[d.getDay()].charAt(0).toUpperCase() + DOW[d.getDay()].slice(1) + ', ' + d.getDate() + ' ' + MONGEN[d.getMonth()] + '</h4>' + evs.map(function (e) {
+    var title = DOW[d.getDay()].charAt(0).toUpperCase() + DOW[d.getDay()].slice(1) + ', ' + d.getDate() + ' ' + MONGEN[d.getMonth()];
+    return '<div class="pv-bar"><h4 class="pv-h">' + title + '</h4><button type="button" class="cal-pop-x" aria-label="Zamknij">×</button></div>' + evs.map(function (e) {
       var sc = scopeChip(e), desc = (e.desc || '').replace(/\s+/g, ' ').trim(); if (desc.length > 150) desc = desc.slice(0, 147).replace(/\s+\S*$/, '') + '…';
       return '<article class="pv-ev ' + scopeCls(e) + '"><img src="' + esc(e.img) + '" alt="" loading="lazy" width="320" height="180"><div class="pv-b">' +
         '<h5>' + esc(e.title) + '</h5><p class="pv-when">' + hm(e) + '–' + pad(e.e.getHours()) + ':' + pad(e.e.getMinutes()) + (e.place ? ' · ' + esc(e.place) : '') + '</p>' +
@@ -195,58 +196,87 @@
   }
   function showDay(btn, pin) {
     clearTimeout(hideT); clearTimeout(showT);
+    /* Przypięty dymek zmienia się tylko po kliknięciu (albo Esc / × / klik poza). */
+    if (pinned && !pin) return;
     var k = btn.getAttribute('data-day'), html = dayHtml(k); if (!html) return;
-    if (openBtn && openBtn !== btn) openBtn.setAttribute('aria-expanded', 'false');
+    if (openBtn && openBtn !== btn) { openBtn.setAttribute('aria-expanded', 'false'); var prev = openBtn.closest('.cal-day'); if (prev) prev.classList.remove('is-pinned'); }
     openBtn = btn; pinned = !!pin; btn.setAttribute('aria-expanded', 'true');
-    [].forEach.call(document.querySelectorAll('.cal-day.sel'), function (c) { c.classList.remove('sel'); });
+    [].forEach.call(document.querySelectorAll('.cal-day.sel, .cal-day.is-pinned'), function (c) { c.classList.remove('sel'); c.classList.remove('is-pinned'); });
     btn.closest('.cal-day').classList.add('sel');
-    if (inline()) {
+    if (pinned) btn.closest('.cal-day').classList.add('is-pinned');
+    var label = 'Wydarzenia: ' + (btn.getAttribute('aria-label') || '').split(':')[0];
+    if (inline() || pinned) {
+      /* Telefon bez zmian (panel pod siatką). Na pulpicie po kliknięciu też panel pod siatką — da się przewinąć bez przechodzenia przez inne dni. */
       setInteractive(false);
-      pop.hidden = true; dayPanel.innerHTML = html; dayPanel.hidden = false;
-      var r = dayPanel.getBoundingClientRect(); if (r.bottom > window.innerHeight || r.top < 0) dayPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      pop.hidden = true;
+      dayPanel.innerHTML = html; dayPanel.hidden = false; dayPanel.setAttribute('aria-label', label);
+      var r = dayPanel.getBoundingClientRect();
+      if (r.bottom > window.innerHeight || r.top < 0) dayPanel.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     } else {
-      dayPanel.hidden = true; pop.innerHTML = html; pop.hidden = false; pop.setAttribute('aria-label', 'Wydarzenia: ' + btn.getAttribute('aria-label').split(':')[0]); place(btn); requestAnimationFrame(function () { if (openBtn === btn && !pop.hidden) place(btn); });
-      setInteractive(!!pin);
+      dayPanel.hidden = true; pop.innerHTML = html; pop.hidden = false; pop.setAttribute('aria-label', label); place(btn); requestAnimationFrame(function () { if (openBtn === btn && !pop.hidden) place(btn); });
+      setInteractive(false);
     }
   }
+  function reduceMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function closePop(refocus) {
     clearTimeout(hideT); clearTimeout(showT);
     if (pop) { pop.hidden = true; setInteractive(false); } if (dayPanel) dayPanel.hidden = true;
     [].forEach.call(document.querySelectorAll('.cal-day.sel'), function (c) { c.classList.remove('sel'); });
-    if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); if (refocus && document.body.contains(openBtn)) openBtn.focus(); }
+    if (openBtn) {
+      openBtn.setAttribute('aria-expanded', 'false');
+      var cell = openBtn.closest('.cal-day'); if (cell) cell.classList.remove('is-pinned');
+      if (refocus && document.body.contains(openBtn)) openBtn.focus();
+    }
     openBtn = null; pinned = false;
   }
-  function softHide() { if (pinned) return; clearTimeout(hideT); hideT = setTimeout(function () { if (!pinned && !pop.matches(':hover') && !(pop.contains(document.activeElement))) closePop(); }, 220); }
+  function softHide() { if (pinned) return; clearTimeout(hideT); hideT = setTimeout(function () { if (!pinned && !pop.matches(':hover') && !(pop.contains(document.activeElement))) closePop(); }, 300); }
+  function inPopOrCorridor(x, y) {
+    if (!openBtn || !pop || pop.hidden) return false;
+    var c = openBtn.closest('.cal-day').getBoundingClientRect(), p = pop.getBoundingClientRect();
+    if (x >= p.left && x <= p.right && y >= p.top && y <= p.bottom) return true;
+    var left = Math.min(c.left, p.left) - 10, right = Math.max(c.right, p.right) + 10, top, bottom;
+    if (p.bottom <= c.top + 10) { top = p.bottom; bottom = c.top; }
+    else if (p.top >= c.bottom - 10) { top = c.bottom; bottom = p.top; }
+    else if (p.right <= c.left + 10) { left = p.right; right = c.left; top = Math.min(c.top, p.top) - 10; bottom = Math.max(c.bottom, p.bottom) + 10; }
+    else if (p.left >= c.right - 10) { left = c.right; right = p.left; top = Math.min(c.top, p.top) - 10; bottom = Math.max(c.bottom, p.bottom) + 10; }
+    else { top = Math.min(c.top, p.top); bottom = Math.max(c.bottom, p.bottom); }
+    return x >= left && x <= right && y >= top && y <= bottom;
+  }
 
   var grid = $('cal-grid');
   grid.addEventListener('mouseover', function (x) {
-    if (inline()) return;
+    if (inline() || pinned) return;
     var b = x.target.closest('.cal-day.has'); if (!b) return;
     var btn = b.querySelector('.cal-hit');
     if (btn === openBtn && !pop.hidden) { clearTimeout(hideT); clearTimeout(showT); return; }
     clearTimeout(hideT); clearTimeout(showT);
-    /* inny dzień: od razu przełącz (żeby 13 nie blokował 12). pierwsze otwarcie: krótka zwłoka. */
-    if (openBtn && !pop.hidden) showDay(btn, false);
-    else showT = setTimeout(function () { showDay(btn, false); }, 180);
+    /* Podgląd: zwłoka, a gdy kursor idzie do dymka (korytarz) — nie przełączaj od razu. */
+    var delay = (openBtn && !pop.hidden) ? 300 : 180;
+    showT = setTimeout(function () { if (!pinned) showDay(btn, false); }, delay);
   });
-  grid.addEventListener('mouseout', function (x) { if (inline()) return; var b = x.target.closest('.cal-day.has'); if (b && !b.contains(x.relatedTarget)) { clearTimeout(showT); softHide(); } });
-  grid.addEventListener('focusin', function (x) { var btn = x.target.closest('.cal-hit'); if (btn && !inline()) { showDay(btn, false); setInteractive(true); } });
-  grid.addEventListener('focusout', function (x) { if (!inline() && x.target.closest('.cal-hit') && !(x.relatedTarget && pop.contains(x.relatedTarget))) softHide(); });
+  grid.addEventListener('mouseout', function (x) { if (inline() || pinned) return; var b = x.target.closest('.cal-day.has'); if (b && !b.contains(x.relatedTarget)) { clearTimeout(showT); softHide(); } });
+  grid.addEventListener('focusin', function (x) { var btn = x.target.closest('.cal-hit'); if (btn && !inline() && !pinned) { showDay(btn, false); setInteractive(true); } });
+  grid.addEventListener('focusout', function (x) { if (!inline() && !pinned && x.target.closest('.cal-hit') && !(x.relatedTarget && pop.contains(x.relatedTarget))) softHide(); });
   grid.addEventListener('click', function (x) {
     var btn = x.target.closest('.cal-hit'); if (!btn) return;
-    if (openBtn === btn && pinned && (inline() ? !dayPanel.hidden : !pop.hidden)) { closePop(); return; }
+    if (openBtn === btn && pinned && !dayPanel.hidden) { closePop(); return; }
     showDay(btn, true);
   });
-  pop.addEventListener('mouseenter', function () { clearTimeout(hideT); setInteractive(true); });
+  function onCloseX(e) {
+    var xbtn = e.target.closest('.cal-pop-x'); if (!xbtn) return;
+    e.preventDefault(); e.stopPropagation(); closePop(true);
+  }
+  pop.addEventListener('click', onCloseX);
+  dayPanel.addEventListener('click', onCloseX);
+  pop.addEventListener('mouseenter', function () { clearTimeout(hideT); clearTimeout(showT); setInteractive(true); });
   pop.addEventListener('mouseleave', function () { if (!pinned) setInteractive(false); softHide(); });
   document.addEventListener('mousemove', function (e) {
-    if (!openBtn || !pop || pop.hidden || inline() || pinned) return;
+    if (!openBtn || inline() || pinned) return;
+    if (inPopOrCorridor(e.clientX, e.clientY)) { clearTimeout(hideT); clearTimeout(showT); }
+    if (pop.hidden) return;
     var r = pop.getBoundingClientRect();
     var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (!inside) return;
-    var under = document.elementFromPoint(e.clientX, e.clientY);
-    var day = under && under.closest && under.closest('.cal-day');
-    if (day && day !== openBtn.closest('.cal-day')) return; /* dzień pod dymkiem ma pierwszeństwo */
     setInteractive(true); clearTimeout(hideT);
   }, { passive: true });
   pop.addEventListener('focusout', function (x) { if (!pop.contains(x.relatedTarget) && x.relatedTarget !== openBtn) softHide(); });

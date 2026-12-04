@@ -325,10 +325,15 @@ body.menu-lock { overflow: hidden; }
 .cal-empty[hidden] { display: none; }
 
 /* dymek (desktop) i panel pod siatką (telefon / dotyk) */
-.cal-pop { position: fixed; z-index: 150; width: min(22rem, calc(100vw - 1rem)); max-height: min(30rem, calc(100vh - 1rem)); overflow: auto; background: #fff; border-radius: 1rem; border: 1px solid var(--line); box-shadow: 0 1.2rem 3rem rgba(47,51,55,.28); padding: .9rem; pointer-events: none; }
+.cal-pop { position: fixed; z-index: 150; width: min(22rem, calc(100vw - 1rem)); max-height: min(30rem, calc(100vh - 1rem)); overflow: auto; background: #fff; border-radius: 1rem; border: 1px solid var(--line); box-shadow: 0 1.2rem 3rem rgba(47,51,55,.28); padding: .9rem 2.4rem .9rem .9rem; pointer-events: none; }
 .cal-pop.is-interactive { pointer-events: auto; }
 .cal-pop[hidden], .cal-day-panel[hidden] { display: none; }
-.cal-day-panel { margin-top: 1rem; background: #fff; border: 2px solid var(--c); border-radius: 1rem; padding: .9rem; }
+.cal-day-panel { position: relative; margin-top: 1.2rem; background: #fff; border: 2px solid var(--c2); border-radius: 1rem; padding: 1rem 2.6rem 1rem 1rem; box-shadow: var(--sh); }
+.cal-day.is-pinned { box-shadow: inset 0 0 0 2px var(--c); }
+.pv-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; margin: 0 0 .6rem; }
+.pv-bar .pv-h { margin: 0; flex: 1; padding-right: .2rem; }
+.cal-pop-x { position: absolute; top: .45rem; right: .45rem; width: 36px; height: 36px; border: 0; border-radius: var(--btn-radius); background: var(--bg-2); color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cal-pop-x:hover, .cal-pop-x:focus-visible { background: var(--c-soft); color: var(--c-dark); }
 .pv-h { margin: 0 0 .6rem; font-family: var(--display); font-weight: 800; font-size: 1rem; }
 .pv-ev + .pv-ev { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
 .pv-ev img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .7rem; background: #eee; margin-bottom: .5rem; }
@@ -578,11 +583,14 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .px-img { position: absolute; inset: 0; background: var(--px-img, none) center / cover no-repeat; }
 .pxband { position: relative; isolation: isolate; overflow: hidden; color: #fff; min-height: clamp(15rem, 34vw, 23rem); display: grid; place-items: center; text-align: center; padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad); background: var(--c-night); }
 .pxband::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(var(--c-grad-rgb) / .72), rgb(var(--c-grad-rgb) / .8)); }
-.pxband-in { max-width: 44rem; }
+.pxband-in { max-width: 44rem; position: relative; z-index: 1; }
 .pxband .eyebrow { color: var(--c-hi); }
 .pxband h2 { font-weight: 800; font-size: clamp(1.5rem, 3.6vw, 2.5rem); line-height: 1.15; margin: 0 0 1.3rem; text-shadow: 0 .1rem 1rem rgba(0,0,0,.35); }
 .pxband .btn-primary { background: #fff; color: var(--c-night); box-shadow: 0 .5rem 1.2rem -.4rem rgba(0,0,0,.5); }
 .pxband .btn-primary:hover { background: var(--c-soft); color: var(--c-night); }
+/* miękki spód pasa „Małe grupy”, żeby nie stykał się ostro z następną sekcją */
+#grupy.pxband::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(3.5rem, 8vw, 6rem); z-index: 0; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--bg)); }
+.sec-rodzina { background: var(--bg); }
 .sec-px { position: relative; isolation: isolate; overflow: hidden; background: var(--c-night); }
 .sec-px::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(var(--c-grad-rgb) / .62), rgb(var(--c-grad-rgb) / .72)); }
 .sec-px .duo-card { box-shadow: 0 1rem 2.4rem -.8rem rgba(0,0,0,.5); }
