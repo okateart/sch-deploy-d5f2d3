@@ -2,7 +2,7 @@
 title: Adwent 2026
 date: 2026-12-04 12:57
 gdzie: razem
-wyroznij: true
+wyroznij: false
 na_glownej: true
 wstep: W tym roku Adwent rozpoczyna się w niedzielę 29 listopada.
 przycisk:

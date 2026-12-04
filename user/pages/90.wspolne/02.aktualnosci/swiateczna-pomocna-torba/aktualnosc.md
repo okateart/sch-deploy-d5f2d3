@@ -1,4 +1,5 @@
 ---
+published: false
 title: Świąteczna Pomocna Torba
 date: 2026-12-01 10:00
 gdzie: razem
