@@ -984,6 +984,162 @@ class PanelPlugin extends Plugin
         return $out;
     }
 
+
+    private function isGrupyPage(string $rel, array $h = []): bool
+    {
+        if ((string)($h['template'] ?? '') === 'grupy') return true;
+        $base = preg_replace('/^\d+\./', '', basename($rel));
+        return $base === 'male-grupy' || str_ends_with((string)$rel, 'male-grupy');
+    }
+
+    /** @param mixed $rows */
+    private function postRows(string $key): array
+    {
+        $rows = $_POST[$key] ?? [];
+        if (!is_array($rows)) return [];
+        $out = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) continue;
+            $clean = [];
+            foreach ($row as $k => $v) {
+                if (is_array($v)) {
+                    $vals = [];
+                    foreach ($v as $item) {
+                        $item = trim((string)$item);
+                        if ($item !== '') $vals[] = $item;
+                    }
+                    $clean[(string)$k] = $vals;
+                } else {
+                    $clean[(string)$k] = trim((string)$v);
+                }
+            }
+            $out[] = $clean;
+        }
+        return $out;
+    }
+
+    private function saveGrupyFields(array $h): array
+    {
+        $h['template'] = 'grupy';
+        foreach (['opis', 'zaproszenie', 'pytania_email'] as $k) {
+            $v = trim((string)($_POST[$k] ?? ''));
+            if ($v === '') unset($h[$k]); else $h[$k] = $v;
+        }
+        $h['dlaczego'] = [];
+        foreach ($this->postRows('dlaczego') as $r) {
+            if (($r['tytul'] ?? '') === '' && ($r['tekst'] ?? '') === '') continue;
+            $h['dlaczego'][] = ['tytul' => (string)($r['tytul'] ?? ''), 'tekst' => (string)($r['tekst'] ?? '')];
+        }
+        $h['kroki'] = [];
+        foreach ($this->postRows('kroki') as $r) {
+            if (($r['tytul'] ?? '') === '' && ($r['tekst'] ?? '') === '') continue;
+            $h['kroki'][] = ['tytul' => (string)($r['tytul'] ?? ''), 'tekst' => (string)($r['tekst'] ?? '')];
+        }
+        $h['kontakty'] = [];
+        foreach ($this->postRows('kontakty') as $r) {
+            if (($r['osoba'] ?? '') === '' && ($r['email'] ?? '') === '' && ($r['telefon'] ?? '') === '') continue;
+            $h['kontakty'][] = [
+                'obszar' => (string)($r['obszar'] ?? ''),
+                'osoba' => (string)($r['osoba'] ?? ''),
+                'telefon' => (string)($r['telefon'] ?? ''),
+                'email' => (string)($r['email'] ?? ''),
+            ];
+        }
+        $h['faq'] = [];
+        foreach ($this->postRows('faq') as $r) {
+            if (($r['pytanie'] ?? '') === '') continue;
+            $h['faq'][] = ['pytanie' => (string)($r['pytanie'] ?? ''), 'odpowiedz' => (string)($r['odpowiedz'] ?? '')];
+        }
+        $h['grupy'] = [];
+        foreach ($this->postRows('grupy') as $i => $r) {
+            if (($r['prowadzacy'] ?? '') === '') continue;
+            $id = (string)($r['id'] ?? '');
+            if ($id === '') $id = 'grupa-' . ($i + 1);
+            $g = ['id' => $id, 'prowadzacy' => (string)$r['prowadzacy']];
+            foreach (['nazwa', 'miejsce', 'dzien', 'godzina', 'czestotliwosc', 'dla_kogo'] as $k) {
+                if (($r[$k] ?? '') !== '') $g[$k] = (string)$r[$k];
+            }
+            if (!empty($r['obszary']) && is_array($r['obszary'])) $g['obszary'] = array_values($r['obszary']);
+            $h['grupy'][] = $g;
+        }
+        return $h;
+    }
+
+    private function listRow(string $name, string $i, array $row, array $fields): string
+    {
+        $o = '<div class="g-ed-row"><div class="g-ed-grid">';
+        foreach ($fields as $f) {
+            $key = $f[0];
+            $label = $f[1];
+            $type = $f[2] ?? 'text';
+            $id = $name . '-' . $i . '-' . $key;
+            if ($type === 'obszary') {
+                $cur = $row[$key] ?? [];
+                if (!is_array($cur)) $cur = $cur === '' ? [] : preg_split('/\s*,\s*/', (string)$cur);
+                $o .= '<div class="fld g-ed-span"><span class="lab">' . $this->h($label) . '</span><div class="g-ed-checks">';
+                foreach (['Mokotów', 'Ursynów', 'Online'] as $opt) {
+                    $oid = $id . '-' . $opt;
+                    $ck = in_array($opt, $cur, true) ? ' checked' : '';
+                    $o .= '<label class="inline" for="' . $this->h($oid) . '"><input id="' . $this->h($oid) . '" type="checkbox" name="' . $this->h($name) . '[' . $i . '][' . $key . '][]" value="' . $this->h($opt) . '"' . $ck . '> ' . $this->h($opt) . '</label>';
+                }
+                $o .= '</div></div>';
+                continue;
+            }
+            $val = $this->h((string)($row[$key] ?? ''));
+            $nm = $this->h($name) . '[' . $i . '][' . $this->h($key) . ']';
+            $ctrl = $type === 'textarea'
+                ? '<textarea id="' . $this->h($id) . '" name="' . $nm . '" rows="3">' . $val . '</textarea>'
+                : '<input id="' . $this->h($id) . '" name="' . $nm . '" type="text" value="' . $val . '">';
+            $o .= $this->field($id, $label, $ctrl);
+        }
+        $o .= '</div><p class="g-ed-del"><button type="button" class="btn small ghost" data-del-row>Usuń</button></p></div>';
+        return $o;
+    }
+
+    private function listEditor(string $name, string $label, array $rows, array $fields, string $hint, string $addLabel): string
+    {
+        if (!$rows) $rows = [[]];
+        $o = '<fieldset class="g-ed" data-list="' . $this->h($name) . '"><legend>' . $this->h($label) . '</legend>';
+        if ($hint !== '') $o .= '<p class="hint">' . $this->h($hint) . '</p>';
+        $o .= '<div class="g-ed-rows">';
+        foreach (array_values($rows) as $i => $row) $o .= $this->listRow($name, (string)$i, is_array($row) ? $row : [], $fields);
+        $o .= '</div><p><button type="button" class="btn small" data-add-row="1">' . $this->h($addLabel) . '</button></p>';
+        $o .= '<template>' . $this->listRow($name, '__i__', [], $fields) . '</template></fieldset>';
+        return $o;
+    }
+
+    private function grupyFormFields(array $h): string
+    {
+        $o = '<p class="hint">Listę grup, punkty „dlaczego”, kroki i pytania edytujesz w polach poniżej. Na stronie widać je po zapisaniu. Wpisuj tylko prawdziwe dane — tak jak na oficjalnej liście.</p>';
+        $o .= $this->field('opis', 'Dłuższy opis pod nagłówkiem „Dlaczego małe grupy”', '<textarea id="opis" name="opis" rows="4">' . $this->h((string)($h['opis'] ?? '')) . '</textarea>');
+        $o .= $this->field('zaproszenie', 'Zdanie zapraszające przy kontakcie', '<textarea id="zaproszenie" name="zaproszenie" rows="2">' . $this->h((string)($h['zaproszenie'] ?? '')) . '</textarea>');
+        $o .= $this->field('pytania_email', 'Adres e-mail do pytań', '<input id="pytania_email" name="pytania_email" type="email" value="' . $this->h((string)($h['pytania_email'] ?? '')) . '">');
+        $o .= $this->listEditor('dlaczego', 'Dlaczego warto', (array)($h['dlaczego'] ?? []), [
+            ['tytul', 'Nagłówek'], ['tekst', 'Tekst', 'textarea'],
+        ], 'Krótkie punkty z istniejącego tekstu strony, bez nowych obietnic.', 'Dodaj punkt');
+        $o .= $this->listEditor('kroki', 'Jak dołączyć', (array)($h['kroki'] ?? []), [
+            ['tytul', 'Nagłówek kroku'], ['tekst', 'Opis', 'textarea'],
+        ], 'Zwykle trzy kroki, zgodne z oficjalnym sposobem zapisu (kontakt z pastorem albo malagrupa@).', 'Dodaj krok');
+        $o .= $this->listEditor('kontakty', 'Kontakt do pastorów', (array)($h['kontakty'] ?? []), [
+            ['obszar', 'Obszar'], ['osoba', 'Osoba (z tytułem, jak na stronie)'], ['telefon', 'Telefon'], ['email', 'E-mail'],
+        ], 'Tylko oficjalne dane z listy (telefon i e-mail pastorów).', 'Dodaj kontakt');
+        $o .= $this->listEditor('faq', 'Pytania i odpowiedzi', (array)($h['faq'] ?? []), [
+            ['pytanie', 'Pytanie'], ['odpowiedz', 'Odpowiedź', 'textarea'],
+        ], 'Odpowiedzi tylko na podstawie istniejącego tekstu.', 'Dodaj pytanie');
+        $o .= $this->listEditor('grupy', 'Lista grup', (array)($h['grupy'] ?? []), [
+            ['id', 'Identyfikator (np. dziekonscy)'],
+            ['prowadzacy', 'Prowadzący (imiona i nazwiska jak na liście)'],
+            ['nazwa', 'Nazwa grupy (jeśli jest)'],
+            ['miejsce', 'Miejsce / dzielnica'],
+            ['dzien', 'Dzień tygodnia'],
+            ['godzina', 'Godzina (puste, jeśli nie ma na liście)'],
+            ['czestotliwosc', 'Częstotliwość (puste, jeśli nie ma na liście)'],
+            ['dla_kogo', 'Dla kogo (jak na liście, po przecinku)'],
+            ['obszary', 'Gdzie pokazać', 'obszary'],
+        ], 'Jedna karta na grupę. Jeśli grupa jest na liście Mokotowa i Ursynowa, zaznacz oba obszary zamiast wpisywać ją dwa razy.', 'Dodaj grupę');
+        return $o;
+    }
+
     private function pagesList(): void
     {
         $b = $this->h($this->base());
@@ -1026,6 +1182,7 @@ class PanelPlugin extends Plugin
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
             }
             if (!$errors) {
+                if ($this->isGrupyPage($rel, $h)) $h = $this->saveGrupyFields($h);
                 $h['zmienione_przez'] = $this->user->username;
                 $this->writeMd($file, $h, $content);
                 $this->redirect('strony', 'Zapisano stronę „' . $t . '”.');
@@ -1036,9 +1193,11 @@ class PanelPlugin extends Plugin
         $o .= $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">');
         $o .= $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.');
         $o .= $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2);
-        $o .= $this->richField('tresc', 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))));
+        $grupyPage = $this->isGrupyPage($rel, $h);
+        if ($grupyPage) $o .= $this->grupyFormFields($h);
+        $o .= $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))));
         $h['_dir'] = dirname($file);
-        $o .= $this->imageField($h['zdjecie'] ?? '', 'strona', $h, 'Duże zdjęcie pod tytułem (nieobowiązkowe)');
+        $o .= $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)');
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '/strony">Anuluj</a></div></form>';
         $this->render('Edycja strony: ' . ($h['title'] ?? ''), $o);
     }

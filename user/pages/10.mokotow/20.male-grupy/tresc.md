@@ -2,149 +2,213 @@
 title: Małe grupy
 nadtytul: Co robimy
 visible: false
+template: grupy
+zdjecie: male-grupy-hero.jpg
+wstep: 'Bardzo lubimy i cenimy nabożeństwa oraz duże spotkania Kościoła. Jednak nawet gdy regularnie w nich uczestniczymy, możemy ciągle być i czuć się osamotnieni.'
+opis: 'Istotą Kościoła jest relacja i więź, z Bogiem i ludźmi. Nie buduje się jej szybko i łatwo. Potrzebny jest czas i właściwe warunki. Dlatego bardzo zależy nam, by każda osoba współtworząca nasz Kościół stała się części małej grupy. Najlepszym przykładem w tej kwestii jest Pan Jezus, który z małą grupą swoich uczniów spędził prawie 3 lata.'
+zaproszenie: 'Zapraszamy, dołącz do małej grupy, a jeśli masz więcej pytań, napisz:'
+pytania_email: malagrupa@schpulawska.pl
+dlaczego:
+  - tytul: Relacja i więź
+    tekst: 'Istotą Kościoła jest relacja i więź, z Bogiem i ludźmi. Nie buduje się jej szybko i łatwo. Potrzebny jest czas i właściwe warunki.'
+  - tytul: Pismo, modlitwa i wsparcie
+    tekst: 'Grupy składają się z kilku lub kilkunastu osób i spotykają się, by razem czytać i rozważać Pismo Święte, wspólnie się modlić, poznawać i wspierać w codziennym życiu.'
+  - tytul: Przeszkoleni prowadzący
+    tekst: 'Małe grupy działające w ramach SCh Puławska prowadzą osoby, które zostały przeszkolone i przygotowane. Dzięki temu możemy otaczać opieką duszpasterską osoby biorące w nich udział.'
+  - tytul: Różne miejsca i rytm
+    tekst: 'Spotkania odbywają się w różnych miejscach (mieszkania, domy, kawiarnie, sale Kościoła) i z różną częstotliwością (co tydzień albo dwa razy w miesiącu), także online.'
+kroki:
+  - tytul: Przejrzyj listę grup
+    tekst: 'Zobacz, w jakie dni i w jakich miejscach spotykają się grupy oraz dla kogo są przeznaczone.'
+  - tytul: Napisz lub zadzwoń
+    tekst: 'Aby zapisać się do małej grupy, skontaktuj się z pastorem swojej lokalizacji albo napisz na malagrupa@schpulawska.pl.'
+  - tytul: Zgłoś się do grupy
+    tekst: 'Napisz, którą grupę wybierasz. Zapis odbywa się przez pastora swojej lokalizacji albo przez malagrupa@schpulawska.pl.'
+kontakty:
+  - obszar: Mokotów
+    osoba: pastor Lesław Juszczyszyn
+    telefon: '+48 603 444 854'
+    email: l.juszczyszyn@schpulawska.pl
+  - obszar: Ursynów
+    osoba: pastor Szymon Pietrzak
+    telefon: '+48 694 446 053'
+    email: sz.pietrzak@schpulawska.pl
+faq:
+  - pytanie: Czym jest mała grupa?
+    odpowiedz: 'Małe grupy składają się z kilku lub kilkunastu osób i spotykają się w różnych miejscach (mieszkania, domy, kawiarnie, sale Kościoła), z różną częstotliwością (co tydzień albo dwa razy w miesiącu), by razem czytać i rozważać Pismo Święte, wspólnie się modlić, poznawać i wspierać w codziennym życiu.'
+  - pytanie: Dlaczego warto dołączyć?
+    odpowiedz: 'Nawet gdy regularnie uczestniczymy w nabożeństwach i dużych spotkaniach Kościoła, możemy ciągle być i czuć się osamotnieni. W małej grupie relacje z Bogiem i ludźmi rozwijają się. Stajemy się duchowo dojrzalsi, a ludzie, z którymi tworzymy Kościół, stają się bliżsi.'
+  - pytanie: Jak często i gdzie odbywają się spotkania?
+    odpowiedz: 'Zależnie od grupy: co tydzień albo dwa razy w miesiącu, w mieszkaniach, domach, kawiarniach, salach Kościoła albo online. Dokładny dzień, godzinę i miejsce znajdziesz przy każdej grupie na liście. Jeśli godziny nie ma na liście, zapytaj przy zapisie.'
+  - pytanie: Jak zapisać się do grupy?
+    odpowiedz: 'Aby zapisać się do małej grupy, skontaktuj się z pastorem swojej lokalizacji albo napisz na malagrupa@schpulawska.pl, jeśli masz więcej pytań.'
+  - pytanie: Kto prowadzi grupy?
+    odpowiedz: 'Małe grupy działające w ramach SCh Puławska prowadzą osoby, które zostały przeszkolone i przygotowane. Dzięki temu możemy otaczać opieką duszpasterską osoby biorące w nich udział.'
+grupy:
+  - id: dziekonscy
+    prowadzacy: Halina i Krzysztof Dziekońscy
+    miejsce: Komorów
+    dzien: Niedziela
+    godzina: '17:00'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Małżeństw
+    obszary:
+      - Mokotów
+  - id: grupa-modlitewna
+    prowadzacy: Magda Gajzler i Michalina Lengiewicz
+    nazwa: Grupa Modlitewna
+    miejsce: Mokotów (Kawiarenka)
+    dzien: Środa
+    godzina: '17:00–19:00'
+    czestotliwosc: Raz na tydzień
+    dla_kogo: Kobiet, Mężczyzn
+    obszary:
+      - Mokotów
+      - Ursynów
+  - id: juszczyszyn
+    prowadzacy: Lesław Juszczyszyn
+    miejsce: Mokotów
+    dzien: Środa
+    godzina: '18:30'
+    czestotliwosc: Raz na tydzień
+    dla_kogo: Kobiet, Mężczyzn, Małżeństw, Młodych-Dorosłych, Seniorów
+    obszary:
+      - Mokotów
+  - id: planiewscy
+    prowadzacy: Jana i Marian Płaniewscy
+    miejsce: Mokotów
+    dzien: Wtorek
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn
+    obszary:
+      - Mokotów
+  - id: planiewska
+    prowadzacy: Jana Płaniewska
+    miejsce: Mokotów
+    dzien: Wtorek
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Seniorów
+    obszary:
+      - Mokotów
+  - id: sadowscy
+    prowadzacy: Michał i Ania Sadowscy
+    miejsce: Wesoła
+    dzien: Niedziela
+    godzina: '18:00'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn, Małżeństw
+    obszary:
+      - Mokotów
+  - id: sobota
+    prowadzacy: Jerzy i Regina Sobota
+    miejsce: Stegny
+    dzien: Sobota
+    godzina: '13:30'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn, Seniorów
+    obszary:
+      - Mokotów
+  - id: zabroccy
+    prowadzacy: Arek i Maria Zabroccy
+    miejsce: Mokotów
+    dzien: Wtorek
+    godzina: '18:30'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn, Seniorów
+    obszary:
+      - Mokotów
+      - Ursynów
+  - id: wegiera
+    prowadzacy: Jarosław Wegiera
+    miejsce: Grójec
+    dzien: Czwartek
+    godzina: '17:00'
+    czestotliwosc: Raz na tydzień
+    dla_kogo: Kobiet, Mężczyzn, Młodych Małżeństw, Małżeństw z dziećmi, Seniorów
+    obszary:
+      - Mokotów
+  - id: suchankova
+    prowadzacy: Pavlína Suchanková
+    miejsce: Targówek
+    dzien: Sobota
+    godzina: '18:00'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet
+    obszary:
+      - Mokotów
+  - id: zupp
+    prowadzacy: Scott Larue, Ivan Vaitovich
+    miejsce: 'Puławska 114, ZUPP-coworking'
+    dzien: Wtorek
+    godzina: '6:30–7:30'
+    dla_kogo: Dla mężczyzn
+    obszary:
+      - Mokotów
+  - id: bialeccy
+    prowadzacy: Andrzej i Beata Białeccy
+    nazwa: Grupa dla Małżeństw
+    miejsce: Robercin
+    dzien: Niedziela
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Małżeństwa, dzieci
+    obszary:
+      - Ursynów
+  - id: piechota
+    prowadzacy: Agnieszka i Piotr Piechota
+    miejsce: Ursynów (Kabaty)
+    dzien: Czwartek
+    godzina: '19:30'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn, Małżeństw z dziećmi
+    obszary:
+      - Ursynów
+  - id: nowak
+    prowadzacy: Agata i Kamil Nowak
+    miejsce: Ursynów
+    dzien: Niedziela
+    godzina: '13:30'
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn, Małżeństw z dziećmi, Młodych
+    obszary:
+      - Ursynów
+  - id: miara
+    prowadzacy: Zdzisław i Julia Miara
+    miejsce: Ursynów
+    dzien: Piątek
+    godzina: '19:00'
+    czestotliwosc: Raz w tygodniu
+    dla_kogo: Kobiet, Mężczyzn
+    obszary:
+      - Ursynów
+  - id: michalik
+    prowadzacy: Paula Michalik
+    dzien: Wtorek
+    godzina: '16:00'
+    czestotliwosc: Raz na tydzień
+    dla_kogo: Kobiet
+    obszary:
+      - Online
+  - id: paweska
+    prowadzacy: Katarzyna Pawęska
+    dzien: Poniedziałek
+    godzina: '19:15'
+    czestotliwosc: Raz na tydzień
+    dla_kogo: Kobiet
+    obszary:
+      - Online
+  - id: slomski
+    prowadzacy: Paul Slomski
+    dzien: Piątek
+    czestotliwosc: Raz na dwa tygodnie
+    dla_kogo: Kobiet, Mężczyzn, Rodzin z Dziećmi
+    obszary:
+      - Online
+  - id: mokrzyszczak
+    prowadzacy: Monika Mokrzyszczak
+    dzien: Wtorek
+    godzina: '19:00'
+    czestotliwosc: Raz na tydzień
+    dla_kogo: Kobiet
+    obszary:
+      - Online
 ---
-## Dlaczego małe grupy
-
-Bardzo lubimy i cenimy nabożeństwa oraz duże spotkania Kościoła. Jednak nawet gdy regularnie w nich uczestniczymy, możemy ciągle być i czuć się osamotnieni.
-
-Istotą Kościoła jest relacja i więź, z Bogiem i ludźmi. Nie buduje się jej szybko i łatwo. Potrzebny jest  czas i właściwe warunki. Dlatego bardzo zależy nam, by każda osoba współtworząca nasz Kościół stała się części małej grupy. Najlepszym przykładem w tej kwestii jest Pan Jezus, który z małą grupą swoich uczniów spędził prawie 3 lata.
-
-Małe grupy, składają się z kilku/kilkunastu osób i spotykają się w różnych miejscach (mieszkania, domy, kawiarnie, sale Kościoła), z różną częstotliwością (co tydzień, 2 razy w miesiącu) by razem czytać i rozważać Pismo Św, wspólnie modlić, poznawać i wspierać się w codziennym życiu.
-
-Dzięki temu nasze relacje z Bogiem i ludźmi rozwijają się. Stajemy się duchowo dojrzalsi, a ludzie z którymi tworzymy Kościół, stają się bliżsi.
-
-Małe grupy, działające w ramach SCh Puławska, prowadzone są przez osoby, które zostały przeszkolone i przygotowane. Dzięki temu możemy otaczać opieką duszpasterską osoby biorące w nich udział.
-
-Zapraszamy dołącz do małej grupy,  a jeśli masz więcej pytań napisz: [malagrupa@schpulawska.pl](mailto:malagrupa@schpulawska.pl)
-
-Aby zapisać się do małej grupy skontaktuj się:
-MOKOTÓW – pastor Lesław Juszczyszyn, T:+48 603 444 854 e-mail: [l.juszczyszyn@schpulawska.pl](mailto:l.juszczyszyn@schpulawska.pl)
-URSYNÓW – pastor Szymon Pietrzak, T:+48 694 446 053 e-mail: [sz.pietrzak@schpulawska.pl](mailto:sz.pietrzak@schpulawska.pl)
-
-## Lista Małych Grup
-
-### MOKOTÓW
-
-**Halina i Krzysztof Dziekońscy**
-Miejsce: Komorów
-Dzień: Niedziela (17:00)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Małżeństw
-
-**Magda Gajzler i Michalina Lengiewicz (Grupa Modlitewna)**
-Miejsce: Mokotów (Kawiarenka)
-Dzień: Środa (17:00 – 19:00)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet, Mężczyzn
-
-**Lesław Juszczyszyn**
-Miejsce: Mokotów
-Dzień: Środa (18:30)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet, Mężczyzn, Małżeństw, Młodych-Dorosłych, Seniorów
-
-**Jana i Marian Płaniewscy**
-Miejsce: Mokotów
-Dzień: Wtorek
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn
-
-**Jana Płaniewska**Miejsce: Mokotów
-Dzień: Wtorek
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Seniorów
-
-**Michał i Ania Sadowscy**
-Miejsce: Wesoła
-Dzień: Niedziela (18:00)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Małżeństw
-
-**Jerzy i Regina Sobota**
-Miejsce: Stegny
-Dzień: Sobota (13:30)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Seniorów
-
-**Arek i Maria Zabroccy**
-Miejsce: Mokotów
-Dzień: Wtorek (18:30)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Seniorów
-
-**Jarosław Wegiera**
-Miejsce: Grójec
-Dzień: Czwartek (17:00)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet, Mężczyzn, Młodych Małżeństw, Małżeństw z dziećmi, Seniorów
-
-**Pavlína Suchanková**
-Miejsce: Targówek
-Dzień:Sobota  godz.18
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet
-
-**Scott Larue, Ivan Vaitovich**
-Miejsce: Puławska 114, ZUPP-coworking
-Dzień: Wtorki: 6.30-7.30
-Dla mężczyzn
-
-### URSYNÓW
-
-**Magda Gajzler i Michalina Lengiewicz (Grupa Modlitewna)**
-Miejsce: Mokotów (Kawiarenka)
-Dzień: Środa (17:00 – 19:00)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet, Mężczyzn
-
-**Arek i Maria Zabroccy**
-Miejsce: Mokotów
-Dzień: Wtorek (18:30)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Seniorów
-
-**Andrzej i Beata Białeccy (Grupa dla Małżeństw)**
-Miejsce: Robercin
-Dzień: Niedziela
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Małżeństwa, dzieci
-
-**Agnieszka i Piotr Piechota**
-Miejsce: Ursynów (Kabaty)
-Dzień: Czwartek (19:30)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Małżeństw z dziećmi
-
-**Agata i Kamil Nowak**
-Miejsce: Ursynów
-Dzień: Niedziela (13:30)
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Małżeństw z dziećmi, Młodych
-
-**Zdzisław i Julia Miara**
-Miejsce: Ursynów
-Dzień: Piątek (19:00)
-Częstotliwość: Raz w tygodniu
-Dla kogo: Kobiet, Mężczyzn
-
-### ONLINE
-
-**Paula Michalik**
-Dzień: Wtorek (16:00)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet
-
-**Katarzyna Pawęska**
-Dzień: Poniedziałek (19:15)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet
-
-**Paul Slomski**
-Dzień: Piątek
-Częstotliwość: Raz na dwa tygodnie
-Dla kogo: Kobiet, Mężczyzn, Rodzin z Dziećmi
-
-**Monika Mokrzyszczak**
-Dzień: Wtorek (19:00)
-Częstotliwość: Raz na tydzień
-Dla kogo: Kobiet

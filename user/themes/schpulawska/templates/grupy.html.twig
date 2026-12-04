@@ -1,0 +1,257 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# Małe grupy / grupy domowe. Edycja: panel → Strony → Małe grupy (pola listy) albo Admin (szablon „grupy”). #}
+{% block description %}{{ page.header.wstep ?? (page.title ~ ' w Społeczności Chrześcijańskiej Puławska, ' ~ LOK.nazwa ~ '.') }}{% endblock %}
+{% block css %}
+  <link rel="stylesheet" href="{{ url('theme://css/lok-grupy.css') }}?v={{ asset_ver('theme://css/lok-grupy.css') }}">
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url('theme://js/lok/grupy.js') }}?v={{ asset_ver('theme://js/lok/grupy.js') }}"></script>
+{% endblock %}
+{% block content %}
+{% set H = page.header %}
+{% set img = H.zdjecie ?? '' ? sch_img(page, H.zdjecie) : (loc ? sch_img(loc, 'pas-grupy.jpg') : '') %}
+{% set grupy = H.grupy ?? [] %}
+{% set mail = H.pytania_email ?? 'malagrupa@schpulawska.pl' %}
+{% set dni = [] %}
+{% set miejsca = [] %}
+{% set typy = [] %}
+{% set obszary_licz = {'Mokotów': 0, 'Ursynów': 0, 'Online': 0} %}
+{% set miejsca_wg = {'Mokotów': {}, 'Ursynów': {}, 'Online': {}} %}
+{% for g in grupy %}
+  {% if g.dzien and g.dzien not in dni %}{% set dni = dni|merge([g.dzien]) %}{% endif %}
+  {% if g.miejsce and g.miejsce not in miejsca %}{% set miejsca = miejsca|merge([g.miejsce]) %}{% endif %}
+  {% for t in (g.dla_kogo ?? '')|split(',') %}
+    {% set tt = t|trim %}
+    {% if tt and tt not in typy %}{% set typy = typy|merge([tt]) %}{% endif %}
+  {% endfor %}
+  {% for o in g.obszary ?? [] %}
+    {% if obszary_licz[o] is defined %}{% set obszary_licz = obszary_licz|merge({(o): obszary_licz[o] + 1}) %}{% endif %}
+    {% set m = g.miejsce ?? '' %}
+    {% if m == '' and o == 'Online' %}{% set m = 'Spotkania online' %}{% endif %}
+    {% if m and miejsca_wg[o] is defined %}
+      {% set miejsca_wg = miejsca_wg|merge({(o): miejsca_wg[o]|merge({(m): true})}) %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+{% set dni_s = [] %}
+{% for d in ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'] %}
+  {% if d in dni %}{% set dni_s = dni_s|merge([d]) %}{% endif %}
+{% endfor %}
+{% set dni = dni_s %}
+{% set miejsca = miejsca|sort %}
+{% set typy = typy|sort %}
+
+    <article class="g-page">
+      <header class="g-hero">
+        {% if img %}<img class="g-hero-img" src="{{ img }}" alt="Spotkanie małej grupy przy stole" width="1920" height="1080">{% endif %}
+        <div class="g-hero-in">
+          <div class="wrap">
+            <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ page.title }}</span></nav>
+            {% if H.nadtytul %}<p class="eyebrow">{{ H.nadtytul }}</p>{% endif %}
+            <h1 class="page-h1">{{ page.title }}</h1>
+            {% if H.wstep %}<p class="lead">{{ H.wstep }}</p>{% endif %}
+            <p class="g-hero-actions">
+              <a class="btn btn-primary" href="#lista-grup">Zobacz grupy</a>
+              <a class="btn btn-ghost" href="#dolacz">Chcę dołączyć</a>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {% if H.dlaczego %}
+      <section class="g-sec g-why" aria-labelledby="h-why">
+        <div class="wrap">
+          <h2 id="h-why">Dlaczego małe grupy</h2>
+          {% if H.opis %}<p class="g-lead">{{ H.opis }}</p>{% endif %}
+          <ul class="g-why-list">
+            {% for p in H.dlaczego %}
+            <li>
+              <span class="g-why-n" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+              <h3>{{ p.tytul }}</h3>
+              <p>{{ p.tekst }}</p>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="g-sec g-list" id="lista-grup" aria-labelledby="h-lista" data-grupy>
+        <div class="wrap">
+          <h2 id="h-lista">Lista małych grup</h2>
+          <p class="g-lead">{{ grupy|length }} {{ grupy|length == 1 ? 'grupa' : 'grup' }} z oficjalnej listy
+            {%- if obszary_licz['Mokotów'] %} · Mokotów {{ obszary_licz['Mokotów'] }}{% endif %}
+            {%- if obszary_licz['Ursynów'] %} · Ursynów {{ obszary_licz['Ursynów'] }}{% endif %}
+            {%- if obszary_licz['Online'] %} · online {{ obszary_licz['Online'] }}{% endif %}.
+            Dwie grupy są wpisane zarówno przy Mokotowie, jak i przy Ursynowie.</p>
+
+          <div class="g-filters" role="search" aria-label="Filtruj grupy">
+            <div class="g-fg">
+              <p class="g-fg-l" id="f-obszar">Obszar</p>
+              <button type="button" class="btn btn-line" data-filter="obszar" data-value="" aria-pressed="true" aria-describedby="f-obszar">Wszystkie</button>
+              {% for o in ['Mokotów', 'Ursynów', 'Online'] %}
+              {% if obszary_licz[o] %}
+              <button type="button" class="btn btn-line" data-filter="obszar" data-value="{{ o }}" aria-pressed="false" aria-describedby="f-obszar">{{ o }}</button>
+              {% endif %}
+              {% endfor %}
+            </div>
+            <div class="g-fg">
+              <p class="g-fg-l" id="f-dzien">Dzień</p>
+              <button type="button" class="btn btn-line" data-filter="dzien" data-value="" aria-pressed="true" aria-describedby="f-dzien">Wszystkie</button>
+              {% for d in dni %}
+              <button type="button" class="btn btn-line" data-filter="dzien" data-value="{{ d }}" aria-pressed="false" aria-describedby="f-dzien">{{ d }}</button>
+              {% endfor %}
+            </div>
+            <details class="g-more-filters">
+              <summary>Miejsce i dla kogo</summary>
+            <div class="g-fg">
+              <p class="g-fg-l" id="f-miejsce">Miejsce</p>
+              <button type="button" class="btn btn-line" data-filter="miejsce" data-value="" aria-pressed="true" aria-describedby="f-miejsce">Wszystkie</button>
+              {% for m in miejsca %}
+              <button type="button" class="btn btn-line" data-filter="miejsce" data-value="{{ m }}" aria-pressed="false" aria-describedby="f-miejsce">{{ m }}</button>
+              {% endfor %}
+            </div>
+            <div class="g-fg">
+              <p class="g-fg-l" id="f-typ">Dla kogo</p>
+              <button type="button" class="btn btn-line" data-filter="typ" data-value="" aria-pressed="true" aria-describedby="f-typ">Wszyscy</button>
+              {% for t in typy %}
+              <button type="button" class="btn btn-line" data-filter="typ" data-value="{{ t }}" aria-pressed="false" aria-describedby="f-typ">{{ t }}</button>
+              {% endfor %}
+            </div>
+            </details>
+          </div>
+
+          <p class="g-count" aria-live="polite"></p>
+          <ul class="g-grid">
+            {% for g in grupy %}
+            {% set tags = [] %}
+            {% for t in (g.dla_kogo ?? '')|split(',') %}
+              {% set tt = t|trim %}
+              {% if tt %}{% set tags = tags|merge([tt]) %}{% endif %}
+            {% endfor %}
+            <li class="gcard" id="grupa-{{ g.id|e }}"
+                data-obszar="{{ (g.obszary ?? [])|join('|') }}"
+                data-dzien="{{ g.dzien ?? '' }}"
+                data-miejsce="{{ g.miejsce ?? '' }}"
+                data-typ="{{ tags|join('|') }}">
+              <div class="gcard-top">
+                {% for o in g.obszary ?? [] %}<p class="g-tag is-area">{{ o }}</p>{% endfor %}
+                {% for t in tags %}<p class="g-tag">{{ t }}</p>{% endfor %}
+              </div>
+              <h3>{{ g.prowadzacy }}</h3>
+              {% if g.nazwa %}<p class="g-nazwa">{{ g.nazwa }}</p>{% endif %}
+              <dl>
+                <div>
+                  <dt>Miejsce</dt>
+                  <dd><span class="k">Miejsce</span>
+                    {%- if g.miejsce %} {{ g.miejsce }}
+                    {%- elseif 'Online' in (g.obszary ?? []) %} Online
+                    {%- else %} <span class="g-miss">miejsce niepodane na liście</span>
+                    {%- endif %}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dzień i godzina</dt>
+                  <dd><span class="k">Termin</span>
+                    {{ g.dzien ?? 'dzień niepodany' }}
+                    {%- if g.godzina %} · {{ g.godzina }}
+                    {%- else %} · <span class="g-miss">godzina niepodana na liście</span>
+                    {%- endif %}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Częstotliwość</dt>
+                  <dd><span class="k">Jak często</span>
+                    {%- if g.czestotliwosc %} {{ g.czestotliwosc }}
+                    {%- else %} <span class="g-miss">częstotliwość niepodana na liście</span>
+                    {%- endif %}
+                  </dd>
+                </div>
+              </dl>
+              <a class="btn btn-line" href="#dolacz">Chcę dołączyć</a>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="grupy-empty" hidden>Nie ma grupy pasującej do wybranych filtrów. Wyczyść jeden z filtrów albo napisz na {{ mail }}.</p>
+        </div>
+      </section>
+
+      <section class="g-sec g-miejsca" aria-labelledby="h-miejsca">
+        <div class="wrap">
+          <h2 id="h-miejsca">Gdzie się spotykamy</h2>
+          <p class="g-lead">Miejsca z oficjalnej listy grup — bez mapy, w podziale na obszary. Szczegóły (dokładny adres mieszkania) ustala się przy zapisie.</p>
+          <ul class="g-miejsca-list">
+            {% for o in ['Mokotów', 'Ursynów', 'Online'] %}
+            {% set ms = miejsca_wg[o]|keys|sort %}
+            {% if ms %}
+            <li>
+              <h3>{{ o }}</h3>
+              <ul>
+                {% for m in ms %}<li>{{ m }}</li>{% endfor %}
+              </ul>
+            </li>
+            {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+
+      {% if H.kroki %}
+      <section class="g-sec g-kroki" aria-labelledby="h-kroki">
+        <div class="wrap">
+          <h2 id="h-kroki">Jak dołączyć</h2>
+          <ol class="g-steps">
+            {% for k in H.kroki %}
+            <li class="g-step">
+              <span class="g-why-n" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+              <h3>{{ k.tytul }}</h3>
+              <p>{{ k.tekst }}</p>
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="g-sec g-cta" id="dolacz" aria-labelledby="h-dolacz">
+        <div class="wrap">
+          <h2 id="h-dolacz">Skontaktuj się i dołącz</h2>
+          <p class="g-lead">{{ H.zaproszenie ?? 'Zapraszamy, dołącz do małej grupy. Jeśli masz więcej pytań, napisz:' }}
+            <a href="mailto:{{ mail }}">{{ mail }}</a>
+          </p>
+          <p class="g-lead">Aby zapisać się do małej grupy, skontaktuj się z pastorem swojej lokalizacji:</p>
+          <div class="g-cta-grid">
+            {% for k in H.kontakty ?? [] %}
+            <div class="g-cta-card">
+              <p class="eyebrow">{{ k.obszar }}</p>
+              <h3>{{ k.osoba }}</h3>
+              {% if k.telefon %}<p><a href="tel:{{ k.telefon|replace({' ': ''}) }}">{{ k.telefon }}</a></p>{% endif %}
+              {% if k.email %}<p><a href="mailto:{{ k.email }}">{{ k.email }}</a></p>{% endif %}
+              <p class="row">
+                {% if k.telefon %}<a class="btn btn-primary" href="tel:{{ k.telefon|replace({' ': ''}) }}">Zadzwoń</a>{% endif %}
+                {% if k.email %}<a class="btn btn-ghost" href="mailto:{{ k.email }}?subject={{ ('Mała grupa – ' ~ k.obszar)|url_encode }}">Napisz</a>{% endif %}
+              </p>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="g-cta-mail">Ogólny adres do pytań: <a href="mailto:{{ mail }}">{{ mail }}</a>. Publiczna lista nie podaje telefonów ani adresów e-mail prowadzących grup, poza pastorami powyżej.</p>
+        </div>
+      </section>
+
+      {% if H.faq %}
+      <section class="g-sec g-faq" aria-labelledby="h-faq">
+        <div class="wrap">
+          <h2 id="h-faq">Pytania</h2>
+          <div class="g-faq-list">
+            {% for f in H.faq %}
+            <details>
+              <summary>{{ f.pytanie }}</summary>
+              <p>{{ f.odpowiedz }}</p>
+            </details>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+    </article>
+{% endblock %}

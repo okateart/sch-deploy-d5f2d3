@@ -180,6 +180,11 @@
       <div class="pxband-in">
         <p class="eyebrow">{{ G.nadtytul ?? 'Małe grupy' }}</p>
         <h2 id="h-grp">{{ G.tytul ?? 'Poznawaj lepiej Boga i rozwijaj swoją wiarę' }}</h2>
+        {% set gp = page.find(page.route ~ '/male-grupy') %}
+        {% set gn = (gp.header.grupy ?? [])|length %}
+        {% if gn %}
+        <p class="pxband-meta">{{ gn }} {{ gn == 1 ? 'grupa' : (gn < 5 ? 'grupy' : 'grup') }} na liście — Mokotów, Ursynów i spotkania online</p>
+        {% endif %}
         <a class="btn btn-primary" href="{{ m.href(G.link ?? 'male-grupy', base) }}">{{ G.przycisk ?? 'Znajdź grupę' }}</a>
       </div>
     </section>

@@ -104,3 +104,14 @@ details.past .items li{opacity:.8}
 .gal-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; background: #f3eee8; }
 .gal-item:has(input:checked) { outline: 2px solid #1a1a1a; }
 .gal-item input { margin: 0; }
+
+/* Edycja listy małych grup */
+.g-ed { border: 1px solid #e4ddd4; border-radius: .8rem; padding: 1rem 1rem .6rem; margin: 0 0 1.2rem; background: #fff; }
+.g-ed legend { font-weight: 700; padding: 0 .3rem; }
+.g-ed-row { border: 1px solid #efeae3; border-radius: .7rem; padding: .8rem .8rem .4rem; margin: 0 0 .8rem; background: #fbfaf7; }
+.g-ed-grid { display: grid; gap: 0 1rem; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .g-ed-grid { grid-template-columns: 1fr 1fr; } }
+.g-ed-span { grid-column: 1 / -1; }
+.g-ed-checks { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.g-ed-del { margin: 0 0 .4rem; }
+.g-ed .lab { display: block; font-weight: 600; margin: 0 0 .3rem; }

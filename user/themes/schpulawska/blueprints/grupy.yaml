@@ -1,0 +1,92 @@
+title: Małe grupy
+extends@: default
+form:
+  fields:
+    tabs:
+      fields:
+        content:
+          title: "Małe grupy"
+          fields:
+            header.title:
+              label: "Tytuł strony"
+            header.nadtytul:
+              type: text
+              label: "Mały napis nad tytułem (np. „Co robimy”)"
+              ordering@: header.title
+            header.wstep:
+              type: textarea
+              label: "Wstęp w banerze"
+              ordering@: header.nadtytul
+            header.zdjecie:
+              type: filepicker
+              label: "Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)"
+              preview_images: true
+              accept: ['image/*']
+              ordering@: header.wstep
+            header.opis:
+              type: textarea
+              label: "Dłuższy opis pod nagłówkiem „Dlaczego małe grupy”"
+            header.zaproszenie:
+              type: textarea
+              label: "Zdanie zapraszające przy kontakcie"
+            header.pytania_email:
+              type: text
+              label: "Adres e-mail do pytań"
+            header.dlaczego:
+              type: list
+              style: vertical
+              label: "Dlaczego warto (krótkie punkty z istniejącego tekstu)"
+              btnLabel: "Dodaj punkt"
+              fields:
+                .tytul: { type: text, label: "Nagłówek" }
+                .tekst: { type: textarea, label: "Tekst" }
+            header.kroki:
+              type: list
+              style: vertical
+              label: "Jak dołączyć (zwykle 3 kroki)"
+              btnLabel: "Dodaj krok"
+              fields:
+                .tytul: { type: text, label: "Nagłówek kroku" }
+                .tekst: { type: textarea, label: "Opis" }
+            header.kontakty:
+              type: list
+              style: vertical
+              label: "Kontakt do pastorów (oficjalne dane z listy)"
+              btnLabel: "Dodaj kontakt"
+              fields:
+                .obszar: { type: text, label: "Obszar (np. Mokotów, Ursynów)" }
+                .osoba: { type: text, label: "Osoba (z tytułem, jak na stronie)" }
+                .telefon: { type: text, label: "Telefon (jak na liście)" }
+                .email: { type: text, label: "E-mail" }
+            header.faq:
+              type: list
+              style: vertical
+              label: "Pytania i odpowiedzi (tylko na podstawie istniejącego tekstu)"
+              btnLabel: "Dodaj pytanie"
+              fields:
+                .pytanie: { type: text, label: "Pytanie" }
+                .odpowiedz: { type: textarea, label: "Odpowiedź" }
+            header.grupy:
+              type: list
+              style: vertical
+              label: "Lista grup (tylko prawdziwe dane z oficjalnej listy)"
+              btnLabel: "Dodaj grupę"
+              fields:
+                .id: { type: text, label: "Identyfikator (do adresu karty, np. dziekonscy)" }
+                .prowadzacy: { type: text, label: "Prowadzący (imiona i nazwiska jak na liście)" }
+                .nazwa: { type: text, label: "Nazwa grupy (jeśli jest, np. Grupa Modlitewna)" }
+                .miejsce: { type: text, label: "Miejsce / dzielnica" }
+                .dzien: { type: text, label: "Dzień tygodnia (np. Wtorek)" }
+                .godzina: { type: text, label: "Godzina (zostaw puste, jeśli nie ma na liście)" }
+                .czestotliwosc: { type: text, label: "Częstotliwość (zostaw puste, jeśli nie ma na liście)" }
+                .dla_kogo: { type: text, label: "Dla kogo (jak na liście, po przecinku)" }
+                .obszary:
+                  type: select
+                  multiple: true
+                  label: "Gdzie pokazać (jak na oficjalnej liście: Mokotów, Ursynów, Online)"
+                  options:
+                    Mokotów: Mokotów
+                    Ursynów: Ursynów
+                    Online: Online
+            content:
+              label: "Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)"

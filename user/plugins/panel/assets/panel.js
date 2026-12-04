@@ -130,3 +130,30 @@
 })();
 // Sortowanie list: zmiana wyboru od razu odświeża listę.
 document.querySelectorAll('select[data-auto]').forEach(function (s) { s.addEventListener('change', function () { s.form.submit(); }); });
+
+// Powtarzalne wiersze (lista małych grup i podobne pola).
+document.querySelectorAll('.g-ed').forEach(function (box) {
+  box.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add-row]');
+    var del = e.target.closest('[data-del-row]');
+    if (add) {
+      var rows = box.querySelector('.g-ed-rows');
+      var tpl = box.querySelector('template');
+      if (!rows || !tpl) return;
+      var max = -1;
+      rows.querySelectorAll('[name]').forEach(function (el) {
+        var m = String(el.name).match(/\[(\d+)\]/);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      rows.insertAdjacentHTML('beforeend', tpl.innerHTML.replace(/__i__/g, String(max + 1)));
+      var form = box.closest('form');
+      if (form) form.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (del) {
+      var row = del.closest('.g-ed-row');
+      if (row) row.remove();
+      var form = box.closest('form');
+      if (form) form.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+});
