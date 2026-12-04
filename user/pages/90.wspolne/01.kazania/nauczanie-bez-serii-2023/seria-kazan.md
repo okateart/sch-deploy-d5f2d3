@@ -13,6 +13,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: true
 okladka: okladka.jpg
+okladka_kolor: '#4d463e'
 okladka_auto: true
 kazania:
 - tytul: Najlepszy sposób na Nowy Rok

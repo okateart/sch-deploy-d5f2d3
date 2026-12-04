@@ -13,6 +13,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: true
 okladka: okladka.jpg
+okladka_kolor: '#3f4449'
 okladka_auto: true
 kazania:
 - tytul: Bóg kocha grzesznika, ale nie kocha grzechu

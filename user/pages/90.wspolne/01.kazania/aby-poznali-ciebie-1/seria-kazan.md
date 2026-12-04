@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdpnvdpSCEj1Etz2pfEFbMn
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#dce1ec'
 opis: '5 kazań wygłoszone od 27 października do 24 listopada 2024. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Bóg nie jest odległy; Bóg nie jest mściwy; Bóg nie jest okrutny; Bóg nie jest obojętny; Bóg nie jest tolerancyjny.'
 opis_dymek: '5 kazań, 2024. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak.'
 cytaty: ''

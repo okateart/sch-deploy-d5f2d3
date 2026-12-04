@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHeEirLwXpSIrNt4Eeg5IAYY
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#ecaa39'
 opis: '4 kazania wygłoszone od 1 września do 22 września 2024. Głoszą: Pastor Zbyszek Tarkowski i Pastor Nathan Berry. Tematy kolejnych kazań: Każdy dzień przeżywam z NIM; Nie uciekam od Kościoła; Chcę poznać Go lepiej; Żyję dla Jego Królestwa.'
 opis_dymek: '4 kazania, 2024. Głoszą: Pastor Zbyszek Tarkowski i Pastor Nathan Berry.'
 cytaty: ''

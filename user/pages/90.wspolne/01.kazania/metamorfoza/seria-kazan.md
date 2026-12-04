@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHc1XByKH6F-5XIcsgiy-dqc
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#645ac2'
 opis: '4 kazania wygłoszone od 27 kwietnia do 18 maja 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Początek zmian; Szef zmian; Proces zmian; Efekt Zmiany.'
 opis_dymek: '4 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn.'
 cytaty: ''

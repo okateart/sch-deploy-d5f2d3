@@ -20,6 +20,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: false
 okladka: okladka.jpg
+okladka_kolor: '#9102af'
 kazania:
 - tytul: Część 1
   kaznodzieja: Pastor Jozsef Steiner

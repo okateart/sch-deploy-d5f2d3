@@ -2,6 +2,7 @@
 namespace Grav\Theme\Schpulawska;
 
 require_once __DIR__ . '/Ics.php';
+require_once __DIR__ . '/Kolor.php';
 
 use Grav\Common\Grav;
 use Grav\Common\Page\Interfaces\PageInterface;
@@ -424,6 +425,30 @@ class Tresci
     }
 
     /** Wszystkie serie widoczne w lokalizacji, w formacie używanym przez skrypty Nauczania (window.SCH_SERIES). */
+    /** Kolory slajdu z koloru dominującego okładki: z `okladka_kolor` w danych serii, a gdy go brak (nowa okładka) – liczone i zapamiętane. */
+    private static function kolorOkladki($p, array $h): ?array
+    {
+        $okl = trim((string)($h['okladka'] ?? ''));
+        if ($okl === '') return null;
+        $dom = (string)($h['okladka_kolor'] ?? '');
+        if (!Kolor::jestHex($dom)) {
+            $plik = $p->path() . '/' . basename($okl);
+            if (!is_file($plik)) return null;
+            $dir = self::grav()['locator']->findResource('user://data', true) . '/okladki-kolory';
+            $cf = $dir . '/' . md5($plik) . '.json';
+            $sig = filesize($plik) . ':' . filemtime($plik);
+            $c = is_file($cf) ? json_decode((string)file_get_contents($cf), true) : null;
+            if (is_array($c) && ($c['sig'] ?? '') === $sig && Kolor::jestHex($c['dom'] ?? '')) $dom = $c['dom'];
+            else {
+                $dom = (string)Kolor::dominanta($plik);
+                if (!Kolor::jestHex($dom)) return null;
+                if (!is_dir($dir)) @mkdir($dir, 0775, true);
+                @file_put_contents($cf, json_encode(['sig' => $sig, 'dom' => $dom]));
+            }
+        }
+        return Kolor::tlo($dom);
+    }
+
     public static function serie(string $key, bool $abs = false, bool $fetch = true): array
     {
         $mk = "ser:$key:" . (int)$abs . (int)$fetch;
@@ -515,6 +540,8 @@ class Tresci
                 'kind' => in_array((string)($h['rodzaj'] ?? 'seria'), ['seria', 'pojedyncze'], true) ? (string)($h['rodzaj'] ?? 'seria') : 'seria',
                 'descAuto' => !empty($h['opis_auto']),
                 'cover' => self::img($p, $h['okladka'] ?? '', null, $abs),
+                'coverAuto' => !empty($h['okladka_auto']),
+                'kolor' => self::kolorOkladki($p, $h),
                 'coverThumb' => self::img($p, $h['okladka'] ?? '', [480, 480], $abs),
                 'desc' => self::plainText((string)($h['opis'] ?? '')),
                 'descHtml' => self::richHtml((string)($h['opis'] ?? '')),

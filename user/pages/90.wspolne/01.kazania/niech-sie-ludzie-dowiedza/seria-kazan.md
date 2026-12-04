@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHcH1rmav3R4gxZGxaiDeka8
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#ed4148'
 opis: '3 kazania wygłoszone od 6 października do 20 października 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Czego ludzie potrzebują?; Kto ma szansę?; Bo jak nie my to kto?'
 opis_dymek: '3 kazania, 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn.'
 cytaty: ''

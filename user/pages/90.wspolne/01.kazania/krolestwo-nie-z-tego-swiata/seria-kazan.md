@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfE19l2Bxs9ctDhWKFjgRPd
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#0d1f3a'
 opis: '4 kazania wygłoszone od 26 kwietnia do 17 maja 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Już, ale jeszcze nie; Fundament Królestwa; Wartość Królestwa; poszukiwanie Królestwa.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Szymon Pietrzak.'
 cytaty: ''

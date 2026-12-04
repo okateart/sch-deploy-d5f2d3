@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfuaabUIPhrvBi16onvJmPn
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#f8e6c7'
 opis: '5 kazań wygłoszone od 14 kwietnia do 12 maja 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn, Kyle Duba i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Musi być coś więcej; Musi być coś więcej; Nie dam rady samodzielnie; Czy Bóg nadal mnie kocha; Teraz to jest życie.'
 opis_dymek: '5 kazań, 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Kyle Duba i inni.'
 cytaty: ''

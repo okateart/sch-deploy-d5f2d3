@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHeEkie8GTRIzc0P1usKQWqB
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#e1e5ed'
 opis: '4 kazania wygłoszone od 1 grudnia do 22 grudnia 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Włodzimierz Tasak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Jezus nie jest postacią fikcyjną; Jezus nie jest jednym z wielu; Jezus nie jest odklejony; Jezus nie jest tylko człowiekiem.'
 opis_dymek: '4 kazania, 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Włodzimierz Tasak i Pastor Lesław Juszczyszyn.'
 cytaty: ''

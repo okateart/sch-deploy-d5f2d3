@@ -13,6 +13,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: true
 okladka: okladka.jpg
+okladka_kolor: '#594d47'
 okladka_auto: true
 kazania:
 - tytul: Bóg Ojciec, który kocha człowieka

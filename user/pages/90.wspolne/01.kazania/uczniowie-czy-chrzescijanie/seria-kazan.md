@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfgYbBOW99Yc0AdSiSzQI8p
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#d9c4a8'
 opis: '4 kazania wygłoszone od 7 czerwca do 28 czerwca 2026. Głoszą: Pastor Szymon Pietrzak, Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: Równowaga; Zależność.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Szymon Pietrzak, Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn i inni.'
 cytaty: ''

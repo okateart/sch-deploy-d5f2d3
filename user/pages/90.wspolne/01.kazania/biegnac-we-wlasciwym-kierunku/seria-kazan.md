@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdd8N7qY-HxYBoditWhMd_Z
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#ecded7'
 opis: '4 kazania wygłoszone od 5 lipca do 26 lipca 2020. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Uciekając przed Bogiem; Biegnąc do Boga; Biegnąc z Bogiem; Biegnąc przeciwko Bogu.'
 opis_dymek: '4 kazania, 2020. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: |-

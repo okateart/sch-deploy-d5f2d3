@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHcrK1j1m7G7coRKE8Uu__pU
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#790f15'
 opis: '5 kazań wygłoszone od 2 marca do 30 marca 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Grzegorz Baczewski. Tematy kolejnych kazań: Chrystus przede wszystkim; Chrystus a nie ja; Chrystus, a nie inni; Chrystus, a nie płeć; Chrystus, a nie grzech.'
 opis_dymek: '5 kazań, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Grzegorz Baczewski.'
 cytaty: ''

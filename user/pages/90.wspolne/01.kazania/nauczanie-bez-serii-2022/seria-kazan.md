@@ -16,6 +16,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: true
 okladka: okladka.jpg
+okladka_kolor: '#3d4146'
 okladka_auto: true
 kazania:
 - tytul: Nowa szansa

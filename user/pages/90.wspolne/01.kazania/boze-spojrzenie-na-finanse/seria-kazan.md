@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdQzJZPonMXvYTI6dnfFslN
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#d0ebf9'
 opis: '4 kazania wygłoszone od 21 stycznia do 11 lutego 2024. Głoszą: Pastor Zbyszek Tarkowski i Zdzisław Miara. Tematy kolejnych kazań: Bóg właścicielem my zarządcami; Praca po Bożemu; Wychodzenie z długu; Chrześcijańska hojność.'
 opis_dymek: '4 kazania, 2024. Głoszą: Pastor Zbyszek Tarkowski i Zdzisław Miara.'
 cytaty: ''

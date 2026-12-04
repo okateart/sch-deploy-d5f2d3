@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfut7GIc_XPneg9HZzTx-v8
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#2f261e'
 opis: '6 kazań wygłoszone od 12 października do 16 listopada 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn, Pastor Szymon Pietrzak i Pastor Jacek Konicki. Tematy kolejnych kazań: Odwrócenie się od martwych uczynków; Zawierzenie Bogu; Nauka o chrztach; Nakładanie rąk; Zmartwychwstanie; Sąd ostateczny.'
 opis_dymek: '6 kazań, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Szymon Pietrzak i inni.'
 cytaty: ''

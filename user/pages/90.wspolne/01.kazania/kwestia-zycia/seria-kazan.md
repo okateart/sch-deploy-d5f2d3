@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLMkbKq-E9SMU
 pobieraj_z_youtube: true
 okladka: okladka.jpg
+okladka_kolor: '#808588'
 opis: '4 kazania wygłoszone od 8 listopada do 29 listopada 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Kurkierewicz i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: Czy Biblia jest Słowem Bożym; Czy ludzie naprawdę zasługują na wieczne potępienie? cz. 1; Czy ludzie naprawdę zasługują na wieczne potępienie? cz. 2; Czy Jezus jest jedyną drogą do Boga?'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Kurkierewicz i Pastor Kazimierz Barczuk.'
 cytaty: ''

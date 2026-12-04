@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdlNJ30I5ZXgb-zA6l65onT
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#821922'
 opis: '11 kazań wygłoszone od 16 czerwca do 25 sierpnia 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak, Pastor Lesław Juszczyszyn, Pastor Marek Paśnik i Rafał Morawski. Tematy kolejnych kazań: Kiedy Bóg Powołuje; A co, jeśli; Jozue; Józef - syn przebaczenia; Gedeon - Powołanie Zwykłego Człowieka; Saul; Dawid - Królewskie namaszczenie; Izajasz…'
 opis_dymek: '11 kazań, 2024. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn i inni.'
 cytaty: ''

@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHelUrr_t4gOBRwfQgbVgKWT
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#f5f3f3'
 opis: '3 kazania wygłoszone od 7 września do 21 września 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Dlaczego mamy rosnąć?; Dlaczego potrzebujemy innych?; Jak rośniemy?'
 opis_dymek: '3 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn.'
 cytaty: ''

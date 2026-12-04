@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLFx_LDnfNVBE
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#9aa9bd'
 opis: '4 kazania wygłoszone od 12 lipca do 2 sierpnia 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn, Pastor Kazimierz Barczuk i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Drzazga i belka; Maski pobożności; Maski pobożności; Współcześni bogowie.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Kazimierz Barczuk i inni.'
 cytaty: ''

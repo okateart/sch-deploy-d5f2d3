@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfQK_RNFbUGP5Bb6hqjWDyJ
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#121010'
 opis: '3 kazania wygłoszone od 15 czerwca do 29 czerwca 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Zamiast zniechęcenia... MOTYWACJA; Zamiast narzekania... RADOŚĆ; Zamiast kwestionowania... ZAUFANIE.'
 opis_dymek: '3 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak.'
 cytaty: ''

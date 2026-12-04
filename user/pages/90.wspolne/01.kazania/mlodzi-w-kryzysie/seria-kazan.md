@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdhaEKI3nIgktmER7VHnxmW
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#c50908'
 opis: '4 kazania wygłoszone od 15 lutego do 8 marca 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak, Pastor Arek Kotlewski i Kyle Duba. Tematy kolejnych kazań: Zacznijmy od dorosłych; Presja rówieśnicza; Kultura odrzucenia i życie w prawdzie; Połączona izolacja.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Arek Kotlewski i inni.'
 cytaty: ''

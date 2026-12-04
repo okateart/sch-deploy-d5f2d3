@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLZNVt_4jLD0g
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#80afc9'
 opis: '3 kazania wygłoszone od 6 września do 20 września 2026. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Do czego Jezus mnie zaprasza?; Dlaczego ludzie potrzebują Ewangelii?; Jak Ewangelia dociera do człowieka.'
 opis_dymek: '3 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak.'
 cytaty: ''

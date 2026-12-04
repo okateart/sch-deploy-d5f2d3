@@ -16,6 +16,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: true
 okladka: okladka.jpg
+okladka_kolor: '#4a4c51'
 okladka_auto: true
 kazania:
 - tytul: Dwa oblicza pokusy

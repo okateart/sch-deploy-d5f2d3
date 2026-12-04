@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHd0e7THcFwYQgRHUUmfi9fF
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#714f3b'
 opis: '4 kazania wygłoszone od 15 marca do 5 kwietnia 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: NIe zawsze musisz przebaczać; Od teraz będzie łatwiej; Przyszedłem spełnić wasze oczekiwania; Nie potrzebujesz się zmieniać.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn.'
 cytaty: ''

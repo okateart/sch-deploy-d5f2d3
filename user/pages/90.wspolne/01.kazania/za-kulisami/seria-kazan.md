@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfKt9otVVmD0ikYUzvcVpa3
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#5f0203'
 opis: '3 kazania wygłoszone od 21 grudnia do 28 grudnia 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Droga do chwały; Zbawiciel wszystkich ludzi; Kobieta, smok i dziecko.'
 opis_dymek: '3 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn.'
 cytaty: ''

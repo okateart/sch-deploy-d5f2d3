@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHeaseI0kpkEsz1zQvRuFwCg
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#dbdbdc'
 opis: '4 kazania wygłoszone od 3 sierpnia do 31 sierpnia 2025. Głoszą: Pastor Lesław Juszczyszyn, Andrzej Białecki, Pastor Marek Paśnik i Zdzisław Miara. Tematy kolejnych kazań: MĄDROŚĆ - GŁUPOTA; POBOŻNOŚĆ - BEZBOŻNOŚĆ; Gniew; Pracowitość.'
 opis_dymek: '4 kazania, 2025. Głoszą: Pastor Lesław Juszczyszyn, Andrzej Białecki i Pastor Marek Paśnik i inni.'
 cytaty: ''

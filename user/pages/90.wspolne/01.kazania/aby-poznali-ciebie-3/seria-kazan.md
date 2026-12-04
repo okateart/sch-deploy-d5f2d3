@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfe-Qe1Q50hOweUNHBcKsKE
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#dfe5ee'
 opis: '5 kazań wygłoszone od 5 stycznia do 2 lutego 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak. Tematy kolejnych kazań: Duch Święty nie jest energią; Duch Święty nie jest zbędnym dodatkiem; Duch Święty nie jest szablonowy; Duch Święty nie jest szalony; Duch Święty nie jest udzielany automatycznie.'
 opis_dymek: '5 kazań, 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Szymon Pietrzak.'
 cytaty: ''

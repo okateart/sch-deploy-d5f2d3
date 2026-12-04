@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfXuBzM-jc8buBn2ej8wlO5
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#201f21'
 opis: '5 kazań wygłoszone od 3 marca do 31 marca 2019. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Jak to się zaczyna; Utracona bliskość; Układanie rozsypanych kawałków; Razem przez codzienność; Żyć długo i szczęśliwie.'
 opis_dymek: '5 kazań, 2019. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: |-

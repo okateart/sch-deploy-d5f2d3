@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdzWFUbt4bi0_bqy1YNtkxA
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#13bf78'
 opis: '3 kazania wygłoszone od 6 lipca do 20 lipca 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Wiara; Czytanie Biblii; Modlitwa.'
 opis_dymek: '3 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn.'
 cytaty: ''

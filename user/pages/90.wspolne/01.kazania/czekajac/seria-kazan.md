@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHd1eRawpWLQlSzPDIpOb371
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#80110e'
 opis: '3 kazania wygłoszone od 11 grudnia do 25 grudnia 2022. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Pomiędzy; To co nadejdzie; Przyjście oczekiwanego.'
 opis_dymek: '3 kazania, 2022. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn.'
 cytaty: |-

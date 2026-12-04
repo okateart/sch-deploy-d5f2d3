@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdajDvg2Jpb8jFXoQ_mdH6g
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#2b4b5e'
 opis: '3 kazania wygłoszone od 6 kwietnia do 17 kwietnia 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Wieczerza; Ogród; Ukrzyżowanie.'
 opis_dymek: '3 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn.'
 cytaty: ''

@@ -620,9 +620,13 @@ class PanelPlugin extends Plugin
                 $imgKey = $type === 'seria' ? 'okladka' : 'obraz';
                 try {
                     $img = $this->upload('zdjecie', dirname($file));
+                    $zmianaObrazu = true;
                     if ($img !== '') $nh[$imgKey] = $img;
                     elseif ($gal = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), dirname($file))) $nh[$imgKey] = $gal;
                     elseif (!empty($_POST['usun_zdjecie'])) unset($nh[$imgKey]);
+                    else $zmianaObrazu = false;
+                    // nowa okładka = stary kolor dominujący i znacznik „okładka wygenerowana” są nieaktualne (kolor policzy się sam, gdy będzie potrzebny)
+                    if ($zmianaObrazu && $type === 'seria') unset($nh['okladka_kolor'], $nh['okladka_auto']);
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
                 if (!$errors) {
                     if ($type === 'seria' && !empty($nh['aktualna'])) $this->unsetCurrent($slug);

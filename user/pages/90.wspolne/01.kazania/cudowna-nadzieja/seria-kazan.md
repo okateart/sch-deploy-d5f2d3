@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHeHQzDJRckjmaAanN1Z1aNk
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#2a3849'
 opis: '4 kazania wygłoszone od 23 listopada do 14 grudnia 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Arek Kotlewski. Tematy kolejnych kazań: Cudowna nadzieja część 1.'
 opis_dymek: '4 kazania, 2025. Głoszą: Pastor Zbyszek Tarkowski, Pastor Lesław Juszczyszyn i Pastor Arek Kotlewski.'
 cytaty: ''

@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHe4Mtl38gMjeoWHJNRiMUSu
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#12152a'
 opis: '4 kazania wygłoszone od 4 stycznia do 25 stycznia 2026. Głoszą: Pastor Zbyszek Tarkowski i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: Kiedy brakuje czasu; Kiedy zaczynasz od nowa; Kiedy Bóg odnawia serce; Życie w Bożym rytmie.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Zbyszek Tarkowski i Pastor Kazimierz Barczuk.'
 cytaty: ''

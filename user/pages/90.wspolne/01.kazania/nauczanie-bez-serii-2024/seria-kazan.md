@@ -13,6 +13,7 @@ opis_przyklad: false
 przyklad: false
 opis_auto: true
 okladka: okladka.jpg
+okladka_kolor: '#35383c'
 okladka_auto: true
 kazania:
 - tytul: Patrzeć na ludzi oczami Chrystusa

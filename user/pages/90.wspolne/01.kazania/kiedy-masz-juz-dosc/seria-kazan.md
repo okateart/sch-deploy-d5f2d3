@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLaCAO5Ix4-Rg
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#4c0305'
 opis: '4 kazania wygłoszone od 4 października do 25 października 2026. Głoszą: Pastor Szymon Pietrzak, Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Na granicy wytrzymałości; Ból, który prowadzi do Boga; Nie jesteś sam; Siły by iść dalej.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Szymon Pietrzak, Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn.'
 cytaty: ''

@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHf3o3iXIuU4SJ2h7Ra_yRpy
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#052d06'
 opis: '3 kazania wygłoszone od 15 stycznia do 29 stycznia 2023. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Wypłyń na głęboką wodę; On naprawdę jest zbawcą świata; Przyjdź i sam się przekonaj.'
 opis_dymek: '3 kazania, 2023. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: ''

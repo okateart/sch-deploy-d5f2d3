@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLQN1CKM4Hwsw
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#4c2e27'
 opis: '4 kazania wygłoszone od 9 sierpnia do 30 sierpnia 2026. Głoszą: Pastor Lesław Juszczyszyn, Zdzisław Miara, Pastor Marek Paśnik i Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Kiedy świętość przemawia; Świętość w ludzkiej postaci; Świętość odzwierciedlona; Świętość w nas.'
 opis_dymek: '4 kazania, 2026. Głoszą: Pastor Lesław Juszczyszyn, Zdzisław Miara i Pastor Marek Paśnik i inni.'
 cytaty: ''

@@ -7,6 +7,7 @@ rodzaj: seria
 playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHd4-wWOJDU8van5Ffs8U3Tn
 pobieraj_z_youtube: false
 okladka: okladka.jpg
+okladka_kolor: '#232638'
 opis: '4 kazania wygłoszone od 15 maja do 12 czerwca 2022. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: O wiele więcej; Niezbadane drogi; Ten, który umacnia; Za cenę krwi.'
 opis_dymek: '4 kazania, 2022. Głoszą: Pastor Zbyszek Tarkowski.'
 cytaty: ''
