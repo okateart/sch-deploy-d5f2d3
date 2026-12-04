@@ -59,7 +59,7 @@ p { margin: 0 0 1rem; }
 @media (min-width: 720px) { .logo img { height: 52px; } }
 @media (min-width: 1200px) { .logo img { height: 58px; } .top { gap: .65rem; } }
 .foot-logo { display: inline-block; margin: 0 0 .7rem; }
-.foot-logo img { height: 36px; width: auto; display: block; } /* osobny plik *-foot.png: białe litery, bez filtra invert */
+.foot-logo img { height: 36px; width: auto; display: block; } /* oficjalne niebieskie logo z nieprzezroczystymi białymi literami (czytelne na antracytowej stopce) */
 @media (min-width: 720px) { .foot-logo img { height: 42px; } }
 
 .menu { display: none; margin-left: auto; align-items: center; gap: .05rem; font-family: var(--display); font-weight: 700; font-size: .75rem; }
