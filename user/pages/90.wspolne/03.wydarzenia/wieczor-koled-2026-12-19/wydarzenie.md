@@ -1,4 +1,5 @@
 ---
+published: false
 title: Wieczór kolęd
 poczatek: 2026-12-19 17:00
 koniec: '19:00'

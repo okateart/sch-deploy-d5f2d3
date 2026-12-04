@@ -1,4 +1,5 @@
 ---
+published: false
 title: Dzień Wspólnoty
 poczatek: 2027-01-17 12:30
 koniec: '15:30'

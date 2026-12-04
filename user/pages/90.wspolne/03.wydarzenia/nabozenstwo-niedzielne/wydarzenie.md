@@ -7,6 +7,8 @@ gdzie: mokotow
 powtarzaj: tydzien
 powtarzaj_do: '2027-02-28'
 pomin:
+- data: '2026-12-27'
+- data: '2026-12-20'
 - data: '2026-09-27'
 - data: '2026-10-04'
 - data: '2026-11-08'

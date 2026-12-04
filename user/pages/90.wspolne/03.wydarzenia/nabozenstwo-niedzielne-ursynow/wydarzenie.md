@@ -7,6 +7,6 @@ gdzie: ursynow
 powtarzaj: tydzien
 powtarzaj_do: '2027-02-28'
 opis: Niedzielne nabożeństwo na Ursynowie.
-przyklad: true
+przyklad: false
 obraz: event-nabozenstwo-ursynow.jpg
 ---
