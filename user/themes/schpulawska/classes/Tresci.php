@@ -211,10 +211,11 @@ class Tresci
                 'termin_do' => $termEnd ?: null,
                 'wstep' => (string)($h['wstep'] ?? ''),
                 'tresc_html' => null, // uzupełniane leniwie (detail)
-                'obraz' => self::img($p, $h['obraz'] ?? '', [800, 800], $abs),
-                'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
                 'obraz_w' => ($__d = self::imgDims($p, $h['obraz'] ?? ''))[0],
                 'obraz_h' => $__d[1],
+                // Szeroka grafika (np. slajder) bez kadrowania do kwadratu — na kartach i wyróżnieniu; pionowy plakat zostaje w treści.
+                'obraz' => self::img($p, $h['obraz'] ?? '', ($__d[0] > $__d[1] && $__d[1] > 0) ? null : [800, 800], $abs),
+                'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
                 'wyroznij' => !empty($h['wyroznij']),
                 'na_glownej' => !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']),
                 'gdzie' => $g,

@@ -9,7 +9,7 @@ przycisk:
   tekst: Czytaj więcej
   link: ''
 tytul_oryginalny: Kalendarium Świątecznych Wydarzeń
-obraz: kalendarium-swiatecznych-wydarzen.jpg
+obraz: kalendarium-szeroki.jpg
 zrodlo: https://mokotow.schpulawska.pl/?project=kalendarium-swiatecznych-wydarzen
 wp_id: 8544
 ---
@@ -60,3 +60,5 @@ Mokotów
 Zapiszcie te daty w swoich kalendarzach, zaproście rodziny, przyjaciół i znajomych. Niech ten świąteczny czas będzie okazją do spotkania z drugim człowiekiem, a przede wszystkim do odkrywania na nowo radości i nadziei płynących z przyjścia Jezusa Chrystusa na świat.
 
 Do zobaczenia! ❤️
+
+![Plakat Kalendarium Świątecznych Wydarzeń](kalendarium-plakat.jpg)

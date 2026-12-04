@@ -247,12 +247,12 @@ body.menu-lock { overflow: hidden; }
 .news-feat .nb p:not(.chips) { font-size: 1.05rem; }
 .news-feat .btn { align-self: flex-start; }
 @media (min-width: 860px) {
-  /* Wysokość karty zostaje od tekstu; grafika ma tę wysokość i własne proporcje (może być węższa). */
-  .news-feat { display: grid; grid-template-columns: auto 1fr; align-items: stretch; }
-  .news-feat .nb { min-width: 16rem; }
-  .news-feat .news-im { width: auto; height: auto; min-height: 0; max-width: none; aspect-ratio: var(--art-ratio, 1); align-self: stretch; background: var(--card); position: relative; overflow: hidden; }
+  /* Szeroka grafika wypełnia lewą stronę i mieści się w całości; tekst nie nachodzi. */
+  .news-feat { display: flex; flex-direction: row; align-items: stretch; }
+  .news-feat .news-im { flex: 0 0 auto; width: min(52%, calc(var(--art-ratio, 1) * 14rem)); max-width: 52%; height: auto; min-height: 0; aspect-ratio: auto; align-self: stretch; background: var(--card); position: relative; overflow: hidden; }
   .news-feat .news-im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
   .news-feat .news-im::after { left: auto; right: 0; top: 0; bottom: 0; width: 2.6rem; height: auto; background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / .4) 45%, var(--card)); }
+  .news-feat .nb { flex: 1 1 0; min-width: 16rem; position: relative; z-index: 1; background: var(--card); }
 }
 
 /* kalendarz */
