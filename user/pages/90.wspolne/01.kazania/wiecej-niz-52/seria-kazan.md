@@ -4,7 +4,7 @@ rok: 2022
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdKavuQgXp9RGteWYlhT72D
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '4 kazania wygłoszone od 4 września do 25 września 2022. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Wzajemnie; Piękny Bałagan; Na co dzień; Na cały świat.'

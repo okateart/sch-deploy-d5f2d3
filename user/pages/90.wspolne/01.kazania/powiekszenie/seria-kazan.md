@@ -4,7 +4,7 @@ rok: 2023
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHcKIBunmB3i64Z3HwD7BX2u
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '6 kazań wygłoszone od 25 czerwca do 30 lipca 2023. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak, Pastor Kazimierz Barczuk, Pastor Lesław Juszczyszyn i Andrzej Białecki. Tematy kolejnych kazań: Powiększ radość; Powiększ oddanie; Powiększ zaufanie; Powiększ zaufanie; Powiększ wdzięczność; Powiększ Uwielbienie.'

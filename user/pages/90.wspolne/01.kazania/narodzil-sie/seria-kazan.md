@@ -4,7 +4,7 @@ rok: 2023
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdJdmKXeb2hw4erOdWEt6Db
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '3 kazania wygłoszone od 17 grudnia do 31 grudnia 2023. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Ten, który wyrzekł się siebie; Ten, który zamieszkał wśród nas; Ten, który pokazał nam Boga.'

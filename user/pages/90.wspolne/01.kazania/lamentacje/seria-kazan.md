@@ -4,7 +4,7 @@ rok: 2020
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHcaZKdO3wtl92WV8gZlf-Qd
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '4 kazania wygłoszone od 26 kwietnia do 17 maja 2020. Głoszą: Pastor Zbyszek Tarkowski i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: Nie zawsze szczęśliwi; Dla naszego dobra; Niepewne czasy.'

@@ -4,7 +4,7 @@ rok: 2022
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdlTZOZMYccFdgNDUK1ZbZj
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '4 kazania wygłoszone od 6 listopada do 27 listopada 2022. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Tylko dla NIEGO; Zmarnowane uwielbienie; Święta przestrzeń; Moc Uwielbienia.'

@@ -4,7 +4,7 @@ rok: 2023
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdm59yINxYARDy-5GC6aqfb
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '4 kazania wygłoszone od 3 września do 24 września 2023. Głoszą: Pastor Zbyszek Tarkowski, Pastor Szymon Pietrzak i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Nie do ukrycia; Wolni, by chcieć; Sposób na trudne okoliczności; Inaczej niż zazwyczaj.'

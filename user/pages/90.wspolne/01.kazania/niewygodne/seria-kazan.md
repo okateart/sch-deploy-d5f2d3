@@ -4,7 +4,7 @@ rok: 2019
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHdVLgCVsDNzSfkDfdBpFh_T
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '6 kazań wygłoszone od 20 października do 24 listopada 2019. Głoszą: Pastor Zbyszek Tarkowski i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Krzyż; Świętość; Misja; Autorytet; Ludzie; Oddanie.'

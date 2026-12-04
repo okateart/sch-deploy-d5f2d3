@@ -4,7 +4,7 @@ rok: 2022
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHfrm4sQHDCF5PkI8NgJd_hA
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '8 kazań wygłoszone od 6 marca do 17 kwietnia 2022. Głoszą: Pastor Zbyszek Tarkowski i Pastor Kazimierz Barczuk. Tematy kolejnych kazań: W zwyczajnych okolicznościach; Uwierzyć by zobaczyć; Czy chcesz być zdrowy?; Chleb z nieba; Cud Świąteczny; Zwycięzca Śmierci; Ukrzyżowanie; Zmartwychwstanie.'

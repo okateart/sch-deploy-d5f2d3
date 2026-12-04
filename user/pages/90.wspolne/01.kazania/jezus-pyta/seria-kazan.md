@@ -4,7 +4,7 @@ rok: 2023
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHf9P4bwjQqcp6KbF1K3drEP
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '10 kazań wygłoszone od 5 marca do 30 kwietnia 2023. Głoszą: Pastor Zbyszek Tarkowski, Pastor Marek Paśnik i Pastor Lesław Juszczyszyn. Tematy kolejnych kazań: Do czego porównać to pokolenie?; Dlaczego się boicie?; A według was kim jestem??; Nikt cię nie potępił?; Czy wy też chcecie odejść?; Boże mój, dlaczego mnie opuściłeś?; A co takiego się wydarzyło?; Nie wiesz tego?…'

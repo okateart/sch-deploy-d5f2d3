@@ -4,7 +4,7 @@ rok: 2020
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHcAWwIhS-7qdskputNDPvDA
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '4 kazania wygłoszone od 6 września do 27 września 2020. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: Nowe miasto; Upadek miasta; Miejskie prowokacje; Miejskie światła.'

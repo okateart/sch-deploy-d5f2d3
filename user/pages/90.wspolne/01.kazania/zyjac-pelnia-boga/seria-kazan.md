@@ -4,7 +4,7 @@ rok: 2024
 gdzie: razem
 aktualna: false
 rodzaj: seria
-playlista: ''
+playlista: https://www.youtube.com/playlist?list=PLob9oPpTLJHcjCIR06zGMQ5TW-V2P7zIT
 pobieraj_z_youtube: false
 okladka: okladka.jpg
 opis: '2 kazania wygłoszone od 7 stycznia do 14 stycznia 2024. Głoszą: Pastor Zbyszek Tarkowski. Tematy kolejnych kazań: 4 prośby; Wiedzieć czy znać 9.'
