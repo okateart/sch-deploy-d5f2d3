@@ -4,8 +4,9 @@
    Animacja: requestAnimationFrame, easeInOutCubic, ok. 700 ms; przy pętli scroll-snap jest wyłączony.
    Natywne przesuwanie (palec, trackpad, kółko) też musi zawijać: przy każdym scrolle pozycja w strefie
    kopii jest natychmiast przenoszona o szerokość jednego zestawu (skok niewidoczny, karty są identyczne).
-   Auto: co data-interval sekund LICZONE OD KOŃCA animacji (domyślnie 3 s). Pauza: hover, fokus klawiatury
-   (:focus-visible), dotyk, poza ekranem, karta w tle, przycisk Wstrzymaj. Po „Odtwórz” rusza w ciągu 1 cyklu.
+   Auto: co data-interval sekund LICZONE OD KOŃCA animacji (domyślnie 3 s). Pauza: hover nad torem,
+   przycisk Wstrzymaj, fokus klawiatury, dotyk, poza ekranem, karta w tle. Po „Odtwórz” rusza w ciągu 1 cyklu.
+   Kliknięcia strzałek w trakcie animacji nie giną: dokładają się do celu i animacja jedzie do nowej karty.
    prefers-reduced-motion: skok bez animacji, interwał min. 8 s, przycisk Wstrzymaj zostaje. */
 (function () {
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -23,6 +24,7 @@
     var baseInterval = Math.max(2, Math.min(30, parseInt(root.getAttribute('data-interval'), 10) || 3)) * 1000;
     var userPaused = !wantAuto, hovering = false, focusIn = false, touching = false, inView = true;
     var all = orig.slice(), cloned = false, setW = 0, padL = 0, dots = [], anim = 0, timer = null, busy = false;
+    var pending = 0, destLogical = null;
 
     function interval() { return reduce() ? Math.max(baseInterval, 8000) : baseInterval; }
     function duration() { return reduce() ? 0 : 700; }
@@ -135,16 +137,45 @@
       if (cloned) return dir > 0 ? (all[logical + 2 * n] || all[logical + n]) : all[logical];
       return all[logical];
     }
-    function step(dir, done) {
-      if (busy) return;
-      if (!cloned) { var k = current() + dir; if (k < 0 || k > n - 1) return; goTo(all[k], done); return; }
+    function cancelAnim() {
+      if (!busy) return;
+      anim++;
+      busy = false;
+    }
+    function afterMove(done) {
+      destLogical = null;
+      if (pending) {
+        var d = pending; pending = 0;
+        moveBy(d, done);
+      } else if (done) done();
+    }
+    /* dir to suma kroków (może być >1, gdy kolejne kliknięcia przyszły w trakcie ruchu). */
+    function moveBy(delta, done) {
+      if (!delta) { afterMove(done); return; }
+      var dir = delta > 0 ? 1 : -1;
+      var base = destLogical != null ? destLogical : current();
+      var next = (base + delta) % n; if (next < 0) next += n;
+      destLogical = next;
+      cancelAnim();
+      if (!cloned) {
+        goTo(all[next], function () { afterMove(done); });
+        return;
+      }
       measure();
       normalize();
-      goTo(pickInDir((current() + dir + n) % n, dir), done);
+      goTo(pickInDir(next, dir), function () { afterMove(done); });
+    }
+    function step(dir, done) {
+      pending += dir;
+      var d = pending; pending = 0;
+      moveBy(d, done);
     }
     function goIndex(i, done) {
       i = ((i % n) + n) % n;
-      if (!cloned) { goTo(all[i], done); return; }
+      pending = 0;
+      destLogical = i;
+      cancelAnim();
+      if (!cloned) { goTo(all[i], function () { destLogical = null; if (done) done(); }); return; }
       measure();
       var from = vp.scrollLeft, cands = [all[i], all[i + n], all[i + 2 * n]], best = cands[1] || cands[0], bd = 1e9;
       cands.forEach(function (s) {
@@ -155,7 +186,7 @@
       /* przy skoku z ostatniej na pierwszą (i=0) wybierz kopię z przodu, nie cofaj */
       if (i === 0 && targetLeft(best) < from - 2 && all[i + 2 * n]) best = all[i + 2 * n];
       if (i === n - 1 && targetLeft(best) > from + 2 && all[i]) best = all[i];
-      goTo(best, done);
+      goTo(best, function () { destLogical = null; if (done) done(); });
     }
 
     function buildDots() {

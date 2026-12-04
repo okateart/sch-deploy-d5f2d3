@@ -87,7 +87,7 @@
         {% if ost|length > 1 %}
         <h3 class="sub">Ostatnie kazania</h3>
         {# Kompaktowa karuzela w pętli (js/lok/carousel.js); przewijana palcem, strzałki i kropki; tooltipy data-tip jak wcześniej. #}
-        <div class="car car-sermons" id="car-kaz" data-carousel data-loop="1" data-auto="{{ (S.kazania_przesuwanie ?? false) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 3 }}" role="region" aria-roledescription="karuzela" aria-label="Ostatnie kazania">
+        <div class="car car-sermons" id="car-kaz" data-carousel data-loop="1" data-auto="{{ (S.kazania_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 3 }}" role="region" aria-roledescription="karuzela" aria-label="Ostatnie kazania">
           <div class="car-viewport">
             <ul class="car-track" id="car-kaz-track">
               {% for e in ost|slice(1) %}

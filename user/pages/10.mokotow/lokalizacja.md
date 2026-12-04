@@ -61,7 +61,7 @@ sekcje:
   aktualnosci_interwal: 3
   aktualnosci_ukrywaj_po_terminie: true
   kazania_liczba: 8
-  kazania_przesuwanie: false
+  kazania_przesuwanie: true
 wyglad:
   paleta: a
   paralaksa: true

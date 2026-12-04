@@ -52,7 +52,7 @@ form:
             header.sekcje.kazania_tytul: { type: text, label: "Kazania – nagłówek" }
             header.sekcje.kazania_opis: { type: textarea, label: "Kazania – opis" }
             header.sekcje.kazania_liczba: { type: number, label: "Kazania – ile ostatnich kazań w karuzeli (1–16)", default: 8, validate: { min: 1, max: 16 }, help: "Najnowsze kazanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby." }
-            header.sekcje.kazania_przesuwanie: { type: toggle, label: "Kazania – przesuwaj same", default: 0, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Karuzela kazań zawsze działa w pętli i da się ją przesuwać ręcznie; automatyczne przesuwanie jest domyślnie wyłączone." }
+            header.sekcje.kazania_przesuwanie: { type: toggle, label: "Kazania – przesuwaj same", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Karuzela kazań działa w pętli i przesuwa się sama co kilka sekund (tak jak aktualności). Zawsze można ją przesuwać ręcznie i wstrzymać." }
             header.sekcje.aktualnosci_tytul: { type: text, label: "Aktualności – nagłówek" }
             header.sekcje.aktualnosci_opis: { type: textarea, label: "Aktualności – opis" }
             header.sekcje.aktualnosci_liczba: { type: number, label: "Aktualności – ile kart w karuzeli (1–20)", default: 10, validate: { min: 1, max: 20 }, help: "Wyróżniona aktualność jest pokazana osobno nad karuzelą i nie liczy się do tego limitu." }
