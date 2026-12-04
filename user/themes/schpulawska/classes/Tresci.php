@@ -1,6 +1,8 @@
 <?php
 namespace Grav\Theme\Schpulawska;
 
+require_once __DIR__ . '/Ics.php';
+
 use Grav\Common\Grav;
 use Grav\Common\Page\Interfaces\PageInterface;
 
@@ -25,6 +27,8 @@ class Tresci
 
     /** @var array<string,mixed> */
     private static $memo = [];
+
+    // Ics.php: termin wydarzenia przy aktualnościach (Dodaj do kalendarza)
 
     public static function grav(): Grav { return Grav::instance(); }
 
@@ -159,11 +163,21 @@ class Tresci
             $g = (string)($h['gdzie'] ?? 'razem');
             if (!self::visible($g, $key)) continue;
             $date = !empty($h['date']) ? date('Y-m-d', strtotime((string)$h['date'])) : date('Y-m-d', $p->date());
+            $termRaw = (string)($h['termin'] ?? '');
+            $termStart = Ics::hasTime($termRaw) ? strtotime($termRaw) : 0;
+            $termEndT = (string)($h['termin_koniec'] ?? '');
+            $termEnd = 0;
+            if ($termStart) {
+                $termEnd = $termEndT !== '' ? strtotime(date('Y-m-d', $termStart) . ' ' . $termEndT) : $termStart + 7200;
+                if ($termEnd && $termEnd <= $termStart) $termEnd += 86400;
+            }
             $out[] = [
                 'id' => $p->slug(),
                 'tytul' => (string)$p->title(),
                 'data' => $date,
                 'data_tekst' => self::dataPl($date),
+                'termin' => $termStart ?: null,
+                'termin_do' => $termEnd ?: null,
                 'wstep' => (string)($h['wstep'] ?? ''),
                 'tresc_html' => null, // uzupełniane leniwie (detail)
                 'obraz' => self::img($p, $h['obraz'] ?? '', [800, 800], $abs),

@@ -46,6 +46,18 @@ form:
               label: "Widoczna na stronie głównej do dnia (nieobowiązkowe)"
               help: "Po tej dacie wpis znika z karuzeli i wyróżnienia na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu – wtedy nie znika samo. Działa, gdy na stronie głównej włączono „Ukrywaj aktualności po terminie”."
               ordering@: header.date
+            header.termin:
+              type: datetime
+              label: "Termin wydarzenia (nieobowiązkowy)"
+              format: "Y-m-d H:i"
+              help: "Jeśli ogłoszenie dotyczy spotkania z konkretną datą i godziną, odwiedzający będą mogli dodać je do swojego kalendarza. Zostaw puste, gdy wpis jest tylko informacją (bez godziny spotkania)."
+              ordering@: header.widoczna_do
+            header.termin_koniec:
+              type: text
+              label: "Godzina zakończenia (nieobowiązkowa)"
+              placeholder: "np. 17:00"
+              help: "Wpisz samą godzinę, np. 12:00. Działa tylko razem z terminem wydarzenia."
+              ordering@: header.termin
             header.wstep:
               type: textarea
               label: "Krótki opis na kartę (1–2 zdania)"

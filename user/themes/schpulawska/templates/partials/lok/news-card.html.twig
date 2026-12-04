@@ -1,3 +1,4 @@
+{% import 'partials/lok/macros.html.twig' as m %}
 {# Karta aktualności. Zmienne: a (wpis z sch_aktualnosci), base, feat (bool), key #}
 {% set href = a.przycisk_link ? m.href(a.przycisk_link, base) : base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
 {% set scopechip %}{% if a.gdzie == 'razem' %}<span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
@@ -8,12 +9,15 @@
             <p class="chips"><span class="chip chip-hi">★ Wyróżnione</span>{{ scopechip }}</p>
             <h3>{{ a.tytul }}</h3>
             <p>{{ a.wstep }}</p>
-            <a class="btn btn-primary" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Czytaj więcej' }}</a>
+            <div class="row">
+              <a class="btn btn-primary" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Czytaj więcej' }}</a>
+              {% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}
+            </div>
           </div>
         </article>
 {% else %}
           <article class="news">
             {% if a.obraz %}<div class="news-im"><img src="{{ a.obraz }}" alt="" width="800" height="800" loading="lazy"></div>{% endif %}
-            <div class="nb"><p class="chips">{{ scopechip }}</p><h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep }}</p>{% endif %}<a class="link" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a></div>
+            <div class="nb"><p class="chips">{{ scopechip }}</p><h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep }}</p>{% endif %}<a class="link" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
           </article>
 {% endif %}

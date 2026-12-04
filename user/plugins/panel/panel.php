@@ -534,6 +534,19 @@ class PanelPlugin extends Plugin
                 $do = $in('widoczna_do');
                 if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $errors[] = 'Data „Widoczna do” ma zły format. Wybierz ją z kalendarza albo zostaw pustą.';
                 if ($do !== '') $nh['widoczna_do'] = $do; else unset($nh['widoczna_do']);
+                $termD = $in('termin_dzien'); $termT = $in('termin_godz'); $termK = $in('termin_koniec');
+                if ($termD === '' && $termT === '' && $termK === '') {
+                    unset($nh['termin'], $nh['termin_koniec']);
+                } else {
+                    $okD = preg_match('/^\d{4}-\d{2}-\d{2}$/', $termD);
+                    $okT = preg_match('/^\d{1,2}:\d{2}$/', $termT);
+                    if (!$okD || !$okT) $errors[] = 'Żeby dodać termin wydarzenia, podaj dzień i godzinę (albo zostaw oba puste).';
+                    if ($termK !== '' && !preg_match('/^\d{1,2}:\d{2}$/', $termK)) $errors[] = 'Godzina zakończenia ma zły format, np. 17:00.';
+                    if ($okD && $okT) {
+                        $nh['termin'] = $termD . ' ' . $termT;
+                        if ($termK !== '') $nh['termin_koniec'] = $termK; else unset($nh['termin_koniec']);
+                    } else { unset($nh['termin'], $nh['termin_koniec']); }
+                }
                 $nh['wstep'] = $in('wstep');
                 $nh['przycisk'] = ['tekst' => $in('przycisk_tekst'), 'link' => $in('przycisk_link')];
                 if ($nh['przycisk']['link'] !== '' && !preg_match('~^(https?://|mailto:|tel:|/)~', $nh['przycisk']['link'])) $errors[] = 'Link przycisku musi zaczynać się od https:// (skopiuj go z paska adresu przeglądarki).';
@@ -619,6 +632,14 @@ class PanelPlugin extends Plugin
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
             $o .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
             $o .= $this->field('widoczna_do', 'Widoczna na stronie głównej do dnia (nieobowiązkowe)', '<input id="widoczna_do" name="widoczna_do" type="date" value="' . $this->h((string)($h['widoczna_do'] ?? '')) . '">', 'Po tej dacie wpis znika z karuzeli na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu.');
+            $term = (string)($h['termin'] ?? '');
+            $termD = preg_match('/^(\d{4}-\d{2}-\d{2})/', $term, $tm) ? $tm[1] : '';
+            $termT = (strlen($term) >= 16) ? substr($term, 11, 5) : '';
+            $o .= '<fieldset class="grp"><legend>Termin wydarzenia (nieobowiązkowy)</legend>'
+                . $this->field('termin_dzien', 'Dzień', '<input id="termin_dzien" name="termin_dzien" type="date" value="' . $this->h($termD) . '">')
+                . $this->field('termin_godz', 'Godzina rozpoczęcia', '<input id="termin_godz" name="termin_godz" type="time" value="' . $this->h($termT) . '">', 'Jeśli ogłoszenie dotyczy spotkania z konkretną datą i godziną, odwiedzający będą mogli dodać je do swojego kalendarza. Zostaw puste, gdy wpis jest tylko informacją.')
+                . $this->field('termin_koniec', 'Godzina zakończenia (nieobowiązkowa)', '<input id="termin_koniec" name="termin_koniec" type="time" value="' . $this->h((string)($h['termin_koniec'] ?? '')) . '">', 'Np. 17:00.')
+                . '</fieldset>';
             $o .= $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');
             $o .= $this->richField('tresc', 'Pełna treść', $content, $edit ? 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki i zdjęcia.' : 'Pisz jak w edytorze tekstu. Zdjęcia do treści dodasz po pierwszym zapisaniu wpisu.', 'full', $edit && $slug ? $this->base() . '/obraz/aktualnosc/' . rawurlencode($slug) : '');
             $o .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);

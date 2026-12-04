@@ -4,9 +4,11 @@ namespace Grav\Theme;
 use Grav\Common\Theme;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Theme\Schpulawska\Tresci;
+use Grav\Theme\Schpulawska\Ics;
 use RocketTheme\Toolbox\Event\Event;
 
 require_once __DIR__ . '/classes/Tresci.php';
+require_once __DIR__ . '/classes/Ics.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -15,6 +17,7 @@ require_once __DIR__ . '/classes/Tresci.php';
  * - asset_ver(uri): czas modyfikacji pliku motywu, doklejany do CSS/JS jako ?v=... (cache-busting).
  * - sch_*(): funkcje Twig dla stron lokalizacji (patrz classes/Tresci.php).
  * - /api-feed/{aktualnosci,kazania,wydarzenia}.json?lokalizacja=mokotow|ursynow – kanał JSON dla aplikacji.
+ * - /{lokalizacja}/kalendarz/ics?id=…&d=…&typ=… – plik .ics (albo ?dest=google – przekierowanie do Google Kalendarza).
  */
 class Schpulawska extends Theme
 {
@@ -121,7 +124,7 @@ class Schpulawska extends Theme
         $to = strtotime(date('Y-m-01 00:00:00') . ' +' . ($fwd + 1) . ' month') - 1;
         $occ = array_map(fn($o) => [$o[0], date('Y-m-d H:i:s', $o[1]), date('Y-m-d H:i:s', $o[2])], Tresci::wystapienia($defs, $from, $to));
         $used = array_flip(array_map(fn($o) => $o[0], $occ));
-        $d = array_map(fn($x) => ['title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
+        $d = array_map(fn($x) => ['id' => $x['id'], 'title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link']], $defs);
         // definicje bez żadnego terminu w zakresie (np. całkiem minione wydarzenia) nie trafiają do kodu strony
         foreach (array_keys($d) as $i) if (!isset($used[$i])) $d[$i] = null;
         return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s')];
@@ -135,6 +138,11 @@ class Schpulawska extends Theme
         $uri = $this->grav['uri'];
         $path = rtrim((string)$uri->path(), '/');
         $ext = (string)$uri->extension();
+        if (preg_match('~^/(mokotow|ursynow)/kalendarz/ics$~', $path, $m)
+            || (preg_match('~^/(mokotow|ursynow)/kalendarz$~', $path, $m) && $ext === 'ics')) {
+            $this->serveIcs($m[1]);
+            return;
+        }
         if (!preg_match('~^/api-feed/(aktualnosci|kazania|wydarzenia)(\.json)?$~', $path . ($ext && !str_ends_with($path, '.' . $ext) ? '.' . $ext : ''), $m)) return;
         $type = $m[1];
         $key = (string)($_GET['lokalizacja'] ?? 'mokotow');
@@ -203,4 +211,41 @@ class Schpulawska extends Theme
         echo $json;
         exit;
     }
+
+    /** Plik .ics albo przekierowanie do Google Kalendarza: /{lokalizacja}/kalendarz/ics?id=&d=&typ=&dest=. */
+    private function serveIcs(string $locKey): void
+    {
+        $id = (string)($_GET['id'] ?? '');
+        $typ = (string)($_GET['typ'] ?? 'wydarzenie');
+        if ($typ !== 'aktualnosc') $typ = 'wydarzenie';
+        $day = (string)($_GET['d'] ?? '');
+        if ($day !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) $day = '';
+        $payload = Ics::resolve($locKey, $typ, $id, $day !== '' ? $day : null);
+        $noindex = (bool)$this->config->get('themes.schpulawska.noindex', true);
+        if (!$payload) {
+            while (ob_get_level() > 0) @ob_end_clean();
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            if ($noindex) header('X-Robots-Tag: noindex, nofollow');
+            echo 'Nie znaleziono wydarzenia albo brakuje daty i godziny.';
+            exit;
+        }
+        if ((string)($_GET['dest'] ?? '') === 'google') {
+            while (ob_get_level() > 0) @ob_end_clean();
+            header('Location: ' . Ics::googleUrl($payload), true, 302);
+            if ($noindex) header('X-Robots-Tag: noindex, nofollow');
+            exit;
+        }
+        $ics = Ics::calendar($payload);
+        $fn = preg_replace('~[^a-z0-9._-]+~', '-', strtolower($payload['filename'])) ?: 'wydarzenie.ics';
+        while (ob_get_level() > 0) @ob_end_clean();
+        http_response_code(200);
+        header('Content-Type: text/calendar; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $fn . '"; filename*=UTF-8\'\'' . rawurlencode($payload['filename']));
+        header('Cache-Control: private, max-age=300');
+        if ($noindex) header('X-Robots-Tag: noindex, nofollow');
+        echo $ics;
+        exit;
+    }
+
 }

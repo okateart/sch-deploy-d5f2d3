@@ -12,6 +12,18 @@
   function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function parse(s) { var m = s.match(/(\d+)-(\d+)-(\d+) (\d+):(\d+)/); return new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function addCalHtml(e, compact) {
+    var id = e && e.id, start = e && e.start;
+    if (!id || !start || !/\d{1,2}:\d{2}/.test(start)) return '';
+    var cal = window.SCH_CAL || {}, base = (cal.icsBase) || ((window.SCH_SITE && window.SCH_SITE.key) ? '/' + window.SCH_SITE.key + '/kalendarz/ics' : '/mokotow/kalendarz/ics');
+    var href = base + '?id=' + encodeURIComponent(id) + '&d=' + encodeURIComponent(String(start).slice(0, 10));
+    return '<details class="cal-add' + (compact ? ' cal-add-sm' : '') + '">' +
+      '<summary class="btn btn-line">Dodaj do kalendarza</summary>' +
+      '<div class="cal-add-menu" role="group" aria-label="Wybierz kalendarz">' +
+      '<a href="' + esc(href) + '" download>Plik .ics (Apple, Outlook)</a>' +
+      '<a href="' + esc(href + '&dest=google') + '" target="_blank" rel="noopener">Google Kalendarz</a>' +
+      '</div></details>';
+  }
 
   // wydarzenia dla tej strony: wspólne + tylko Mokotów (wpisy „tylko Ursynów” są odfiltrowane)
   var ev = (window.SCH_EVENTS || []).filter(function (e) { return true; }).map(function (e) { e.d = parse(e.start); e.e = parse(e.end); return e; });
@@ -61,8 +73,9 @@
     up.sort(function (a, b) { return a.d - b.d; });
     $('upcoming').innerHTML = up.length ? up.map(function (e) {
       var sc = scopeChip(e);
-      return '<button type="button" class="card ev-card" data-i="' + id(e) + '"><span class="im"><img src="' + e.img + '" alt="" loading="lazy"><span class="dbadge"><b>' + e.d.getDate() + '</b><span>' + MONS[e.d.getMonth()] + '</span></span></span>' +
-        '<span class="cb"><b>' + esc(e.title) + '</b><span class="when">' + DOW[e.d.getDay()] + ', ' + timeRange(e) + ' · ' + esc(e.place) + '</span>' + (sc ? '<span class="chips">' + sc + '</span>' : '') + '</span></button>';
+      return '<article class="card ev-card"><button type="button" class="ev-card-hit" data-i="' + id(e) + '"><span class="im"><img src="' + e.img + '" alt="" loading="lazy"><span class="dbadge"><b>' + e.d.getDate() + '</b><span>' + MONS[e.d.getMonth()] + '</span></span></span>' +
+        '<span class="cb"><b>' + esc(e.title) + '</b><span class="when">' + DOW[e.d.getDay()] + ', ' + timeRange(e) + ' · ' + esc(e.place) + '</span>' + (sc ? '<span class="chips">' + sc + '</span>' : '') + '</span></button>' +
+        '<div class="ev-card-actions">' + addCalHtml(e, true) + '</div></article>';
     }).join('') : '<p class="cal-empty">Brak nadchodzących wydarzeń dla tego filtra.</p>';
   }
 
@@ -74,6 +87,7 @@
     $('evd-when').textContent = dateLong(e) + ', ' + timeRange(e) + ' · ' + e.place;
     $('evd-desc').innerHTML = e.descHtml || ''; // HTML oczyszczony po stronie serwera (biała lista)
     $('evd-chips').innerHTML = e.scope === 'razem' ? scopeChip(e) : '<span class="chip">' + (e.scope === SITE ? 'Tylko ' + SNAME : LNAME[e.scope] || e.scope) + '</span>';
+    var addBox = $('evd-add'); if (addBox) addBox.innerHTML = addCalHtml(e, false);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
 
@@ -126,7 +140,7 @@
       return '<article class="pv-ev ' + scopeCls(e) + '"><img src="' + esc(e.img) + '" alt="" loading="lazy" width="320" height="180"><div class="pv-b">' +
         '<h5>' + esc(e.title) + '</h5><p class="pv-when">' + hm(e) + '–' + pad(e.e.getHours()) + ':' + pad(e.e.getMinutes()) + (e.place ? ' · ' + esc(e.place) : '') + '</p>' +
         (sc ? '<p class="chips">' + sc + '</p>' : '') + (desc ? '<p class="pv-d">' + esc(desc) + '</p>' : '') +
-        '<button type="button" class="pv-more" data-i="' + id(e) + '">Szczegóły<span class="sr-only"> wydarzenia ' + esc(e.title) + '</span> →</button></div></article>';
+        '<div class="pv-actions"><button type="button" class="pv-more" data-i="' + id(e) + '">Szczegóły<span class="sr-only"> wydarzenia ' + esc(e.title) + '</span> →</button>' + addCalHtml(e, true) + '</div></div></article>';
     }).join('');
   }
   function setInteractive(on) {
@@ -282,6 +296,7 @@
   pop.addEventListener('focusout', function (x) { if (!pop.contains(x.relatedTarget) && x.relatedTarget !== openBtn) softHide(); });
   document.addEventListener('keydown', function (x) { if (x.key === 'Escape' && openBtn && !(dlg && dlg.open)) closePop(true); });
   document.addEventListener('click', function (x) {
+    if (x.target.closest('.cal-add')) return;
     var m = x.target.closest('[data-i]'); if (m) { open(idx[+m.getAttribute('data-i')]); return; }
     if (x.target === dlg) { dlg.close(); return; }
     if (openBtn && !x.target.closest('#cal-pop, #cal-day, .cal-hit')) closePop();

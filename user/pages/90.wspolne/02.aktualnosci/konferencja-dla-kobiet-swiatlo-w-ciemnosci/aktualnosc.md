@@ -4,6 +4,8 @@ date: 2024-10-10 14:11
 gdzie: razem
 wyroznij: false
 na_glownej: false
+termin: 2026-11-21 10:00
+termin_koniec: '17:00'
 wstep: „Ty zapalasz moją pochodnię – Pan, mój Bóg, mrok wokół mnie rozprasza” – PSALM 18
 obraz: swiatlo-w-ciemnosci-2026-1024-x-1024-px.png
 ---

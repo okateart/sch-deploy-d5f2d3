@@ -15,7 +15,10 @@
         <p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.wyroznij %}<span class="chip chip-hi">★ Wyróżnione</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>
         {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="">{% endif %}
         <div class="prose">{{ one._page.content|raw }}</div>
-        {% if one.przycisk_link %}<p class="row"><a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a></p>{% endif %}
+        <p class="row">
+          {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}
+          {% if one.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ one.id|url_encode) }}{% endif %}
+        </p>
         <p><a class="link" href="{{ base }}/aktualnosci">← Wszystkie aktualności</a></p>
       </div>
     </article>
