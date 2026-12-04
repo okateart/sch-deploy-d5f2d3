@@ -12,6 +12,8 @@ cytaty: Ewangelia Jana 13;1-5
 opis_przyklad: false
 przyklad: false
 opis_auto: true
+okladka: okladka.jpg
+okladka_auto: true
 kazania:
 - tytul: Najlepszy sposób na Nowy Rok
   kaznodzieja: Pastor Zbyszek Tarkowski

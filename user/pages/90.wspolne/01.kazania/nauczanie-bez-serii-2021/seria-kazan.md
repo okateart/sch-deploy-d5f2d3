@@ -14,6 +14,8 @@ cytaty: |-
 opis_przyklad: false
 przyklad: false
 opis_auto: true
+okladka: okladka.jpg
+okladka_auto: true
 kazania:
 - tytul: Wielki Piątek w Społeczności Chrześcijańskiej Puławska 02.04.2021
   kaznodzieja: Pastor Lesław Juszczyszyn

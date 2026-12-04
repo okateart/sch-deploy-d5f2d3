@@ -15,6 +15,8 @@ cytaty: |-
 opis_przyklad: false
 przyklad: false
 opis_auto: true
+okladka: okladka.jpg
+okladka_auto: true
 kazania:
 - tytul: Dwa oblicza pokusy
   kaznodzieja: Pastor Rafał Sadowski

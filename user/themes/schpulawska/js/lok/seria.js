@@ -22,8 +22,12 @@
     return '<li class="srow' + (canWatch ? ' is-linked' : '') + '"' + (canWatch ? ' data-sch-play="watch" data-id="' + T.esc(id) + '"' : '') + ' data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '<span class="n">' + (e.thumb ? '' : '#' + e.n) + '</span></span><div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher) + '</p><p class="sm">' + meta + '</p></div><span class="go">' + btn + '</span></li>';
   }).join('');
   var descHtml = s.descHtml ? s.descHtml : '';
-  var others = SERIES.filter(function (x) { return x.id !== s.id && x.yearGroup === s.yearGroup; }).slice(0, 4);
-  if (others.length < 4) others = others.concat(SERIES.filter(function (x) { return x.id !== s.id && others.indexOf(x) < 0; }).slice(0, 4 - others.length));
+  function notSelf(x) { return x.id !== s.id; }
+  var regular = SERIES.filter(function (x) { return notSelf(x) && x.kind !== 'pojedyncze'; });
+  var singles = SERIES.filter(function (x) { return notSelf(x) && x.kind === 'pojedyncze'; });
+  var others = regular.filter(function (x) { return x.yearGroup === s.yearGroup; }).slice(0, 4);
+  if (others.length < 4) others = others.concat(regular.filter(function (x) { return others.indexOf(x) < 0; }).slice(0, 4 - others.length));
+  if (others.length < 4) others = others.concat(singles.slice(0, 4 - others.length));
   document.getElementById('seria-root').innerHTML =
     '<nav class="crumbs" aria-label="Okruszki"><a href="' + L.home + '">Strona główna</a> › <a href="' + L.nauczanie + '">Nauczanie</a> › <a href="' + L.nauczanie + '#serie">Serie nauczań</a> › <span aria-current="page">' + T.esc(s.title) + '</span></nav>' +
     '<div class="sr-box"><div class="sr-cover" data-tip="series:' + T.esc(s.id) + '"><div class="cover"' + (s.cover ? ' style="--art:url(\'' + T.esc(s.cover) + '\')"' : '') + '>' + T.cover(s) + '</div></div><div><p class="eyebrow">' + (s.kind === 'pojedyncze' ? 'Nauczanie bez serii' : 'Seria nauczań') + ' · ' + s.year + '</p><h1>' + T.esc(s.title) + '</h1>' +

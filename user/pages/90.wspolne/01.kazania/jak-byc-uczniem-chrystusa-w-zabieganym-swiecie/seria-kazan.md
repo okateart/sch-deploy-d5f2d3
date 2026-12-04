@@ -19,6 +19,7 @@ cytaty: ''
 opis_przyklad: false
 przyklad: false
 opis_auto: false
+okladka: okladka.jpg
 kazania:
 - tytul: Część 1
   kaznodzieja: Pastor Jozsef Steiner

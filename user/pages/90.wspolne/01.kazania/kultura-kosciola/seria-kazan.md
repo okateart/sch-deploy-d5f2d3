@@ -12,6 +12,7 @@ cytaty: ''
 opis_przyklad: false
 przyklad: false
 opis_auto: true
+okladka: okladka.jpg
 kazania:
 - tytul: Kiedyś i teraz
   kaznodzieja: Pastor Zbyszek Tarkowski

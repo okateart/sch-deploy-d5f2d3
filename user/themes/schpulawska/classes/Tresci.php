@@ -535,8 +535,11 @@ class Tresci
                 'etykieta' => self::scopeLabel($g),
             ];
         }
-        // aktualna seria najpierw, potem wg najnowszego kazania
+        // aktualna seria najpierw, potem wg najnowszego kazania; „Nauczanie bez serii” zawsze na końcu
         usort($out, function ($a, $b) {
+            $ap = ($a['kind'] ?? '') === 'pojedyncze';
+            $bp = ($b['kind'] ?? '') === 'pojedyncze';
+            if ($ap !== $bp) return $ap ? 1 : -1;
             if ($a['current'] !== $b['current']) return $a['current'] ? -1 : 1;
             return strcmp($b['latest'] ?: (string)$b['year'], $a['latest'] ?: (string)$a['year']);
         });

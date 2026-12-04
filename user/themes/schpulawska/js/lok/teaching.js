@@ -82,6 +82,11 @@
   function render(keepFocus) {
     var words = q ? q.split(/\s+/) : [];
     var list = SERIES.filter(function (s) { return (year === 'all' || s.yearGroup === year) && words.every(function (w) { return s._h.indexOf(w) > -1; }); });
+    list.sort(function (a, b) {
+      var ap = a.kind === 'pojedyncze', bp = b.kind === 'pojedyncze';
+      if (ap !== bp) return ap ? 1 : -1;
+      return 0;
+    });
     var part = list.slice(0, shown);
     $('sgrid').innerHTML = part.map(function (s) {
       var h = hit(s, words);
