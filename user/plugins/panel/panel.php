@@ -8,6 +8,7 @@ use Grav\Framework\Acl\PermissionsReader;
 use Grav\Plugin\Panel\Galeria;
 use Grav\Plugin\Panel\Historia;
 use Grav\Plugin\Panel\Redakcja;
+use Grav\Plugin\Panel\Migracje;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Wybor;
 
@@ -15,6 +16,7 @@ require_once __DIR__ . '/classes/Sanitizer.php';
 require_once __DIR__ . '/classes/Galeria.php';
 require_once __DIR__ . '/classes/Redakcja.php';
 require_once __DIR__ . '/classes/Historia.php';
+require_once __DIR__ . '/classes/Migracje.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 $tresci = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Tresci.php';
@@ -67,8 +69,10 @@ class PanelPlugin extends Plugin
     {
         if ($this->isAdmin()) return;
         $n = Redakcja::przywroc($this->grav);
-        if ($n > 0) {
-            try { $this->grav['cache']->clear(); } catch (\Throwable $e) {}
+        $m = 0;
+        try { $m = Migracje::naprawWidocznoscGrup($this->grav); } catch (\Throwable $e) { $m = 0; }
+        if ($n + $m > 0) {
+            try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
         }
     }
 
@@ -494,6 +498,7 @@ class PanelPlugin extends Plugin
         if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
         @touch($dir); @touch(dirname($dir));
         Redakcja::chron($this->grav, $file);
+        try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
         $akcja = $this->historiaAkcja ?: ($nowy ? 'utworzenie' : 'edycja');
         $this->historiaAkcja = null;
         try { Historia::zapisz($this->grav, $this->user, $akcja, $file, $przed, [$header, $content]); } catch (\Throwable $e) {}
@@ -1086,6 +1091,13 @@ class PanelPlugin extends Plugin
             foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
                 $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
                 $H['fakty'][$i]['opis'] = $in('fakt_opis_' . $i, 120);
+                $sel = (string)($_POST['fakt_link_strona_' . $i] ?? '');
+                $wlasny = $this->czystyLink((string)($_POST['fakt_link_' . $i] ?? ''));
+                if ($sel === '__inne__') $link = $wlasny;
+                elseif ($sel !== '') $link = $this->czystyLink($sel);
+                else $link = '';
+                if ($link === '') unset($H['fakty'][$i]['link']);
+                else $H['fakty'][$i]['link'] = $link;
             }
             if ($H['tytul'] === '' && $H['tytul_wyrozniony'] === '') $errors[] = 'Wpisz hasło na górze strony (pierwszą lub drugą część).';
             $h['hero'] = $H;
@@ -1111,11 +1123,9 @@ class PanelPlugin extends Plugin
             $Wg['paralaksa'] = $flag('wyglad_paralaksa');
             $h['wyglad'] = $Wg;
             $Gp = (array)($h['pas_grupy'] ?? []);
-            $Gp['pokaz'] = $flag('pas_grupy_pokaz');
             foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) $Gp[$k] = $in('pas_grupy_' . $k, $max);
             $h['pas_grupy'] = $Gp;
             $R = (array)($h['rodzina'] ?? []);
-            $R['pokaz'] = $flag('rodzina_pokaz');
             foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) $R[$k] = $in('rodzina_' . $k, $max);
             $h['rodzina'] = $R;
             $O = (array)($h['o_nas'] ?? []);
@@ -1157,7 +1167,7 @@ class PanelPlugin extends Plugin
             $id = $b['id'];
             $blokHtml .= '<li draggable="true" data-blok-id="' . $this->h($id) . '"><button type="button" class="blok-handle" aria-label="Przeciągnij, aby zmienić kolejność" data-blok-handle>⋮⋮</button>'
                 . '<input type="hidden" name="blok_id[]" value="' . $this->h($id) . '"><span class="blok-name">' . $this->h($b['etykieta']) . '</span>'
-                . '<label class="switch"><input type="checkbox" name="blok_pokaz[' . $this->h($id) . ']" value="1"' . (!empty($b['pokaz']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Pokaż</span></label>'
+                . '<input type="hidden" name="blok_pokaz[' . $this->h($id) . ']" value="0"><label class="switch"><input type="checkbox" name="blok_pokaz[' . $this->h($id) . ']" value="1"' . (!empty($b['pokaz']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Pokaż</span></label>'
                 . '<span class="blok-acts"><button type="button" class="btn small ghost" data-blok-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-blok-down aria-label="Niżej">↓</button></span></li>';
         }
         $blokHtml .= '</ol>';
@@ -1171,7 +1181,15 @@ class PanelPlugin extends Plugin
         $fakty = (array)($H['fakty'] ?? []);
         if ($fakty) {
             $fk = '';
-            foreach (array_values($fakty) as $i => $f) $fk .= '<div class="row2">' . $txt('fakt_tytul_' . $i, 'Kafelek ' . ($i + 1) . ' – pogrubiony napis', (string)($f['tytul'] ?? ''), '', 80) . $txt('fakt_opis_' . $i, 'Mniejszy napis', (string)($f['opis'] ?? ''), '', 120) . '</div>';
+            $odn = $this->opcjeOdsylaczaKafelka($name);
+            foreach (array_values($fakty) as $i => $f) {
+                $fk .= '<div class="fakt-ed"><div class="row2">'
+                    . $txt('fakt_tytul_' . $i, 'Kafelek ' . ($i + 1) . ' – pogrubiony napis', (string)($f['tytul'] ?? ''), '', 80)
+                    . $txt('fakt_opis_' . $i, 'Mniejszy napis', (string)($f['opis'] ?? ''), '', 120)
+                    . '</div>'
+                    . $this->odsylaczField('fakt_link_' . $i, 'Odnośnik (opcjonalnie)', 'fakt_link_strona_' . $i, 'fakt_link_' . $i, $odn, (string)($f['link'] ?? ''))
+                    . '</div>';
+            }
             $haslo .= $this->formSub('Kafelki pod hasłem', $fk);
         }
         $o .= $this->formCard('haslo', 'Hasło na górze strony', 'Plakietka, hasło, krótki opis i przycisk dojazdu.', '#b2462e', $haslo, '✎');
@@ -1249,13 +1267,13 @@ class PanelPlugin extends Plugin
             . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.'), '◐');
 
         $o .= $this->formCard('grupy', 'Małe grupy', 'Pas ze zdjęciem zachęcający do małych grup.', '#6b4f9a',
-            $this->switchField('pas_grupy_pokaz', 'Pokaż ten pas', !array_key_exists('pokaz', $Gp) || !empty($Gp['pokaz']), '')
+            '<p class="hint">Widoczność tego pasa ustawiasz wyżej, w sekcji „Kolejność bloków”.</p>'
             . $txt('pas_grupy_nadtytul', 'Mały napis', $g($Gp, 'nadtytul'), '', 40, 'fld-short')
             . $txt('pas_grupy_tytul', 'Nagłówek', $g($Gp, 'tytul'), '', 120)
             . $txt('pas_grupy_przycisk', 'Napis na przycisku', $g($Gp, 'przycisk'), '', 30, 'fld-short'));
 
         $o .= $this->formCard('rodzina', 'Dla rodziny i wsparcie', 'Dwa kafelki: dla najmłodszych i „Wesprzyj nas”.', '#8a6d1f',
-            $this->switchField('rodzina_pokaz', 'Pokaż ten pas', !empty($R['pokaz']), '')
+            '<p class="hint">Widoczność tego pasa ustawiasz wyżej, w sekcji „Kolejność bloków”.</p>'
             . $this->formSub('Rodzina', $txt('rodzina_tytul', 'Nagłówek', $g($R, 'tytul'), '', 120) . $this->emojiField('rodzina_opis', 'Opis', $g($R, 'opis'), '', 2, ' maxlength="300"'))
             . $this->formSub('Wesprzyj nas', $txt('rodzina_wesprzyj_tytul', 'Nagłówek', $g($R, 'wesprzyj_tytul'), '', 80) . $this->emojiField('rodzina_wesprzyj_opis', 'Opis', $g($R, 'wesprzyj_opis'), '', 3, ' maxlength="400"') . $txt('rodzina_wesprzyj_przycisk', 'Napis na przycisku', $g($R, 'wesprzyj_przycisk'), '', 30, 'fld-short')));
 
@@ -1442,6 +1460,94 @@ class PanelPlugin extends Plugin
         $o .= '<input id="' . $this->h($id) . '-inne" name="' . $this->h($nameInne) . '" type="text" data-select-inne-txt maxlength="80" placeholder="Wpisz miejsce" value="' . $this->h($show ? $cur : '') . '"' . ($show ? '' : ' hidden') . '>';
         $o .= '</div>';
         return $o;
+    }
+
+    /** Lista podstron i kotwic do wyboru przy kafelku pod hasłem. */
+    private function opcjeOdsylaczaKafelka(string $lok): array
+    {
+        $out = [];
+        foreach ([
+            '#transmisja' => 'Transmisja online',
+            '#aktualnosci' => 'Aktualności',
+            '#kazania' => 'Nauczanie',
+            '#grupy' => 'Małe grupy',
+            '#rodzina' => 'Dla rodziny',
+            '#kontakt' => 'Kontakt',
+            '#spolecznosc' => 'Społeczność',
+        ] as $v => $lab) $out[] = ['value' => $v, 'label' => $lab, 'grupa' => 'Na tej stronie'];
+        foreach ($this->stronyDoOdnosnika($lok) as $route => $tytul) {
+            $out[] = ['value' => $route, 'label' => $tytul, 'grupa' => 'Podstrony'];
+        }
+        return $out;
+    }
+
+    /** Trasy podstron danej lokalizacji (do listy odnośników). */
+    private function stronyDoOdnosnika(string $lok): array
+    {
+        $out = [];
+        $root = $this->pagesRoot();
+        $lok = trim($lok, '/');
+        if ($lok === '' || $root === '') return $out;
+        foreach (glob($root . '/*', GLOB_ONLYDIR) ?: [] as $d) {
+            if (preg_replace('/^\d+\./', '', basename($d)) !== $lok) continue;
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($d, \FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $f) {
+                if (!$f->isFile() || !str_ends_with($f->getFilename(), '.md')) continue;
+                if ($f->getFilename() === 'lokalizacja.md') continue;
+                $rel = substr(dirname($f->getPathname()), strlen($root) + 1);
+                $routeP = '/' . implode('/', array_map(fn($p) => preg_replace('/^\d+\./', '', $p), explode('/', $rel)));
+                if ($routeP === '/' . $lok || isset($out[$routeP])) continue;
+                [$h] = $this->readMd($f->getPathname());
+                $tytul = trim((string)($h['title'] ?? ''));
+                if ($tytul === '') $tytul = ucfirst(str_replace('-', ' ', basename($routeP)));
+                $out[$routeP] = $tytul;
+            }
+        }
+        uksort($out, 'strnatcasecmp');
+        return $out;
+    }
+
+    /** Wybór podstrony albo własny adres / kotwica. */
+    private function odsylaczField(string $id, string $label, string $nameSel, string $nameUrl, array $opcje, string $cur): string
+    {
+        $cur = $this->czystyLink($cur);
+        $known = false;
+        $o = '<div class="fld fld-link" data-select-inne><label for="' . $this->h($id) . '-sel">' . $this->h($label) . '</label>';
+        $o .= '<select id="' . $this->h($id) . '-sel" name="' . $this->h($nameSel) . '" data-select-inne-sel>';
+        $o .= '<option value="">— bez odnośnika —</option>';
+        $grupa = null;
+        foreach ($opcje as $opt) {
+            $val = (string)($opt['value'] ?? '');
+            if ($val === '' || $val === '__inne__') continue;
+            $g = (string)($opt['grupa'] ?? '');
+            if ($g !== $grupa) {
+                if ($grupa !== null) $o .= '</optgroup>';
+                $grupa = $g;
+                if ($g !== '') $o .= '<optgroup label="' . $this->h($g) . '">';
+            }
+            $sel = ($cur !== '' && $cur === $val) ? ' selected' : '';
+            if ($sel) $known = true;
+            $lab = (string)($opt['label'] ?? $val);
+            $o .= '<option value="' . $this->h($val) . '"' . $sel . '>' . $this->h($lab) . '</option>';
+        }
+        if ($grupa !== null) $o .= '</optgroup>';
+        $inneSel = ($cur !== '' && !$known);
+        $o .= '<option value="__inne__"' . ($inneSel ? ' selected' : '') . '>Własny adres lub kotwica…</option></select>';
+        $o .= '<input id="' . $this->h($id) . '" name="' . $this->h($nameUrl) . '" type="text" inputmode="url" data-select-inne-txt maxlength="240" placeholder="https://…  albo  /mokotow/strona  albo  #sekcja" value="' . $this->h($inneSel ? $cur : '') . '"' . ($inneSel ? '' : ' hidden') . '>';
+        $o .= '<p class="hint">Jeśli wybierzesz podstronę albo wpiszesz adres, cały kafelek będzie klikalny.</p></div>';
+        return $o;
+    }
+
+    /** Bezpieczny odnośnik: ścieżka, kotwica, http(s), mailto, tel. Odrzuca javascript: i data:. */
+    private function czystyLink(string $raw, int $max = 240): string
+    {
+        $s = trim(str_replace(["\r", "\n", "\0"], '', strip_tags($raw)));
+        $s = mb_substr(preg_replace('/\s+/u', '', $s) ?? $s, 0, $max);
+        if ($s === '') return '';
+        if (preg_match('/^(javascript|data|vbscript|file):/i', $s)) return '';
+        if (preg_match('/^(#|\/|\.\/|\.\.\/|https?:\/\/|mailto:|tel:)/i', $s)) return $s;
+        if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._~\/?#&=%-]*$/', $s)) return $s;
+        return '';
     }
 
     private function listRow(string $name, string $i, array $row, array $fields): string
@@ -1901,12 +2007,18 @@ class PanelPlugin extends Plugin
     {
         if (!isset($_POST['blok_id']) || !is_array($_POST['blok_id']) || !class_exists(\Grav\Theme\Schpulawska\Tresci::class)) return;
         $pokaz = $_POST['blok_pokaz'] ?? [];
+        $istniejace = [];
+        foreach (\Grav\Theme\Schpulawska\Tresci::blokiGlownej($h, false) as $b) $istniejace[$b['id']] = !empty($b['pokaz']);
         $out = [];
         $seen = [];
         foreach ($_POST['blok_id'] as $id) {
             $id = (string)$id;
             if (!isset(\Grav\Theme\Schpulawska\Tresci::BLOKI_GLOWNEJ[$id]) || isset($seen[$id])) continue;
-            $on = !empty($pokaz[$id]);
+            if (is_array($pokaz) && array_key_exists($id, $pokaz)) {
+                $on = !empty($pokaz[$id]) && (string)$pokaz[$id] !== '0';
+            } else {
+                $on = $istniejace[$id] ?? true;
+            }
             $out[] = ['id' => $id, 'pokaz' => $on];
             $seen[$id] = true;
             if ($id === 'grupy') { if (!isset($h['pas_grupy']) || !is_array($h['pas_grupy'])) $h['pas_grupy'] = []; $h['pas_grupy']['pokaz'] = $on; }

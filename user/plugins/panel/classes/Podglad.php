@@ -181,6 +181,15 @@ class Podglad
         foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
             if (isset($p['fakt_tytul_' . $i])) $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
             if (isset($p['fakt_opis_' . $i])) $H['fakty'][$i]['opis'] = $in('fakt_opis_' . $i, 120);
+            if (isset($p['fakt_link_strona_' . $i]) || isset($p['fakt_link_' . $i])) {
+                $sel = (string)($p['fakt_link_strona_' . $i] ?? '');
+                $wlasny = self::czystyLinkPodglad((string)($p['fakt_link_' . $i] ?? ''));
+                if ($sel === '__inne__') $link = $wlasny;
+                elseif ($sel !== '') $link = self::czystyLinkPodglad($sel);
+                else $link = '';
+                if ($link === '') unset($H['fakty'][$i]['link']);
+                else $H['fakty'][$i]['link'] = $link;
+            }
         }
         $h['hero'] = $H;
         $S = (array)($h['sekcje'] ?? []);
@@ -191,16 +200,14 @@ class Podglad
         if (isset($p['sekcje_kazania_liczba'])) $S['kazania_liczba'] = max(1, min(16, (int)$p['sekcje_kazania_liczba']));
         $h['sekcje'] = $S;
         $R = (array)($h['rodzina'] ?? []);
-        if (array_key_exists('rodzina_pokaz', $p) || array_key_exists('rodzina_tytul', $p)) {
-            $R['pokaz'] = !empty($p['rodzina_pokaz']);
+        if (array_key_exists('rodzina_tytul', $p) || array_key_exists('rodzina_opis', $p) || array_key_exists('rodzina_wesprzyj_tytul', $p)) {
             foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) {
                 if (isset($p['rodzina_' . $k])) $R[$k] = $in('rodzina_' . $k, $max);
             }
         }
         $h['rodzina'] = $R;
         $Gp = (array)($h['pas_grupy'] ?? []);
-        if (array_key_exists('pas_grupy_pokaz', $p) || array_key_exists('pas_grupy_tytul', $p)) {
-            $Gp['pokaz'] = !empty($p['pas_grupy_pokaz']);
+        if (array_key_exists('pas_grupy_tytul', $p) || array_key_exists('pas_grupy_nadtytul', $p) || array_key_exists('pas_grupy_przycisk', $p)) {
             foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) {
                 if (isset($p['pas_grupy_' . $k])) $Gp[$k] = $in('pas_grupy_' . $k, $max);
             }
@@ -239,16 +246,24 @@ class Podglad
         }
         if (!empty($p['blok_id']) && is_array($p['blok_id'])) {
             $pokaz = $p['blok_pokaz'] ?? [];
+            $istniejace = [];
+            if (class_exists(\Grav\Theme\Schpulawska\Tresci::class)) {
+                foreach (\Grav\Theme\Schpulawska\Tresci::blokiGlownej($h, false) as $b) $istniejace[$b['id']] = !empty($b['pokaz']);
+            }
             $out = [];
             $seen = [];
             foreach ($p['blok_id'] as $id) {
                 $id = (string)$id;
                 if (isset($seen[$id])) continue;
                 $seen[$id] = true;
-                $on = is_array($pokaz) ? !empty($pokaz[$id]) : false;
+                if (is_array($pokaz) && array_key_exists($id, $pokaz)) {
+                    $on = !empty($pokaz[$id]) && (string)$pokaz[$id] !== '0';
+                } else {
+                    $on = $istniejace[$id] ?? true;
+                }
                 $out[] = ['id' => $id, 'pokaz' => $on];
-                if ($id === 'grupy') { $h['pas_grupy']['pokaz'] = $on; }
-                if ($id === 'rodzina') { $h['rodzina']['pokaz'] = $on; }
+                if ($id === 'grupy') { if (!isset($h['pas_grupy']) || !is_array($h['pas_grupy'])) $h['pas_grupy'] = []; $h['pas_grupy']['pokaz'] = $on; }
+                if ($id === 'rodzina') { if (!isset($h['rodzina']) || !is_array($h['rodzina'])) $h['rodzina'] = []; $h['rodzina']['pokaz'] = $on; }
             }
             if ($out) $h['kolejnosc_blokow'] = $out;
         }
@@ -355,6 +370,17 @@ class Podglad
         $m = htmlspecialchars($msg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Podgląd</title>'
             . '<style>body{font:1rem/1.45 system-ui,sans-serif;margin:2rem;color:#222}p{max-width:36rem}</style></head><body><p>' . $m . '</p></body></html>';
+    }
+
+    private static function czystyLinkPodglad(string $raw, int $max = 240): string
+    {
+        $s = trim(str_replace(["\r", "\n", "\0"], '', strip_tags($raw)));
+        $s = mb_substr(preg_replace('/\s+/u', '', $s) ?? $s, 0, $max);
+        if ($s === '') return '';
+        if (preg_match('/^(javascript|data|vbscript|file):/i', $s)) return '';
+        if (preg_match('/^(#|\/|\.\/|\.\.\/|https?:\/\/|mailto:|tel:)/i', $s)) return $s;
+        if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._~\/?#&=%-]*$/', $s)) return $s;
+        return '';
     }
 }
 

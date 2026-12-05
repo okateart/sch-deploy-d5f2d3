@@ -75,7 +75,11 @@
         </div>
         <ul class="facts">
           {% for f in H.fakty ?? [] %}
-          <li>{{ m.fakt(f.ikona) }}<div><b>{{ f.tytul }}</b><span>{{ f.opis }}</span></div></li>
+          {% set href = (f.link ?? '')|trim %}
+          {% if href starts with 'javascript:' or href starts with 'data:' or href starts with 'vbscript:' %}
+            {% set href = '' %}
+          {% endif %}
+          <li{% if href %} class="has-link"{% endif %}>{% if href %}<a class="fact-link" href="{{ href|e }}">{% endif %}{{ m.fakt(f.ikona) }}<div><b>{{ f.tytul }}</b><span>{{ f.opis }}</span></div>{% if href %}<svg class="fact-go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 5h5v5h-2V8.41l-6.3 6.3-1.4-1.42 6.29-6.29H14V5zM7 7h5v2H9v8h8v-3h2v5H7V7z"/></svg></a>{% endif %}</li>
           {% endfor %}
         </ul>
       </div>
@@ -216,6 +220,7 @@
         {% if S.cytat ?? false %}<blockquote class="verse"><p>{{ S.cytat }}</p><cite>{{ S.cytat_zrodlo }}</cite></blockquote>{% endif %}
       </div>
     </section>
+{% endif %}
 {% if bid == 'grupy' %}
     <section class="pxband" id="grupy" aria-labelledby="h-grp">
       <div class="px-bg"><div class="px-img" role="img" aria-label="{{ G.zdjecie_opis ?? '' }}"{% if gimg %} style="--px-img:url('{{ gimg }}')"{% endif %}></div></div>
@@ -231,7 +236,6 @@
       </div>
     </section>
 
-{% endif %}
 {% endif %}
 {% if bid == 'rodzina' %}
     <section class="sec sec-rodzina" id="rodzina" aria-label="Dla rodzin i wsparcie">

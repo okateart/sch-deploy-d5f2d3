@@ -135,6 +135,12 @@ body.menu-lock { overflow: hidden; }
 .facts svg { width: 1.7rem; height: 1.7rem; flex: none; color: var(--c-hi); }
 .facts b { display: block; font-family: var(--display); font-size: .98rem; line-height: 1.25; }
 .facts span { display: block; font-size: .86rem; color: #E6DFD7; line-height: 1.35; }
+.facts li.has-link { padding: 0; }
+.facts a.fact-link { display: flex; align-items: center; gap: .85rem; padding: .85rem 1.05rem; color: inherit; text-decoration: none; border-radius: inherit; width: 100%; box-sizing: border-box; transition: background .15s ease, box-shadow .15s ease; }
+.facts a.fact-link:hover { background: rgba(255,255,255,.22); }
+.facts a.fact-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; background: rgba(255,255,255,.22); }
+.facts svg.fact-go { width: 1.15rem; height: 1.15rem; margin-left: auto; flex: none; color: var(--c-hi); opacity: .9; }
+.facts a.fact-link:hover svg.fact-go, .facts a.fact-link:focus-visible svg.fact-go { opacity: 1; }
 
 /* TRANSMISJA – zwarta (mniej paddingu, mniejszy odliczacz i player) */
 .stream { background: var(--foot); color: #fff; padding: clamp(1.3rem, 3vw, 2.1rem) var(--pad); position: relative; overflow: hidden; }
