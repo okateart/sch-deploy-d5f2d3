@@ -2,6 +2,8 @@
    Kolejka: następne według daty publikacji do przodu w liście, z której zaczęto (seria: cz. 1→2→3), bez zapętlenia.
    Audio: prędkość 0.75–2×, ±10 s, pasek postępu, Media Session, zapamiętane miejsce (localStorage). */
 (function () {
+  /* Podgląd w panelu (iframe srcdoc / ?podglad): bez paska audio, bez wznawiania z localStorage i bez Media Session. */
+  if (window.SCH_PREVIEW || /[?&]podglad(=|&|$)/.test(location.search)) return;
   var RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
   var STORE = 'sch-player-resume';
   var ITEMS = window.SCH_PLAYER_ITEMS || [];
@@ -643,7 +645,7 @@
   function setPlaying(on) {
     var b = $('.schp-pp', root);
     if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'Wstrzymaj' : 'Odtwórz'); }
-    if (navigator.mediaSession) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; } catch (e) {}
   }
   function onTime() {
     if (!audioEl || mode !== 'listen' || seekLock) return;

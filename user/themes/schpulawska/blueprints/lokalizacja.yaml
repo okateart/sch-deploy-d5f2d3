@@ -49,7 +49,7 @@ form:
           title: "Nagłówki sekcji"
           ordering@: 2
           fields:
-            header.sekcje.kazania_tytul: { type: text, label: "Kazania – nagłówek" }
+            header.sekcje.kazania_tytul: { type: text, label: "Nauczanie – nagłówek" }
             header.sekcje.kazania_opis: { type: textarea, label: "Kazania – opis" }
             header.sekcje.kazania_liczba: { type: number, label: "Kazania – ile ostatnich kazań w karuzeli (1–16)", default: 8, validate: { min: 1, max: 16 }, help: "Najnowsze kazanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby." }
             header.sekcje.kazania_przesuwanie: { type: toggle, label: "Kazania – przesuwaj same", default: 1, options: { 1: "Tak", 0: "Nie" }, validate: { type: bool }, help: "Karuzela kazań działa w pętli i przesuwa się sama co kilka sekund (tak jak aktualności). Zawsze można ją przesuwać ręcznie i wstrzymać." }

@@ -853,5 +853,958 @@
       "koniec": 10
     },
     "gdy": "2026-12-05T06:36:16Z"
+  },
+  "5a-4S29KXSU": {
+    "audio_offset": 0.5,
+    "audio_skala": 1.00014,
+    "audio_dlugosc": 2159.808,
+    "wideo_dlugosc": 2165.6,
+    "pary": 13,
+    "rmse": 2.358,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 0,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:36:32Z"
+  },
+  "m39OybBHKhg": {
+    "audio_offset": -1.852,
+    "audio_skala": 1.00106,
+    "audio_dlugosc": 1968.768,
+    "wideo_dlugosc": 1974.2,
+    "pary": 25,
+    "rmse": 1.231,
+    "model": "tiny",
+    "okna": {
+      "start": 16,
+      "srodek": 10,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:36:49Z"
+  },
+  "tIUexOUPHlg": {
+    "audio_offset": 2.817,
+    "audio_skala": 1.00122,
+    "audio_dlugosc": 1811.424,
+    "wideo_dlugosc": 1817.2,
+    "pary": 19,
+    "rmse": 4.466,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 3,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:37:07Z"
+  },
+  "8nyjEJDk4sk": {
+    "audio_offset": -2.576,
+    "audio_skala": 1.00087,
+    "audio_dlugosc": 1897.296,
+    "wideo_dlugosc": 1903.0,
+    "pary": 10,
+    "rmse": 1.126,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 0,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:37:25Z"
+  },
+  "Kiw196t0SWE": {
+    "audio_offset": 0.661,
+    "audio_skala": 1.00136,
+    "audio_dlugosc": 2068.368,
+    "wideo_dlugosc": 2072.8,
+    "pary": 20,
+    "rmse": 2.426,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 11,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:37:41Z"
+  },
+  "_C_MqZ3gc94": {
+    "audio_offset": 9.481,
+    "audio_skala": 0.99546,
+    "audio_dlugosc": 1728.6,
+    "wideo_dlugosc": 1730.0,
+    "pary": 11,
+    "rmse": 1.918,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 4,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:37:59Z"
+  },
+  "eHRDtbwGFLg": {
+    "audio_offset": -2.262,
+    "audio_skala": 1.00198,
+    "audio_dlugosc": 1610.064,
+    "wideo_dlugosc": 1614.6,
+    "pary": 12,
+    "rmse": 1.794,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 3,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:38:14Z"
+  },
+  "JqCP-OXx-Cs": {
+    "blad": "[in#0 @ 0x5619a2988ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/JqCP-OXx-Cs-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:38:24Z"
+  },
+  "tGfZtSji26E": {
+    "blad": "[in#0 @ 0x55a8fbc18ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/tGfZtSji26E-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:38:34Z"
+  },
+  "zxyw98dg5zw": {
+    "audio_offset": 0.137,
+    "audio_skala": 1.00069,
+    "audio_dlugosc": 2117.712,
+    "wideo_dlugosc": 2122.0,
+    "pary": 20,
+    "rmse": 2.458,
+    "model": "tiny",
+    "okna": {
+      "start": 3,
+      "srodek": 7,
+      "koniec": 14
+    },
+    "gdy": "2026-12-05T06:38:48Z"
+  },
+  "Owq587F589U": {
+    "audio_offset": 1.222,
+    "audio_skala": 1.00294,
+    "audio_dlugosc": 1670.52,
+    "wideo_dlugosc": 1671.9,
+    "pary": 27,
+    "rmse": 2.485,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 9,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:39:04Z"
+  },
+  "sCQVhYgYx9A": {
+    "audio_offset": 2.931,
+    "audio_skala": 1.00029,
+    "audio_dlugosc": 1985.064,
+    "wideo_dlugosc": 1988.3,
+    "pary": 19,
+    "rmse": 3.047,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 12,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T06:39:19Z"
+  },
+  "OWUdBI96B1w": {
+    "audio_offset": -0.553,
+    "audio_skala": 1.00067,
+    "audio_dlugosc": 1866.336,
+    "wideo_dlugosc": 1871.6,
+    "pary": 20,
+    "rmse": 1.872,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 9,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:39:29Z"
+  },
+  "4BRlzHcTqpo": {
+    "audio_offset": 1.508,
+    "audio_skala": 0.99979,
+    "audio_dlugosc": 1984.872,
+    "wideo_dlugosc": 1988.6,
+    "pary": 12,
+    "rmse": 2.675,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 3,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T06:39:44Z"
+  },
+  "5o0OCHXnQxI": {
+    "audio_offset": 0.28,
+    "audio_skala": 1.00303,
+    "audio_dlugosc": 1830.408,
+    "wideo_dlugosc": 1836.1,
+    "pary": 23,
+    "rmse": 3.007,
+    "model": "tiny",
+    "okna": {
+      "start": 11,
+      "srodek": 10,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T06:39:59Z"
+  },
+  "quEGJwPeUEg": {
+    "audio_offset": -27.624,
+    "audio_skala": 1.00084,
+    "audio_dlugosc": 1846.776,
+    "wideo_dlugosc": 1878.6,
+    "pary": 18,
+    "rmse": 2.019,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 7,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:40:13Z"
+  },
+  "pS7PuUqLSJw": {
+    "audio_offset": -2.189,
+    "audio_skala": 1.00148,
+    "audio_dlugosc": 1581.744,
+    "wideo_dlugosc": 1591.3,
+    "pary": 25,
+    "rmse": 1.649,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 7,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:40:28Z"
+  },
+  "xD0ti4rJPP8": {
+    "audio_offset": 1.498,
+    "audio_skala": 1.00062,
+    "audio_dlugosc": 1961.208,
+    "wideo_dlugosc": 1964.2,
+    "pary": 32,
+    "rmse": 1.685,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 11,
+      "koniec": 12
+    },
+    "gdy": "2026-12-05T06:40:42Z"
+  },
+  "FaOhjvbShCU": {
+    "audio_offset": -148.658,
+    "audio_skala": 1.07289,
+    "audio_dlugosc": 2061.36,
+    "wideo_dlugosc": 2070.7,
+    "pary": 8,
+    "rmse": 1.358,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 2,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:41:00Z"
+  },
+  "omBQW3OpO58": {
+    "audio_offset": -2.212,
+    "audio_skala": 1.00074,
+    "audio_dlugosc": 1791.072,
+    "wideo_dlugosc": 1801.0,
+    "pary": 18,
+    "rmse": 1.163,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 7,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T06:41:17Z"
+  },
+  "k03Y6OYCVMY": {
+    "audio_offset": 3.155,
+    "audio_skala": 0.99838,
+    "audio_dlugosc": 2163.48,
+    "wideo_dlugosc": 2168.3,
+    "pary": 9,
+    "rmse": 1.577,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 3,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:41:34Z"
+  },
+  "ZdEbjsV58Os": {
+    "audio_offset": -1.472,
+    "audio_skala": 1.00181,
+    "audio_dlugosc": 2140.152,
+    "wideo_dlugosc": 2144.5,
+    "pary": 18,
+    "rmse": 1.25,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 12,
+      "koniec": 1
+    },
+    "gdy": "2026-12-05T06:41:49Z"
+  },
+  "3yrEJkNTPkE": {
+    "audio_offset": -1.467,
+    "audio_skala": 1.00448,
+    "audio_dlugosc": 1784.088,
+    "wideo_dlugosc": 1788.8,
+    "pary": 20,
+    "rmse": 1.87,
+    "model": "tiny",
+    "okna": {
+      "start": 14,
+      "srodek": 7,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T06:42:05Z"
+  },
+  "4K_xT2SImtU": {
+    "audio_offset": -1.288,
+    "audio_skala": 1.00112,
+    "audio_dlugosc": 2234.688,
+    "wideo_dlugosc": 2239.6,
+    "pary": 20,
+    "rmse": 1.93,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 7,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:42:21Z"
+  },
+  "KBJIkrzCqgg": {
+    "audio_offset": -1.072,
+    "audio_skala": 1.00132,
+    "audio_dlugosc": 2068.752,
+    "wideo_dlugosc": 2073.6,
+    "pary": 20,
+    "rmse": 1.607,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 7,
+      "koniec": 14
+    },
+    "gdy": "2026-12-05T06:42:40Z"
+  },
+  "_c78sCPTQhk": {
+    "audio_offset": -0.243,
+    "audio_skala": 1.00132,
+    "audio_dlugosc": 2126.184,
+    "wideo_dlugosc": 2130.7,
+    "pary": 19,
+    "rmse": 2.029,
+    "model": "tiny",
+    "okna": {
+      "start": 3,
+      "srodek": 7,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:42:56Z"
+  },
+  "aRd_OSAhX1o": {
+    "audio_offset": -0.369,
+    "audio_skala": 1.00081,
+    "audio_dlugosc": 1938.048,
+    "wideo_dlugosc": 1950.9,
+    "pary": 26,
+    "rmse": 1.909,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 6,
+      "koniec": 11
+    },
+    "gdy": "2026-12-05T06:43:11Z"
+  },
+  "wUiDhJ6r96w": {
+    "audio_offset": -1.444,
+    "audio_skala": 1.00059,
+    "audio_dlugosc": 1846.512,
+    "wideo_dlugosc": 1861.0,
+    "pary": 20,
+    "rmse": 1.673,
+    "model": "tiny",
+    "okna": {
+      "start": 11,
+      "srodek": 5,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:43:27Z"
+  },
+  "hGwTAeTyRuI": {
+    "audio_offset": -1.863,
+    "audio_skala": 1.00197,
+    "audio_dlugosc": 1286.376,
+    "wideo_dlugosc": 1291.1,
+    "pary": 26,
+    "rmse": 1.323,
+    "model": "tiny",
+    "okna": {
+      "start": 2,
+      "srodek": 11,
+      "koniec": 14
+    },
+    "gdy": "2026-12-05T06:43:42Z"
+  },
+  "LKdbssfI5bA": {
+    "audio_offset": -2.659,
+    "audio_skala": 1.00199,
+    "audio_dlugosc": 1775.961,
+    "wideo_dlugosc": 1781.4,
+    "pary": 28,
+    "rmse": 1.342,
+    "model": "tiny",
+    "okna": {
+      "start": 14,
+      "srodek": 11,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T06:43:56Z"
+  },
+  "g44i7vnCh9A": {
+    "audio_offset": -4.018,
+    "audio_skala": 1.00058,
+    "audio_dlugosc": 1724.712,
+    "wideo_dlugosc": 1741.1,
+    "pary": 10,
+    "rmse": 1.25,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 0,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T06:44:16Z"
+  },
+  "iyDsn_Q3oSI": {
+    "audio_offset": -0.554,
+    "audio_skala": 1.00039,
+    "audio_dlugosc": 1886.496,
+    "wideo_dlugosc": 1891.6,
+    "pary": 20,
+    "rmse": 1.831,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 8,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T06:44:30Z"
+  },
+  "bWORr884OQw": {
+    "audio_offset": -0.184,
+    "audio_skala": 1.0007,
+    "audio_dlugosc": 2109.912,
+    "wideo_dlugosc": 2114.0,
+    "pary": 10,
+    "rmse": 1.623,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 0,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:44:51Z"
+  },
+  "_5eMnwN9rVo": {
+    "audio_offset": 0.846,
+    "audio_skala": 1.00031,
+    "audio_dlugosc": 2043.48,
+    "wideo_dlugosc": 2047.8,
+    "pary": 17,
+    "rmse": 2.054,
+    "model": "tiny",
+    "okna": {
+      "start": 11,
+      "srodek": 6,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T06:45:06Z"
+  },
+  "_xnIPpu1Gsc": {
+    "audio_offset": -0.038,
+    "audio_skala": 1.0018,
+    "audio_dlugosc": 1678.08,
+    "wideo_dlugosc": 1681.8,
+    "pary": 19,
+    "rmse": 1.658,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 9,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:45:21Z"
+  },
+  "6f2RZXyLsng": {
+    "audio_offset": -1.413,
+    "audio_skala": 1.00154,
+    "audio_dlugosc": 1905.552,
+    "wideo_dlugosc": 1907.9,
+    "pary": 20,
+    "rmse": 0.953,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 6,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T06:45:36Z"
+  },
+  "qZRLpxi9vmI": {
+    "blad": "za mało pewnych dopasowań (0)",
+    "gdy": "2026-12-05T06:45:51Z"
+  },
+  "DIpVnJdAANU": {
+    "audio_offset": -1.263,
+    "audio_skala": 1.00107,
+    "audio_dlugosc": 1866.312,
+    "wideo_dlugosc": 1870.1,
+    "pary": 21,
+    "rmse": 1.418,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 8,
+      "koniec": 11
+    },
+    "gdy": "2026-12-05T06:46:07Z"
+  },
+  "sk5VP-xvTlA": {
+    "audio_offset": -0.548,
+    "audio_skala": 1.00088,
+    "audio_dlugosc": 2038.176,
+    "wideo_dlugosc": 2041.4,
+    "pary": 30,
+    "rmse": 1.668,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 12,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:46:22Z"
+  },
+  "Dr6vWRAhkY4": {
+    "audio_offset": 1.663,
+    "audio_skala": 0.99936,
+    "audio_dlugosc": 1783.368,
+    "wideo_dlugosc": 1787.9,
+    "pary": 12,
+    "rmse": 0.77,
+    "model": "tiny",
+    "okna": {
+      "start": 2,
+      "srodek": 4,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:46:40Z"
+  },
+  "HlH8UUHHnbI": {
+    "audio_offset": -0.548,
+    "audio_skala": 1.0007,
+    "audio_dlugosc": 2014.056,
+    "wideo_dlugosc": 2017.4,
+    "pary": 22,
+    "rmse": 1.645,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 5,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:46:55Z"
+  },
+  "i82Ypnc7v6U": {
+    "audio_offset": -0.297,
+    "audio_skala": 1.00133,
+    "audio_dlugosc": 2178.816,
+    "wideo_dlugosc": 2190.6,
+    "pary": 19,
+    "rmse": 1.709,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 9,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:47:11Z"
+  },
+  "67PcAKNdvU4": {
+    "audio_offset": 2.808,
+    "audio_skala": 1.00009,
+    "audio_dlugosc": 2006.112,
+    "wideo_dlugosc": 1998.1,
+    "pary": 12,
+    "rmse": 1.647,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 5,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T06:47:30Z"
+  },
+  "niUNP1st6IM": {
+    "blad": "za mało pewnych dopasowań (1)",
+    "gdy": "2026-12-05T06:47:52Z"
+  },
+  "hybMO1vJssQ": {
+    "audio_offset": 0.018,
+    "audio_skala": 1.00043,
+    "audio_dlugosc": 2072.976,
+    "wideo_dlugosc": 2076.1,
+    "pary": 19,
+    "rmse": 1.421,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 6,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:48:07Z"
+  },
+  "vp_noq9oL5s": {
+    "audio_offset": -1.172,
+    "audio_skala": 1.00049,
+    "audio_dlugosc": 2162.328,
+    "wideo_dlugosc": 2174.0,
+    "pary": 14,
+    "rmse": 1.503,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 0,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T06:48:27Z"
+  },
+  "IKlxxXDiWWc": {
+    "audio_offset": 0.605,
+    "audio_skala": 1.00089,
+    "audio_dlugosc": 1948.728,
+    "wideo_dlugosc": 1952.2,
+    "pary": 19,
+    "rmse": 2.551,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 8,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:48:44Z"
+  },
+  "tkKFM-Du9UY": {
+    "audio_offset": -0.174,
+    "audio_skala": 1.00001,
+    "audio_dlugosc": 2149.896,
+    "wideo_dlugosc": 2160.6,
+    "pary": 21,
+    "rmse": 2.001,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 5,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:49:00Z"
+  },
+  "3AT6Z30VbE0": {
+    "audio_offset": -5.479,
+    "audio_skala": 1.00033,
+    "audio_dlugosc": 2077.896,
+    "wideo_dlugosc": 2086.6,
+    "pary": 12,
+    "rmse": 0.879,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 4,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T06:49:16Z"
+  },
+  "nAuqHgHIdzM": {
+    "audio_offset": -0.104,
+    "audio_skala": 0.99971,
+    "audio_dlugosc": 2256.288,
+    "wideo_dlugosc": 2261.4,
+    "pary": 34,
+    "rmse": 1.741,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 17,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:49:34Z"
+  },
+  "l4cMXwlWKVU": {
+    "audio_offset": -0.924,
+    "audio_skala": 1.00073,
+    "audio_dlugosc": 2150.52,
+    "wideo_dlugosc": 2160.6,
+    "pary": 35,
+    "rmse": 1.273,
+    "model": "tiny",
+    "okna": {
+      "start": 14,
+      "srodek": 8,
+      "koniec": 17
+    },
+    "gdy": "2026-12-05T06:49:49Z"
+  },
+  "BRoCX2rMDQo": {
+    "audio_offset": -0.408,
+    "audio_skala": 1.00059,
+    "audio_dlugosc": 1599.144,
+    "wideo_dlugosc": 1603.8,
+    "pary": 29,
+    "rmse": 1.519,
+    "model": "tiny",
+    "okna": {
+      "start": 14,
+      "srodek": 10,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:50:04Z"
+  },
+  "vIOFfTo4k8g": {
+    "audio_offset": -2.373,
+    "audio_skala": 0.98983,
+    "audio_dlugosc": 2071.781,
+    "wideo_dlugosc": 2115.8,
+    "pary": 10,
+    "rmse": 1.925,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 8,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T06:50:23Z"
+  },
+  "4-CVXVKszTM": {
+    "audio_offset": -3.225,
+    "audio_skala": 1.00491,
+    "audio_dlugosc": 1457.616,
+    "wideo_dlugosc": 1471.4,
+    "pary": 9,
+    "rmse": 2.4,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 5,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T06:50:41Z"
+  },
+  "OLsBL5SR73I": {
+    "audio_offset": -1.044,
+    "audio_skala": 1.00004,
+    "audio_dlugosc": 1767.264,
+    "wideo_dlugosc": 1771.6,
+    "pary": 19,
+    "rmse": 1.763,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 8,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:50:57Z"
+  },
+  "cEo_ZikGgi0": {
+    "blad": "[in#0 @ 0x557065a2bec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/cEo_ZikGgi0-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:51:06Z"
+  },
+  "QwaKF3YOJvI": {
+    "blad": "[in#0 @ 0x55c657c39ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/QwaKF3YOJvI-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:51:16Z"
+  },
+  "Q2f-HKG-2xs": {
+    "blad": "[in#0 @ 0x55e28be47ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/Q2f-HKG-2xs-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:51:29Z"
+  },
+  "HlOEN2JWeac": {
+    "blad": "[in#0 @ 0x5588a8a14ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/HlOEN2JWeac-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:51:39Z"
+  },
+  "8pUXeYv2pl0": {
+    "blad": "[in#0 @ 0x560d6d3c5ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/8pUXeYv2pl0-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:51:48Z"
+  },
+  "9PQR8RcIgfM": {
+    "blad": "[in#0 @ 0x55ec5bbd1ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/9PQR8RcIgfM-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:51:58Z"
+  },
+  "9l0n-RrnyoI": {
+    "blad": "[in#0 @ 0x55e99bfecec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/9l0n-RrnyoI-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:52:07Z"
+  },
+  "zHHjG92S1UA": {
+    "blad": "[in#0 @ 0x561c3bedfec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/zHHjG92S1UA-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:52:16Z"
+  },
+  "03H3bc2pIM4": {
+    "blad": "[in#0 @ 0x560519ec2ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/03H3bc2pIM4-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:52:25Z"
+  },
+  "SmdBT3LQQfM": {
+    "blad": "[in#0 @ 0x56317e8cfec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/SmdBT3LQQfM-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:52:35Z"
+  },
+  "WOpDXtCFp_E": {
+    "blad": "[in#0 @ 0x56492fb05ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/WOpDXtCFp_E-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:52:45Z"
+  },
+  "8VF-7MJW9OE": {
+    "blad": "[in#0 @ 0x5650b8a59ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/8VF-7MJW9OE-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:52:55Z"
+  },
+  "teHUtbKTqRY": {
+    "blad": "[in#0 @ 0x55f2b3cfcec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/teHUtbKTqRY-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:53:04Z"
+  },
+  "KMC7rRakmpQ": {
+    "blad": "[in#0 @ 0x55ed34040ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/KMC7rRakmpQ-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:53:16Z"
+  },
+  "GceWAwu9kDY": {
+    "blad": "[in#0 @ 0x5602cc261ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/GceWAwu9kDY-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:53:25Z"
+  },
+  "2rErwgrqYpc": {
+    "blad": "[in#0 @ 0x55b9285d9ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/2rErwgrqYpc-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:53:35Z"
+  },
+  "AR0MwdmQ5g0": {
+    "blad": "[in#0 @ 0x55a81684aec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/AR0MwdmQ5g0-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:53:46Z"
+  },
+  "l8kfyK2yj9o": {
+    "blad": "[in#0 @ 0x55c059db6ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/l8kfyK2yj9o-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:53:57Z"
+  },
+  "mauOZZSDF2A": {
+    "blad": "[in#0 @ 0x5647503e2ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/mauOZZSDF2A-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:54:07Z"
+  },
+  "vIo9szK02EU": {
+    "blad": "[in#0 @ 0x562ff6023ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/vIo9szK02EU-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:54:17Z"
+  },
+  "UH48llImwc8": {
+    "blad": "[in#0 @ 0x555f02b6dec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/UH48llImwc8-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:54:26Z"
+  },
+  "yLu1NdbOOyw": {
+    "blad": "[in#0 @ 0x55ef7878eec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/yLu1NdbOOyw-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:54:35Z"
+  },
+  "KK6srELA0Yg": {
+    "blad": "[in#0 @ 0x55a4384bdec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/KK6srELA0Yg-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:54:44Z"
+  },
+  "2wX0AdC9x5A": {
+    "blad": "[in#0 @ 0x55802dc6bec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/2wX0AdC9x5A-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:54:54Z"
+  },
+  "Olx5zAGU5MA": {
+    "blad": "[in#0 @ 0x55b6d1e28ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/Olx5zAGU5MA-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:55:04Z"
+  },
+  "tc96NSA52Z8": {
+    "blad": "[in#0 @ 0x55fe28c77ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/tc96NSA52Z8-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:55:14Z"
+  },
+  "TjMxZSYg6Ao": {
+    "blad": "[in#0 @ 0x55db94f25ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/TjMxZSYg6Ao-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:55:24Z"
+  },
+  "rKStCrb2lzQ": {
+    "blad": "[in#0 @ 0x55e33632eec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/rKStCrb2lzQ-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:55:37Z"
+  },
+  "nltLITa5LXc": {
+    "blad": "[in#0 @ 0x559a3683dec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/nltLITa5LXc-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:55:46Z"
+  },
+  "yobZnmNdAeM": {
+    "blad": "[in#0 @ 0x556ee7538ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/yobZnmNdAeM-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:55:57Z"
+  },
+  "dHgtw4ErflU": {
+    "blad": "[in#0 @ 0x5603d4036ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/dHgtw4ErflU-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:56:10Z"
+  },
+  "CrOiz7kkmcc": {
+    "blad": "[in#0 @ 0x561336fb3ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/CrOiz7kkmcc-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:56:20Z"
+  },
+  "aFJFOIOui2c": {
+    "blad": "[in#0 @ 0x5561439f7ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/aFJFOIOui2c-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:56:30Z"
+  },
+  "qEbbqWYY0Vs": {
+    "blad": "[in#0 @ 0x558f7fc67ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/qEbbqWYY0Vs-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:56:40Z"
+  },
+  "tO_qX0NFfKc": {
+    "blad": "[in#0 @ 0x561448f4cec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/tO_qX0NFfKc-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:56:49Z"
+  },
+  "Jv_ZFEOOIcM": {
+    "blad": "[in#0 @ 0x56388f3ceec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/Jv_ZFEOOIcM-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:56:59Z"
+  },
+  "5f1XhLDV_1k": {
+    "blad": "[in#0 @ 0x555adc3f1ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/5f1XhLDV_1k-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:57:09Z"
+  },
+  "yzV7t_aNbok": {
+    "blad": "[in#0 @ 0x5567eecadec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/yzV7t_aNbok-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:57:22Z"
+  },
+  "R_tdC8XZszw": {
+    "blad": "[in#0 @ 0x5556426ebec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/R_tdC8XZszw-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:57:37Z"
+  },
+  "pCnYKIyp2bs": {
+    "blad": "[in#0 @ 0x556f694caec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/pCnYKIyp2bs-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:57:49Z"
+  },
+  "LelE1lOdVQI": {
+    "blad": "[in#0 @ 0x564480377ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/LelE1lOdVQI-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:58:24Z"
+  },
+  "cjp4o9-roA0": {
+    "blad": "[in#0 @ 0x55c47f068ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/cjp4o9-roA0-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T06:58:34Z"
+  },
+  "EoGb01E7OS8": {
+    "blad": "timeout",
+    "gdy": "2026-12-05T07:20:20Z"
   }
 }
