@@ -1,0 +1,857 @@
+{
+  "1CL3FQGwZeM": {
+    "audio_offset": -4.595,
+    "audio_skala": 1.00156,
+    "audio_dlugosc": 2638.488,
+    "wideo_dlugosc": 2646.6,
+    "pary": 46,
+    "rmse": 2.785,
+    "model": "tiny",
+    "okna": {
+      "start": 13,
+      "srodek": 21,
+      "koniec": 19
+    },
+    "gdy": "2026-12-05T05:47:37Z"
+  },
+  "NuN8JLAt9zE": {
+    "audio_offset": -0.14,
+    "audio_skala": 0.9999,
+    "audio_dlugosc": 2344.296,
+    "wideo_dlugosc": 2350.5,
+    "pary": 34,
+    "rmse": 3.767,
+    "model": "tiny",
+    "okna": {
+      "start": 15,
+      "srodek": 9,
+      "koniec": 11
+    },
+    "gdy": "2026-12-05T05:48:25Z"
+  },
+  "ueY1RfuPVEs": {
+    "audio_offset": -0.841,
+    "audio_skala": 1.0007,
+    "audio_dlugosc": 2304.624,
+    "wideo_dlugosc": 2310.4,
+    "pary": 31,
+    "rmse": 3.952,
+    "model": "tiny",
+    "okna": {
+      "start": 20,
+      "srodek": 10,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T05:49:03Z"
+  },
+  "s9mKVPAJLEg": {
+    "audio_offset": -3.119,
+    "audio_skala": 1.00022,
+    "audio_dlugosc": 2092.608,
+    "wideo_dlugosc": 2099.3,
+    "pary": 27,
+    "rmse": 1.971,
+    "model": "tiny",
+    "okna": {
+      "start": 11,
+      "srodek": 19,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T05:49:37Z"
+  },
+  "5iaHOmIodU8": {
+    "audio_offset": -2.544,
+    "audio_skala": 1.00211,
+    "audio_dlugosc": 1977.288,
+    "wideo_dlugosc": 1984.5,
+    "pary": 21,
+    "rmse": 2.335,
+    "model": "tiny",
+    "okna": {
+      "start": 19,
+      "srodek": 3,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T05:50:14Z"
+  },
+  "sG-ucn_yiVY": {
+    "audio_offset": -4.032,
+    "audio_skala": 1.00013,
+    "audio_dlugosc": 2072.568,
+    "wideo_dlugosc": 2079.7,
+    "pary": 43,
+    "rmse": 2.016,
+    "model": "tiny",
+    "okna": {
+      "start": 21,
+      "srodek": 15,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T05:50:49Z"
+  },
+  "9gLfyRxCLPY": {
+    "audio_offset": -3.267,
+    "audio_skala": 0.99974,
+    "audio_dlugosc": 1579.32,
+    "wideo_dlugosc": 1587.5,
+    "pary": 41,
+    "rmse": 2.329,
+    "model": "tiny",
+    "okna": {
+      "start": 13,
+      "srodek": 19,
+      "koniec": 14
+    },
+    "gdy": "2026-12-05T05:51:21Z"
+  },
+  "KMhcV5HGDxU": {
+    "audio_offset": -2.477,
+    "audio_skala": 0.99987,
+    "audio_dlugosc": 1867.416,
+    "wideo_dlugosc": 1872.2,
+    "pary": 70,
+    "rmse": 2.208,
+    "model": "tiny",
+    "okna": {
+      "start": 38,
+      "srodek": 28,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T05:51:53Z"
+  },
+  "B-F-0u2jNS0": {
+    "audio_offset": -1.038,
+    "audio_skala": 1.00015,
+    "audio_dlugosc": 2141.904,
+    "wideo_dlugosc": 2149.2,
+    "pary": 42,
+    "rmse": 3.197,
+    "model": "tiny",
+    "okna": {
+      "start": 24,
+      "srodek": 18,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T05:52:30Z"
+  },
+  "nHsdpD3ioJU": {
+    "audio_offset": -3.567,
+    "audio_skala": 1.00026,
+    "audio_dlugosc": 1860.6,
+    "wideo_dlugosc": 1868.2,
+    "pary": 31,
+    "rmse": 1.943,
+    "model": "tiny",
+    "okna": {
+      "start": 20,
+      "srodek": 17,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T05:53:01Z"
+  },
+  "GJmnfjjJwlo": {
+    "audio_offset": -1.436,
+    "audio_skala": 0.99885,
+    "audio_dlugosc": 1556.016,
+    "wideo_dlugosc": 1562.3,
+    "pary": 55,
+    "rmse": 2.28,
+    "model": "tiny",
+    "okna": {
+      "start": 21,
+      "srodek": 24,
+      "koniec": 14
+    },
+    "gdy": "2026-12-05T05:53:33Z"
+  },
+  "5ysjDp1ToRk": {
+    "audio_offset": 1.475,
+    "audio_skala": 0.99885,
+    "audio_dlugosc": 1935.552,
+    "wideo_dlugosc": 1941.1,
+    "pary": 41,
+    "rmse": 3.001,
+    "model": "tiny",
+    "okna": {
+      "start": 17,
+      "srodek": 22,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T05:54:05Z"
+  },
+  "QvI8kypbKdQ": {
+    "audio_offset": -1.122,
+    "audio_skala": 1.00069,
+    "audio_dlugosc": 1866.048,
+    "wideo_dlugosc": 1871.4,
+    "pary": 50,
+    "rmse": 2.423,
+    "model": "tiny",
+    "okna": {
+      "start": 19,
+      "srodek": 17,
+      "koniec": 20
+    },
+    "gdy": "2026-12-05T05:54:39Z"
+  },
+  "mXghai3Hs4g": {
+    "audio_offset": 0.542,
+    "audio_skala": 0.99913,
+    "audio_dlugosc": 2264.424,
+    "wideo_dlugosc": 2269.5,
+    "pary": 55,
+    "rmse": 2.249,
+    "model": "tiny",
+    "okna": {
+      "start": 22,
+      "srodek": 21,
+      "koniec": 23
+    },
+    "gdy": "2026-12-05T05:55:16Z"
+  },
+  "lwE9yCwtUdg": {
+    "audio_offset": -0.446,
+    "audio_skala": 0.99924,
+    "audio_dlugosc": 2253.912,
+    "wideo_dlugosc": 2261.0,
+    "pary": 35,
+    "rmse": 3.032,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 20,
+      "koniec": 12
+    },
+    "gdy": "2026-12-05T05:55:59Z"
+  },
+  "-oarHkm-APY": {
+    "audio_offset": 0.89,
+    "audio_skala": 0.99974,
+    "audio_dlugosc": 1916.112,
+    "wideo_dlugosc": 1921.1,
+    "pary": 47,
+    "rmse": 2.492,
+    "model": "tiny",
+    "okna": {
+      "start": 27,
+      "srodek": 15,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T05:56:33Z"
+  },
+  "lsMTDVgIIhg": {
+    "audio_offset": -1.421,
+    "audio_skala": 1.00083,
+    "audio_dlugosc": 1830.048,
+    "wideo_dlugosc": 1835.2,
+    "pary": 49,
+    "rmse": 1.841,
+    "model": "tiny",
+    "okna": {
+      "start": 17,
+      "srodek": 20,
+      "koniec": 18
+    },
+    "gdy": "2026-12-05T05:57:13Z"
+  },
+  "3WjklSPBgQg": {
+    "audio_offset": 2.678,
+    "audio_skala": 0.99881,
+    "audio_dlugosc": 1672.032,
+    "wideo_dlugosc": 1678.1,
+    "pary": 14,
+    "rmse": 4.311,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 4,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T05:57:46Z"
+  },
+  "DQVxi4la70g": {
+    "audio_offset": -1.932,
+    "audio_skala": 1.00408,
+    "audio_dlugosc": 1897.464,
+    "wideo_dlugosc": 1901.5,
+    "pary": 16,
+    "rmse": 2.449,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 10,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T06:27:37Z"
+  },
+  "ZMNuTNDyess": {
+    "audio_offset": 2.79,
+    "audio_skala": 0.99962,
+    "audio_dlugosc": 1705.896,
+    "wideo_dlugosc": 1709.3,
+    "pary": 55,
+    "rmse": 3.682,
+    "model": "tiny",
+    "okna": {
+      "start": 17,
+      "srodek": 21,
+      "koniec": 21
+    },
+    "gdy": "2026-12-05T06:01:09Z"
+  },
+  "ISsPA5bLyXs": {
+    "audio_offset": -0.214,
+    "audio_skala": 1.00031,
+    "audio_dlugosc": 2117.208,
+    "wideo_dlugosc": 2122.3,
+    "pary": 51,
+    "rmse": 3.143,
+    "model": "tiny",
+    "okna": {
+      "start": 19,
+      "srodek": 21,
+      "koniec": 16
+    },
+    "gdy": "2026-12-05T06:01:44Z"
+  },
+  "_L2nQ1PCePo": {
+    "audio_offset": 0.962,
+    "audio_skala": 0.99897,
+    "audio_dlugosc": 2118.12,
+    "wideo_dlugosc": 2122.8,
+    "pary": 33,
+    "rmse": 2.788,
+    "model": "tiny",
+    "okna": {
+      "start": 19,
+      "srodek": 8,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:02:26Z"
+  },
+  "VJd5ca3SvP0": {
+    "audio_offset": 0.835,
+    "audio_skala": 0.99937,
+    "audio_dlugosc": 2154.72,
+    "wideo_dlugosc": 2159.2,
+    "pary": 31,
+    "rmse": 2.508,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 13,
+      "koniec": 15
+    },
+    "gdy": "2026-12-05T06:03:11Z"
+  },
+  "zXqsWKbMLWM": {
+    "audio_offset": -0.557,
+    "audio_skala": 1.00047,
+    "audio_dlugosc": 1875.048,
+    "wideo_dlugosc": 1879.8,
+    "pary": 52,
+    "rmse": 2.237,
+    "model": "tiny",
+    "okna": {
+      "start": 21,
+      "srodek": 18,
+      "koniec": 13
+    },
+    "gdy": "2026-12-05T06:03:47Z"
+  },
+  "cczMs24wH_o": {
+    "audio_offset": -2.892,
+    "audio_skala": 1.00332,
+    "audio_dlugosc": 1926.192,
+    "wideo_dlugosc": 1931.3,
+    "pary": 19,
+    "rmse": 1.835,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 9,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:27:52Z"
+  },
+  "2T8bn1gqUIE": {
+    "audio_offset": -0.223,
+    "audio_skala": 1.00008,
+    "audio_dlugosc": 1797.24,
+    "wideo_dlugosc": 1802.9,
+    "pary": 14,
+    "rmse": 2.289,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 6,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T06:28:07Z"
+  },
+  "OTOXQxswYNg": {
+    "audio_offset": -3.969,
+    "audio_skala": 1.00289,
+    "audio_dlugosc": 1669.392,
+    "wideo_dlugosc": 1674.6,
+    "pary": 19,
+    "rmse": 1.332,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 12,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:28:21Z"
+  },
+  "c-6Hb4gWX9E": {
+    "audio_offset": -0.77,
+    "audio_skala": 1.00255,
+    "audio_dlugosc": 2116.68,
+    "wideo_dlugosc": 2122.3,
+    "pary": 25,
+    "rmse": 2.458,
+    "model": "tiny",
+    "okna": {
+      "start": 14,
+      "srodek": 7,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:28:38Z"
+  },
+  "htbMqzC0K3s": {
+    "audio_offset": 0.737,
+    "audio_skala": 0.99936,
+    "audio_dlugosc": 1851.864,
+    "wideo_dlugosc": 1857.1,
+    "pary": 13,
+    "rmse": 1.615,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 6,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:28:56Z"
+  },
+  "F8Evpwmaevs": {
+    "audio_offset": -1.359,
+    "audio_skala": 1.00262,
+    "audio_dlugosc": 1384.128,
+    "wideo_dlugosc": 1388.4,
+    "pary": 19,
+    "rmse": 1.907,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 7,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:29:11Z"
+  },
+  "cmKq3y2VfKY": {
+    "audio_offset": -0.843,
+    "audio_skala": 1.00219,
+    "audio_dlugosc": 1369.128,
+    "wideo_dlugosc": 1384.1,
+    "pary": 18,
+    "rmse": 1.921,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 8,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:29:25Z"
+  },
+  "aSLEN7b2eQk": {
+    "audio_offset": -0.049,
+    "audio_skala": 1.00248,
+    "audio_dlugosc": 1728.36,
+    "wideo_dlugosc": 1732.5,
+    "pary": 19,
+    "rmse": 2.699,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 10,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:29:40Z"
+  },
+  "MLmKX6TrYlk": {
+    "audio_offset": 2.391,
+    "audio_skala": 1.00189,
+    "audio_dlugosc": 1910.088,
+    "wideo_dlugosc": 1913.5,
+    "pary": 24,
+    "rmse": 2.68,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 7,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:29:57Z"
+  },
+  "zRrQL7txGVk": {
+    "audio_offset": 3.196,
+    "audio_skala": 0.99859,
+    "audio_dlugosc": 2207.832,
+    "wideo_dlugosc": 2213.5,
+    "pary": 17,
+    "rmse": 3.708,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 8,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:30:15Z"
+  },
+  "cflLx_poD10": {
+    "audio_offset": 0.43,
+    "audio_skala": 1.00042,
+    "audio_dlugosc": 2432.592,
+    "wideo_dlugosc": 2438.4,
+    "pary": 16,
+    "rmse": 2.057,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 12,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:30:31Z"
+  },
+  "04uXIKyVr-I": {
+    "audio_offset": -2.543,
+    "audio_skala": 1.00432,
+    "audio_dlugosc": 1645.824,
+    "wideo_dlugosc": 1661.0,
+    "pary": 24,
+    "rmse": 1.461,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 12,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:30:46Z"
+  },
+  "_jv-EPnJopQ": {
+    "audio_offset": 2.722,
+    "audio_skala": 0.99922,
+    "audio_dlugosc": 1800.072,
+    "wideo_dlugosc": 1804.2,
+    "pary": 12,
+    "rmse": 2.734,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 4,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T06:30:59Z"
+  },
+  "g33EYesTvsY": {
+    "audio_offset": 2.204,
+    "audio_skala": 1.00151,
+    "audio_dlugosc": 1781.376,
+    "wideo_dlugosc": 1783.5,
+    "pary": 21,
+    "rmse": 2.505,
+    "model": "tiny",
+    "okna": {
+      "start": 13,
+      "srodek": 8,
+      "koniec": 1
+    },
+    "gdy": "2026-12-05T06:31:16Z"
+  },
+  "I0eYvazr6qA": {
+    "audio_offset": 2.653,
+    "audio_skala": 0.99865,
+    "audio_dlugosc": 1624.392,
+    "wideo_dlugosc": 1629.0,
+    "pary": 16,
+    "rmse": 2.678,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 7,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:31:31Z"
+  },
+  "a4EV2KrrXhQ": {
+    "audio_offset": 0.051,
+    "audio_skala": 1.00111,
+    "audio_dlugosc": 1626.336,
+    "wideo_dlugosc": 1630.4,
+    "pary": 25,
+    "rmse": 3.506,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 11,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:31:47Z"
+  },
+  "auN4FPDL_OU": {
+    "audio_offset": -0.719,
+    "audio_skala": 1.00122,
+    "audio_dlugosc": 1564.488,
+    "wideo_dlugosc": 1569.2,
+    "pary": 17,
+    "rmse": 1.701,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 9,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T06:32:02Z"
+  },
+  "HdEEuFY1ABo": {
+    "audio_offset": 3.186,
+    "audio_skala": 0.99969,
+    "audio_dlugosc": 1822.512,
+    "wideo_dlugosc": 1828.6,
+    "pary": 29,
+    "rmse": 4.037,
+    "model": "tiny",
+    "okna": {
+      "start": 11,
+      "srodek": 14,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:32:16Z"
+  },
+  "LP9wBExwtsM": {
+    "audio_offset": 1.789,
+    "audio_skala": 0.99942,
+    "audio_dlugosc": 1632.456,
+    "wideo_dlugosc": 1637.4,
+    "pary": 24,
+    "rmse": 3.485,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 8,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:32:32Z"
+  },
+  "C9TB1b6umrI": {
+    "audio_offset": -0.639,
+    "audio_skala": 1.00166,
+    "audio_dlugosc": 1765.272,
+    "wideo_dlugosc": 1770.7,
+    "pary": 21,
+    "rmse": 3.048,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 7,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:32:47Z"
+  },
+  "kLm7Jc44DqU": {
+    "audio_offset": 2.045,
+    "audio_skala": 0.99958,
+    "audio_dlugosc": 1995.648,
+    "wideo_dlugosc": 2001.3,
+    "pary": 25,
+    "rmse": 3.068,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 6,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:33:04Z"
+  },
+  "B75ux2zStMs": {
+    "audio_offset": 0.833,
+    "audio_skala": 0.99999,
+    "audio_dlugosc": 2455.464,
+    "wideo_dlugosc": 2459.9,
+    "pary": 17,
+    "rmse": 2.265,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 6,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:33:19Z"
+  },
+  "0kS_Jqh6OiU": {
+    "audio_offset": 1.466,
+    "audio_skala": 0.9999,
+    "audio_dlugosc": 1964.592,
+    "wideo_dlugosc": 1969.6,
+    "pary": 24,
+    "rmse": 2.743,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 9,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T06:33:35Z"
+  },
+  "p3aEzugx70c": {
+    "audio_offset": 2.805,
+    "audio_skala": 0.99953,
+    "audio_dlugosc": 2056.104,
+    "wideo_dlugosc": 2059.7,
+    "pary": 27,
+    "rmse": 2.461,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 7,
+      "koniec": 11
+    },
+    "gdy": "2026-12-05T06:33:51Z"
+  },
+  "rW5R_z_JA28": {
+    "audio_offset": 3.008,
+    "audio_skala": 0.99981,
+    "audio_dlugosc": 2030.76,
+    "wideo_dlugosc": 2034.5,
+    "pary": 27,
+    "rmse": 3.367,
+    "model": "tiny",
+    "okna": {
+      "start": 15,
+      "srodek": 7,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:34:08Z"
+  },
+  "vp3cGVT-6PI": {
+    "audio_offset": 1.135,
+    "audio_skala": 1.00055,
+    "audio_dlugosc": 1834.152,
+    "wideo_dlugosc": 1839.8,
+    "pary": 17,
+    "rmse": 2.681,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 0,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:34:24Z"
+  },
+  "fL-mAfk0dnY": {
+    "audio_offset": -0.418,
+    "audio_skala": 1.00026,
+    "audio_dlugosc": 1439.136,
+    "wideo_dlugosc": 1444.1,
+    "pary": 18,
+    "rmse": 1.594,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 8,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T06:34:42Z"
+  },
+  "ElMu1YEEdMs": {
+    "audio_offset": -1.685,
+    "audio_skala": 1.00243,
+    "audio_dlugosc": 1741.704,
+    "wideo_dlugosc": 1745.1,
+    "pary": 17,
+    "rmse": 1.739,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 7,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T06:34:58Z"
+  },
+  "yx6ft_ieQ_Q": {
+    "audio_offset": -2.085,
+    "audio_skala": 1.00373,
+    "audio_dlugosc": 1834.44,
+    "wideo_dlugosc": 1840.1,
+    "pary": 17,
+    "rmse": 2.611,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 7,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T06:35:15Z"
+  },
+  "YxDaFIfZNT4": {
+    "audio_offset": 1.805,
+    "audio_skala": 1.00017,
+    "audio_dlugosc": 1923.168,
+    "wideo_dlugosc": 1928.5,
+    "pary": 19,
+    "rmse": 3.329,
+    "model": "tiny",
+    "okna": {
+      "start": 9,
+      "srodek": 7,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:35:30Z"
+  },
+  "tQmQwfjulYI": {
+    "audio_offset": -0.938,
+    "audio_skala": 1.0007,
+    "audio_dlugosc": 1955.376,
+    "wideo_dlugosc": 1960.2,
+    "pary": 12,
+    "rmse": 1.256,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 8,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T06:35:45Z"
+  },
+  "VPSYE108Ywg": {
+    "audio_offset": -1.388,
+    "audio_skala": 1.00101,
+    "audio_dlugosc": 1530.408,
+    "wideo_dlugosc": 1536.1,
+    "pary": 22,
+    "rmse": 2.919,
+    "model": "tiny",
+    "okna": {
+      "start": 13,
+      "srodek": 6,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T06:36:00Z"
+  },
+  "LVyPnmxMII0": {
+    "audio_offset": 1.062,
+    "audio_skala": 1.0013,
+    "audio_dlugosc": 1703.808,
+    "wideo_dlugosc": 1709.2,
+    "pary": 30,
+    "rmse": 3.431,
+    "model": "tiny",
+    "okna": {
+      "start": 17,
+      "srodek": 4,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T06:36:16Z"
+  }
+}

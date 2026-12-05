@@ -156,19 +156,34 @@
     return s;
   }
   function trItem() { return mode === 'listen' ? (audioItem || current) : current; }
-  function trAudioSync() { // audio ma tę samą treść co film tylko wtedy, gdy długości różnią się najwyżej o 1%
+  function trAudioMap() { // dopasowanie nagrania podcastu do czasów transkrypcji z filmu: t_yt = (t_audio - offset) / skala
+    var d = tr.data;
+    if (!d) return null;
+    var sc = parseFloat(d.audio_skala), off = parseFloat(d.audio_offset);
+    if (!isFinite(sc) || sc < 0.5 || sc > 2 || !isFinite(off)) return null;
+    return { scale: sc, offset: off };
+  }
+  function trAudioSync() { // mapowanie offset+skala albo zbliżona długość (różnica ≤ 1%)
     if (!tr.data || !audioEl) return false;
+    if (trAudioMap()) return true;
     var vd = tr.data.wideo_dlugosc || 0, ad = audioEl.duration;
     return !!(vd && isFinite(ad) && ad > 0 && Math.abs(ad - vd) / vd <= 0.01);
   }
   function trNow() {
     if (mode === 'watch') { try { return ytPlayer && ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() || 0 : -1; } catch (e) { return -1; } }
-    if (mode === 'listen' && trAudioSync()) return audioEl.currentTime || 0;
+    if (mode === 'listen' && trAudioSync()) {
+      var t = audioEl.currentTime || 0, m = trAudioMap();
+      return m ? (t - m.offset) / m.scale : t;
+    }
     return -1;
   }
   function trSeek(t) {
     if (mode === 'watch' && ytPlayer && ytPlayer.seekTo) { try { ytPlayer.seekTo(t, true); ytPlayer.playVideo && ytPlayer.playVideo(); } catch (e) {} }
-    else if (mode === 'listen' && trAudioSync()) { audioEl.currentTime = t; if (audioEl.paused) toggle(); }
+    else if (mode === 'listen' && trAudioSync()) {
+      var m = trAudioMap();
+      audioEl.currentTime = m ? (t * m.scale + m.offset) : t;
+      if (audioEl.paused) toggle();
+    }
     tr.userScroll = 0; trTick(true);
   }
   function trPlace() { // panel w oknie wideo albo nad paskiem audio
@@ -312,7 +327,7 @@
     setInterval(function () { trTick(false); }, 400);
     audioEl.addEventListener('loadedmetadata', trNote);
     try { tr.open = localStorage.getItem('sch-tr-open') === '1'; } catch (e) {}
-    document.addEventListener('visibilitychange', kick);
+    document.addEventListener('visibilitychange', kick); // tylko animacja szpul; audio gra dalej przy zablokowanym ekranie
     audioEl.addEventListener('playing', function () { setMoving(true); });
     audioEl.addEventListener('waiting', function () { setMoving(false); });
     audioEl.addEventListener('pause', function () { setMoving(false); });
@@ -342,6 +357,19 @@
       var vid = $('.schp-video', root);
       if (ev.target === vid) closeVideo();
     });
+    (function () {
+      var vid = $('.schp-video', root), sx = null, sy = 0;
+      vid.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('iframe, button, a, input, select, textarea, .schp-tr, .schp-vid-ctl, .schp-queue, .schp-stage')) return;
+        sx = e.clientX; sy = e.clientY;
+      }, { passive: true });
+      vid.addEventListener('pointerup', function (e) {
+        if (sx == null) return;
+        var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+        if (dy > 80 && dy > Math.abs(dx) * 1.5) closeVideo();
+      }, { passive: true });
+      vid.addEventListener('pointercancel', function () { sx = null; }, { passive: true });
+    })();
     root.addEventListener('click', function (ev) {
       var q = ev.target.closest('[data-qid]');
       if (!q) return;
@@ -372,6 +400,7 @@
       if (audioEl) audioEl.playbackRate = rate;
       syncRate();
       closeRate();
+      posState();
       save();
     }
     if (rateBtn) rateBtn.addEventListener('click', function (ev) {
@@ -402,7 +431,7 @@
       audioEl.playbackRate = rate;
       onTime();
     });
-    audioEl.addEventListener('play', function () { setPlaying(true); });
+    audioEl.addEventListener('play', function () { setPlaying(true); posState(); });
     audioEl.addEventListener('pause', function () { setPlaying(false); });
     audioEl.addEventListener('ended', function () { finishAndNext(); });
     document.addEventListener('keydown', function (ev) {
@@ -571,7 +600,7 @@
       $('.schp-asub', root).textContent = [ai.series, ai.preacher, ai.dateText].filter(Boolean).join(' · ');
     }
     var art = $('.schp-art', root);
-    if (ai && ai.thumb) { art.src = ai.thumb; art.hidden = false; }
+    if (ai && (ai.cover || ai.thumb)) { art.src = ai.cover || ai.thumb; art.hidden = false; }
     else { art.removeAttribute('src'); art.hidden = true; }
     var rb = $('.schp-rate', root); if (rb) rb.textContent = rateText(rate);
     if (root) root.querySelectorAll('.schp-rate-menu [data-rate]').forEach(function (b) { b.setAttribute('aria-selected', parseFloat(b.getAttribute('data-rate')) === rate ? 'true' : 'false'); });
@@ -628,24 +657,57 @@
     deck.p = dur ? clamp(cur / dur, 0, 1) : 0;
     if (!deck.raf) drawDeck();
     if (Math.floor(cur) % 5 === 0) save();
+    posState();
+  }
+  function artList(it) {
+    var out = [], seen = {};
+    (it ? [it.cover, it.thumb] : []).forEach(function (u) {
+      if (!u || seen[u]) return;
+      seen[u] = 1;
+      var src = u;
+      if (/^\/(?!\/)/.test(src)) src = (location.origin || '') + src;
+      var typ = /\.png(\?|$)/i.test(u) ? 'image/png' : (/\.webp(\?|$)/i.test(u) ? 'image/webp' : 'image/jpeg');
+      out.push({ src: src, sizes: '512x512', type: typ });
+    });
+    return out;
+  }
+  function posState() {
+    if (!navigator.mediaSession || typeof navigator.mediaSession.setPositionState !== 'function') return;
+    if (mode !== 'listen' || !audioEl) return;
+    var dur = audioEl.duration;
+    if (!isFinite(dur) || dur <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: dur,
+        playbackRate: audioEl.playbackRate || rate || 1,
+        position: Math.min(Math.max(0, audioEl.currentTime || 0), dur)
+      });
+    } catch (e) {}
   }
   function mediaSession() {
     if (!navigator.mediaSession || !current) return;
-    var art = current.thumb ? [{ src: current.thumb, sizes: '512x512', type: 'image/jpeg' }] : [];
     try {
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: current.title,
         artist: current.preacher || '',
         album: current.series || 'Nauczanie · SCh Puławska',
-        artwork: art
+        artwork: artList(current)
       });
-      navigator.mediaSession.setActionHandler('play', function () { if (mode === 'listen') toggle(); else if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo(); });
-      navigator.mediaSession.setActionHandler('pause', function () { if (mode === 'listen') { if (!audioEl.paused) audioEl.pause(); } else if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); });
-      navigator.mediaSession.setActionHandler('previoustrack', function () { goAdj(-1); });
-      navigator.mediaSession.setActionHandler('nexttrack', function () { goAdj(1); });
-      navigator.mediaSession.setActionHandler('seekbackward', function () { skip(-10); });
-      navigator.mediaSession.setActionHandler('seekforward', function () { skip(10); });
     } catch (e) {}
+    function bind(name, fn) { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} }
+    bind('play', function () { if (mode === 'listen') toggle(); else if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo(); });
+    bind('pause', function () { if (mode === 'listen') { if (!audioEl.paused) audioEl.pause(); } else if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); });
+    bind('previoustrack', function () { goAdj(-1); });
+    bind('nexttrack', function () { goAdj(1); });
+    bind('seekbackward', function () { skip(-10); });
+    bind('seekforward', function () { skip(10); });
+    bind('seekto', function (d) {
+      if (mode !== 'listen' || !audioEl) return;
+      var t = d && isFinite(d.seekTime) ? d.seekTime : 0;
+      audioEl.currentTime = clamp(t, 0, audioEl.duration || 0);
+      posState();
+    });
+    posState();
   }
   function save() {
     if (!current) return;

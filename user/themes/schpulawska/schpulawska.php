@@ -195,7 +195,21 @@ class Schpulawska extends Theme
         if ($path === '/api-feed/transkrypcja') {
             $f = \Grav\Theme\Schpulawska\Transkrypcje::plik((string)($_GET['v'] ?? ''), (string)($_GET['l'] ?? 'pl'));
             if (!$f) $send(404, '{"blad":"Brak transkrypcji"}', 300);
-            $send(200, (string)file_get_contents($f), 86400);
+            $raw = (string)file_get_contents($f);
+            $data = json_decode($raw, true);
+            $sf = dirname($f) . '/audio-sync.json';
+            if (is_array($data) && is_file($sf)) {
+                $sync = json_decode((string)file_get_contents($sf), true);
+                $vid = (string)($data['v'] ?? ($_GET['v'] ?? ''));
+                $m = is_array($sync) ? ($sync[$vid] ?? null) : null;
+                if (is_array($m) && isset($m['audio_offset'], $m['audio_skala']) && empty($m['blad'])) {
+                    $data['audio_offset'] = (float)$m['audio_offset'];
+                    $data['audio_skala'] = (float)$m['audio_skala'];
+                    if (isset($m['audio_dlugosc'])) $data['audio_dlugosc'] = (float)$m['audio_dlugosc'];
+                }
+                $send(200, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), 3600);
+            }
+            $send(200, $raw, 86400);
         }
         $key = (string)($_GET['lokalizacja'] ?? 'mokotow');
         if (!isset(Tresci::NAZWY[$key])) $key = 'mokotow';
