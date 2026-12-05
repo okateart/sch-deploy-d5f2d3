@@ -189,9 +189,12 @@ class PanelPlugin extends Plugin
             if ($a === 'dodaj' && isset(self::TYPES[$parts[1] ?? ''])) { $this->editItem($parts[1], null, $method); return; }
             if ($a === 'edytuj' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->editItem($parts[1], $parts[2], $method); return; }
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
+            if ($a === 'archiwum' && ($parts[1] ?? '') === 'aktualnosc' && !empty($parts[2])) { $this->toggleArchive($parts[2], $method); return; }
+            if ($a === 'kosz' && ($parts[1] ?? '') === 'przywroc' && !empty($parts[2])) { $this->restoreTrash($parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
+            if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
@@ -317,6 +320,7 @@ class PanelPlugin extends Plugin
             $items = array_values(array_filter($items, fn($i) => empty($i['minione'])));
             $mine = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') === $me));
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
+            if ($type === 'aktualnosc') { $lists .= $this->newsSection($t, $items, $me, $mode); continue; }
             $lists .= '<section class="list"><h2>' . $this->h($t['mn']) . '</h2>';
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
             if ($rest) $lists .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList($type, array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
@@ -327,15 +331,125 @@ class PanelPlugin extends Plugin
         $this->render('Co chcesz dziś zrobić?', $tiles . $lists);
     }
 
+    /** Przycisk szybkiej zmiany statusu Aktualne ↔ Archiwum (formularz POST z CSRF). */
+    private function archiveBtn(array $i): string
+    {
+        $arch = !empty($i['archiwum']);
+        $tip = $arch ? 'Przywróć do aktualnych: wpis znów pokaże się na stronie' : 'Przenieś do archiwum: wpis zniknie ze strony, ale zostanie w panelu';
+        return '<form method="post" class="inl" action="' . $this->h($this->base()) . '/archiwum/aktualnosc/' . rawurlencode($i['slug']) . '">' . $this->tok()
+            . '<input type="hidden" name="stan" value="' . ($arch ? 'aktualne' : 'archiwum') . '"><button class="btn small ghost" title="' . $this->h($tip) . '">' . ($arch ? 'Przywróć z archiwum' : 'Do archiwum') . '</button></form>';
+    }
+
+    private function trashDir(): string
+    {
+        $d = (string)$this->grav['locator']->findResource('user://data', true) . '/panel-kosz';
+        return $d;
+    }
+
+    /** @return array<int,array> elementy kosza z aktualnościami (najnowsze usunięte pierwsze). */
+    private function trashItems(): array
+    {
+        $out = [];
+        foreach (glob($this->trashDir() . '/*-aktualnosc-*', GLOB_ONLYDIR) ?: [] as $d) {
+            $f = $d . '/' . self::TYPES['aktualnosc']['template'] . '.md';
+            if (!is_file($f)) continue;
+            [$h] = $this->readMd($f);
+            $name = basename($d);
+            $ts = substr($name, 0, 15);
+            $kiedy = \DateTime::createFromFormat('Ymd-His', $ts, new \DateTimeZone('Europe/Warsaw'));
+            $out[] = ['dir' => $name, 'tytul' => (string)($h['title'] ?? $name), 'autor' => (string)($h['autor'] ?? ''), 'kiedy' => $kiedy ? $kiedy->getTimestamp() : (int)filemtime($d), 'slug' => preg_replace('/^\d{8}-\d{6}-aktualnosc-/', '', $name)];
+        }
+        usort($out, fn($a, $b) => $b['kiedy'] <=> $a['kiedy']);
+        return $out;
+    }
+
+    private function newsSection(array $t, array $items, string $me, string $mode): string
+    {
+        $tab = (string)($_GET['akt'] ?? 'aktualne');
+        if (!in_array($tab, ['aktualne', 'archiwum', 'kosz'], true)) $tab = 'aktualne';
+        $b = $this->h($this->base());
+        $live = array_values(array_filter($items, fn($i) => empty($i['archiwum'])));
+        $arch = array_values(array_filter($items, fn($i) => !empty($i['archiwum'])));
+        $kosz = $this->trashItems();
+        $tabs = [['aktualne', 'Aktualne', count($live)], ['archiwum', 'Archiwum', count($arch)], ['kosz', 'Kosz', count($kosz)]];
+        $o = '<section class="list news-sec" id="aktualnosci-lista"><h2>' . $this->h($t['mn']) . '</h2><div class="stabs" role="tablist" aria-label="Filtr aktualności">';
+        foreach ($tabs as [$k, $n, $c]) {
+            $o .= '<a role="tab" class="stab' . ($tab === $k ? ' on' : '') . '" aria-selected="' . ($tab === $k ? 'true' : 'false') . '" href="' . $b . '/?akt=' . $k . '#aktualnosci-lista" title="' . $this->h($k === 'aktualne' ? 'Pokazywane na stronie' : ($k === 'archiwum' ? 'Ukryte na stronie, zostają w panelu' : 'Usunięte; można przywrócić')) . '">' . $n . ' (' . $c . ')</a>';
+        }
+        $o .= '</div>';
+        if ($tab === 'aktualne') {
+            $mine = array_values(array_filter($live, fn($i) => ($i['autor'] ?? '') === $me));
+            $rest = array_values(array_filter($live, fn($i) => ($i['autor'] ?? '') !== $me));
+            $o .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList('aktualnosc', $mine, true) : '<p class="hint">Nie masz jeszcze własnych aktualnych wpisów.</p>');
+            if ($rest) $o .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList('aktualnosc', array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
+        } elseif ($tab === 'archiwum') {
+            $o .= '<p class="hint">Wpisy w archiwum nie pokazują się nigdzie na stronie (ani na głównej, ani w Aktualnościach). Możesz je przywrócić.</p>'
+                . ($arch ? $this->itemList('aktualnosc', array_slice($arch, 0, 100), $me) : '<p class="hint">Archiwum jest puste.</p>');
+        } else {
+            $o .= '<p class="hint">Usunięte aktualności. „Przywróć” odkłada wpis z powrotem (do archiwum, żeby nie pojawił się od razu na stronie).</p>';
+            if (!$kosz) $o .= '<p class="hint">Kosz jest pusty.</p>';
+            else {
+                $o .= '<ul class="items">';
+                foreach ($kosz as $k) {
+                    $can = $k['autor'] === $me || $this->user->authorize('admin.super');
+                    $o .= '<li><span class="it"><b>' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span><small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
+                        . ($can ? '<form method="post" class="inl" action="' . $b . '/kosz/przywroc/' . rawurlencode($k['dir']) . '">' . $this->tok() . '<button class="btn small">Przywróć</button></form>' : '<small class="hint">Przywrócić może autor lub opiekun</small>') . '</span></li>';
+                }
+                $o .= '</ul>';
+            }
+        }
+        $o .= '<dialog class="del-dlg" id="del-dlg" aria-labelledby="del-dlg-h"><form method="post" action="">' . $this->tok() . '<h3 id="del-dlg-h">Usunąć tę aktualność?</h3><p>Czy na pewno usunąć <b data-del-name></b>? Wpis zniknie ze strony. Trafi do kosza i będzie można go przywrócić.</p><div class="actions"><button class="btn danger">Tak, usuń</button> <button type="button" class="btn ghost" data-del-cancel>Anuluj</button></div></form></dialog>';
+        return $o . '</section>';
+    }
+
+    private function toggleArchive(string $slug, string $method): void
+    {
+        $file = $this->itemFile('aktualnosc', $slug);
+        if (!$file) $this->redirect('', '');
+        if ($method !== 'POST' || !$this->checkCsrf()) $this->redirect('', 'Spróbuj jeszcze raz.');
+        [$h, $c] = $this->readMd($file);
+        $arch = (string)($_POST['stan'] ?? '') === 'archiwum';
+        if ($arch) $h['archiwum'] = true; else unset($h['archiwum']);
+        $this->writeMd($file, $h, $c);
+        $tab = $arch ? 'aktualne' : 'archiwum';
+        $this->sset('panel_flash', $arch ? 'Przeniesiono „' . ($h['title'] ?? $slug) . '” do archiwum. Nie pokazuje się już na stronie.' : 'Przywrócono „' . ($h['title'] ?? $slug) . '”. Znów jest na stronie.');
+        header('Location: ' . $this->base() . '/?akt=' . $tab . '#aktualnosci-lista'); exit;
+    }
+
+    private function restoreTrash(string $dir, string $method): void
+    {
+        if ($method !== 'POST' || !$this->checkCsrf()) $this->redirect('', 'Spróbuj jeszcze raz.');
+        if (!preg_match('/^\d{8}-\d{6}-aktualnosc-[a-z0-9][a-z0-9-]{0,120}$/', $dir)) $this->redirect('', '');
+        $src = $this->trashDir() . '/' . $dir;
+        $f = $src . '/' . self::TYPES['aktualnosc']['template'] . '.md';
+        if (!is_dir($src) || !is_file($f)) $this->redirect('', 'Tego wpisu nie ma już w koszu.');
+        [$h, $c] = $this->readMd($f);
+        if (($h['autor'] ?? '') !== $this->user->username && !$this->user->authorize('admin.super')) $this->redirect('', 'Przywrócić wpis może jego autor lub opiekun strony.');
+        $slug = preg_replace('/^\d{8}-\d{6}-aktualnosc-/', '', $dir);
+        $base = $this->typeDir('aktualnosc');
+        $dst = $base . '/' . $slug; $n = 2;
+        while (file_exists($dst)) { $dst = $base . '/' . $slug . '-' . $n++; }
+        if (!@rename($src, $dst)) $this->redirect('', 'Nie udało się przywrócić wpisu.');
+        $h['archiwum'] = true;
+        $this->historiaAkcja = 'przywrocenie';
+        $this->writeMd($dst . '/' . self::TYPES['aktualnosc']['template'] . '.md', $h, $c);
+        @touch($base);
+        $this->sset('panel_flash', 'Przywrócono „' . ($h['title'] ?? $slug) . '” z kosza. Jest w archiwum; przenieś go do aktualnych, gdy ma być widoczny.');
+        header('Location: ' . $this->base() . '/?akt=archiwum#aktualnosci-lista'); exit;
+    }
+
     /** $own: true/false dla całej listy albo nazwa użytkownika (usuwanie tylko własnych wpisów). */
     private function itemList(string $type, array $items, $own): string
     {
         $b = $this->h($this->base());
         $o = '<ul class="items">';
         foreach ($items as $i) {
-            $o .= '<li><span class="it"><b>' . $this->h($i['tytul']) . '</b><small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
+            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><span class="it"><b>' . $this->h($i['tytul']) . '</b>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
                 . '<span class="acts"><a class="btn small" href="' . $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']) . '">Edytuj</a>'
-                . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? '<a class="btn small ghost" href="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '">Usuń</a>' : '') . '</span></li>';
+                . ($type === 'aktualnosc' ? $this->archiveBtn($i) : '')
+                . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? ($type === 'aktualnosc'
+                    ? '<button type="button" class="btn small ghost" data-del-open data-del-url="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '" data-del-title="' . $this->h($i['tytul']) . '">Usuń</button>'
+                    : '<a class="btn small ghost" href="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '">Usuń</a>') : '') . '</span></li>';
         }
         return $o . '</ul>';
     }
@@ -391,7 +505,7 @@ class PanelPlugin extends Plugin
             if (is_int($h['date'] ?? null)) $d = date('Y-m-d', $h['date']);
             $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' kazań wpisanych' : $this->plDate($d));
             $minione = $type === 'wydarzenie' && $this->isPast($h);
-            $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']),
+            $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']), 'archiwum' => !empty($h['archiwum']),
                 'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis];
         }
         usort($out, fn($a, $b) => strcmp($b['sort'], $a['sort']));
@@ -580,6 +694,7 @@ class PanelPlugin extends Plugin
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Data ma zły format. Wybierz ją z kalendarza.';
                 $nh['date'] = $d . ' ' . (isset($h['date']) && is_string($h['date']) && strlen($h['date']) > 10 ? substr($h['date'], 11, 5) : date('H:i'));
                 $nh['wyroznij'] = !empty($_POST['wyroznij']);
+                if (!empty($_POST['archiwum'])) $nh['archiwum'] = true; else unset($nh['archiwum']);
                 $nh['na_glownej'] = !empty($_POST['na_glownej']);
                 $do = $in('widoczna_do');
                 if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $errors[] = 'Data „Widoczna do” ma zły format. Wybierz ją z kalendarza albo zostaw pustą.';
@@ -703,6 +818,7 @@ class PanelPlugin extends Plugin
         if ($type === 'wydarzenie') $o .= $this->gdzieChips((string)($h['gdzie'] ?? 'razem'));
         else $o .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
         if ($type === 'aktualnosc') {
+            $o .= $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
             $o .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
             $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
@@ -1024,7 +1140,7 @@ class PanelPlugin extends Plugin
             . $txt('hero_zdjecie_opis', 'Co jest na zdjęciu (dla osób niewidomych)', $g($H, 'zdjecie_opis'), '', 160)
             . '</fieldset>';
         $o .= '<fieldset class="grp"><legend>Sekcje na stronie</legend>'
-            . $txt('sekcje_kazania_tytul', 'Kazania – nagłówek', $g($S, 'kazania_tytul'), '', 60)
+            . $txt('sekcje_kazania_tytul', 'Nauczanie – nagłówek', $g($S, 'kazania_tytul'), '', 60)
             . $this->emojiField('sekcje_kazania_opis', 'Kazania – opis', $g($S, 'kazania_opis'), '', 2, ' maxlength="200"')
             . $this->field('sekcje_kazania_liczba', 'Kazania – ile ostatnich kazań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze kazanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby. Karuzela działa w pętli i da się ją przesuwać ręcznie.')
             . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj kazania same', !array_key_exists('kazania_przesuwanie', $S) || !empty($S['kazania_przesuwanie']), 'Karuzela kazań przesuwa się sama w pętli, tak jak aktualności. Odwiedzający może przesuwać ręcznie i wstrzymać przesuwanie.')
@@ -1440,14 +1556,23 @@ class PanelPlugin extends Plugin
                 . '<button type="button" class="chip-btn" data-pv-widok="karta" aria-pressed="false">Karta na stronie głównej</button>'
                 . '</div>';
         }
-        return '<div class="ed-split" data-podglad data-pv-typ="' . $this->h($typ) . '"' . $data . '>'
+        return '<div class="ed-split tab-form" data-podglad data-pv-typ="' . $this->h($typ) . '"' . $data . '>'
+            . '<div class="ed-tools">'
+            . '<button type="button" class="btn small ghost ed-toggle" data-pv-toggle aria-pressed="true" title="Pokaż albo ukryj podgląd na żywo. Ustawienie zostanie zapamiętane."><span class="sw" aria-hidden="true"></span><span class="lbl">Podgląd: włączony</span></button>'
+            . '<div class="ed-tabs" role="tablist" aria-label="Formularz albo podgląd"><button type="button" role="tab" data-pv-tab="form" aria-selected="true">Formularz</button><button type="button" role="tab" data-pv-tab="prev" aria-selected="false">Podgląd</button></div>'
+            . '</div>'
             . $form
-            . '<button type="button" class="btn big ed-prev-open" data-pv-open>Podgląd</button>'
+            . '<div class="ed-gutter" role="separator" aria-orientation="vertical" aria-label="Szerokość formularza i podglądu. Strzałki w lewo i w prawo zmieniają szerokość, Enter przywraca domyślną." tabindex="0" title="Przeciągnij, aby zmienić szerokość. Dwuklik przywraca domyślną." data-pv-gutter></div>'
             . '<aside class="ed-prev" data-pv-pane>'
             . '<div class="ed-prev-bar"><div><p class="ed-prev-h">Podgląd</p><p class="hint">Tak będzie wyglądać po zapisaniu. Na stronie prawdziwej zmiana pojawi się dopiero po „Zapisz zmiany”.</p></div>'
             . $views
-            . '<button type="button" class="btn small ghost" data-pv-close>Wróć do edycji</button></div>'
-            . '<iframe class="ed-prev-frame" title="Podgląd strony" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="same-origin"></iframe>'
+            . '<div class="ed-prev-dev" role="group" aria-label="Urządzenie w podglądzie">'
+            . '<button type="button" class="chip-btn" data-pv-dev="390" aria-pressed="false" title="Telefon (390 px)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Telefon</span></button>'
+            . '<button type="button" class="chip-btn" data-pv-dev="820" aria-pressed="false" title="Tablet (820 px)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Tablet</span></button>'
+            . '<button type="button" class="chip-btn" data-pv-dev="1366" aria-pressed="true" title="Komputer (1366 px)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Komputer</span></button>'
+            . '</div>'
+            . '</div>'
+            . '<div class="ed-prev-stage" data-pv-stage><iframe class="ed-prev-frame" title="Podgląd strony" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="same-origin"></iframe></div>'
             . '<p class="ed-prev-status hint" data-pv-status aria-live="polite"></p>'
             . '</aside></div>';
     }
@@ -1659,6 +1784,21 @@ class PanelPlugin extends Plugin
         $this->redirect('historia/wpis/' . $id, 'Przywrócono poprzednią wersję „' . (string)($wpis['tytul'] ?? 'wpisu') . '”.');
     }
 
+    /** Zegar i kalendarz w górnej belce (czas Europe/Warsaw liczony w przeglądarce; bez zapytań do serwera). */
+    private function clockHtml(): string
+    {
+        return '<div class="clk" data-clk>'
+            . '<button type="button" class="clk-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="clk-pop" title="Pokaż kalendarz (sprawdź dzień tygodnia)">'
+            . '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+            . '<span class="clk-date" data-clk-date></span><span class="clk-sep" aria-hidden="true">·</span><span class="clk-time" data-clk-time></span></button>'
+            . '<div class="clk-pop" id="clk-pop" role="dialog" aria-label="Kalendarz" hidden>'
+            . '<div class="clk-head"><button type="button" class="clk-nav" data-clk-prev aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><b data-clk-title aria-live="polite"></b><button type="button" class="clk-nav" data-clk-next aria-label="Następny miesiąc" title="Następny miesiąc">›</button></div>'
+            . '<div class="clk-grid" data-clk-grid role="grid"></div>'
+            . '<p class="clk-sel" data-clk-sel aria-live="polite"></p>'
+            . '<button type="button" class="btn small ghost clk-today" data-clk-today>Dzisiaj</button>'
+            . '</div></div>';
+    }
+
     private function render(string $title, string $body, bool $logged = true): void
     {
         $base = $this->h($this->base());
@@ -1672,7 +1812,7 @@ class PanelPlugin extends Plugin
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body>'
-            . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . $who . '</header>'
+            . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . ($logged && $this->user ? $this->clockHtml() : '') . $who . '</header>'
             . '<main class="wrap">' . $home . $this->phoneHint() . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
             . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a></footer>'
             . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
@@ -1702,6 +1842,39 @@ class PanelPlugin extends Plugin
         header('Content-Length: ' . filesize($m[0]));
         readfile($m[0]);
         exit;
+    }
+
+    /** GET /panel/galeria/pelny/<id> – oryginał do powiększenia (tylko dla zalogowanych). */
+    private function galleryFull(string $id): void
+    {
+        $z = $this->galeria()->znajdz($id);
+        $f = $z ? $this->galeria()->sciezka($z) : '';
+        $info = $f && is_file($f) ? @getimagesize($f) : false;
+        if (!$info) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Brak zdjęcia.'; exit; }
+        while (ob_get_level() > 0) @ob_end_clean();
+        header('Content-Type: ' . $info['mime']);
+        header('Cache-Control: private, max-age=3600');
+        header('Content-Length: ' . filesize($f));
+        readfile($f);
+        exit;
+    }
+
+    private function fullUrl(string $id): string { return $this->base() . '/galeria/pelny/' . rawurlencode($id); }
+
+    /** Linia pod miniaturą: ikona orientacji + 1920×1080 · 16:9 · 420 KB. */
+    private function galleryDims(array $z): string
+    {
+        $w = (int)($z['w'] ?? 0); $h = (int)($z['h'] ?? 0);
+        if ($w <= 0 || $h <= 0) return '<small class="dim">' . $this->h(Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0))) . '</small>';
+        $or = Galeria::orientacja($w, $h);
+        $ico = ['poziome' => '<rect x="2" y="6" width="20" height="12" rx="2"/>', 'pionowe' => '<rect x="6" y="2" width="12" height="20" rx="2"/>', 'kwadratowe' => '<rect x="4" y="4" width="16" height="16" rx="2"/>'][$or];
+        return '<small class="dim" title="' . $this->h(ucfirst($or) . ', ' . $w . '×' . $h . ' px') . '"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">' . $ico . '</svg> <span>' . $w . '×' . $h . ' · ' . $this->h(Galeria::proporcje($w, $h)) . ' · ' . $this->h(Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0))) . '</span></small>';
+    }
+
+    private function galleryInfoText(array $z): string
+    {
+        $w = (int)($z['w'] ?? 0); $h = (int)($z['h'] ?? 0);
+        return $z['etykieta'] . ($w ? ' · ' . $w . '×' . $h . ' px · ' . Galeria::proporcje($w, $h) . ' · ' : ' · ') . Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0));
     }
 
     private function thumbUrl(string $id): string { return $this->base() . '/galeria/mini/' . rawurlencode($id); }
@@ -1766,6 +1939,7 @@ class PanelPlugin extends Plugin
         if ($source) {
             $o .= '<button type="button" class="chip-btn" data-gf-src="gal" aria-pressed="false">Wgrane do galerii</button><button type="button" class="chip-btn" data-gf-src="uz" aria-pressed="false">Użyte na stronie</button>';
         }
+        $o .= '<span class="gf-or" role="group" aria-label="Kształt zdjęcia"><button type="button" class="chip-btn" data-gf-or="poziome" aria-pressed="false">Poziome</button><button type="button" class="chip-btn" data-gf-or="pionowe" aria-pressed="false">Pionowe</button><button type="button" class="chip-btn" data-gf-or="kwadratowe" aria-pressed="false">Kwadratowe</button></span>';
         foreach ($all as $t => $n) $o .= '<button type="button" class="chip-btn" data-gf-tag="' . $this->h((string)$t) . '" aria-pressed="false">' . $this->h((string)$t) . ' <small>' . (int)$n . '</small></button>';
         $o .= '<button type="button" class="chip-btn" data-gf-tag="__brak" aria-pressed="false">bez tagów</button>';
         $o .= '</div><p class="hint" data-gf-count aria-live="polite"></p></div>';
@@ -1804,7 +1978,7 @@ class PanelPlugin extends Plugin
         $o .= $this->galleryFilterBar($all, true);
         $o .= '<div class="gal-grid">';
         foreach ($idx as $z) {
-            $o .= '<label class="gal-item" data-gi data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '"><input type="radio" name="galeria_plik" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->tagChips($z['tagi']) . '</label>';
+            $o .= '<label class="gal-item" data-gi data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="radio" name="galeria_plik" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
         }
         $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>' . $this->tagDatalist($all) . '</details>';
         return $o;
@@ -1910,9 +2084,10 @@ class PanelPlugin extends Plugin
             if ($nSug) $o .= '<p class="hint">Mam podpowiedzi tagów dla ' . $nSug . ' zdjęć bez tagów (z rodzaju wpisu i tytułu). <button type="submit" class="btn small ghost" name="akcja" value="podpowiedzi">Dodaj podpowiedziane tagi</button></p>';
             $o .= '<div class="gal-grid" data-gal-grid>';
             foreach ($idx as $z) {
-                $o .= '<div class="gal-item" data-gi data-id="' . $this->h($z['id']) . '" data-label="' . $this->h($z['etykieta']) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-sug="' . $this->h(implode('|', $z['sugestie'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '">'
-                    . '<label class="sel"><input type="checkbox" name="ids[]" value="' . $this->h($z['id']) . '" data-gal-sel><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"></label>'
-                    . '<span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->tagChips($z['tagi'])
+                $o .= '<div class="gal-item" data-gi data-id="' . $this->h($z['id']) . '" data-label="' . $this->h($z['etykieta']) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-sug="' . $this->h(implode('|', $z['sugestie'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '" data-full="' . $this->h($this->fullUrl($z['id'])) . '" data-info="' . $this->h($this->galleryInfoText($z)) . '">'
+                    . '<label class="sel"><input type="checkbox" name="ids[]" value="' . $this->h($z['id']) . '" data-gal-sel><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120" draggable="false"></label>'
+                    . '<button type="button" class="gal-eye" data-gal-zoom aria-label="Powiększ podgląd: ' . $this->h($z['etykieta']) . '" title="Powiększ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
+                    . '<span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi'])
                     . '<small class="use">' . $this->h($this->galleryUsedText($z)) . '</small>'
                     . '<button type="button" class="btn small ghost" data-gal-edit>Tagi</button></div>';
             }

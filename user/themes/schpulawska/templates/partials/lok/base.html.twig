@@ -13,7 +13,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% if sch_noindex() %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  {% if sch_noindex() or (wid|default('') and not one|default(null)) %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <title>{% block title %}{{ (page.title ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}</title>
   <meta name="description" content="{% block description %}Społeczność Chrześcijańska Puławska – {{ LOK.nazwa }}: nabożeństwa w {{ LOK.dzien ?? 'niedzielę' }} o {{ LOK.godzina }}, kazania, aktualności, kalendarz wydarzeń i transmisja online.{% endblock %}">
   {% set logo_file = key == 'ursynow' ? 'logo-ursynow.png' : 'logo-mokotow.png' %}
@@ -107,12 +107,15 @@
   </footer>
 
   <script>
+    {% if podglad is defined or podglad_L is defined %}window.SCH_PREVIEW = true;{% endif %}
     window.SCH_SITE = {{ {key: key, name: LOK.nazwa}|json_encode|raw }};
     window.SCH_LINKS = {{ {home: base, nauczanie: base ~ '/nauczanie', seria: base ~ '/nauczanie/seria', kalendarz: base ~ '/kalendarz', aktualnosci: base ~ '/aktualnosci', api: base_url ~ '/api-feed'}|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
   </script>
   <script src="{{ url('theme://js/lok/menu.js') }}?v={{ asset_ver('theme://js/lok/menu.js') }}"></script>
+  {% if podglad is not defined and podglad_L is not defined %}
   <script>window.SCH_PLAYER_ITEMS = {{ sch_odtwarzacz(key)|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
   <script src="{{ url('theme://js/lok/player.js') }}?v={{ asset_ver('theme://js/lok/player.js') }}"></script>
+  {% endif %}
   <script src="{{ url('theme://js/lok/nav.js') }}?v={{ asset_ver('theme://js/lok/nav.js') }}"></script>
   <script src="{{ url('theme://js/lok/carousel.js') }}?v={{ asset_ver('theme://js/lok/carousel.js') }}"></script>
   <script src="{{ url('theme://js/lok/swipe.js') }}?v={{ asset_ver('theme://js/lok/swipe.js') }}"></script>

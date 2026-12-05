@@ -294,6 +294,34 @@ class Galeria
         return $ok;
     }
 
+    /** Nazwa proporcji: znane (16:9, 4:3, 3:2, 1:1, 4:5, 9:16…), inaczej uproszczona lub dziesiętna (np. 1.91:1). */
+    public static function proporcje(int $w, int $h): string
+    {
+        if ($w <= 0 || $h <= 0) return '';
+        $r = $w / $h;
+        $znane = ['16:9' => 16 / 9, '4:3' => 4 / 3, '3:2' => 3 / 2, '1:1' => 1.0, '5:4' => 5 / 4, '4:5' => 4 / 5, '9:16' => 9 / 16, '2:3' => 2 / 3, '3:4' => 3 / 4, '21:9' => 21 / 9, '1:2' => 0.5, '2:1' => 2.0];
+        foreach ($znane as $n => $v) if (abs($r - $v) / $v <= 0.012) return $n;
+        $a = $w; $b = $h;
+        while ($b) { [$a, $b] = [$b, $a % $b]; }
+        $sw = intdiv($w, $a); $sh = intdiv($h, $a);
+        if ($sw <= 20 && $sh <= 20) return $sw . ':' . $sh;
+        return $r >= 1 ? rtrim(rtrim(number_format($r, 2, '.', ''), '0'), '.') . ':1' : '1:' . rtrim(rtrim(number_format(1 / $r, 2, '.', ''), '0'), '.');
+    }
+
+    /** poziome | pionowe | kwadratowe (kwadrat: różnica do 5%). */
+    public static function orientacja(int $w, int $h): string
+    {
+        if ($w <= 0 || $h <= 0) return '';
+        $r = $w / $h;
+        return $r > 1.05 ? 'poziome' : ($r < 0.95 ? 'pionowe' : 'kwadratowe');
+    }
+
+    public static function rozmiarTxt(int $b): string
+    {
+        if ($b >= 1048576) return number_format($b / 1048576, 1, ',', '') . ' MB';
+        return max(1, (int)round($b / 1024)) . ' KB';
+    }
+
     /** Ścieżka miniatury (tworzy, jeśli brak). Zwraca [plik, mime]. */
     public function mini(string $id): ?array
     {

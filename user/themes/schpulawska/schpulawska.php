@@ -130,6 +130,12 @@ class Schpulawska extends Theme
 
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_paleta', [$this, 'paleta']);
+        $f('sch_status', function ($code) {
+            // Grav ustawia kod odpowiedzi z nagłówka strony (http_response_code) po wyrenderowaniu szablonu.
+            try { $pg = $this->grav['page']; $hd = $pg->header(); $hd->http_response_code = (int)$code; $pg->header($hd); } catch (\Throwable $e) {}
+            if (!headers_sent()) http_response_code((int)$code);
+            return '';
+        });
         $f('sch_noindex', fn() => (bool)$this->config->get('themes.schpulawska.noindex', true));
     }
 

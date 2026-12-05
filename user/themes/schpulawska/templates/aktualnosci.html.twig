@@ -41,7 +41,7 @@
         <header class="sec-head">
           <div><p class="eyebrow">Ogłoszenia</p><h1 id="h-akt" class="page-h1">Aktualności</h1><p class="lead">{{ page.header.aktualnosci.opis ?? '' }}</p></div>
         </header>
-        {% if wid and not one %}<p class="notice">Nie znaleźliśmy tego wpisu. Może został usunięty — zobacz listę poniżej.</p>{% endif %}
+        {% if wid and not one %}{{ sch_status(404) }}<p class="notice">Nie znaleźliśmy tego wpisu. Może został usunięty — zobacz listę poniżej.</p>{% endif %}
         {% if akt|length %}
         <div class="car car-news-all" id="car-akt-lista" data-carousel data-loop="1" data-auto="0" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
           <div class="car-viewport">

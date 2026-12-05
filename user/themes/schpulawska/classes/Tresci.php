@@ -278,6 +278,7 @@ class Tresci
         $out = [];
         foreach (self::items('aktualnosci') as $p) {
             $h = (array)$p->header();
+            if (!empty($h['archiwum'])) continue; // archiwum: nigdzie na stronie, w feedach ani w karuzeli
             $g = (string)($h['gdzie'] ?? 'razem');
             if (!self::visible($g, $key)) continue;
             $date = !empty($h['date']) ? date('Y-m-d', strtotime((string)$h['date'])) : date('Y-m-d', $p->date());
