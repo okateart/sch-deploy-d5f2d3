@@ -6,11 +6,13 @@ use Grav\Common\Yaml;
 use Grav\Events\PermissionsRegisterEvent;
 use Grav\Framework\Acl\PermissionsReader;
 use Grav\Plugin\Panel\Galeria;
+use Grav\Plugin\Panel\Redakcja;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Wybor;
 
 require_once __DIR__ . '/classes/Sanitizer.php';
 require_once __DIR__ . '/classes/Galeria.php';
+require_once __DIR__ . '/classes/Redakcja.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 
@@ -20,6 +22,7 @@ if (is_file($wybor)) require_once $wybor;
  * - Logowanie kontem Grava z uprawnieniem panel.edytor (albo administrator). Bez dostępu do ustawień, wtyczek i /admin.
  * - Każdy formularz ma token CSRF; po 5 nieudanych logowaniach z jednego adresu IP – blokada na 15 minut.
  * - Zapisuje do tych samych plików stron (.md) co Admin: user/pages/90.wspolne/... i podstrony lokalizacji (szablon „tresc”).
+ * - Każdy zapis w panelu ma też kopię w user/data/redakcja/ (poza Gitem). Po wdrożeniu Git kopia wraca na swoje miejsce, więc edycje redaktorów nie giną.
  * - Usunięcie wpisu przenosi jego katalog do user/data/panel-kosz/ (można przywrócić).
  * - Stopka „Website: okate.art” jest w szablonie motywu – panel nie ma do niej dostępu.
  */
@@ -41,6 +44,7 @@ class PanelPlugin extends Plugin
     public static function getSubscribedEvents(): array
     {
         return [
+            'onPluginsInitialized' => ['przywrocRedakcje', 10000],
             'onPagesInitialized' => ['onPagesInitialized', 200],
             PermissionsRegisterEvent::class => ['onRegisterPermissions', 900],
         ];
@@ -50,6 +54,16 @@ class PanelPlugin extends Plugin
     public function onRegisterPermissions(PermissionsRegisterEvent $event): void
     {
         $event->permissions->addActions(PermissionsReader::fromYaml('plugin://panel/permissions.yaml'));
+    }
+
+    /** Przywraca treści z /panel nad pliki z Git, zanim Grav wczyta strony (wdrożenie force-remote ich nie rusza: są poza repozytorium). */
+    public function przywrocRedakcje(): void
+    {
+        if ($this->isAdmin()) return;
+        $n = Redakcja::przywroc($this->grav);
+        if ($n > 0) {
+            try { $this->grav['cache']->clear(); } catch (\Throwable $e) {}
+        }
     }
 
     public function onPagesInitialized(): void
@@ -347,6 +361,7 @@ class PanelPlugin extends Plugin
         $tmp = $file . '.tmp' . getmypid();
         if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
         @touch($dir); @touch(dirname($dir));
+        Redakcja::chron($this->grav, $file);
     }
     private function items(string $type): array
     {
@@ -435,6 +450,7 @@ class PanelPlugin extends Plugin
         }
         if (!$done && !move_uploaded_file($f['tmp_name'], $dst)) throw new \DomainException('Nie udało się zapisać zdjęcia na serwerze.');
         @chmod($dst, 0644);
+        Redakcja::chron($this->grav, $dst);
         return $name;
     }
 
@@ -849,6 +865,7 @@ class PanelPlugin extends Plugin
             $kosz = $this->grav['locator']->findResource('user://data', true) . '/panel-kosz';
             if (!is_dir($kosz)) @mkdir($kosz, 0755, true);
             $dst = $kosz . '/' . date('Ymd-His') . '-' . $type . '-' . $slug;
+            Redakcja::usun($this->grav, dirname($file));
             if (!@rename(dirname($file), $dst)) throw new \RuntimeException('kosz');
             @touch(dirname(dirname($file)));
             $this->redirect('', 'Usunięto „' . ($h['title'] ?? $slug) . '”. Gdyby to była pomyłka, opiekun strony może go przywrócić.');
@@ -1510,6 +1527,7 @@ class PanelPlugin extends Plugin
             $dest = $destDir . '/' . $name;
         }
         if (!@copy($src, $dest)) return '';
+        Redakcja::chron($this->grav, $dest);
         return $name;
     }
 

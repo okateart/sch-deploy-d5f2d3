@@ -26,7 +26,7 @@ lokalizacja:
 hero:
   plakietka: Mokotów
   tytul: Zapraszamy na
-  tytul_wyrozniony: Puławską
+  tytul_wyrozniony: Mokotów
   opis: ''
   zdjecie: hero-mokotow.jpg
   zdjecie_opis: Wspólne uwielbienie podczas nabożeństwa na Mokotowie

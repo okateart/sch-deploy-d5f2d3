@@ -1,0 +1,10 @@
+# Treści zapisane w /panel: kopia poza Gitem, żeby wdrożenie (force-remote / reset --hard)
+# nie nadpisywało edycji redaktorów. Przy starcie strony wtyczka panel odtwarza te pliki
+# do user/pages/. Nie używać „git clean -fdx” na hoście (flaga -x usunęłaby też ten katalog).
+/user/data/redakcja/
+
+# Pliki utrzymywane tylko na hoście (nie w repozytorium):
+/.htaccess
+/robots.txt
+/user/pages/01.home/default.md
+/user/config/system.yaml
