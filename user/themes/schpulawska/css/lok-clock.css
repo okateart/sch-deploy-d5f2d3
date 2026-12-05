@@ -1,0 +1,38 @@
+/* Style zegara odliczania na stronie głównej i w podglądzie panelu */
+.count { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(.35rem, 1.4vw, .7rem); margin-bottom: .65rem; }
+.count-unit { min-width: clamp(3.2rem, 12vw, 4.8rem); padding: clamp(.4rem, 1.2vw, .65rem) .3rem; border-radius: .7rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); }
+.count-digits { display: block; font-family: var(--display, system-ui, sans-serif); font-weight: 800; font-size: clamp(1.35rem, 4vw, 2.1rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.count-unit span { display: block; margin-top: .2rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: #D9D2CA; }
+.count-digits.flip { animation: clkFlip .45s cubic-bezier(.2,.7,.2,1); }
+@keyframes clkFlip { from { transform: translateY(-.2em); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* Minimalny — jak dotychczas, ciemne kafelki */
+.styl-minimalny .count-unit { background: rgba(255,255,255,.08); }
+
+/* Kafelki */
+.styl-kafelki .count-unit { background: rgb(var(--c-rgb, 178 70 46) / .22); border-color: rgb(var(--c-rgb, 178 70 46) / .55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.styl-kafelki .count-digits { letter-spacing: .04em; }
+
+/* Cyfrowy (siedem segmentów) */
+.styl-cyfrowy .count-unit { background: #0c0d0c; border-color: #2a2c28; }
+.styl-cyfrowy .count-digits { font-family: "Segment7", "Courier New", ui-monospace, monospace; color: #f05a3a; text-shadow: 0 0 10px rgb(240 90 58 / .55); letter-spacing: .06em; }
+
+/* Klapkowy (split-flap) */
+.styl-klapkowy .count-unit { background: transparent; border: 0; padding: 0; }
+.styl-klapkowy .count-digits { display: flex; justify-content: center; gap: .12rem; perspective: 200px; }
+.flap-ch { position: relative; width: 1.05em; height: 1.25em; display: inline-block; font-variant-numeric: tabular-nums; }
+.flap-ch .flap-half { position: absolute; left: 0; right: 0; overflow: hidden; background: #1a1917; color: #f4efe8; border: 1px solid #3a3733; box-shadow: 0 2px 0 #0b0a09; }
+.flap-ch .flap-top { top: 0; height: 50%; border-radius: .18em .18em 0 0; line-height: 1.25em; }
+.flap-ch .flap-bot { bottom: 0; height: 50%; border-radius: 0 0 .18em .18em; line-height: 0; padding-top: 0; }
+.flap-ch .flap-bot i { position: absolute; left: 0; right: 0; top: -50%; height: 200%; line-height: 1.25em; font-style: normal; }
+.flap-ch .flap-top, .flap-ch .flap-bot i { text-align: center; font-weight: 800; }
+.flap-ch.is-flip .flap-top { transform-origin: bottom; animation: flapTop .45s ease-in forwards; }
+.flap-ch.is-flip .flap-bot { transform-origin: top; animation: flapBot .45s ease-out forwards; }
+@keyframes flapTop { 0% { transform: rotateX(0); } 50%, 100% { transform: rotateX(-90deg); } }
+@keyframes flapBot { 0%, 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .count-digits.flip, .flap-ch.is-flip .flap-top, .flap-ch.is-flip .flap-bot { animation: none !important; }
+}
+
+.stream.is-hidden { display: none; }
+.clk-demo .count { color: #fff; }

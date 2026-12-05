@@ -9,8 +9,62 @@
 {% set W = L.wyglad ?? {} %}
 {% set px = (W.paralaksa ?? true) ? true : false %}
 {% set heroimg = sch_img(loc, H.zdjecie ?? '') %}
-    <section class="hero" aria-labelledby="h-hero"{% if heroimg %} style="--hero-img:url('{{ heroimg }}')"{% endif %}>
-      <div class="px-bg hero-px"{% if px %} data-px="0.12"{% endif %}><div class="hero-photo" role="img" aria-label="{{ H.zdjecie_opis }}"></div></div>
+{% set hero_slides = [] %}
+{% if H.tla ?? false %}
+  {% for s in H.tla %}
+    {% set hero_slides = hero_slides|merge([{
+      'src': sch_img(loc, s.plik ?? '', 1920, 1080),
+      'src_m': sch_img(loc, s.plik ?? '', 960, 640),
+      'punkt': s.punkt ?? (H.tlo_punkt ?? '45% 40%'),
+      'czas': s.czas ?? (H.tlo_czas ?? 8),
+      'opis': s.opis ?? (H.zdjecie_opis ?? '')
+    }]) %}
+  {% endfor %}
+{% elseif H.zdjecie ?? '' %}
+  {% set hero_slides = [{
+    'src': sch_img(loc, H.zdjecie, 1920, 1080),
+    'src_m': sch_img(loc, H.zdjecie, 960, 640),
+    'punkt': H.tlo_punkt ?? '45% 40%',
+    'czas': H.tlo_czas ?? 8,
+    'opis': H.zdjecie_opis ?? ''
+  }] %}
+{% endif %}
+{% set hero_nakladka = (H.tlo_nakladka ?? 55)|number_format(0, '', '') %}
+{# ---------------- AKTUALNOŚCI ---------------- #}
+{% set akt = sch_aktualnosci(key) %}
+{% if S.aktualnosci_ukrywaj_po_terminie ?? true %}
+  {% set akt = akt|filter(a => a.w_terminie) %}
+{% endif %}
+{% set feat = null %}{% for a in akt|filter(a => a.wyroznij and a.na_glownej) %}{% if feat is null %}{% set feat = a %}{% endif %}{% endfor %}
+        {% set lista = akt|filter(a => a.na_glownej and (feat is null or a.id != feat.id))|slice(0, max(1, min(20, (S.aktualnosci_liczba ?? 10)|number_format(0, '', '')|default(10)))) %}
+{# ---------------- KAZANIA ---------------- #}
+{% set serie = sch_serie(key) %}
+{% set nkaz = max(1, min(16, (S.kazania_liczba ?? 8)|number_format(0, '', '')|default(8))) %}
+{% set ost = sch_ostatnie_kazania(key, nkaz + 1) %}
+{% set tipseries = [] %}
+
+{# Poradnia nie ma już bloku na stronie głównej (jest w menu i ma własną podstronę); dane `poradnia:` zostają w nagłówku bez zmian. #}
+
+{# ---------------- PAS ZDJĘCIOWY: GRUPY (paralaksa) ---------------- #}
+{% set G = L.pas_grupy ?? {} %}
+{% set gimg = sch_img(loc, G.zdjecie ?? 'pas-grupy.jpg') %}
+{# ---------------- DLA RODZIN + WESPRZYJ (teksty ze starej strony głównej) ---------------- #}
+{% set R = L.rodzina ?? {} %}
+{# ---------------- O NAS / KONTAKT ---------------- #}
+{% set O = L.o_nas ?? {} %}
+{% set aboutimg = sch_img(loc, O.zdjecie ?? '', 900, 720) %}
+{% for bid in sch_bloki_glownej(L) %}
+{% if bid == 'hero' %}
+    <section class="hero" aria-labelledby="h-hero"{% if hero_slides %} style="--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}')"{% endif %}>
+      <div class="px-bg hero-px"{% if px %} data-px="0.12"{% endif %}>
+        <div class="hero-slides" data-hero-slides data-efekt="{{ H.tlo_efekt ?? 'crossfade' }}" data-przejscie="{{ H.tlo_przejscie ?? '1.2' }}" data-czas="{{ H.tlo_czas ?? '8' }}">
+          {% for s in hero_slides %}
+          <div class="hero-slide{{ loop.first ? ' on' : '' }}" style="--pos:{{ s.punkt|e('css') }}" data-czas="{{ s.czas }}" data-src="{{ s.src|e }}" data-src-m="{{ s.src_m|e }}">
+            <img {% if loop.first %}src="{{ s.src_m|e }}" srcset="{{ s.src_m|e }} 960w, {{ s.src|e }} 1920w" sizes="100vw"{% else %}data-src="{{ s.src_m|e }}" data-srcset="{{ s.src_m|e }} 960w, {{ s.src|e }} 1920w"{% endif %} alt="{{ s.opis|e }}" style="object-position:{{ s.punkt|e('css') }}" width="1920" height="1080"{{ loop.first ? '' : ' loading="lazy"' }}>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
       <div class="hero-in">
         <span class="badge">{{ H.plakietka ?? LOK.nazwa }}</span>
         <h1 id="h-hero">{{ H.tytul }}{% if H.tytul_wyrozniony %} <em>{{ H.tytul_wyrozniony }}</em>{% endif %}</h1>
@@ -27,38 +81,38 @@
       </div>
     </section>
 
-    <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ TR.kanal }}" data-day="{{ TR.dzien ?? '0' }}" data-start="{{ TR.od ?? '10:00' }}" data-end="{{ TR.do ?? '12:00' }}" data-state="wait">
+{% endif %}
+{% if bid == 'transmisja' %}
+    <section id="transmisja" class="stream styl-{{ TR.styl ?? 'minimalny' }}" aria-labelledby="h-stream" data-channel="{{ TR.kanal }}" data-typ="{{ TR.typ ?? 'tygodniowy' }}" data-day="{{ TR.dzien ?? '0' }}" data-start="{{ TR.od ?? '10:00' }}" data-end="{{ TR.do ?? '12:00' }}" data-jednorazowo="{{ TR.data ?? '' }}" data-po="{{ TR.po_jednorazowym ?? 'tygodniowy' }}" data-styl="{{ TR.styl ?? 'minimalny' }}" data-jednostki="{{ [TR.pokaz_dni ?? true ? 'd' : '', TR.pokaz_godziny ?? true ? 'h' : '', TR.pokaz_minuty ?? true ? 'm' : '', TR.pokaz_sekundy ?? true ? 's' : '']|filter(v => v)|join(',') }}" data-state="wait">
       <div class="stream-in">
         <div class="stream-head">
-          <p class="eyebrow">Transmisja online</p>
+          <p class="eyebrow">{{ TR.nadtytul ?? 'Transmisja online' }}</p>
           <p class="live-pill when-live"><span class="live-dot" aria-hidden="true"></span>NA ŻYWO</p>
           <h2 id="h-stream"><span class="when-wait">{{ TR.tytul_czekanie }}</span><span class="when-live">{{ TR.tytul_na_zywo }}</span></h2>
           <p class="stream-sub"><span class="when-wait">{{ TR.tekst_czekanie }}</span><span class="when-live">{{ TR.tekst_na_zywo }}</span></p>
         </div>
         <div class="stream-wait">
-          <div class="count" role="timer" aria-label="Czas do transmisji">
-            <div><b id="c-d">0</b><span>dni</span></div>
-            <div><b id="c-h">00</b><span>godz.</span></div>
-            <div><b id="c-m">00</b><span>min</span></div>
-            <div><b id="c-s">00</b><span>sek.</span></div>
+          <div class="count" data-count role="timer" aria-label="Czas do transmisji">
+            {% if TR.pokaz_dni ?? true %}<div class="count-unit" data-u="d"><div class="count-digits" id="c-d">0</div><span>dni</span></div>{% endif %}
+            {% if TR.pokaz_godziny ?? true %}<div class="count-unit" data-u="h"><div class="count-digits" id="c-h">00</div><span>godz.</span></div>{% endif %}
+            {% if TR.pokaz_minuty ?? true %}<div class="count-unit" data-u="m"><div class="count-digits" id="c-m">00</div><span>min</span></div>{% endif %}
+            {% if TR.pokaz_sekundy ?? true %}<div class="count-unit" data-u="s"><div class="count-digits" id="c-s">00</div><span>sek.</span></div>{% endif %}
           </div>
           <p class="sr-only" id="c-sr" aria-live="polite"></p>
           <p class="count-when" id="c-when"></p>
-          <a class="btn-yt" href="{{ TR.kanal_link }}" rel="noopener">{{ m.yt() }}<span>Nasz kanał na YouTube</span></a>
+          {% if (TR.przycisk_tekst ?? 'Nasz kanał na YouTube') != '' %}
+          <a class="btn-yt" href="{{ TR.przycisk_link ?? TR.kanal_link }}" rel="noopener">{{ m.yt() }}<span>{{ TR.przycisk_tekst ?? 'Nasz kanał na YouTube' }}</span></a>
+          {% endif %}
         </div>
         <div class="stream-live">
           <div class="player" id="player" aria-live="polite"></div>
-          <a class="btn-yt" href="{{ TR.kanal_link }}/live" rel="noopener">{{ m.yt() }}<span>Otwórz na YouTube</span></a>
+          <a class="btn-yt" href="{{ (TR.przycisk_link ?? TR.kanal_link) }}/live" rel="noopener">{{ m.yt() }}<span>Otwórz na YouTube</span></a>
         </div>
       </div>
     </section>
 
-{# ---------------- AKTUALNOŚCI ---------------- #}
-{% set akt = sch_aktualnosci(key) %}
-{% if S.aktualnosci_ukrywaj_po_terminie ?? true %}
-  {% set akt = akt|filter(a => a.w_terminie) %}
 {% endif %}
-{% set feat = null %}{% for a in akt|filter(a => a.wyroznij and a.na_glownej) %}{% if feat is null %}{% set feat = a %}{% endif %}{% endfor %}
+{% if bid == 'aktualnosci' %}
     <section class="sec sec-alt" id="aktualnosci" aria-labelledby="h-akt">
       <div class="wrap">
         <header class="sec-head">
@@ -66,7 +120,6 @@
           <a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>
         </header>
         {% if feat %}{% include 'partials/lok/news-card.html.twig' with {a: feat, feat: true} %}{% endif %}
-        {% set lista = akt|filter(a => a.na_glownej and (feat is null or a.id != feat.id))|slice(0, max(1, min(20, (S.aktualnosci_liczba ?? 10)|number_format(0, '', '')|default(10)))) %}
         {% if lista|length %}
         {# Karuzela w pętli: przewijana palcem/trackpadem (scroll-snap), strzałki, kropki; przesuwa się sama, gdy kart jest więcej niż mieści się w rzędzie (js/lok/carousel.js). #}
         <div class="car" id="car-akt" data-carousel data-loop="1" data-auto="{{ (S.aktualnosci_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 3 }}" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
@@ -88,11 +141,8 @@
       </div>
     </section>
 
-{# ---------------- KAZANIA ---------------- #}
-{% set serie = sch_serie(key) %}
-{% set nkaz = max(1, min(16, (S.kazania_liczba ?? 8)|number_format(0, '', '')|default(8))) %}
-{% set ost = sch_ostatnie_kazania(key, nkaz + 1) %}
-{% set tipseries = [] %}
+{% endif %}
+{% if bid == 'kazania' %}
     <section class="sec" id="kazania" aria-labelledby="h-kaz">
       <div class="wrap">
         <header class="sec-head">
@@ -166,16 +216,7 @@
         {% if S.cytat ?? false %}<blockquote class="verse"><p>{{ S.cytat }}</p><cite>{{ S.cytat_zrodlo }}</cite></blockquote>{% endif %}
       </div>
     </section>
-{% set tipids = [] %}{% for s in tipseries %}{% set tipids = tipids|merge([s.id]) %}{% endfor %}
-{% for e in ost %}{% set tipids = tipids|merge([e.series]) %}{% endfor %}
-{% set tipdata = [] %}{% for s in serie|filter(s => s.id in tipids) %}{% set tipdata = tipdata|merge([s]) %}{% endfor %}
-
-{# Poradnia nie ma już bloku na stronie głównej (jest w menu i ma własną podstronę); dane `poradnia:` zostają w nagłówku bez zmian. #}
-
-{# ---------------- PAS ZDJĘCIOWY: GRUPY (paralaksa) ---------------- #}
-{% set G = L.pas_grupy ?? {} %}
-{% if G.pokaz ?? true %}
-{% set gimg = sch_img(loc, G.zdjecie ?? 'pas-grupy.jpg') %}
+{% if bid == 'grupy' %}
     <section class="pxband" id="grupy" aria-labelledby="h-grp">
       <div class="px-bg"><div class="px-img" role="img" aria-label="{{ G.zdjecie_opis ?? '' }}"{% if gimg %} style="--px-img:url('{{ gimg }}')"{% endif %}></div></div>
       <div class="pxband-in">
@@ -189,11 +230,10 @@
         <a class="btn btn-primary" href="{{ m.href(G.link ?? 'male-grupy', base) }}">{{ G.przycisk ?? 'Znajdź grupę' }}</a>
       </div>
     </section>
-{% endif %}
 
-{# ---------------- DLA RODZIN + WESPRZYJ (teksty ze starej strony głównej) ---------------- #}
-{% set R = L.rodzina ?? {} %}
-{% if R.pokaz ?? false %}
+{% endif %}
+{% endif %}
+{% if bid == 'rodzina' %}
     <section class="sec sec-rodzina" id="rodzina" aria-label="Dla rodzin i wsparcie">
       <div class="wrap duo">
         <div class="duo-card">
@@ -210,11 +250,9 @@
         </div>
       </div>
     </section>
-{% endif %}
 
-{# ---------------- O NAS / KONTAKT ---------------- #}
-{% set O = L.o_nas ?? {} %}
-{% set aboutimg = sch_img(loc, O.zdjecie ?? '', 900, 720) %}
+{% endif %}
+{% if bid == 'kontakt' %}
     <section class="sec{{ R.pokaz ?? false ? '' : '' }}" id="kontakt" aria-labelledby="h-kon">
       <div class="wrap about">
         <div class="about-photo" role="img" aria-label="{{ O.zdjecie_opis }}"{% if aboutimg %} style="--about-img:url('{{ aboutimg }}')"{% endif %}></div>
@@ -238,13 +276,21 @@
       </div>
     </section>
 
+{% endif %}
+{% if bid == 'spolecznosc' %}
 {% include 'partials/lok/spolecznosc.html.twig' %}
+{% endif %}
+{% endfor %}
+{% set tipids = [] %}{% for s in tipseries %}{% set tipids = tipids|merge([s.id]) %}{% endfor %}
+{% for e in ost %}{% set tipids = tipids|merge([e.series]) %}{% endfor %}
+{% set tipdata = [] %}{% for s in serie|filter(s => s.id in tipids) %}{% set tipdata = tipdata|merge([s]) %}{% endfor %}
 
 <script>if (location.hash === '#kalendarz') location.replace('{{ base }}/kalendarz'); /* kalendarz jest teraz na osobnej stronie */</script>
 <script>window.SCH_SERIES = {{ tipdata|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
 {% endblock %}
 
 {% block scripts %}
+  <script src="{{ url('theme://js/lok/hero-slides.js') }}?v={{ asset_ver('theme://js/lok/hero-slides.js') }}"></script>
   <script src="{{ url('theme://js/lok/stream.js') }}?v={{ asset_ver('theme://js/lok/stream.js') }}"></script>
   <script src="{{ url('theme://js/lok/parallax.js') }}?v={{ asset_ver('theme://js/lok/parallax.js') }}"></script>
   <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>

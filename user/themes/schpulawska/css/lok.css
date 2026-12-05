@@ -652,3 +652,21 @@ html[data-live] .btn-watch .w-on { display: inline; }
 /* karty karuzeli zawsze widoczne (także kopie pętli), niezależnie od reveal */
 .js .car-slide .rv, .js .car-slide.is-clone, .js .car-slide.is-clone * { opacity: 1 !important; transform: none; }
 .js .car-slide .rv:hover.card, .js .car-slide .rv:hover.news { transform: none; }
+
+/* Tło hero: kilka zdjęć i przejścia (panel: zdjęcia w tle) */
+.hero-slides { position: absolute; inset: 0; overflow: hidden; }
+.hero-slides::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--hero-overlay, .55); pointer-events: none; z-index: 1; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; z-index: 0; }
+.hero-slide.on { opacity: 1; z-index: 0; }
+.hero-slide img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 45% 40%); display: block; }
+.hero-slides[data-efekt="crossfade"] .hero-slide { transition: opacity var(--hero-fade, 1.2s) ease; }
+.hero-slides[data-efekt="zoom"] .hero-slide { transition: opacity var(--hero-fade, 1.2s) ease; }
+.hero-slides[data-efekt="zoom"] .hero-slide.on img { animation: heroKen 24s ease-in-out infinite alternate; }
+@keyframes heroKen { from { transform: scale(1); } to { transform: scale(1.08); } }
+.hero-slides[data-efekt="slide"] .hero-slide { opacity: 1; transform: translateX(100%); transition: transform var(--hero-fade, 1.2s) ease; }
+.hero-slides[data-efekt="slide"] .hero-slide.on { transform: none; }
+.hero-slides[data-efekt="slide"] .hero-slide.is-out { transform: translateX(-100%); }
+.hero-slides[data-efekt="none"] .hero-slide { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-slides .hero-slide, .hero-slides[data-efekt="zoom"] .hero-slide.on img { animation: none !important; transition: none !important; }
+}

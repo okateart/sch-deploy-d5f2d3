@@ -17,6 +17,8 @@ require_once __DIR__ . '/classes/Redakcja.php';
 require_once __DIR__ . '/classes/Historia.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
+$tresci = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Tresci.php';
+if (is_file($tresci)) require_once $tresci;
 
 /**
  * Panel redaktora (/panel) – prosty, polski panel dla osób bez wiedzy technicznej.
@@ -33,13 +35,14 @@ class PanelPlugin extends Plugin
     private const TYPES = [
         'aktualnosc' => ['folder' => '02.aktualnosci', 'template' => 'aktualnosc', 'nazwa' => 'Aktualność', 'mn' => 'Aktualności'],
         'wydarzenie' => ['folder' => '03.wydarzenia', 'template' => 'wydarzenie', 'nazwa' => 'Wydarzenie', 'mn' => 'Wydarzenia'],
-        'seria' => ['folder' => '01.kazania', 'template' => 'seria-kazan', 'nazwa' => 'Seria kazań', 'mn' => 'Serie kazań'],
+        'seria' => ['folder' => '01.kazania', 'template' => 'seria-kazan', 'nazwa' => 'Seria nauczań', 'mn' => 'Serie nauczań'],
     ];
     private const GDZIE = ['razem' => 'Mokotów i Ursynów razem', 'mokotow' => 'Tylko Mokotów', 'ursynow' => 'Tylko Ursynów'];
 
     private $user = null;
     private $msg = [];
     private $isHome = false;
+    private $pageKind = 'pulpit'; // pulpit (wyśrodkowany) albo edycja (pełna szerokość z podziałem)
     private $sortPath = '';
     private $editor = false; // strona ma pola WYSIWYG → ładujemy TinyMCE
     private $historiaAkcja = null; // nadpisuje typ wpisu w historii (np. przywrócenie)
@@ -302,18 +305,18 @@ class PanelPlugin extends Plugin
     {
         $b = $this->h($this->base());
         $tiles = '<div class="tiles">'
-            . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Dodaj kazanie lub serię</b><small>Nowa seria z playlistą YouTube albo kazanie do istniejącej serii</small></a>'
+            . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Dodaj nauczanie lub serię</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
-            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, kazania, paleta kolorów</small></a>'
+            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, nauczania, paleta kolorów</small></a>'
             . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
             . ($this->mozeHistorie() ? '<a class="tile t6" href="' . $b . '/historia"><span class="ic">◷</span><b>Historia zmian</b><small>Kto, co i kiedy zmieniał; możesz przywrócić poprzednią wersję</small></a>' : '')
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
         $this->sortPath = '';
-        $lists = $this->sortBox($mode, 'Domyślnie (wg daty wpisu)');
+        $lists = '<div class="lists-toolbar">' . $this->sortBox($mode, 'Domyślnie (wg daty wpisu)') . '</div><div class="lists">';
         foreach (self::TYPES as $type => $t) {
             $items = $this->sortRows($this->items($type), $mode);
             $past = array_values(array_filter($items, fn($i) => !empty($i['minione'])));
@@ -327,6 +330,7 @@ class PanelPlugin extends Plugin
             if ($past) $lists .= '<details class="past"><summary>Minione wydarzenia (' . count($past) . ')</summary><p class="hint">Te wydarzenia już się odbyły i nie pokazują się na stronie. Możesz je poprawić albo usunąć swoje.</p>' . $this->itemList($type, $past, $me) . '</details>';
             $lists .= '</section>';
         }
+        $lists .= '</div>';
         $this->isHome = true;
         $this->render('Co chcesz dziś zrobić?', $tiles . $lists);
     }
@@ -503,7 +507,7 @@ class PanelPlugin extends Plugin
             $slug = basename(dirname($f));
             $d = $type === 'wydarzenie' ? (string)($h['poczatek'] ?? '') : ($type === 'seria' ? (string)($h['rok'] ?? '') : (string)($h['date'] ?? ''));
             if (is_int($h['date'] ?? null)) $d = date('Y-m-d', $h['date']);
-            $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' kazań wpisanych' : $this->plDate($d));
+            $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' nauczań wpisanych' : $this->plDate($d));
             $minione = $type === 'wydarzenie' && $this->isPast($h);
             $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']), 'archiwum' => !empty($h['archiwum']),
                 'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis];
@@ -786,11 +790,12 @@ class PanelPlugin extends Plugin
                     if ($type === 'seria' && !empty($nh['aktualna'])) $this->unsetCurrent($slug);
                     $nh['zmienione_przez'] = $this->user->username;
                     $this->writeMd($file, $nh, $type === 'aktualnosc' ? $content : (string)$content);
-                    $this->redirect('', 'Zapisano: „' . $title . '”. Zmiana jest już widoczna na stronie.');
+                    $this->poZapisie('edytuj/' . $type . '/' . $slug, '', 'Zapisano: „' . $title . '”. Zmiana jest już widoczna na stronie.');
                 }
             }
             $h = $nh;
         }
+        if ($errors && $this->chceAjax()) $this->bladJson($errors);
         if ($file) $h['_dir'] = dirname($file);
         if ($loaded && $type === 'aktualnosc') $content = $this->editorHtml($file, $content);
         $this->render(($file ? 'Edycja: ' : 'Nowy wpis: ') . $T['nazwa'], $this->itemForm($type, $h, $content, $errors, (bool)$file, $slug));
@@ -808,40 +813,45 @@ class PanelPlugin extends Plugin
     private function itemForm(string $type, array $h, string $content, array $errors, bool $edit, ?string $slug = null): string
     {
         $v = fn($k, $d = '') => $this->h(is_scalar($h[$k] ?? null) ? (string)$h[$k] : $d);
-        $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
+        $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $label = ['aktualnosc' => 'Tytuł aktualności', 'wydarzenie' => 'Nazwa wydarzenia', 'seria' => 'Nazwa serii'][$type];
-        $o .= $this->field('tytul', $label, '<input id="tytul" name="tytul" required maxlength="140" value="' . $v('title') . '">', 'Krótko i konkretnie, np. „Zapisy do Szkoły Niedzielnej”.');
+        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]);
+        $o .= $this->formToc($toc);
+        $pod = $this->field('tytul', $label, '<input id="tytul" name="tytul" required maxlength="140" value="' . $v('title') . '">', 'Krótko i konkretnie, np. „Zapisy do Szkoły Niedzielnej”.');
         if ($type === 'seria') {
-            $o .= $this->field('playlista', 'Link do playlisty na YouTube', '<input id="playlista" name="playlista" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…" value="' . $v('playlista') . '">', 'Na YouTube otwórz playlistę, kliknij „Udostępnij” i „Kopiuj link”, potem wklej tutaj. Kazania z tej playlisty (tytuły, daty, miniatury) pojawią się na stronie same.');
+            $pod .= $this->field('playlista', 'Link do playlisty na YouTube', '<input id="playlista" name="playlista" type="url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…" value="' . $v('playlista') . '">', 'Na YouTube otwórz playlistę, kliknij „Udostępnij” i „Kopiuj link”, potem wklej tutaj. Nauczania z tej playlisty (tytuły, daty, miniatury) pojawią się na stronie same.');
         }
-        if ($type === 'wydarzenie') $o .= $this->gdzieChips((string)($h['gdzie'] ?? 'razem'));
-        else $o .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
+        if ($type === 'wydarzenie') $pod .= $this->gdzieChips((string)($h['gdzie'] ?? 'razem'));
+        else $pod .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
+        $o .= $this->formCard('podstawy', 'Podstawy', 'Tytuł i to, gdzie wpis ma się pokazać.', '#b2462e', $pod, '✎');
         if ($type === 'aktualnosc') {
-            $o .= $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
-            $o .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
-            $o .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
+            $vis = $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
+            $vis .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
+            $vis .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
-            $o .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
-            $o .= $this->field('widoczna_do', 'Widoczna na stronie głównej do dnia (nieobowiązkowe)', '<input id="widoczna_do" name="widoczna_do" type="date" value="' . $this->h((string)($h['widoczna_do'] ?? '')) . '">', 'Po tej dacie wpis znika z karuzeli na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu.');
+            $vis .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
+            $vis .= $this->field('widoczna_do', 'Widoczna na stronie głównej do dnia (nieobowiązkowe)', '<input id="widoczna_do" name="widoczna_do" type="date" value="' . $this->h((string)($h['widoczna_do'] ?? '')) . '">', 'Po tej dacie wpis znika z karuzeli na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu.');
             $term = (string)($h['termin'] ?? '');
             $termD = preg_match('/^(\d{4}-\d{2}-\d{2})/', $term, $tm) ? $tm[1] : '';
             $termT = (strlen($term) >= 16) ? substr($term, 11, 5) : '';
-            $o .= '<fieldset class="grp"><legend>Termin wydarzenia (nieobowiązkowy)</legend>'
+            $vis .= '<fieldset class="grp"><legend>Termin wydarzenia (nieobowiązkowy)</legend>'
                 . $this->field('termin_dzien', 'Dzień', '<input id="termin_dzien" name="termin_dzien" type="date" value="' . $this->h($termD) . '">')
                 . $this->field('termin_godz', 'Godzina rozpoczęcia', '<input id="termin_godz" name="termin_godz" type="time" value="' . $this->h($termT) . '">', 'Jeśli ogłoszenie dotyczy spotkania z konkretną datą i godziną, odwiedzający będą mogli dodać je do swojego kalendarza. Zostaw puste, gdy wpis jest tylko informacją.')
                 . $this->field('termin_koniec', 'Godzina zakończenia (nieobowiązkowa)', '<input id="termin_koniec" name="termin_koniec" type="time" value="' . $this->h((string)($h['termin_koniec'] ?? '')) . '">', 'Np. 17:00.')
                 . '</fieldset>';
-            $o .= $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');
-            $o .= $this->richField('tresc', 'Pełna treść', $content, $edit ? 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki i zdjęcia.' : 'Pisz jak w edytorze tekstu. Zdjęcia do treści dodasz po pierwszym zapisaniu wpisu.', 'full', $edit && $slug ? $this->base() . '/obraz/aktualnosc/' . rawurlencode($slug) : '');
-            $o .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);
-            $o .= '<fieldset class="grp"><legend>Przycisk na karcie (nieobowiązkowy)</legend>'
+            $o .= $this->formCard('widocznosc', 'Widoczność i termin', 'Czy wpis jest aktualny, wyróżniony i jak długo widać go na stronie głównej.', '#2f5d62', $vis, '👁');
+            $tresc = $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');
+            $tresc .= $this->richField('tresc', 'Pełna treść', $content, $edit ? 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki i zdjęcia.' : 'Pisz jak w edytorze tekstu. Zdjęcia do treści dodasz po pierwszym zapisaniu wpisu.', 'full', $edit && $slug ? $this->base() . '/obraz/aktualnosc/' . rawurlencode($slug) : '');
+            $tresc .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);
+            $tresc .= '<fieldset class="grp"><legend>Przycisk na karcie (nieobowiązkowy)</legend>'
                 . $this->field('przycisk_tekst', 'Napis na przycisku', '<input id="przycisk_tekst" name="przycisk_tekst" maxlength="40" placeholder="np. Zapisz się" value="' . $this->h((string)($h['przycisk']['tekst'] ?? '')) . '">', 'Puste = „Więcej”.')
                 . $this->field('przycisk_link', 'Dokąd prowadzi przycisk', '<input id="przycisk_link" name="przycisk_link" type="url" inputmode="url" placeholder="https://…" value="' . $this->h((string)($h['przycisk']['link'] ?? '')) . '">', 'Np. link do formularza zapisów. Puste = przycisk otworzy pełną treść tej aktualności.')
                 . '</fieldset>';
+            $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Opis na kartę, pełny tekst, zdjęcie i przycisk.', '#8a6d1f', $tresc, '🖼');
         } elseif ($type === 'wydarzenie') {
             $p = (string)($h['poczatek'] ?? '');
-            $o .= '<div class="row3">'
+            $term = '<div class="row3">'
                 . $this->field('data', 'Dzień', '<input id="data" name="data" type="date" required value="' . $this->h(substr($p, 0, 10)) . '">')
                 . $this->field('od', 'Od godziny', '<input id="od" name="od" type="time" required value="' . $this->h(substr($p, 11, 5)) . '">')
                 . $this->field('do', 'Do godziny', '<input id="do" name="do" type="time" value="' . $v('koniec') . '">')
@@ -849,41 +859,44 @@ class PanelPlugin extends Plugin
             $miejscaEv = ['Kaplica', 'Kawiarenka', 'Nowoursynowska 154a'];
             $curM = (string)($h['miejsce'] ?? '');
             if ($curM !== '' && !in_array($curM, $miejscaEv, true)) $miejscaEv[] = $curM;
-            $o .= $this->selectInneField('miejsce', 'Miejsce', 'miejsce', 'miejsce_inne', $miejscaEv, $curM);
+            $term .= $this->selectInneField('miejsce', 'Miejsce', 'miejsce', 'miejsce_inne', $miejscaEv, $curM);
             $rep = (string)($h['powtarzaj'] ?? 'nie');
             $opts = class_exists(Wybor::class) ? Wybor::POWTARZAJ : ['nie' => 'Nie, to jednorazowe wydarzenie', 'tydzien' => 'Tak, co tydzień', '2tygodnie' => 'Tak, co dwa tygodnie', 'miesiac' => 'Tak, co miesiąc'];
-            $o .= '<div class="fld g-ed-span"><span class="lab">Czy się powtarza?</span><div class="chip-opts" role="radiogroup">';
+            $term .= '<div class="fld g-ed-span"><span class="lab">Czy się powtarza?</span><div class="chip-opts" role="radiogroup">';
             foreach ($opts as $k => $l) {
                 $oid = 'powtarzaj-' . $k;
                 $ck = $rep === $k ? ' checked' : '';
-                $o .= '<label class="chip-opt" for="' . $oid . '"><input id="' . $oid . '" type="radio" name="powtarzaj" value="' . $this->h($k) . '"' . $ck . ' data-powtarzaj-opt> ' . $this->h($l) . '</label>';
+                $term .= '<label class="chip-opt" for="' . $oid . '"><input id="' . $oid . '" type="radio" name="powtarzaj" value="' . $this->h($k) . '"' . $ck . ' data-powtarzaj-opt> ' . $this->h($l) . '</label>';
             }
-            $o .= '</div></div>';
+            $term .= '</div></div>';
             $dniSel = class_exists(Wybor::class) ? Wybor::dni($h['dni'] ?? []) : [];
             if (!$dniSel && $rep !== 'nie' && class_exists(Wybor::class)) {
                 $d0 = Wybor::dzienZDaty((string)($h['poczatek'] ?? ''));
                 if ($d0 !== '') $dniSel = [$d0];
             }
             $dniOpts = class_exists(Wybor::class) ? Wybor::DNI : ['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'];
-            $o .= '<div data-dni-wrap' . ($rep === 'nie' ? ' hidden' : '') . '>';
-            $o .= $this->chipsField('dni', 'Dni tygodnia', 'dni[]', $dniOpts, $dniSel, true, 'Zaznacz wszystkie dni, w które odbywa się to wydarzenie. Jeśli brakuje dnia, dopisz go w „Inne”.');
-            $o .= '</div>';
-            $o .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze dni bez wydarzenia (np. święta) może dopisać opiekun strony.');
+            $term .= '<div data-dni-wrap' . ($rep === 'nie' ? ' hidden' : '') . '>';
+            $term .= $this->chipsField('dni', 'Dni tygodnia', 'dni[]', $dniOpts, $dniSel, true, 'Zaznacz wszystkie dni, w które odbywa się to wydarzenie. Jeśli brakuje dnia, dopisz go w „Inne”.');
+            $term .= '</div>';
+            $term .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze dni bez wydarzenia (np. święta) może dopisać opiekun strony.');
             $dkOpts = class_exists(Wybor::class) ? Wybor::opcje(Wybor::DLA_KOGO_WYDARZENIA, class_exists(Wybor::class) ? Wybor::dlaKogo($h['dla_kogo'] ?? []) : []) : [];
             $dkSel = class_exists(Wybor::class) ? Wybor::dlaKogo($h['dla_kogo'] ?? []) : [];
-            $o .= $this->chipsField('dla_kogo', 'Dla kogo / typ wydarzenia', 'dla_kogo[]', $dkOpts, $dkSel, true, 'Możesz zaznaczyć kilka. Jeśli brakuje pozycji, dopisz ją w „Inne”.');
-            $o .= $this->richField('opis', 'Opis', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go po kliknięciu wydarzenia w kalendarzu.', 'mini');
-            $o .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
-            $o .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
+            $term .= $this->chipsField('dla_kogo', 'Dla kogo / typ wydarzenia', 'dla_kogo[]', $dkOpts, $dkSel, true, 'Możesz zaznaczyć kilka. Jeśli brakuje pozycji, dopisz ją w „Inne”.');
+            $o .= $this->formCard('termin', 'Termin i miejsce', 'Kiedy, gdzie i dla kogo jest to wydarzenie, oraz czy się powtarza.', '#2f5d62', $term, '📅');
+            $opis = $this->richField('opis', 'Opis', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go po kliknięciu wydarzenia w kalendarzu.', 'mini');
+            $opis .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
+            $opis .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
+            $o .= $this->formCard('opis', 'Opis i zdjęcie', 'Szczegóły, które widać po kliknięciu w kalendarzu.', '#8a6d1f', $opis, '🖼');
         } else {
-            $o .= $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');
-            $o .= $this->field('rok', 'Rok', '<input id="rok" name="rok" type="number" min="2000" max="2100" inputmode="numeric" value="' . $this->h((string)($h['rok'] ?? date('Y'))) . '">');
-            $o .= $this->richField('opis', 'Opis serii', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go na stronie serii.', 'mini');
-            $o .= $this->emojiField('opis_dymek', 'Krótki opis do dymka (nieobowiązkowy)', (string)($h['opis_dymek'] ?? ''), 'Zwykły tekst (można dodać emoji). Pokazuje się po najechaniu na serię. Puste = opis serii bez formatowania.', 2);
-            $o .= $this->field('kaznodzieja', 'Kaznodzieja (nieobowiązkowy)', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja_domyslny') . '">', 'YouTube nie podaje kaznodziei. Wpisz, jeśli w serii mówi głównie jedna osoba.');
-            $o .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
+            $ser = $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');
+            $ser .= $this->field('rok', 'Rok', '<input id="rok" name="rok" type="number" min="2000" max="2100" inputmode="numeric" value="' . $this->h((string)($h['rok'] ?? date('Y'))) . '">', '', 'fld-num');
+            $ser .= $this->richField('opis', 'Opis serii', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go na stronie serii.', 'mini');
+            $ser .= $this->emojiField('opis_dymek', 'Krótki opis do dymka (nieobowiązkowy)', (string)($h['opis_dymek'] ?? ''), 'Zwykły tekst (można dodać emoji). Pokazuje się po najechaniu na serię. Puste = opis serii bez formatowania.', 2);
+            $ser .= $this->field('kaznodzieja', 'Kaznodzieja (nieobowiązkowy)', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja_domyslny') . '">', 'YouTube nie podaje kaznodziei. Wpisz, jeśli w serii mówi głównie jedna osoba.');
+            $ser .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
+            $o .= $this->formCard('seria', 'Seria nauczań', 'Czy to aktualna seria, opis, kaznodzieja i okładka.', '#b2462e', $ser, '▶');
         }
-        $o .= '<div class="actions"><button class="btn big" type="submit">' . ($edit ? 'Zapisz zmiany' : 'Zapisz i opublikuj') . '</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
+        $o .= $this->saveBar($edit ? 'Zapisz zmiany' : 'Zapisz i opublikuj', $this->base()) . '</form>';
         return $this->previewShell($o, $type, ['slug' => (string)($slug ?? '')]);
     }
 
@@ -915,9 +928,9 @@ class PanelPlugin extends Plugin
     {
         return '<div class="fld sw"><label class="switch"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($label) . '</span></label><p class="hint">' . $this->h($hint) . '</p></div>';
     }
-    private function field(string $id, string $label, string $control, string $hint = ''): string
+    private function field(string $id, string $label, string $control, string $hint = '', string $class = ''): string
     {
-        return '<div class="fld"><label for="' . $id . '">' . $this->h($label) . '</label>' . $control . ($hint ? '<p class="hint" id="' . $id . '-h">' . $this->h($hint) . '</p>' : '') . '</div>';
+        return '<div class="fld' . ($class !== '' ? ' ' . $class : '') . '"><label for="' . $id . '">' . $this->h($label) . '</label>' . $control . ($hint ? '<p class="hint" id="' . $id . '-h">' . $this->h($hint) . '</p>' : '') . '</div>';
     }
     private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie'): string
     {
@@ -940,9 +953,9 @@ class PanelPlugin extends Plugin
     private function sermonChoice(): void
     {
         $b = $this->h($this->base());
-        $this->render('Kazanie czy seria?', '<div class="tiles two">'
-            . '<a class="tile t1" href="' . $b . '/dodaj/seria"><span class="ic">＋</span><b>Nowa seria</b><small>Wklej link do playlisty YouTube – kazania pojawią się same</small></a>'
-            . '<a class="tile t2" href="' . $b . '/kazanie"><span class="ic">▶</span><b>Kazanie do istniejącej serii</b><small>Gdy chcesz dopisać kaznodzieję, tekst biblijny albo film spoza playlisty</small></a></div>');
+        $this->render('Nauczanie czy seria?', '<div class="tiles two">'
+            . '<a class="tile t1" href="' . $b . '/dodaj/seria"><span class="ic">＋</span><b>Nowa seria</b><small>Wklej link do playlisty YouTube – nauczania pojawią się same</small></a>'
+            . '<a class="tile t2" href="' . $b . '/kazanie"><span class="ic">▶</span><b>Nauczanie do istniejącej serii</b><small>Gdy chcesz dopisać kaznodzieję, tekst biblijny albo film spoza playlisty</small></a></div>');
     }
 
     private function addSermon(string $method): void
@@ -954,7 +967,7 @@ class PanelPlugin extends Plugin
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
             $file = $this->itemFile('seria', $in('seria'));
             if (!$file) $errors[] = 'Wybierz serię z listy.';
-            if ($in('tytul') === '') $errors[] = 'Wpisz tytuł kazania.';
+            if ($in('tytul') === '') $errors[] = 'Wpisz tytuł nauczania.';
             $link = $in('link');
             if ($link !== '' && !preg_match('~^https://~', $link)) $errors[] = 'Link do filmu musi zaczynać się od https:// – skopiuj go z YouTube („Udostępnij” → „Kopiuj”).';
             $d = $in('data');
@@ -966,23 +979,26 @@ class PanelPlugin extends Plugin
                 $k[] = array_filter(['tytul' => $in('tytul'), 'kaznodzieja' => $in('kaznodzieja'), 'data' => $d, 'link' => $link, 'fragment' => $in('fragment'), 'opis' => $in('opis'), 'nr' => $nr + 1, 'dodal' => $this->user->username], fn($x) => $x !== '' && $x !== null);
                 $h['kazania'] = $k;
                 $this->writeMd($file, $h, $c);
-                $this->redirect('', 'Dodano kazanie „' . $in('tytul') . '” do serii „' . ($h['title'] ?? '') . '”.');
+                $this->poZapisie('kazanie', '', 'Dodano nauczanie „' . $in('tytul') . '” do serii „' . ($h['title'] ?? '') . '”.');
             }
         }
         $opt = '<select id="seria" name="seria" required><option value="">— wybierz serię —</option>';
         foreach ($series as $s) $opt .= '<option value="' . $this->h($s['slug']) . '"' . ($in('seria') === $s['slug'] ? ' selected' : '') . '>' . $this->h($s['tytul'] . ' (' . $s['opis'] . ')') . '</option>';
         $opt .= '</select>';
-        $o = '<form method="post" class="card form" novalidate>' . $this->tok();
+        if ($errors && $this->chceAjax()) $this->bladJson($errors);
+        $o = '<form method="post" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
-        $o .= $this->field('seria', 'Seria', $opt, 'Nie ma serii na liście? Najpierw dodaj nową serię.');
-        $o .= $this->field('tytul', 'Tytuł kazania', '<input id="tytul" name="tytul" required value="' . $this->h($in('tytul')) . '">');
-        $o .= $this->field('kaznodzieja', 'Kaznodzieja', '<input id="kaznodzieja" name="kaznodzieja" placeholder="np. Pastor Zbyszek Tarkowski" value="' . $this->h($in('kaznodzieja')) . '">');
-        $o .= $this->field('data', 'Data kazania', '<input id="data" name="data" type="date" value="' . $this->h($in('data') ?: date('Y-m-d')) . '">');
-        $o .= $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="' . $this->h($in('link')) . '">', 'Jeśli film jest już na playliście serii, wklej ten sam link – strona połączy dane.');
-        $o .= $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" placeholder="np. Rz 8,1-11" value="' . $this->h($in('fragment')) . '">');
-        $o .= $this->emojiField('opis', 'Krótki opis do dymka (nieobowiązkowy)', $in('opis'), '', 3);
-        $o .= '<div class="actions"><button class="btn big" type="submit">Dodaj kazanie</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
-        $this->render('Kazanie do istniejącej serii', $o);
+        $o .= $this->formToc([['nauczanie', 'Nauczanie']]);
+        $o .= $this->formCard('nauczanie', 'Nowe nauczanie', 'Dodaj jedno nauczanie do wybranej serii.', '#b2462e',
+            $this->field('seria', 'Seria', $opt, 'Nie ma serii na liście? Najpierw dodaj nową serię.')
+            . $this->field('tytul', 'Tytuł nauczania', '<input id="tytul" name="tytul" required value="' . $this->h($in('tytul')) . '">')
+            . $this->field('kaznodzieja', 'Kaznodzieja', '<input id="kaznodzieja" name="kaznodzieja" placeholder="np. Pastor Zbyszek Tarkowski" value="' . $this->h($in('kaznodzieja')) . '">')
+            . $this->field('data', 'Data nauczania', '<input id="data" name="data" type="date" value="' . $this->h($in('data') ?: date('Y-m-d')) . '">', '', 'fld-short')
+            . $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="' . $this->h($in('link')) . '">', 'Jeśli film jest już na playliście serii, wklej ten sam link – strona połączy dane.')
+            . $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" placeholder="np. Rz 8,1-11" value="' . $this->h($in('fragment')) . '">', '', 'fld-short')
+            . $this->emojiField('opis', 'Krótki opis do dymka (nieobowiązkowy)', $in('opis'), '', 3), '▶');
+        $o .= $this->saveBar('Dodaj nauczanie', $this->base()) . '</form>';
+        $this->render('Nauczanie do istniejącej serii', $o);
     }
 
     /* ---------------------------- usuwanie ---------------------------- */
@@ -1084,7 +1100,7 @@ class PanelPlugin extends Plugin
             $S['aktualnosci_ukrywaj_po_terminie'] = $flag('sekcje_aktualnosci_ukrywaj_po_terminie');
             $S['aktualnosci_przesuwanie'] = $flag('sekcje_aktualnosci_przesuwanie');
             $nk = (int)($_POST['sekcje_kazania_liczba'] ?? 8);
-            if ($nk < 1 || $nk > 16) $errors[] = 'Liczba ostatnich kazań w karuzeli to liczba od 1 do 16.';
+            if ($nk < 1 || $nk > 16) $errors[] = 'Liczba ostatnich nauczań w karuzeli to liczba od 1 do 16.';
             $S['kazania_liczba'] = max(1, min(16, $nk));
             $S['kazania_przesuwanie'] = $flag('sekcje_kazania_przesuwanie');
             $h['sekcje'] = $S;
@@ -1105,81 +1121,152 @@ class PanelPlugin extends Plugin
             $O = (array)($h['o_nas'] ?? []);
             foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) $O[$k] = $in('o_nas_' . $k, $max);
             $h['o_nas'] = $O;
+
             if (!$errors) {
                 try {
+                    $this->zapiszKolejnoscBlokow($h);
+                    $this->zapiszTransmisje($h, $in, $flag);
+                    $this->zapiszTloHero($h, dirname($file));
                     $img = $this->upload('zdjecie', dirname($file));
-                    if ($img !== '') $h['hero']['zdjecie'] = $img;
+                    if ($img !== '') {
+                        if (!isset($h['hero']['tla']) || !is_array($h['hero']['tla']) || !$h['hero']['tla']) {
+                            $h['hero']['zdjecie'] = $img;
+                        }
+                    }
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
             }
             if (!$errors) {
                 $this->writeMd($file, $h, $content);
-                $this->redirect('', 'Zapisano stronę główną (' . $label . '). Zmiana jest już widoczna na stronie.');
+                $this->poZapisie('strona-glowna/' . $name, '', 'Zapisano stronę główną (' . $label . '). Zmiana jest już widoczna na stronie.');
             }
         }
-        $H = (array)($h['hero'] ?? []); $S = (array)($h['sekcje'] ?? []); $R = (array)($h['rodzina'] ?? []); $Wg = (array)($h['wyglad'] ?? []); $Gp = (array)($h['pas_grupy'] ?? []); $O = (array)($h['o_nas'] ?? []);
+        if ($errors && $this->chceAjax()) $this->bladJson($errors);
+        $H = (array)($h['hero'] ?? []); $S = (array)($h['sekcje'] ?? []); $R = (array)($h['rodzina'] ?? []); $Wg = (array)($h['wyglad'] ?? []); $Gp = (array)($h['pas_grupy'] ?? []); $O = (array)($h['o_nas'] ?? []); $TR = (array)($h['transmisja'] ?? []);
         $g = fn(array $a, string $k) => is_scalar($a[$k] ?? null) ? (string)$a[$k] : '';
-        $txt = fn(string $id, string $lab, string $val, string $hint = '', int $max = 120) => $this->field($id, $lab, '<input id="' . $id . '" name="' . $id . '" maxlength="' . $max . '" value="' . $this->h($val) . '">', $hint);
-        $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
+        $txt = fn(string $id, string $lab, string $val, string $hint = '', int $max = 120, string $cls = '') => $this->field($id, $lab, '<input id="' . $id . '" name="' . $id . '" maxlength="' . $max . '" value="' . $this->h($val) . '">', $hint, $cls);
+        $dir = dirname($file);
+        $o = '<form method="post" enctype="multipart/form-data" class="form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
-        $o .= '<p class="lead">Teksty na stronie głównej: ' . $this->h($label) . '. Zmiany widać od razu po zapisaniu.</p>';
-        $o .= '<fieldset class="grp"><legend>Duże zdjęcie z hasłem (góra strony)</legend>'
-            . $txt('hero_plakietka', 'Plakietka nad hasłem', $g($H, 'plakietka'), 'Np. „Mokotów”.', 40)
-            . $txt('hero_tytul', 'Hasło – pierwsza część', $g($H, 'tytul'), 'Np. „Zapraszamy na”.', 80)
-            . $txt('hero_tytul_wyrozniony', 'Hasło – część wyróżniona kolorem', $g($H, 'tytul_wyrozniony'), 'Np. „Puławską”. Całe hasło jest teraz mniejsze niż dawniej; długie napisy zawijają się w kolejne linie.', 60)
+        $o .= '<p class="lead">Strona główna: ' . $this->h($label) . '. Zmiany widać po zapisaniu. Podgląd po prawej odświeża się na bieżąco.</p>';
+        $toc = [['kolejnosc', 'Kolejność bloków'], ['haslo', 'Hasło'], ['tlo', 'Zdjęcia w tle'], ['odliczanie', 'Odliczanie'], ['nauczanie', 'Nauczanie'], ['aktualnosci', 'Aktualności'], ['wyglad', 'Wygląd'], ['grupy', 'Małe grupy'], ['rodzina', 'Dla rodziny'], ['kontakt', 'O nas i kontakt']];
+        $o .= $this->formToc($toc);
+
+        $bloki = class_exists(\Grav\Theme\Schpulawska\Tresci::class) ? \Grav\Theme\Schpulawska\Tresci::blokiGlownej($h) : [];
+        $blokHtml = '<p class="hint">Przeciągnij wiersz albo użyj strzałek. Ukryty blok nie pokaże się na stronie.</p><ol class="blok-list" data-blok-list>';
+        foreach ($bloki as $b) {
+            $id = $b['id'];
+            $blokHtml .= '<li draggable="true" data-blok-id="' . $this->h($id) . '"><button type="button" class="blok-handle" aria-label="Przeciągnij, aby zmienić kolejność" data-blok-handle>⋮⋮</button>'
+                . '<input type="hidden" name="blok_id[]" value="' . $this->h($id) . '"><span class="blok-name">' . $this->h($b['etykieta']) . '</span>'
+                . '<label class="switch"><input type="checkbox" name="blok_pokaz[' . $this->h($id) . ']" value="1"' . (!empty($b['pokaz']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Pokaż</span></label>'
+                . '<span class="blok-acts"><button type="button" class="btn small ghost" data-blok-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-blok-down aria-label="Niżej">↓</button></span></li>';
+        }
+        $blokHtml .= '</ol>';
+        $o .= $this->formCard('kolejnosc', 'Kolejność bloków', 'Ustal, w jakiej kolejności i które bloki widać na stronie głównej.', '#6b4f9a', $blokHtml, '☰');
+
+        $haslo = $this->formSub('Teksty', $txt('hero_plakietka', 'Plakietka nad hasłem', $g($H, 'plakietka'), 'Np. „Mokotów”.', 40, 'fld-short')
+            . $txt('hero_tytul', 'Pierwsza część hasła', $g($H, 'tytul'), 'Np. „Zapraszamy na”.', 80)
+            . $txt('hero_tytul_wyrozniony', 'Część wyróżniona kolorem', $g($H, 'tytul_wyrozniony'), 'Np. „Mokotów”.', 60)
             . $this->emojiField('hero_opis', 'Krótki opis pod hasłem', $g($H, 'opis'), 'Jedno-dwa zdania (zwykły tekst, można dodać emoji).', 3, ' maxlength="400"')
-            . $txt('hero_przycisk_dojazd', 'Napis na przycisku dojazdu', $g($H, 'przycisk_dojazd'), '', 40);
+            . $txt('hero_przycisk_dojazd', 'Napis na przycisku dojazdu', $g($H, 'przycisk_dojazd'), '', 40, 'fld-short'));
         $fakty = (array)($H['fakty'] ?? []);
         if ($fakty) {
-            $o .= '<p class="hint"><b>Kafelki pod napisem</b> (ikona zostaje, zmieniasz teksty):</p>';
-            foreach (array_values($fakty) as $i => $f) $o .= '<div class="row2">' . $txt('fakt_tytul_' . $i, 'Kafelek ' . ($i + 1) . ' – pogrubiony napis', (string)($f['tytul'] ?? ''), '', 80) . $txt('fakt_opis_' . $i, 'Mniejszy napis', (string)($f['opis'] ?? ''), '', 120) . '</div>';
+            $fk = '';
+            foreach (array_values($fakty) as $i => $f) $fk .= '<div class="row2">' . $txt('fakt_tytul_' . $i, 'Kafelek ' . ($i + 1) . ' – pogrubiony napis', (string)($f['tytul'] ?? ''), '', 80) . $txt('fakt_opis_' . $i, 'Mniejszy napis', (string)($f['opis'] ?? ''), '', 120) . '</div>';
+            $haslo .= $this->formSub('Kafelki pod hasłem', $fk);
         }
-        $zdj = $g($H, 'zdjecie');
-        $prev = '';
-        if ($zdj !== '' && is_file(dirname($file) . '/' . $zdj)) $prev = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir(dirname($file))))) . '/' . rawurlencode($zdj);
-        $o .= '<div class="fld img"><label for="zdjecie">Zdjęcie w tle</label><div class="preview" id="preview">' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie">' : '') . '<p class="hint">' . ($zdj !== '' ? 'Obecne zdjęcie: <b>' . $this->h($zdj) . '</b>' : 'Brak zdjęcia.') . '</p></div><input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp"><p class="hint">Najlepiej poziome, z miejscem na napis po lewej stronie. Puste = zostaje obecne.</p></div>'
-            . $txt('hero_zdjecie_opis', 'Co jest na zdjęciu (dla osób niewidomych)', $g($H, 'zdjecie_opis'), '', 160)
-            . '</fieldset>';
-        $o .= '<fieldset class="grp"><legend>Sekcje na stronie</legend>'
-            . $txt('sekcje_kazania_tytul', 'Nauczanie – nagłówek', $g($S, 'kazania_tytul'), '', 60)
-            . $this->emojiField('sekcje_kazania_opis', 'Kazania – opis', $g($S, 'kazania_opis'), '', 2, ' maxlength="200"')
-            . $this->field('sekcje_kazania_liczba', 'Kazania – ile ostatnich kazań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze kazanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby. Karuzela działa w pętli i da się ją przesuwać ręcznie.')
-            . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj kazania same', !array_key_exists('kazania_przesuwanie', $S) || !empty($S['kazania_przesuwanie']), 'Karuzela kazań przesuwa się sama w pętli, tak jak aktualności. Odwiedzający może przesuwać ręcznie i wstrzymać przesuwanie.')
-            . $txt('sekcje_aktualnosci_tytul', 'Aktualności – nagłówek', $g($S, 'aktualnosci_tytul'), '', 60)
-            . $this->emojiField('sekcje_aktualnosci_opis', 'Aktualności – opis', $g($S, 'aktualnosci_opis'), '', 2, ' maxlength="200"')
-            . $this->field('sekcje_aktualnosci_liczba', 'Aktualności – ile kart w karuzeli', '<input id="sekcje_aktualnosci_liczba" name="sekcje_aktualnosci_liczba" type="number" min="1" max="20" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_liczba') ?: '10') . '">', 'Od 1 do 20. Wyróżniona aktualność jest pokazana osobno, nad karuzelą. Gdy karty się mieszczą w jednym rzędzie, karuzela się nie przesuwa.')
-            . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Karuzela działa w pętli i przesuwa się sama, gdy kart jest więcej niż mieści się w rzędzie. Odwiedzający może przesuwać ręcznie (palcem, strzałkami, kropkami) i wstrzymać przesuwanie.')
-            . $this->field('sekcje_aktualnosci_interwal', 'Co ile sekund przesuwać', '<input id="sekcje_aktualnosci_interwal" name="sekcje_aktualnosci_interwal" type="number" min="2" max="30" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_interwal') ?: '6') . '">', 'Od 3 do 30.')
-            . $this->switchField('sekcje_aktualnosci_ukrywaj_po_terminie', 'Ukrywaj na stronie głównej aktualności po terminie', !array_key_exists('aktualnosci_ukrywaj_po_terminie', $S) || !empty($S['aktualnosci_ukrywaj_po_terminie']), 'Chowa z karuzeli i wyróżnienia wpisy z datą „Widoczna do”, której dzień już minął. Wpisy bez tej daty zostają. Podstrona Aktualności pokazuje wszystkie.')
-            . '<p class="hint">Kalendarz nie jest już na stronie głównej – jest na osobnej stronie „Kalendarz” (menu u góry).</p></fieldset>';
+        $o .= $this->formCard('haslo', 'Hasło na górze strony', 'Plakietka, hasło, krótki opis i przycisk dojazdu.', '#b2462e', $haslo, '✎');
+
+        $tla = (array)($H['tla'] ?? []);
+        if (!$tla && $g($H, 'zdjecie') !== '') $tla = [['plik' => $g($H, 'zdjecie'), 'czas' => $H['tlo_czas'] ?? 8, 'punkt' => $H['tlo_punkt'] ?? '45% 40%', 'opis' => $g($H, 'zdjecie_opis')]];
+        $slides = '<div class="hero-slides-ed" data-hero-ed>';
+        foreach ($tla as $i => $s) {
+            $plik = (string)($s['plik'] ?? '');
+            $url = ($plik && is_file($dir . '/' . $plik)) ? (rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/' . rawurlencode($plik)) : '';
+            $pos = $this->h((string)($s['punkt'] ?? '45% 40%'));
+            $slides .= '<div class="hero-slide-ed" data-hero-slide><input type="hidden" name="tlo_plik[]" value="' . $this->h($plik) . '">'
+                . '<div class="focal" data-focal style="--pos:' . $pos . ';' . ($url ? 'background-image:url(\'' . $this->h($url) . '\')' : '') . '" title="Kliknij, aby ustawić punkt kadru"><input type="hidden" name="tlo_punkt[]" value="' . $pos . '"></div>'
+                . '<div>' . $this->field('tlo_czas_' . $i, 'Czas wyświetlania (sekundy)', '<input name="tlo_slajd_czas[]" type="number" min="2" max="30" value="' . $this->h((string)($s['czas'] ?? 8)) . '">', '', 'fld-num')
+                . $this->field('tlo_opis_' . $i, 'Co jest na zdjęciu', '<input name="tlo_opis[]" maxlength="160" value="' . $this->h((string)($s['opis'] ?? '')) . '">', 'Dla osób niewidomych.')
+                . '</div><div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
+        }
+        $slides .= '</div><input type="hidden" name="tlo_edytowane" value="1"><div class="fld"><label for="hero_tla">Dodaj zdjęcia (możesz kilka naraz)</label><input id="hero_tla" name="hero_tla[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo wybierz z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
+            . $this->galleryPicker()
+            . $this->formSub('Przejście', $this->field('tlo_efekt', 'Efekt przejścia', $this->selectOpts('tlo_efekt', ['crossfade' => 'Płynne przenikanie', 'zoom' => 'Powolne przybliżanie', 'slide' => 'Przesuwanie', 'none' => 'Bez efektu'], (string)($H['tlo_efekt'] ?? 'crossfade')), '', 'fld-short')
+                . $this->field('tlo_przejscie', 'Czas przejścia (sekundy)', '<input id="tlo_przejscie" name="tlo_przejscie" type="number" min="0.2" max="5" step="0.1" value="' . $this->h((string)($H['tlo_przejscie'] ?? '1.2')) . '">', '', 'fld-num')
+                . $this->field('tlo_czas', 'Domyślny czas zdjęcia (sekundy)', '<input id="tlo_czas" name="tlo_czas" type="number" min="2" max="30" value="' . $this->h((string)($H['tlo_czas'] ?? '8')) . '">', 'Gdy przy zdjęciu nie ustawiono własnego czasu.', 'fld-num')
+                . $this->field('tlo_nakladka', 'Przyciemnienie (0–90)', '<input id="tlo_nakladka" name="tlo_nakladka" type="number" min="0" max="90" value="' . $this->h((string)($H['tlo_nakladka'] ?? '55')) . '">', 'Wyższa wartość = ciemniejsze tło, czytelniejszy tekst.', 'fld-num'));
+        $o .= $this->formCard('tlo', 'Zdjęcia w tle', 'Kilka zdjęć, kolejność, czas wyświetlania i efekt przejścia.', '#8a6d1f', $slides, '🖼');
+
+        $dniSel = '<select id="tr_dzien" name="tr_dzien">';
+        foreach (['0' => 'Niedziela', '1' => 'Poniedziałek', '2' => 'Wtorek', '3' => 'Środa', '4' => 'Czwartek', '5' => 'Piątek', '6' => 'Sobota'] as $dk => $dl) $dniSel .= '<option value="' . $dk . '"' . ((string)($TR['dzien'] ?? '0') === $dk ? ' selected' : '') . '>' . $dl . '</option>';
+        $dniSel .= '</select>';
+        $typ = (string)($TR['typ'] ?? 'tygodniowy');
+        $styl = (string)($TR['styl'] ?? 'minimalny');
+        $odl = $this->formSub('Do czego liczyć', '<div class="chip-opts" role="radiogroup">'
+            . '<label class="chip-opt"><input type="radio" name="tr_typ" value="tygodniowy"' . ($typ !== 'jednorazowy' ? ' checked' : '') . '> Co tydzień, w wybrany dzień</label>'
+            . '<label class="chip-opt"><input type="radio" name="tr_typ" value="jednorazowy"' . ($typ === 'jednorazowy' ? ' checked' : '') . '> Jednorazowo, do konkretnej daty</label></div>'
+            . '<div data-tr-tydz>' . $this->field('tr_dzien', 'Dzień tygodnia', $dniSel, 'Domyślnie niedziela (nabożeństwo).', 'fld-short')
+            . '<div class="row2">' . $this->field('tr_od', 'Godzina startu', '<input id="tr_od" name="tr_od" type="time" value="' . $this->h($g($TR, 'od') ?: '10:00') . '">', '', 'fld-short')
+            . $this->field('tr_do', 'Koniec transmisji', '<input id="tr_do" name="tr_do" type="time" value="' . $this->h($g($TR, 'do') ?: '12:00') . '">', 'Od tej godziny odliczanie wraca do następnego terminu.', 'fld-short') . '</div></div>'
+            . '<div data-tr-jedn>' . $this->field('tr_data', 'Data jednorazowa', '<input id="tr_data" name="tr_data" type="datetime-local" value="' . $this->h(str_replace(' ', 'T', $g($TR, 'data'))) . '">', 'Po tym terminie: wróć do rytmu tygodniowego albo ukryj blok.', 'fld-short')
+            . $this->field('tr_po', 'Po upływie daty jednorazowej', $this->selectOpts('tr_po', ['tygodniowy' => 'Wróć do odliczania tygodniowego', 'ukryj' => 'Ukryj blok'], (string)($TR['po_jednorazowym'] ?? 'tygodniowy')), '', 'fld-short') . '</div>')
+            . $this->formSub('Teksty', $txt('tr_nadtytul', 'Mały napis nad nagłówkiem', $g($TR, 'nadtytul') ?: 'Transmisja online', '', 60, 'fld-short')
+                . $txt('tr_tytul_czekanie', 'Nagłówek przed startem', $g($TR, 'tytul_czekanie'), '', 120)
+                . $this->emojiField('tr_tekst_czekanie', 'Tekst przed startem', $g($TR, 'tekst_czekanie'), '', 2, ' maxlength="400"')
+                . $txt('tr_tytul_na_zywo', 'Nagłówek, gdy trwa transmisja', $g($TR, 'tytul_na_zywo'), '', 120)
+                . $this->emojiField('tr_tekst_na_zywo', 'Tekst, gdy trwa transmisja', $g($TR, 'tekst_na_zywo'), '', 2, ' maxlength="400"')
+                . $txt('tr_przycisk_tekst', 'Napis na przycisku', $g($TR, 'przycisk_tekst') ?: 'Nasz kanał na YouTube', 'Puste = bez przycisku.', 60, 'fld-short')
+                . $txt('tr_przycisk_link', 'Adres przycisku', $g($TR, 'przycisk_link') ?: $g($TR, 'kanal_link'), '', 200))
+            . $this->formSub('Zegar', '<div class="switch-row">'
+                . $this->switchField('tr_pokaz_dni', 'Dni', !array_key_exists('pokaz_dni', $TR) || !empty($TR['pokaz_dni']), '')
+                . $this->switchField('tr_pokaz_godziny', 'Godziny', !array_key_exists('pokaz_godziny', $TR) || !empty($TR['pokaz_godziny']), '')
+                . $this->switchField('tr_pokaz_minuty', 'Minuty', !array_key_exists('pokaz_minuty', $TR) || !empty($TR['pokaz_minuty']), '')
+                . $this->switchField('tr_pokaz_sekundy', 'Sekundy', !array_key_exists('pokaz_sekundy', $TR) || !empty($TR['pokaz_sekundy']), '')
+                . '</div><p class="hint">Styl zegara – podgląd na żywo jest też w okienku po prawej.</p><div class="styl-pick" role="radiogroup" aria-label="Styl zegara">'
+                . $this->stylOpt('klapkowy', 'Klapkowy', 'Jak tablice na dworcu: górna połówka cyfry opada.', $styl)
+                . $this->stylOpt('cyfrowy', 'Cyfrowy', 'Siedem kresek, jak w starym zegarku.', $styl)
+                . $this->stylOpt('minimalny', 'Minimalny', 'Proste liczby, jak dotychczas.', $styl)
+                . $this->stylOpt('kafelki', 'Kafelki', 'Duże karty z cyframi.', $styl)
+                . '</div><div class="clk-demo" data-clk-demo data-styl="' . $this->h($styl) . '" hidden></div>');
+        $o .= $this->formCard('odliczanie', 'Odliczanie i transmisja', 'Do czego liczy zegar, teksty, przycisk i wygląd cyfr.', '#2f5d62', $odl, '⏱');
+
+        $o .= $this->formCard('nauczanie', 'Nauczanie', 'Nagłówek sekcji i karuzela ostatnich nauczań.', '#b2462e',
+            $this->formSub('Teksty', $txt('sekcje_kazania_tytul', 'Nagłówek', $g($S, 'kazania_tytul'), '', 60) . $this->emojiField('sekcje_kazania_opis', 'Opis', $g($S, 'kazania_opis'), '', 2, ' maxlength="200"'))
+            . $this->formSub('Karuzela', $this->field('sekcje_kazania_liczba', 'Ile ostatnich nauczań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze nauczanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby.', 'fld-num')
+                . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj nauczania same', !array_key_exists('kazania_przesuwanie', $S) || !empty($S['kazania_przesuwanie']), 'Karuzela przesuwa się sama w pętli. Odwiedzający może przesuwać ręcznie i wstrzymać przesuwanie.')), '▶');
+
+        $o .= $this->formCard('aktualnosci', 'Aktualności', 'Nagłówek sekcji, liczba kart i zachowanie karuzeli.', '#2f5d62',
+            $this->formSub('Teksty', $txt('sekcje_aktualnosci_tytul', 'Nagłówek', $g($S, 'aktualnosci_tytul'), '', 60) . $this->emojiField('sekcje_aktualnosci_opis', 'Opis', $g($S, 'aktualnosci_opis'), '', 2, ' maxlength="200"'))
+            . $this->formSub('Karuzela i zachowanie', $this->field('sekcje_aktualnosci_liczba', 'Ile kart w karuzeli', '<input id="sekcje_aktualnosci_liczba" name="sekcje_aktualnosci_liczba" type="number" min="1" max="20" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_liczba') ?: '10') . '">', 'Od 1 do 20. Wyróżniona aktualność jest osobno, nad karuzelą.', 'fld-num')
+                . $this->field('sekcje_aktualnosci_interwal', 'Co ile sekund przesuwać', '<input id="sekcje_aktualnosci_interwal" name="sekcje_aktualnosci_interwal" type="number" min="2" max="30" inputmode="numeric" value="' . $this->h($g($S, 'aktualnosci_interwal') ?: '6') . '">', 'Od 3 do 30.', 'fld-num')
+                . '<div class="switch-row">' . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Karuzela działa w pętli, gdy kart jest więcej niż w rzędzie.')
+                . $this->switchField('sekcje_aktualnosci_ukrywaj_po_terminie', 'Ukrywaj po terminie', !array_key_exists('aktualnosci_ukrywaj_po_terminie', $S) || !empty($S['aktualnosci_ukrywaj_po_terminie']), 'Chowa z karuzeli wpisy z datą „Widoczna do”, której dzień już minął.') . '</div>'));
+
         $pals = ['a' => 'A – ciepły grafit i piaskowe złoto (zalecana)', 'b' => 'B – głęboki granat i teal', 'c' => 'C – stonowana oliwka i szałwia', 'czerwona' => 'Czerwona (dawny wygląd)'];
         $pcur = (string)($Wg['paleta'] ?? 'a'); if (!isset($pals[$pcur])) $pcur = 'a';
-        $sel = '<select id="wyglad_paleta" name="wyglad_paleta">';
-        foreach ($pals as $pk => $pl) $sel .= '<option value="' . $pk . '"' . ($pk === $pcur ? ' selected' : '') . '>' . $this->h($pl) . '</option>';
-        $sel .= '</select>';
-        $o .= '<fieldset class="grp"><legend>Wygląd</legend>'
-            . $this->field('wyglad_paleta', 'Paleta akcentu', $sel, 'Czerwień zostaje tylko jako kolor lokalizacji (logo, przycisk „Oglądaj online”, plakietka, przełącznik lokalizacji, kropka „na żywo”). Linki, nagłówki, ramki, kropki karuzeli i filtry mają kolor wybranej palety.')
-            . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść. Wyłącza się samo przy „ograniczeniu ruchu” w systemie oraz na telefonach i tabletach.')
-            . '<p class="hint"><b>Pas ze zdjęciem „Małe grupy”</b> (między aktualnościami a pasem „Dla rodziny”):</p>'
-            . $this->switchField('pas_grupy_pokaz', 'Pokaż ten pas', !array_key_exists('pokaz', $Gp) || !empty($Gp['pokaz']), '')
-            . $txt('pas_grupy_nadtytul', 'Mały napis', $g($Gp, 'nadtytul'), '', 40)
+        $o .= $this->formCard('wyglad', 'Wygląd i paleta kolorów', 'Kolory akcentu i efekt paralaksy.', '#3b3a36',
+            $this->field('wyglad_paleta', 'Paleta akcentu', $this->selectOpts('wyglad_paleta', $pals, $pcur), 'Czerwień zostaje w logo i przycisku „Oglądaj online”.', 'fld-short')
+            . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.'), '◐');
+
+        $o .= $this->formCard('grupy', 'Małe grupy', 'Pas ze zdjęciem zachęcający do małych grup.', '#6b4f9a',
+            $this->switchField('pas_grupy_pokaz', 'Pokaż ten pas', !array_key_exists('pokaz', $Gp) || !empty($Gp['pokaz']), '')
+            . $txt('pas_grupy_nadtytul', 'Mały napis', $g($Gp, 'nadtytul'), '', 40, 'fld-short')
             . $txt('pas_grupy_tytul', 'Nagłówek', $g($Gp, 'tytul'), '', 120)
-            . $txt('pas_grupy_przycisk', 'Napis na przycisku', $g($Gp, 'przycisk'), '', 30)
-            . '</fieldset>';
-        $o .= '<fieldset class="grp"><legend>Pas „Dla rodziny” i „Wesprzyj nas”</legend>'
-            . $this->switchField('rodzina_pokaz', 'Pokaż ten pas', !empty($R['pokaz']), '')
-            . $txt('rodzina_tytul', 'Rodzina – nagłówek', $g($R, 'tytul'), '', 120)
-            . $this->emojiField('rodzina_opis', 'Rodzina – opis', $g($R, 'opis'), '', 2, ' maxlength="300"')
-            . $txt('rodzina_wesprzyj_tytul', 'Wesprzyj – nagłówek', $g($R, 'wesprzyj_tytul'), '', 80)
-            . $this->emojiField('rodzina_wesprzyj_opis', 'Wesprzyj – opis', $g($R, 'wesprzyj_opis'), '', 3, ' maxlength="400"')
-            . $txt('rodzina_wesprzyj_przycisk', 'Wesprzyj – napis na przycisku', $g($R, 'wesprzyj_przycisk'), '', 30)
-            . '</fieldset>';
-        $o .= '<fieldset class="grp"><legend>O nas i kontakt</legend>'
-            . $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60)
+            . $txt('pas_grupy_przycisk', 'Napis na przycisku', $g($Gp, 'przycisk'), '', 30, 'fld-short'));
+
+        $o .= $this->formCard('rodzina', 'Dla rodziny i wsparcie', 'Dwa kafelki: dla najmłodszych i „Wesprzyj nas”.', '#8a6d1f',
+            $this->switchField('rodzina_pokaz', 'Pokaż ten pas', !empty($R['pokaz']), '')
+            . $this->formSub('Rodzina', $txt('rodzina_tytul', 'Nagłówek', $g($R, 'tytul'), '', 120) . $this->emojiField('rodzina_opis', 'Opis', $g($R, 'opis'), '', 2, ' maxlength="300"'))
+            . $this->formSub('Wesprzyj nas', $txt('rodzina_wesprzyj_tytul', 'Nagłówek', $g($R, 'wesprzyj_tytul'), '', 80) . $this->emojiField('rodzina_wesprzyj_opis', 'Opis', $g($R, 'wesprzyj_opis'), '', 3, ' maxlength="400"') . $txt('rodzina_wesprzyj_przycisk', 'Napis na przycisku', $g($R, 'wesprzyj_przycisk'), '', 30, 'fld-short')));
+
+        $o .= $this->formCard('kontakt', 'O nas i kontakt', 'Tekst obok zdjęcia i danych kontaktowych.', '#2f5d62',
+            $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60, 'fld-short')
             . $txt('o_nas_tytul', 'Nagłówek', $g($O, 'tytul'), '', 140)
-            . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"')
-            . '</fieldset>';
-        $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '">Anuluj</a></div></form>';
+            . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"'));
+
+        $o .= $this->saveBar('Zapisz zmiany', $this->base()) . '</form>';
         $this->render('Strona główna: ' . $label, $this->previewShell($o, 'glowna', ['loc' => $name]));
+
     }
 
     /** Tekst z nagłówka lokalizacji (HTML z edytora albo stary Markdown) → HTML do edytora. */
@@ -1477,7 +1564,7 @@ class PanelPlugin extends Plugin
         $b = $this->h($this->base());
         $mode = $this->sortMode();
         $this->sortPath = '/strony';
-        $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p>' . $this->sortBox($mode, 'Domyślnie (jak w menu strony)');
+        $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p><div class="lists-toolbar">' . $this->sortBox($mode, 'Domyślnie (jak w menu strony)') . '</div><div class="lists">';
         $groups = [];
         foreach ($this->sortRows($this->editablePages(), $mode) as $p) $groups[$p['grupa']][] = $p;
         foreach ($groups as $g => $list) {
@@ -1485,7 +1572,7 @@ class PanelPlugin extends Plugin
             foreach ($list as $p) $o .= '<li><span class="it"><b>' . $this->h($p['tytul']) . '</b><small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel'])))) . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
             $o .= '</ul></section>';
         }
-        $o .= '<p class="hint">Napisy i zdjęcie na stronie głównej zmienisz w kafelku <a href="' . $b . '/strona-glowna">Strona główna</a>. Menu, godziny i transmisję zmienia opiekun strony.</p>';
+        $o .= '</div><p class="hint">Napisy i zdjęcie na stronie głównej zmienisz w kafelku <a href="' . $b . '/strona-glowna">Strona główna</a>. Menu, godziny i transmisję zmienia opiekun strony.</p>';
         $this->render('Edytuj strony', $o);
     }
 
@@ -1517,20 +1604,27 @@ class PanelPlugin extends Plugin
                 if ($this->isGrupyPage($rel, $h)) $h = $this->saveGrupyFields($h);
                 $h['zmienione_przez'] = $this->user->username;
                 $this->writeMd($file, $h, $content);
-                $this->redirect('strony', 'Zapisano stronę „' . $t . '”.');
+                $this->poZapisie('strona/' . $rel, 'strony', 'Zapisano stronę „' . $t . '”.');
             }
         }
-        $o = '<form method="post" enctype="multipart/form-data" class="card form" novalidate>' . $this->tok();
+        if ($errors && $this->chceAjax()) $this->bladJson($errors);
+        $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
-        $o .= $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">');
-        $o .= $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.');
-        $o .= $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2);
         $grupyPage = $this->isGrupyPage($rel, $h);
-        if ($grupyPage) $o .= $this->grupyFormFields($h);
-        $o .= $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))));
+        $toc = [['naglowek', 'Nagłówek']];
+        if ($grupyPage) $toc[] = ['grupy', 'Lista grup'];
+        $toc[] = ['tresc', 'Treść i zdjęcie'];
+        $o .= $this->formToc($toc);
+        $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
+            $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">')
+            . $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.', 'fld-short')
+            . $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2), '✎');
+        if ($grupyPage) $o .= $this->formCard('grupy', 'Lista grup', 'Poszczególne grupy: nazwa, opis i dane kontaktowe.', '#6b4f9a', $this->grupyFormFields($h), '◎');
         $h['_dir'] = dirname($file);
-        $o .= $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)');
-        $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz zmiany</button><a class="btn ghost big" href="' . $this->h($this->base()) . '/strony">Anuluj</a></div></form>';
+        $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Główny tekst strony i zdjęcie pod tytułem.', '#8a6d1f',
+            $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
+            . $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)'), '🖼');
+        $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/strony') . '</form>';
         $this->render('Edycja strony: ' . ($h['title'] ?? ''), $this->previewShell($o, 'strona', ['rel' => $rel]));
     }
 
@@ -1556,6 +1650,7 @@ class PanelPlugin extends Plugin
                 . '<button type="button" class="chip-btn" data-pv-widok="karta" aria-pressed="false">Karta na stronie głównej</button>'
                 . '</div>';
         }
+        $this->pageKind = 'edycja';
         return '<div class="ed-split tab-form" data-podglad data-pv-typ="' . $this->h($typ) . '"' . $data . '>'
             . '<div class="ed-tools">'
             . '<button type="button" class="btn small ghost ed-toggle" data-pv-toggle aria-pressed="true" title="Pokaż albo ukryj podgląd na żywo. Ustawienie zostanie zapamiętane."><span class="sw" aria-hidden="true"></span><span class="lbl">Podgląd: włączony</span></button>'
@@ -1799,6 +1894,163 @@ class PanelPlugin extends Plugin
             . '</div></div>';
     }
 
+
+
+
+    private function zapiszKolejnoscBlokow(array &$h): void
+    {
+        if (!isset($_POST['blok_id']) || !is_array($_POST['blok_id']) || !class_exists(\Grav\Theme\Schpulawska\Tresci::class)) return;
+        $pokaz = $_POST['blok_pokaz'] ?? [];
+        $out = [];
+        $seen = [];
+        foreach ($_POST['blok_id'] as $id) {
+            $id = (string)$id;
+            if (!isset(\Grav\Theme\Schpulawska\Tresci::BLOKI_GLOWNEJ[$id]) || isset($seen[$id])) continue;
+            $on = !empty($pokaz[$id]);
+            $out[] = ['id' => $id, 'pokaz' => $on];
+            $seen[$id] = true;
+            if ($id === 'grupy') { if (!isset($h['pas_grupy']) || !is_array($h['pas_grupy'])) $h['pas_grupy'] = []; $h['pas_grupy']['pokaz'] = $on; }
+            if ($id === 'rodzina') { if (!isset($h['rodzina']) || !is_array($h['rodzina'])) $h['rodzina'] = []; $h['rodzina']['pokaz'] = $on; }
+        }
+        if ($out) $h['kolejnosc_blokow'] = $out;
+    }
+    private function zapiszTransmisje(array &$h, callable $in, callable $flag): void
+    {
+        $TR = (array)($h['transmisja'] ?? []);
+        $typ = $in('tr_typ', 20);
+        $TR['typ'] = $typ === 'jednorazowy' ? 'jednorazowy' : 'tygodniowy';
+        $dz = (string)($_POST['tr_dzien'] ?? '0');
+        $TR['dzien'] = preg_match('/^[0-6]$/', $dz) ? $dz : '0';
+        $TR['od'] = $in('tr_od', 5) ?: '10:00';
+        $TR['do'] = $in('tr_do', 5) ?: '12:00';
+        $data = str_replace('T', ' ', $in('tr_data', 16));
+        $TR['data'] = $data;
+        $TR['po_jednorazowym'] = (($_POST['tr_po'] ?? '') === 'ukryj') ? 'ukryj' : 'tygodniowy';
+        foreach (['nadtytul' => 60, 'tytul_czekanie' => 120, 'tytul_na_zywo' => 120, 'tekst_czekanie' => 400, 'tekst_na_zywo' => 400, 'przycisk_tekst' => 60, 'przycisk_link' => 200] as $k => $max) {
+            $TR[$k] = $in('tr_' . $k, $max);
+        }
+        $TR['pokaz_dni'] = $flag('tr_pokaz_dni');
+        $TR['pokaz_godziny'] = $flag('tr_pokaz_godziny');
+        $TR['pokaz_minuty'] = $flag('tr_pokaz_minuty');
+        $TR['pokaz_sekundy'] = $flag('tr_pokaz_sekundy');
+        $st = $in('tr_styl', 20);
+        $TR['styl'] = in_array($st, ['klapkowy', 'cyfrowy', 'minimalny', 'kafelki'], true) ? $st : 'minimalny';
+        $h['transmisja'] = $TR;
+    }
+    private function zapiszTloHero(array &$h, string $dir): void
+    {
+        $H = (array)($h['hero'] ?? []);
+        $ef = (string)($_POST['tlo_efekt'] ?? 'crossfade');
+        $H['tlo_efekt'] = in_array($ef, ['crossfade', 'zoom', 'slide', 'none'], true) ? $ef : 'crossfade';
+        $H['tlo_przejscie'] = max(0.2, min(5, (float)($_POST['tlo_przejscie'] ?? 1.2)));
+        $H['tlo_czas'] = max(2, min(30, (int)($_POST['tlo_czas'] ?? 8)));
+        $H['tlo_nakladka'] = max(0, min(90, (int)($_POST['tlo_nakladka'] ?? 55)));
+        $pliki = $_POST['tlo_plik'] ?? [];
+        $czasy = $_POST['tlo_slajd_czas'] ?? [];
+        $punkty = $_POST['tlo_punkt'] ?? [];
+        $opisy = $_POST['tlo_opis'] ?? [];
+        $tla = [];
+        if (is_array($pliki)) {
+            foreach ($pliki as $i => $plik) {
+                $plik = basename((string)$plik);
+                if ($plik === '' || preg_match('/[\\\\\/]/', $plik)) continue;
+                $tla[] = [
+                    'plik' => $plik,
+                    'czas' => max(2, min(30, (int)($czasy[$i] ?? $H['tlo_czas']))),
+                    'punkt' => preg_match('/^\d{1,3}% \d{1,3}%$/', (string)($punkty[$i] ?? '')) ? (string)$punkty[$i] : '45% 40%',
+                    'opis' => mb_substr(trim(strip_tags((string)($opisy[$i] ?? ''))), 0, 160),
+                ];
+            }
+        }
+        // nowe wgrane pliki
+        if (!empty($_FILES['hero_tla']['name']) && is_array($_FILES['hero_tla']['name'])) {
+            foreach ($_FILES['hero_tla']['name'] as $i => $nm) {
+                $f = ['name' => $nm, 'type' => $_FILES['hero_tla']['type'][$i] ?? '', 'tmp_name' => $_FILES['hero_tla']['tmp_name'][$i] ?? '', 'error' => $_FILES['hero_tla']['error'][$i] ?? UPLOAD_ERR_NO_FILE, 'size' => $_FILES['hero_tla']['size'][$i] ?? 0];
+                try {
+                    $saved = $this->uploadOne($f, $dir);
+                    if ($saved !== '') $tla[] = ['plik' => $saved, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
+                } catch (\DomainException $e) {
+                    throw $e;
+                }
+            }
+        }
+        $gal = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), $dir);
+        if ($gal !== '') $tla[] = ['plik' => $gal, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
+        if ($tla) {
+            $H['tla'] = $tla;
+            $H['zdjecie'] = $tla[0]['plik'];
+            if (!empty($tla[0]['opis'])) $H['zdjecie_opis'] = $tla[0]['opis'];
+        } elseif (!empty($_POST['tlo_edytowane']) && empty($_FILES['hero_tla']['name'])) {
+            $H['tla'] = [];
+        }
+        $h['hero'] = $H;
+    }
+
+    private function selectOpts(string $name, array $opts, string $cur): string
+    {
+        $o = '<select id="' . $name . '" name="' . $name . '">';
+        foreach ($opts as $k => $l) $o .= '<option value="' . $this->h((string)$k) . '"' . ((string)$k === $cur ? ' selected' : '') . '>' . $this->h($l) . '</option>';
+        return $o . '</select>';
+    }
+    private function stylOpt(string $val, string $lab, string $hint, string $cur): string
+    {
+        return '<label><input type="radio" name="tr_styl" value="' . $this->h($val) . '"' . ($cur === $val ? ' checked' : '') . '> ' . $this->h($lab) . '<small class="hint">' . $this->h($hint) . '</small></label>';
+    }
+
+    private function formCard(string $id, string $title, string $desc, string $accent, string $inner, string $icon = '●'): string
+    {
+        return '<section class="fcard" id="karta-' . $this->h($id) . '" data-fcard="' . $this->h($id) . '" style="--fc-acc:' . $accent . '">'
+            . '<button type="button" class="fcard-h" data-fcard-toggle aria-expanded="true" aria-controls="karta-' . $this->h($id) . '-b">'
+            . '<span class="fcard-ico" aria-hidden="true">' . $icon . '</span>'
+            . '<span class="fcard-tit"><b>' . $this->h($title) . '</b>' . ($desc !== '' ? '<small>' . $this->h($desc) . '</small>' : '') . '</span>'
+            . '<span class="fcard-chev" aria-hidden="true"></span></button>'
+            . '<div class="fcard-b" id="karta-' . $this->h($id) . '-b">' . $inner . '</div></section>';
+    }
+    private function formSub(string $title, string $inner): string
+    {
+        return '<div class="fsub"><h3 class="fsub-h">' . $this->h($title) . '</h3>' . $inner . '</div>';
+    }
+    private function formToc(array $items): string
+    {
+        $o = '<nav class="ftoc" data-ftoc aria-label="Sekcje formularza"><b>Na tej stronie</b><ul>';
+        foreach ($items as $it) $o .= '<li><a href="#karta-' . $this->h($it[0]) . '">' . $this->h($it[1]) . '</a></li>';
+        return $o . '</ul></nav>';
+    }
+    private function saveBar(string $primary, string $cancelHref): string
+    {
+        return '<div class="savebar" data-savebar>'
+            . '<button class="btn big" type="submit" data-save-stay>' . $this->h($primary) . '</button>'
+            . '<button class="btn big ghost" type="submit" name="_wroc" value="1">Zapisz i wróć</button>'
+            . '<a class="btn ghost big" href="' . $this->h($cancelHref) . '">Anuluj</a></div>';
+    }
+    private function chceAjax(): bool
+    {
+        return !empty($_POST['_ajax']) || str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+    }
+    private function bladJson(array $errors): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        echo json_encode(['ok' => false, 'errors' => array_values($errors)], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    /** Po udanym zapisie: zostań na formularzu (albo JSON), albo wróć do listy gdy _wroc. */
+    private function poZapisie(string $zostan, string $wroc, string $flash = '', array $extra = []): void
+    {
+        $toast = 'Zapisano · ' . (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Warsaw')))->format('H:i');
+        if (!empty($_POST['_wroc'])) $this->redirect($wroc, $flash !== '' ? $flash : $toast);
+        $url = $this->base() . ($zostan !== '' ? '/' . ltrim($zostan, '/') : '');
+        if ($this->chceAjax()) {
+            while (ob_get_level() > 0) @ob_end_clean();
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store, private');
+            echo json_encode(['ok' => true, 'toast' => $toast, 'url' => $url] + $extra, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+        $this->sset('panel_toast', $toast);
+        $this->redirect($zostan, '');
+    }
+
     private function render(string $title, string $body, bool $logged = true): void
     {
         $base = $this->h($this->base());
@@ -1806,15 +2058,16 @@ class PanelPlugin extends Plugin
         $ver = (int)@filemtime(__DIR__ . '/assets/panel.css') . (int)@filemtime(__DIR__ . '/assets/panel.js');
         $msgs = '';
         foreach ($this->msg as [$k, $m]) $msgs .= '<p class="msg ' . $k . '" role="' . ($k === 'err' ? 'alert' : 'status') . '">' . $this->h($m) . '</p>';
+        $toast = $this->sget('panel_toast'); if ($toast) { $this->sset('panel_toast', null); $msgs .= '<div class="toast" data-toast role="status">' . $this->h((string)$toast) . '</div>'; }
         $hist = ($logged && $this->user && $this->mozeHistorie()) ? '<a class="hist-nav" href="' . $base . '/historia">Historia zmian</a>' : '';
         $who = $logged && $this->user ? '<div class="who">' . $hist . '<span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
         $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $base . '">← Początek</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
-            . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body>'
+            . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '">'
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . ($logged && $this->user ? $this->clockHtml() : '') . $who . '</header>'
             . '<main class="wrap">' . $home . $this->phoneHint() . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
-            . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a></footer>'
+            . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a><span class="foot-sep" aria-hidden="true">·</span><span class="foot-okate">Projekt i wykonanie: <a href="https://okate.art" rel="noopener">OKATE.ART</a></span></footer>'
             . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
             . '<script src="' . $assets . '/panel.js?v=' . $ver . '" data-assets="' . $assets . '" data-token="' . $this->h($this->csrf()) . '"></script></body></html>';
     }

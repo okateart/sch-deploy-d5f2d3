@@ -215,6 +215,72 @@ class Podglad
         if (isset($p['wyglad_paleta']) && in_array($p['wyglad_paleta'], ['a', 'b', 'c', 'czerwona'], true)) $Wg['paleta'] = $p['wyglad_paleta'];
         if (array_key_exists('wyglad_paralaksa', $p)) $Wg['paralaksa'] = !empty($p['wyglad_paralaksa']);
         $h['wyglad'] = $Wg;
+        if (array_key_exists('sekcje_kazania_przesuwanie', $p)) $S['kazania_przesuwanie'] = !empty($p['sekcje_kazania_przesuwanie']);
+        if (array_key_exists('sekcje_aktualnosci_przesuwanie', $p)) $S['aktualnosci_przesuwanie'] = !empty($p['sekcje_aktualnosci_przesuwanie']);
+        if (array_key_exists('sekcje_aktualnosci_ukrywaj_po_terminie', $p)) $S['aktualnosci_ukrywaj_po_terminie'] = !empty($p['sekcje_aktualnosci_ukrywaj_po_terminie']);
+        if (isset($p['sekcje_aktualnosci_interwal'])) $S['aktualnosci_interwal'] = max(2, min(30, (int)$p['sekcje_aktualnosci_interwal']));
+        $h['sekcje'] = $S;
+        $TR = (array)($h['transmisja'] ?? []);
+        if (isset($p['tr_typ']) || isset($p['tr_styl']) || isset($p['tr_od'])) {
+            $TR['typ'] = (($p['tr_typ'] ?? '') === 'jednorazowy') ? 'jednorazowy' : 'tygodniowy';
+            $dz = (string)($p['tr_dzien'] ?? ($TR['dzien'] ?? '0'));
+            $TR['dzien'] = preg_match('/^[0-6]$/', $dz) ? $dz : '0';
+            foreach (['od' => 5, 'do' => 5, 'nadtytul' => 60, 'tytul_czekanie' => 120, 'tytul_na_zywo' => 120, 'tekst_czekanie' => 400, 'tekst_na_zywo' => 400, 'przycisk_tekst' => 60, 'przycisk_link' => 200] as $k => $max) {
+                if (isset($p['tr_' . $k])) $TR[$k] = $in('tr_' . $k, $max);
+            }
+            if (isset($p['tr_data'])) $TR['data'] = str_replace('T', ' ', $in('tr_data', 16));
+            if (isset($p['tr_po'])) $TR['po_jednorazowym'] = (($p['tr_po'] ?? '') === 'ukryj') ? 'ukryj' : 'tygodniowy';
+            foreach (['pokaz_dni', 'pokaz_godziny', 'pokaz_minuty', 'pokaz_sekundy'] as $k) {
+                if (isset($p['tr_styl']) || array_key_exists('tr_' . $k, $p)) $TR[$k] = !empty($p['tr_' . $k]);
+            }
+            $st = (string)($p['tr_styl'] ?? ($TR['styl'] ?? 'minimalny'));
+            $TR['styl'] = in_array($st, ['klapkowy', 'cyfrowy', 'minimalny', 'kafelki'], true) ? $st : 'minimalny';
+            $h['transmisja'] = $TR;
+        }
+        if (!empty($p['blok_id']) && is_array($p['blok_id'])) {
+            $pokaz = $p['blok_pokaz'] ?? [];
+            $out = [];
+            $seen = [];
+            foreach ($p['blok_id'] as $id) {
+                $id = (string)$id;
+                if (isset($seen[$id])) continue;
+                $seen[$id] = true;
+                $on = is_array($pokaz) ? !empty($pokaz[$id]) : false;
+                $out[] = ['id' => $id, 'pokaz' => $on];
+                if ($id === 'grupy') { $h['pas_grupy']['pokaz'] = $on; }
+                if ($id === 'rodzina') { $h['rodzina']['pokaz'] = $on; }
+            }
+            if ($out) $h['kolejnosc_blokow'] = $out;
+        }
+        if (isset($p['tlo_efekt']) || isset($p['tlo_plik'])) {
+            $ef = (string)($p['tlo_efekt'] ?? 'crossfade');
+            $H['tlo_efekt'] = in_array($ef, ['crossfade', 'zoom', 'slide', 'none'], true) ? $ef : 'crossfade';
+            if (isset($p['tlo_przejscie'])) $H['tlo_przejscie'] = max(0.2, min(5, (float)$p['tlo_przejscie']));
+            if (isset($p['tlo_czas']) && !is_array($p['tlo_czas'])) $H['tlo_czas'] = max(2, min(30, (int)$p['tlo_czas']));
+            if (isset($p['tlo_nakladka'])) $H['tlo_nakladka'] = max(0, min(90, (int)$p['tlo_nakladka']));
+            $pliki = $p['tlo_plik'] ?? [];
+            $czasy = $p['tlo_slajd_czas'] ?? [];
+            $punkty = $p['tlo_punkt'] ?? [];
+            $opisy = $p['tlo_opis'] ?? [];
+            if (is_array($pliki) && $pliki) {
+                $tla = [];
+                foreach ($pliki as $i => $plik) {
+                    $plik = basename((string)$plik);
+                    if ($plik === '') continue;
+                    $tla[] = [
+                        'plik' => $plik,
+                        'czas' => max(2, min(30, (int)($czasy[$i] ?? ($H['tlo_czas'] ?? 8)))),
+                        'punkt' => preg_match('/^\d{1,3}% \d{1,3}%$/', (string)($punkty[$i] ?? '')) ? (string)$punkty[$i] : '45% 40%',
+                        'opis' => mb_substr(trim(strip_tags((string)($opisy[$i] ?? ''))), 0, 160),
+                    ];
+                }
+                if ($tla) {
+                    $H['tla'] = $tla;
+                    $H['zdjecie'] = $tla[0]['plik'];
+                }
+            }
+            $h['hero'] = $H;
+        }
         $loc = class_exists(Tresci::class) ? Tresci::locByKey($name) : $this->grav['pages']->find('/' . $name);
         if (!$loc) return $this->blad('Nie znaleziono strony głównej lokalizacji.');
         return $this->twig('lokalizacja.html.twig', ['page' => $loc, 'podglad_L' => $h], $loc);

@@ -32,6 +32,55 @@ class Tresci
 
     // Ics.php: termin wydarzenia przy aktualnościach (Dodaj do kalendarza)
 
+
+    /** Bloki strony głównej (kolejność jak w lokalizacja.html.twig). */
+    public const BLOKI_GLOWNEJ = [
+        'hero' => 'Hasło i zdjęcie na górze',
+        'transmisja' => 'Transmisja online',
+        'aktualnosci' => 'Aktualności',
+        'kazania' => 'Nauczanie',
+        'grupy' => 'Małe grupy',
+        'rodzina' => 'Dla rodzin i wsparcie',
+        'kontakt' => 'O nas i kontakt',
+        'spolecznosc' => 'Media społecznościowe',
+    ];
+
+    /**
+     * Kolejność i widoczność bloków strony głównej (z nagłówka lokalizacji).
+     * @return list<array{id:string,pokaz:bool,etykieta:string}> albo, gdy $tylkoWidoczne, list<string>
+     */
+    public static function blokiGlownej($h, bool $tylkoWidoczne = false): array
+    {
+        if (is_object($h) && method_exists($h, 'toArray')) $h = $h->toArray();
+        elseif (!is_array($h)) $h = (array)$h;
+        $gp = (array)($h['pas_grupy'] ?? []);
+        $rd = (array)($h['rodzina'] ?? []);
+        $domyslne = [
+            'hero' => true,
+            'transmisja' => true,
+            'aktualnosci' => true,
+            'kazania' => true,
+            'grupy' => !array_key_exists('pokaz', $gp) || !empty($gp['pokaz']),
+            'rodzina' => !empty($rd['pokaz']),
+            'kontakt' => true,
+            'spolecznosc' => true,
+        ];
+        $out = []; $seen = [];
+        foreach ((array)($h['kolejnosc_blokow'] ?? []) as $row) {
+            $id = is_array($row) ? (string)($row['id'] ?? '') : (string)$row;
+            if (!isset(self::BLOKI_GLOWNEJ[$id]) || isset($seen[$id])) continue;
+            $pokaz = is_array($row) && array_key_exists('pokaz', $row) ? !empty($row['pokaz']) : !empty($domyslne[$id]);
+            $out[] = ['id' => $id, 'pokaz' => $pokaz, 'etykieta' => self::BLOKI_GLOWNEJ[$id]];
+            $seen[$id] = true;
+        }
+        foreach (self::BLOKI_GLOWNEJ as $id => $etykieta) {
+            if (isset($seen[$id])) continue;
+            $out[] = ['id' => $id, 'pokaz' => !empty($domyslne[$id]), 'etykieta' => $etykieta];
+        }
+        if ($tylkoWidoczne) return array_values(array_map(fn($b) => $b['id'], array_filter($out, fn($b) => !empty($b['pokaz']))));
+        return $out;
+    }
+
     public static function grav(): Grav { return Grav::instance(); }
 
     /** Sanityzator HTML z wtyczki panel (jeśli jest); bez niego opisy są pokazywane jako zwykły tekst. */
