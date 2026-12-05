@@ -194,3 +194,29 @@ details.past .items li{opacity:.8}
   .ed-split.is-prev .ed-prev-frame { flex: 1; height: auto; }
   body.ed-prev-on { overflow: hidden; }
 }
+
+.t6{background:#1f3d4d}
+.hist-nav{margin-right:4px;font-size:.9rem;color:var(--ink,#2b2a27);text-decoration:none;border-bottom:1px solid currentColor}
+.hist-nav:hover{color:var(--acc,#b2462e)}
+.hist-filtry{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:0 0 18px;padding:14px;background:#fff;border:1px solid var(--line,#eadfd3);border-radius:14px}
+.hist-filtry label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mut,#6b655e)}
+.hist-filtry input,.hist-filtry select{font:inherit;padding:6px 8px;min-width:10rem}
+.hist-tab-wrap{overflow-x:auto;margin:0 0 18px;background:#fff;border:1px solid var(--line,#eadfd3);border-radius:14px}
+.hist-tab{width:100%;border-collapse:collapse;font-size:.95rem}
+.hist-tab th,.hist-tab td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#eadfd3)}
+.hist-tab thead th{font-size:.8rem;letter-spacing:.02em;text-transform:uppercase;color:var(--mut,#6b655e);background:#f7f3ee}
+.hist-tab tbody th{font-weight:600;white-space:nowrap}
+.hist-tab td small{display:block;color:var(--mut,#6b655e);font-size:.8rem}
+.hist-tab .hist-przed{background:#f8ecec}
+.hist-tab .hist-po{background:#eef6ee}
+.hist-tab pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;max-height:16rem;overflow:auto}
+.hist-tab .mut{color:var(--mut,#6b655e)}
+.hist-strony{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.hist-strony a,.hist-strony .jest{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;padding:0 8px;border-radius:8px;text-decoration:none;border:1px solid var(--line,#eadfd3);background:#fff;color:inherit}
+.hist-strony .jest{background:#2b2a27;color:#fff;border-color:#2b2a27}
+.hist-przywroc{margin:18px 0}
+@media (max-width:700px){
+  .hist-tab thead{display:none}
+  .hist-tab tr{display:block;padding:10px 0;border-bottom:1px solid var(--line,#eadfd3)}
+  .hist-tab td,.hist-tab th{display:block;border:0;padding:4px 12px}
+}

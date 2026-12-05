@@ -6,3 +6,6 @@ actions:
       edytor:
         type: access
         label: Redaktor – może dodawać i edytować wpisy w /panel
+      historia:
+        type: access
+        label: Historia zmian w panelu — kto, co i kiedy zmieniał (tylko opiekun)

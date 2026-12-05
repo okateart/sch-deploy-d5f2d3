@@ -6,6 +6,7 @@ use Grav\Common\Yaml;
 use Grav\Events\PermissionsRegisterEvent;
 use Grav\Framework\Acl\PermissionsReader;
 use Grav\Plugin\Panel\Galeria;
+use Grav\Plugin\Panel\Historia;
 use Grav\Plugin\Panel\Redakcja;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Wybor;
@@ -13,6 +14,7 @@ use Grav\Theme\Schpulawska\Wybor;
 require_once __DIR__ . '/classes/Sanitizer.php';
 require_once __DIR__ . '/classes/Galeria.php';
 require_once __DIR__ . '/classes/Redakcja.php';
+require_once __DIR__ . '/classes/Historia.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 
@@ -40,6 +42,7 @@ class PanelPlugin extends Plugin
     private $isHome = false;
     private $sortPath = '';
     private $editor = false; // strona ma pola WYSIWYG → ładujemy TinyMCE
+    private $historiaAkcja = null; // nadpisuje typ wpisu w historii (np. przywrócenie)
 
     public static function getSubscribedEvents(): array
     {
@@ -50,7 +53,7 @@ class PanelPlugin extends Plugin
         ];
     }
 
-    /** Dodaje uprawnienie „panel.edytor” do listy uprawnień w Admin2 (Użytkownicy → Uprawnienia). */
+    /** Dodaje uprawnienia panelu (edytor, historia) do listy w Admin2 (Użytkownicy → Uprawnienia). */
     public function onRegisterPermissions(PermissionsRegisterEvent $event): void
     {
         $event->permissions->addActions(PermissionsReader::fromYaml('plugin://panel/permissions.yaml'));
@@ -195,6 +198,14 @@ class PanelPlugin extends Plugin
             if ($a === 'strony') { $this->pagesList(); return; }
             if ($a === 'strona' && !empty($parts[1])) { $this->editPage(implode('/', array_slice($parts, 1)), $method); return; }
             if ($a === 'podglad') { $this->preview($method); return; }
+            if ($a === 'historia') {
+                $this->requireHistoria();
+                $akcja = $parts[1] ?? '';
+                if ($akcja === 'przywroc' && $method === 'POST') { $this->historiaPrzywroc(); return; }
+                if ($akcja === 'wpis' && !empty($parts[2])) { $this->historiaWpis($parts[2]); return; }
+                $this->historiaLista();
+                return;
+            }
         } catch (\Throwable $e) {
             $this->grav['log']->error('panel: ' . $e->getMessage());
             $this->msg[] = ['err', 'Coś poszło nie tak i nie udało się wykonać tej czynności. Spróbuj jeszcze raz. Jeśli to się powtarza, napisz do osoby, która opiekuje się stroną.'];
@@ -294,6 +305,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, kazania, paleta kolorów</small></a>'
             . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
+            . ($this->mozeHistorie() ? '<a class="tile t6" href="' . $b . '/historia"><span class="ic">◷</span><b>Historia zmian</b><small>Kto, co i kiedy zmieniał; możesz przywrócić poprzednią wersję</small></a>' : '')
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
@@ -355,6 +367,8 @@ class PanelPlugin extends Plugin
     }
     private function writeMd(string $file, array $header, string $content): void
     {
+        $nowy = !is_file($file);
+        $przed = $nowy ? null : $this->readMd($file);
         $dir = dirname($file);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new \RuntimeException('mkdir ' . $dir);
         $data = "---\n" . Yaml::dump($header, 10, 2) . "---\n" . rtrim(str_replace("\r\n", "\n", $content)) . "\n";
@@ -362,6 +376,9 @@ class PanelPlugin extends Plugin
         if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
         @touch($dir); @touch(dirname($dir));
         Redakcja::chron($this->grav, $file);
+        $akcja = $this->historiaAkcja ?: ($nowy ? 'utworzenie' : 'edycja');
+        $this->historiaAkcja = null;
+        try { Historia::zapisz($this->grav, $this->user, $akcja, $file, $przed, [$header, $content]); } catch (\Throwable $e) {}
     }
     private function items(string $type): array
     {
@@ -451,6 +468,7 @@ class PanelPlugin extends Plugin
         if (!$done && !move_uploaded_file($f['tmp_name'], $dst)) throw new \DomainException('Nie udało się zapisać zdjęcia na serwerze.');
         @chmod($dst, 0644);
         Redakcja::chron($this->grav, $dst);
+        try { Historia::zapisz($this->grav, $this->user, 'wgranie', $dst, null, [['title' => $name], ''], ['tytul' => $name, 'wymusz' => true]); } catch (\Throwable $e) {}
         return $name;
     }
 
@@ -857,11 +875,12 @@ class PanelPlugin extends Plugin
     {
         $file = $this->itemFile($type, $slug);
         if (!$file) $this->redirect('', '');
-        [$h] = $this->readMd($file);
+        [$h, $c] = $this->readMd($file);
         if (($h['autor'] ?? '') !== $this->user->username && !$this->user->authorize('admin.super')) {
             $this->redirect('', 'Możesz usuwać tylko swoje wpisy. Ten wpis może usunąć opiekun strony.');
         }
         if ($method === 'POST' && $this->checkCsrf()) {
+            try { Historia::zapisz($this->grav, $this->user, 'usuniecie', $file, [$h, $c], null); } catch (\Throwable $e) {}
             $kosz = $this->grav['locator']->findResource('user://data', true) . '/panel-kosz';
             if (!is_dir($kosz)) @mkdir($kosz, 0755, true);
             $dst = $kosz . '/' . date('Ymd-His') . '-' . $type . '-' . $slug;
@@ -1462,6 +1481,184 @@ class PanelPlugin extends Plugin
     private function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
     private function tok(): string { return '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">'; }
 
+
+    /* ---------------------------- historia zmian (tylko panel.historia) ---------------------------- */
+
+    private function mozeHistorie(): bool
+    {
+        return Historia::moze($this->user);
+    }
+
+    private function requireHistoria(): void
+    {
+        if ($this->mozeHistorie()) return;
+        http_response_code(403);
+        $this->render('Brak dostępu', '<p class="lead">Ten dział jest dostępny tylko dla opiekuna historii zmian. <a href="' . $this->h($this->base()) . '">Wróć do panelu</a>.</p>');
+        exit;
+    }
+
+    private function historiaDir(): string
+    {
+        return Historia::katalog($this->grav);
+    }
+
+    private function historiaLista(): void
+    {
+        $dir = $this->historiaDir();
+        $kto = trim((string)($_GET['kto'] ?? ''));
+        $od = trim((string)($_GET['od'] ?? ''));
+        $do = trim((string)($_GET['do'] ?? ''));
+        if ($od !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $od)) $od = '';
+        if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $do = '';
+        $lista = Historia::lista($dir, ['kto' => $kto, 'od' => $od, 'do' => $do]);
+        $strona = max(1, (int)($_GET['strona'] ?? 1));
+        $naStronie = 30;
+        $razem = count($lista);
+        $stron = max(1, (int)ceil($razem / $naStronie));
+        if ($strona > $stron) $strona = $stron;
+        $wycinek = array_slice($lista, ($strona - 1) * $naStronie, $naStronie);
+        $b = $this->h($this->base());
+        $qs = static function (array $extra) use ($kto, $od, $do): string {
+            $q = array_filter(['kto' => $kto, 'od' => $od, 'do' => $do] + $extra, fn($v) => $v !== '' && $v !== null);
+            return $q ? ('?' . http_build_query($q)) : '';
+        };
+        $autorzy = Historia::autorzy($dir);
+        $filt = '<form method="get" class="hist-filtry" action="' . $b . '/historia">'
+            . '<label>Redaktor <select name="kto"><option value="">Wszyscy</option>';
+        foreach ($autorzy as $id => $nazwa) {
+            $filt .= '<option value="' . $this->h($id) . '"' . ($kto === $id ? ' selected' : '') . '>' . $this->h($nazwa) . ($nazwa !== $id ? ' (' . $this->h($id) . ')' : '') . '</option>';
+        }
+        $filt .= '</select></label>'
+            . '<label>Od <input type="date" name="od" value="' . $this->h($od) . '"></label>'
+            . '<label>Do <input type="date" name="do" value="' . $this->h($do) . '"></label>'
+            . '<button class="btn small" type="submit">Filtruj</button>'
+            . (($kto || $od || $do) ? '<a class="btn small ghost" href="' . $b . '/historia">Wyczyść</a>' : '')
+            . '</form>';
+        $o = '<p class="lead">Każda zmiana w panelu: kto ją zrobił, kiedy (czas warszawski) i czego dotyczyła. Możesz porównać wersje i przywrócić poprzednią.</p>' . $filt;
+        if (!$lista) {
+            $o .= '<p class="hint">Brak wpisów spełniających wybrane filtry. Historia zaczyna się od zmian zapisanych po włączeniu tej funkcji.</p>';
+        } else {
+            $o .= '<p class="hint">Pokazuję ' . (($strona - 1) * $naStronie + 1) . '–' . min($strona * $naStronie, $razem) . ' z ' . $razem . '.</p>';
+            $o .= '<div class="hist-tab-wrap"><table class="hist-tab"><thead><tr><th>Kiedy</th><th>Kto</th><th>Czynność</th><th>Co</th><th>Pola</th><th></th></tr></thead><tbody>';
+            foreach ($wycinek as $w) {
+                $akcje = Historia::AKCJE;
+                $akcja = $akcje[$w['akcja'] ?? ''] ?? ($w['akcja'] ?? '');
+                $typ = Historia::typNazwa((string)($w['typ'] ?? ''));
+                $tytul = (string)($w['tytul'] ?? $w['pozycja'] ?? '');
+                $pola = $w['pola'] ?? [];
+                $polaTxt = $pola ? implode(', ', array_slice($pola, 0, 8)) . (count($pola) > 8 ? '…' : '') : '—';
+                $o .= '<tr>'
+                    . '<td>' . $this->h($this->plDate((string)($w['kiedy'] ?? ''))) . '</td>'
+                    . '<td>' . $this->h((string)($w['kto_nazwa'] ?? $w['kto'] ?? '')) . '</td>'
+                    . '<td>' . $this->h($akcja) . '</td>'
+                    . '<td><b>' . $this->h($tytul) . '</b><small>' . $this->h($typ) . '</small></td>'
+                    . '<td>' . $this->h($polaTxt) . '</td>'
+                    . '<td><a class="btn small" href="' . $b . '/historia/wpis/' . $this->h((string)$w['id']) . '">Szczegóły</a></td>'
+                    . '</tr>';
+            }
+            $o .= '</tbody></table></div>';
+            if ($stron > 1) {
+                $o .= '<nav class="hist-strony" aria-label="Strony historii">';
+                for ($i = 1; $i <= $stron; $i++) {
+                    if ($i === $strona) $o .= '<span class="jest" aria-current="page">' . $i . '</span>';
+                    else $o .= '<a href="' . $b . '/historia' . $this->h($qs(['strona' => $i])) . '">' . $i . '</a>';
+                }
+                $o .= '</nav>';
+            }
+        }
+        $this->render('Historia zmian', $o);
+    }
+
+    private function historiaWpis(string $id): void
+    {
+        $wpis = Historia::czytaj($this->historiaDir(), $id);
+        if (!$wpis) {
+            http_response_code(404);
+            $this->render('Nie ma takiego wpisu', '<p class="lead">Ten wpis historii już nie istnieje. <a href="' . $this->h($this->base()) . '/historia">Wróć do historii</a>.</p>');
+            return;
+        }
+        $akcje = Historia::AKCJE;
+        $akcja = $akcje[$wpis['akcja'] ?? ''] ?? ($wpis['akcja'] ?? '');
+        $typ = Historia::typNazwa((string)($wpis['typ'] ?? ''));
+        $roznice = Historia::roznice($wpis['przed'] ?? null, $wpis['po'] ?? null);
+        $o = '<p class="lead"><b>' . $this->h((string)($wpis['tytul'] ?? '')) . '</b> · ' . $this->h($typ) . ' · ' . $this->h($akcja)
+            . '<br><small>' . $this->h($this->plDate((string)($wpis['kiedy'] ?? ''))) . ' · ' . $this->h((string)($wpis['kto_nazwa'] ?? $wpis['kto'] ?? ''))
+            . ' · ' . $this->h((string)($wpis['plik'] ?? '')) . '</small></p>';
+        if (!$roznice) {
+            $o .= '<p class="hint">Brak różnicy w polach (np. wgranie pliku albo usunięcie całego wpisu bez porównania treści).</p>';
+        } else {
+            $o .= '<div class="hist-tab-wrap"><table class="hist-tab hist-diff"><thead><tr><th>Pole</th><th>Było</th><th>Jest</th></tr></thead><tbody>';
+            foreach ($roznice as $r) {
+                $o .= '<tr><th>' . $this->h($r['pole']) . '</th>'
+                    . '<td class="hist-przed">' . $this->histWartosc($r['przed']) . '</td>'
+                    . '<td class="hist-po">' . $this->histWartosc($r['po']) . '</td></tr>';
+            }
+            $o .= '</tbody></table></div>';
+        }
+        $mozna = !empty($wpis['przed']) && !empty($wpis['plik']) && ($wpis['akcja'] ?? '') !== 'utworzenie';
+        if ($mozna) {
+            $o .= '<form method="post" action="' . $this->h($this->base()) . '/historia/przywroc" class="card hist-przywroc" onsubmit="return confirm(\'Przywrócić poprzednią wersję tego wpisu?\');">'
+                . $this->tok() . '<input type="hidden" name="id" value="' . $this->h((string)$wpis['id']) . '">'
+                . '<p>Przywróć stan <b>sprzed</b> tej zmiany. Aktualna treść na stronie zostanie zastąpiona poprzednią wersją (zostanie to też zapisane w historii).</p>'
+                . '<button class="btn big" type="submit">Przywróć poprzednią wersję</button></form>';
+        } elseif (($wpis['akcja'] ?? '') === 'utworzenie') {
+            $o .= '<p class="hint">To utworzenie nowego wpisu — nie ma wcześniejszej wersji do przywrócenia. Jeśli trzeba go usunąć, zrób to z listy w panelu.</p>';
+        }
+        $o .= '<p><a href="' . $this->h($this->base()) . '/historia">← Wróć do historii</a></p>';
+        $this->render('Zmiana: ' . (string)($wpis['tytul'] ?? 'wpis'), $o);
+    }
+
+    private function histWartosc($v): string
+    {
+        if ($v === null || $v === '') return '<span class="mut">—</span>';
+        $s = (string)$v;
+        if (mb_strlen($s) > 4000) $s = mb_substr($s, 0, 4000) . '…';
+        return '<pre>' . $this->h($s) . '</pre>';
+    }
+
+    private function historiaPrzywroc(): void
+    {
+        if (!$this->checkCsrf()) $this->redirect('historia', '');
+        $id = (string)($_POST['id'] ?? '');
+        $wpis = Historia::czytaj($this->historiaDir(), $id);
+        if (!$wpis || empty($wpis['przed']) || empty($wpis['plik'])) {
+            $this->msg[] = ['err', 'Nie da się przywrócić tej zmiany.'];
+            $this->historiaLista();
+            return;
+        }
+        if (($wpis['akcja'] ?? '') === 'utworzenie') {
+            $this->msg[] = ['err', 'Utworzenia nowego wpisu nie da się cofnąć z historii. Usuń wpis z listy w panelu.'];
+            $this->historiaWpis($id);
+            return;
+        }
+        $rel = str_replace('\\', '/', (string)$wpis['plik']);
+        if ($rel === '' || str_contains($rel, '..') || str_starts_with($rel, '/') || str_contains($rel, "\0")) {
+            $this->msg[] = ['err', 'Ścieżka wpisu jest nieprawidłowa.'];
+            $this->historiaLista();
+            return;
+        }
+        $root = $this->pagesRoot();
+        $file = $root . '/' . $rel;
+        $rootR = realpath($root);
+        $rodzic = dirname($file);
+        if (!is_dir($rodzic) && !@mkdir($rodzic, 0755, true)) {
+            $this->msg[] = ['err', 'Nie udało się odtworzyć katalogu wpisu.'];
+            $this->historiaWpis($id);
+            return;
+        }
+        $rodzicR = realpath($rodzic);
+        if (!$rootR || !$rodzicR || !str_starts_with($rodzicR, rtrim($rootR, '/') . '/')) {
+            $this->msg[] = ['err', 'Ścieżka wpisu jest poza stroną.'];
+            $this->historiaLista();
+            return;
+        }
+        $h = (array)($wpis['przed']['naglowek'] ?? []);
+        $c = (string)($wpis['przed']['tresc'] ?? '');
+        $this->historiaAkcja = 'przywrocenie';
+        $this->writeMd($file, $h, $c);
+        $this->redirect('historia/wpis/' . $id, 'Przywrócono poprzednią wersję „' . (string)($wpis['tytul'] ?? 'wpisu') . '”.');
+    }
+
     private function render(string $title, string $body, bool $logged = true): void
     {
         $base = $this->h($this->base());
@@ -1469,7 +1666,8 @@ class PanelPlugin extends Plugin
         $ver = (int)@filemtime(__DIR__ . '/assets/panel.css') . (int)@filemtime(__DIR__ . '/assets/panel.js');
         $msgs = '';
         foreach ($this->msg as [$k, $m]) $msgs .= '<p class="msg ' . $k . '" role="' . ($k === 'err' ? 'alert' : 'status') . '">' . $this->h($m) . '</p>';
-        $who = $logged && $this->user ? '<div class="who"><span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
+        $hist = ($logged && $this->user && $this->mozeHistorie()) ? '<a class="hist-nav" href="' . $base . '/historia">Historia zmian</a>' : '';
+        $who = $logged && $this->user ? '<div class="who">' . $hist . '<span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
         $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $base . '">← Początek</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
