@@ -15,6 +15,7 @@
   function $(sel, el) { return (el || document).querySelector(sel); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function itemOf(id) { return byId[id] || null; }
+  function rateText(r) { return (Number(r) === 1 ? '1×' : String(r).replace('.', ',') + '×'); }
   function uniqueIds(ids) {
     var seen = {}, out = [];
     (ids || []).forEach(function (id) {
@@ -116,6 +117,7 @@
     b.title = on ? 'Rozwiń pełny odtwarzacz' : 'Zwiń do małego paska';
     b.innerHTML = on ? ICON_UP : ICON_DOWN;
     if (!keep) try { localStorage.setItem('sch-player-mini', on ? '1' : '0'); } catch (e) {}
+    var rm = $('.schp-rate-menu', root); if (rm) { rm.hidden = true; var rb = $('.schp-rate', root); if (rb) rb.setAttribute('aria-expanded', 'false'); }
     padBar(); kick();
   }
   function padBar() {
@@ -283,9 +285,13 @@
           '<input type="range" class="schp-seek" min="0" max="0" step="0.1" value="0" aria-label="Postęp">' +
           '<span class="schp-tdur">0:00</span>' +
         '</div>' +
-        '<label class="schp-rate-wrap"><span class="schp-rate-l">Prędkość</span> <select class="schp-rate" aria-label="Prędkość odtwarzania">' +
-          RATES.map(function (r) { return '<option value="' + r + '"' + (r === 1 ? ' selected' : '') + '>' + (r === 1 ? '1×' : String(r).replace('.', ',') + '×') + '</option>'; }).join('') +
-        '</select></label>' +
+        '<div class="schp-rate-wrap">' +
+          '<span class="schp-rate-l">Prędkość</span>' +
+          '<button type="button" class="schp-rate" aria-haspopup="listbox" aria-expanded="false" aria-controls="schp-rate-menu" aria-label="Prędkość odtwarzania">1×</button>' +
+          '<ul class="schp-rate-menu" id="schp-rate-menu" role="listbox" aria-label="Prędkość odtwarzania" hidden>' +
+            RATES.map(function (r) { return '<li><button type="button" role="option" data-rate="' + r + '" aria-selected="' + (r === 1 ? 'true' : 'false') + '">' + rateText(r) + '</button></li>'; }).join('') +
+          '</ul>' +
+        '</div>' +
         '<button type="button" class="schp-trbtn" data-act="trbar" aria-expanded="false" aria-controls="schp-tr" title="Tekst nauczania (transkrypcja)" hidden>Tekst</button>' +
         '<div class="schp-tools">' +
           '<button type="button" class="schp-mini" data-act="mini" aria-expanded="true" aria-label="Zwiń odtwarzacz" title="Zwiń do małego paska">' + ICON_DOWN + '</button>' +
@@ -347,10 +353,49 @@
       if (audioEl && mode === 'listen') audioEl.currentTime = clamp(parseFloat(seek.value) || 0, 0, audioEl.duration || 0);
       seekLock = false;
     });
-    $('.schp-rate', root).addEventListener('change', function (e) {
-      rate = parseFloat(e.target.value) || 1;
+    var rateBtn = $('.schp-rate', root);
+    var rateMenu = $('.schp-rate-menu', root);
+    function closeRate() {
+      if (!rateMenu || rateMenu.hidden) return;
+      rateMenu.hidden = true;
+      if (rateBtn) rateBtn.setAttribute('aria-expanded', 'false');
+    }
+    function syncRate() {
+      if (rateBtn) rateBtn.textContent = rateText(rate);
+      if (!rateMenu) return;
+      rateMenu.querySelectorAll('[data-rate]').forEach(function (b) {
+        b.setAttribute('aria-selected', parseFloat(b.getAttribute('data-rate')) === rate ? 'true' : 'false');
+      });
+    }
+    function applyRate(r) {
+      rate = RATES.indexOf(r) >= 0 ? r : 1;
       if (audioEl) audioEl.playbackRate = rate;
+      syncRate();
+      closeRate();
       save();
+    }
+    if (rateBtn) rateBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = rateMenu.hidden;
+      rateMenu.hidden = !open;
+      rateBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        var on = rateMenu.querySelector('[data-rate][aria-selected="true"]') || rateMenu.querySelector('[data-rate]');
+        if (on) on.focus();
+      }
+    });
+    if (rateMenu) rateMenu.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rate]');
+      if (!b) return;
+      ev.stopPropagation();
+      applyRate(parseFloat(b.getAttribute('data-rate')) || 1);
+    });
+    document.addEventListener('pointerdown', function (ev) {
+      if (!rateMenu || rateMenu.hidden) return;
+      if (!ev.target.closest('.schp-rate-wrap')) closeRate();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && rateMenu && !rateMenu.hidden) { ev.preventDefault(); closeRate(); rateBtn && rateBtn.focus(); }
     });
     audioEl.addEventListener('timeupdate', onTime);
     audioEl.addEventListener('loadedmetadata', function () {
@@ -528,7 +573,8 @@
     var art = $('.schp-art', root);
     if (ai && ai.thumb) { art.src = ai.thumb; art.hidden = false; }
     else { art.removeAttribute('src'); art.hidden = true; }
-    $('.schp-rate', root).value = String(rate);
+    var rb = $('.schp-rate', root); if (rb) rb.textContent = rateText(rate);
+    if (root) root.querySelectorAll('.schp-rate-menu [data-rate]').forEach(function (b) { b.setAttribute('aria-selected', parseFloat(b.getAttribute('data-rate')) === rate ? 'true' : 'false'); });
     var qel = $('.schp-queue', root);
     var list = resolveContext(current.id, contextIds);
     qel.innerHTML = list.map(function (x) {
@@ -630,6 +676,7 @@
   }
   function close() {
     save();
+    var rm = root && $('.schp-rate-menu', root); if (rm) { rm.hidden = true; var rb = $('.schp-rate', root); if (rb) rb.setAttribute('aria-expanded', 'false'); }
     pauseAudio();
     if (ytPlayer && ytPlayer.stopVideo) try { ytPlayer.stopVideo(); } catch (e) {}
     if (root) root.hidden = true;
