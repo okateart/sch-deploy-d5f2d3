@@ -553,6 +553,17 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .car-dot::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: #cfc6bb; transition: background .2s, transform .2s; }
 .car-dot[aria-current="true"]::before { background: var(--c); transform: scale(1.35); }
 .car-dot:focus-visible { outline: 3px solid var(--c2); border-radius: 50%; }
+.car-pos { margin: 0; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 700; min-width: 4.5rem; text-align: center; }
+.car-news-all .car-slide { flex-basis: min(22rem, 86%); }
+@media (min-width: 720px) { .car-news-all .car-slide { flex-basis: min(18rem, calc((100% - 1.6rem) / 3)); } }
+.swipe-hint { margin: 1rem 0 0; font-size: .9rem; color: var(--muted); }
+.art-adj { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; justify-content: space-between; margin-top: 1.4rem; }
+.art-adj a { flex: 1 1 12rem; }
+.lb { position: fixed; inset: 0; z-index: 450; background: rgba(16,14,12,.88); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.lb[hidden] { display: none !important; }
+.lb img { max-width: 100%; max-height: 90vh; object-fit: contain; }
+.lb-x { position: absolute; top: max(.6rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); }
+.lb-nav { position: absolute; bottom: max(.8rem, env(safe-area-inset-bottom)); left: 0; right: 0; display: flex; justify-content: center; gap: .6rem; }
 .news-feat h3 { font-size: clamp(1.25rem, 2.4vw, 1.7rem); }
 .news-feat .nb { padding: clamp(1rem, 2.4vw, 1.7rem); }
 .news-feat .nb p:not(.chips) { font-size: .98rem; }

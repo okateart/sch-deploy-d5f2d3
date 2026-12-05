@@ -19,7 +19,6 @@
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function reduce() { return !!mq.matches; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  [].forEach.call(document.querySelectorAll('[data-carousel]'), init);
 
   function init(root) {
     var vp = root.querySelector('.car-viewport'), track = root.querySelector('.car-track'), ctl = root.querySelector('.car-ctl');
@@ -139,6 +138,7 @@
     }
     function marks() {
       var c = current();
+      if (dots.pos) { dots.pos.textContent = (c + 1) + ' z ' + n; return; }
       dots.forEach(function (d, i) {
         if (i === c) d.setAttribute('aria-current', 'true');
         else d.removeAttribute('aria-current');
@@ -262,6 +262,14 @@
 
     function buildDots() {
       dotsBox.innerHTML = ''; dots = [];
+      if (n > 12) {
+        var p = document.createElement('p');
+        p.className = 'car-pos';
+        p.setAttribute('aria-live', 'polite');
+        dotsBox.appendChild(p);
+        dots.pos = p;
+        return;
+      }
       for (var i = 0; i < n; i++) (function (i) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'car-dot';
@@ -333,6 +341,11 @@
       btnPause.querySelector('.lbl').textContent = userPaused ? 'Odtwórz' : 'Wstrzymaj';
     }
 
+    if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '0');
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); hold(); step(-1, arm); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); hold(); step(1, arm); }
+    });
     root.querySelector('[data-car=prev]').addEventListener('click', function () { hold(); step(-1, arm); });
     root.querySelector('[data-car=next]').addEventListener('click', function () { hold(); step(1, arm); });
     if (btnPause) btnPause.addEventListener('click', function () {
@@ -395,7 +408,7 @@
     var lastW = window.innerWidth, rz;
     window.addEventListener('resize', function () {
       clearTimeout(rz);
-      rz = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }, 150);
+      rz = setTimeout(function () { if (!root.isConnected) return; if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }, 150);
     });
     window.addEventListener('load', layout);
     if ('ResizeObserver' in window) {
@@ -409,4 +422,17 @@
     }
     layout();
   }
+
+  function scan(scope) {
+    [].forEach.call((scope || document).querySelectorAll('[data-carousel]'), function (el) {
+      if (el.getAttribute('data-car-ready')) return;
+      if (!el.querySelector('.car-viewport') || !el.querySelector('.car-track')) return;
+      el.setAttribute('data-car-ready', '1');
+      init(el);
+    });
+  }
+  window.SCHCarousel = { scan: scan };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { scan(); });
+  else scan();
+  document.addEventListener('sch:navigate', function () { scan(); });
 })();

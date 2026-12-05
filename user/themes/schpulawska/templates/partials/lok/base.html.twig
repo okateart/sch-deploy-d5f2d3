@@ -114,6 +114,8 @@
   <script>window.SCH_PLAYER_ITEMS = {{ sch_odtwarzacz(key)|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};</script>
   <script src="{{ url('theme://js/lok/player.js') }}?v={{ asset_ver('theme://js/lok/player.js') }}"></script>
   <script src="{{ url('theme://js/lok/nav.js') }}?v={{ asset_ver('theme://js/lok/nav.js') }}"></script>
+  <script src="{{ url('theme://js/lok/carousel.js') }}?v={{ asset_ver('theme://js/lok/carousel.js') }}"></script>
+  <script src="{{ url('theme://js/lok/swipe.js') }}?v={{ asset_ver('theme://js/lok/swipe.js') }}"></script>
   {% block scripts %}{% endblock %}
   <script src="{{ url('theme://js/lok/fx.js') }}?v={{ asset_ver('theme://js/lok/fx.js') }}"></script>
   {% if podglad is defined %}

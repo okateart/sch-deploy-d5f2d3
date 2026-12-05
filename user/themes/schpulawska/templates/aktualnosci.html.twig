@@ -7,7 +7,12 @@
 {% block content %}
 {% import 'partials/lok/macros.html.twig' as m %}
 {% if one %}
-    <article class="sec page-art">
+    {% set n = akt|length %}
+    {% set prev_i %}{% for a in akt %}{% if a.id == one.id %}{{ loop.index0 == 0 ? n - 1 : loop.index0 - 1 }}{% endif %}{% endfor %}{% endset %}
+    {% set next_i %}{% for a in akt %}{% if a.id == one.id %}{{ loop.index0 == n - 1 ? 0 : loop.index0 + 1 }}{% endif %}{% endfor %}{% endset %}
+    {% set prev = n and prev_i|trim != '' ? akt[prev_i|trim] : null %}
+    {% set next = n and next_i|trim != '' ? akt[next_i|trim] : null %}
+    <article class="sec page-art" data-swipe-pages{% if prev %} data-prev="{{ (base ~ '/aktualnosci?w=' ~ prev.id|url_encode)|e }}"{% endif %}{% if next %} data-next="{{ (base ~ '/aktualnosci?w=' ~ next.id|url_encode)|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
       <div class="wrap narrow">
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/aktualnosci">Aktualności</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
         <p class="eyebrow">Aktualności · {{ one.data_tekst }}</p>
@@ -19,13 +24,17 @@
           {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}
           {% if one.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ one.id|url_encode) }}{% endif %}
         </p>
+        <p class="swipe-hint">Przesuń palcem w bok albo użyj strzałek, żeby przejść do następnej aktualności. Po ostatniej wrócisz do pierwszej.</p>
+        {% if prev or next %}
+        <nav class="art-adj" aria-label="Sąsiednie aktualności">
+          {% if prev %}<a class="link" href="{{ base }}/aktualnosci?w={{ prev.id|url_encode }}">← {{ prev.tytul }}</a>{% endif %}
+          {% if next %}<a class="link" href="{{ base }}/aktualnosci?w={{ next.id|url_encode }}">{{ next.tytul }} →</a>{% endif %}
+        </nav>
+        {% endif %}
         <p><a class="link" href="{{ base }}/aktualnosci">← Wszystkie aktualności</a></p>
       </div>
     </article>
 {% else %}
-    {% set per = page.header.aktualnosci.na_stronie ?? 12 %}
-    {% set nr = max(1, uri.query('strona')|default(1)|number_format(0, '', '')) %}
-    {% set pages_n = (akt|length / per)|round(0, 'ceil') %}
     <section class="sec" aria-labelledby="h-akt">
       <div class="wrap">
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">Aktualności</span></nav>
@@ -33,15 +42,24 @@
           <div><p class="eyebrow">Ogłoszenia</p><h1 id="h-akt" class="page-h1">Aktualności</h1><p class="lead">{{ page.header.aktualnosci.opis ?? '' }}</p></div>
         </header>
         {% if wid and not one %}<p class="notice">Nie znaleźliśmy tego wpisu. Może został usunięty — zobacz listę poniżej.</p>{% endif %}
-        <div class="grid g3 news-grid">
-          {% for a in akt|slice((nr - 1) * per, per) %}
-            {% include 'partials/lok/news-card.html.twig' with {a: a|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}
-          {% endfor %}
+        {% if akt|length %}
+        <div class="car car-news-all" id="car-akt-lista" data-carousel data-loop="1" data-auto="0" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
+          <div class="car-viewport">
+            <ul class="car-track" id="car-akt-lista-track">
+              {% for a in akt %}
+              <li class="car-slide" role="group" aria-roledescription="slajd" aria-label="{{ loop.index }} z {{ akt|length }}">{% include 'partials/lok/news-card.html.twig' with {a: a|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="car-ctl" hidden>
+            <button type="button" class="car-btn" data-car="prev" aria-controls="car-akt-lista-track" aria-label="Poprzednie aktualności">‹</button>
+            <div class="car-dots" role="group" aria-label="Wybierz aktualność"></div>
+            <button type="button" class="car-btn" data-car="next" aria-controls="car-akt-lista-track" aria-label="Następne aktualności">›</button>
+          </div>
         </div>
-        {% if pages_n > 1 %}
-        <nav class="pager" aria-label="Strony aktualności">
-          {% for i in 1..pages_n %}<a href="{{ base }}/aktualnosci?strona={{ i }}"{% if i == nr %} aria-current="page"{% endif %}>{{ i }}</a>{% endfor %}
-        </nav>
+        <p class="swipe-hint">Przesuń palcem, żeby zobaczyć następną aktualność. Po ostatniej wrócisz do pierwszej. Na komputerze służą do tego też strzałki.</p>
+        {% else %}
+        <p>Nie ma teraz żadnych aktualności.</p>
         {% endif %}
       </div>
     </section>
