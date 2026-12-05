@@ -1830,5 +1830,568 @@
   "2fe-i0SN3YY": {
     "blad": "[in#0 @ 0x55fae7c9dec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/2fe-i0SN3YY-1.wav.part.\nError opening input files: Invalid data found w",
     "gdy": "2026-12-05T07:22:33Z"
+  },
+  "0ZtdKf4xr-A": {
+    "blad": "[in#0 @ 0x56484b726ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/0ZtdKf4xr-A-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:23:26Z"
+  },
+  "UIsZs7DXCws": {
+    "blad": "[in#0 @ 0x558823c22ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/UIsZs7DXCws-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:23:37Z"
+  },
+  "ezI2XxrgXA8": {
+    "blad": "[in#0 @ 0x56333f4e3ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/ezI2XxrgXA8-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:23:48Z"
+  },
+  "6IbuQrRoa7c": {
+    "blad": "[in#0 @ 0x563763530ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/6IbuQrRoa7c-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:24:14Z"
+  },
+  "ABueyeSDUS4": {
+    "blad": "[in#0 @ 0x557d7cf88ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/ABueyeSDUS4-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:24:34Z"
+  },
+  "-gDfxW_6tdM": {
+    "blad": "[in#0 @ 0x55699d5ecec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/-gDfxW_6tdM-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:24:48Z"
+  },
+  "t80W1A4gCBU": {
+    "blad": "[in#0 @ 0x555699ad1ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/t80W1A4gCBU-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:25:02Z"
+  },
+  "7cO1EBPdglE": {
+    "blad": "[in#0 @ 0x55b23a706ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/7cO1EBPdglE-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:25:13Z"
+  },
+  "SHYSjBeu2IQ": {
+    "blad": "[in#0 @ 0x55e4f6f17ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/SHYSjBeu2IQ-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:25:24Z"
+  },
+  "v7gtvD9_zMA": {
+    "blad": "[in#0 @ 0x55943239fec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/v7gtvD9_zMA-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:25:35Z"
+  },
+  "d9_PgLrT_9s": {
+    "audio_offset": 0.58,
+    "audio_skala": 1.03871,
+    "audio_dlugosc": 1843.752,
+    "wideo_dlugosc": 1700.5,
+    "pary": 3,
+    "rmse": 0.474,
+    "model": "tiny",
+    "okna": {
+      "start": 2,
+      "srodek": 1,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T07:26:01Z"
+  },
+  "PdYh3Vl2KDU": {
+    "audio_offset": -1.251,
+    "audio_skala": 1.00063,
+    "audio_dlugosc": 1476.096,
+    "wideo_dlugosc": 1475.8,
+    "pary": 12,
+    "rmse": 1.577,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 5,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T07:26:25Z"
+  },
+  "LNxYyIqZ7DE": {
+    "audio_offset": -22.063,
+    "audio_skala": 1.0929,
+    "audio_dlugosc": 1522.416,
+    "wideo_dlugosc": 1547.5,
+    "pary": 9,
+    "rmse": 1.593,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 0,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T07:26:57Z"
+  },
+  "0cWveE-yWWk": {
+    "blad": "[in#0 @ 0x55fb28f73ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/0cWveE-yWWk-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:27:12Z"
+  },
+  "mUewnoY9Qgo": {
+    "blad": "[in#0 @ 0x557119babec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/mUewnoY9Qgo-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:27:32Z"
+  },
+  "KNFqOWTW4kM": {
+    "blad": "[in#0 @ 0x559bca2bdec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/KNFqOWTW4kM-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:27:47Z"
+  },
+  "RXm-eY8_ymY": {
+    "blad": "[in#0 @ 0x5604076eeec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/RXm-eY8_ymY-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:28:07Z"
+  },
+  "2yY_db4DuBk": {
+    "blad": "[in#0 @ 0x558dd5409ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/2yY_db4DuBk-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:28:22Z"
+  },
+  "KfbL-A1k3Ic": {
+    "blad": "[in#0 @ 0x55d916754ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/KfbL-A1k3Ic-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:28:33Z"
+  },
+  "dzzHN-BBkKc": {
+    "blad": "[in#0 @ 0x55a112c59ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/dzzHN-BBkKc-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:29:07Z"
+  },
+  "qK6soE0Klkg": {
+    "audio_offset": 1.693,
+    "audio_skala": 0.99913,
+    "audio_dlugosc": 2003.4,
+    "wideo_dlugosc": 2007.9,
+    "pary": 10,
+    "rmse": 1.881,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 4,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T07:29:59Z"
+  },
+  "ncMPBB_KjYU": {
+    "audio_offset": -2.4,
+    "audio_skala": 1.00225,
+    "audio_dlugosc": 1304.712,
+    "wideo_dlugosc": 1309.9,
+    "pary": 12,
+    "rmse": 1.327,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 1,
+      "koniec": 14
+    },
+    "gdy": "2026-12-05T07:30:25Z"
+  },
+  "t6iyuJAPPig": {
+    "audio_offset": -1.795,
+    "audio_skala": 1.00195,
+    "audio_dlugosc": 2220.312,
+    "wideo_dlugosc": 2226.4,
+    "pary": 23,
+    "rmse": 1.835,
+    "model": "tiny",
+    "okna": {
+      "start": 7,
+      "srodek": 13,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T07:30:48Z"
+  },
+  "d9WKUzX43Ds": {
+    "audio_offset": 0.103,
+    "audio_skala": 1.00176,
+    "audio_dlugosc": 2493.912,
+    "wideo_dlugosc": 2497.1,
+    "pary": 24,
+    "rmse": 2.236,
+    "model": "tiny",
+    "okna": {
+      "start": 12,
+      "srodek": 9,
+      "koniec": 6
+    },
+    "gdy": "2026-12-05T07:31:11Z"
+  },
+  "tmE3uhIllzM": {
+    "audio_offset": -1.272,
+    "audio_skala": 1.00139,
+    "audio_dlugosc": 2093.64,
+    "wideo_dlugosc": 2100.6,
+    "pary": 14,
+    "rmse": 1.886,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 3,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T07:32:03Z"
+  },
+  "OHl5ceUYmVo": {
+    "audio_offset": 5.889,
+    "audio_skala": 0.99976,
+    "audio_dlugosc": 1694.712,
+    "wideo_dlugosc": 1699.2,
+    "pary": 5,
+    "rmse": 3.722,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 2,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T07:33:55Z"
+  },
+  "ZHkEWtykwdY": {
+    "audio_offset": 3.008,
+    "audio_skala": 0.99802,
+    "audio_dlugosc": 2408.568,
+    "wideo_dlugosc": 2415.0,
+    "pary": 8,
+    "rmse": 1.648,
+    "model": "tiny",
+    "okna": {
+      "start": 5,
+      "srodek": 0,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T07:38:11Z"
+  },
+  "g4TRyQeH8gw": {
+    "audio_offset": 4.466,
+    "audio_skala": 0.99675,
+    "audio_dlugosc": 1254.336,
+    "wideo_dlugosc": 1261.7,
+    "pary": 16,
+    "rmse": 3.382,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 6,
+      "koniec": 10
+    },
+    "gdy": "2026-12-05T07:39:10Z"
+  },
+  "_3WWKY7_nck": {
+    "audio_offset": -2.318,
+    "audio_skala": 1.00093,
+    "audio_dlugosc": 1408.296,
+    "wideo_dlugosc": 1414.3,
+    "pary": 16,
+    "rmse": 1.887,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 5,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T07:39:39Z"
+  },
+  "k-enyBU1Wg4": {
+    "audio_offset": -3.475,
+    "audio_skala": 1.00132,
+    "audio_dlugosc": 1930.296,
+    "wideo_dlugosc": 1936.8,
+    "pary": 25,
+    "rmse": 1.388,
+    "model": "tiny",
+    "okna": {
+      "start": 11,
+      "srodek": 5,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T07:40:01Z"
+  },
+  "DeXazPCdrQ8": {
+    "audio_offset": 1.436,
+    "audio_skala": 0.99991,
+    "audio_dlugosc": 2307.192,
+    "wideo_dlugosc": 2312.2,
+    "pary": 10,
+    "rmse": 1.311,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 8,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T07:40:48Z"
+  },
+  "-QsEV0g9OeE": {
+    "audio_offset": 66.942,
+    "audio_skala": 0.96024,
+    "audio_dlugosc": 1634.544,
+    "wideo_dlugosc": 1639.4,
+    "pary": 11,
+    "rmse": 2.897,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 0,
+      "koniec": 11
+    },
+    "gdy": "2026-12-05T07:41:29Z"
+  },
+  "EGGTbdgifpQ": {
+    "audio_offset": -4.377,
+    "audio_skala": 1.00328,
+    "audio_dlugosc": 1813.032,
+    "wideo_dlugosc": 1818.6,
+    "pary": 13,
+    "rmse": 2.196,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 6,
+      "koniec": 8
+    },
+    "gdy": "2026-12-05T07:41:50Z"
+  },
+  "On3-bwlqdk0": {
+    "audio_offset": 16.879,
+    "audio_skala": 0.99742,
+    "audio_dlugosc": 2775.624,
+    "wideo_dlugosc": 2779.9,
+    "pary": 5,
+    "rmse": 1.266,
+    "model": "tiny",
+    "okna": {
+      "start": 2,
+      "srodek": 4,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T07:43:09Z"
+  },
+  "edm_gT6qEw0": {
+    "audio_offset": -29.338,
+    "audio_skala": 1.00218,
+    "audio_dlugosc": 1524.816,
+    "wideo_dlugosc": 1555.4,
+    "pary": 13,
+    "rmse": 1.372,
+    "model": "tiny",
+    "okna": {
+      "start": 2,
+      "srodek": 0,
+      "koniec": 12
+    },
+    "gdy": "2026-12-05T07:47:02Z"
+  },
+  "ivcOMyy7YzA": {
+    "audio_offset": -0.529,
+    "audio_skala": 1.00515,
+    "audio_dlugosc": 1483.152,
+    "wideo_dlugosc": 1487.4,
+    "pary": 13,
+    "rmse": 2.846,
+    "model": "tiny",
+    "okna": {
+      "start": 4,
+      "srodek": 6,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T07:47:20Z"
+  },
+  "bZkztgzyLKI": {
+    "blad": "[in#0 @ 0x560f99193ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/bZkztgzyLKI-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:47:33Z"
+  },
+  "h2LZQDVfDik": {
+    "blad": "[in#0 @ 0x55af5685bec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/h2LZQDVfDik-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:47:44Z"
+  },
+  "EnGI5MKFyqo": {
+    "blad": "[in#0 @ 0x55d9524deec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/EnGI5MKFyqo-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:47:55Z"
+  },
+  "YmA4yGyXTkU": {
+    "blad": "[in#0 @ 0x55a06f1cfec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/YmA4yGyXTkU-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:48:05Z"
+  },
+  "kAbep2mC-_w": {
+    "blad": "za mało pewnych dopasowań (1)",
+    "gdy": "2026-12-05T07:48:22Z"
+  },
+  "Vui4tF2kJas": {
+    "blad": "za mało pewnych dopasowań (0)",
+    "gdy": "2026-12-05T07:48:38Z"
+  },
+  "iI6_S8hPJ2M": {
+    "blad": "[in#0 @ 0x5623f40c1ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/iI6_S8hPJ2M-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:48:48Z"
+  },
+  "CiLZxfdmU2M": {
+    "blad": "[in#0 @ 0x565485991ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/CiLZxfdmU2M-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:48:58Z"
+  },
+  "vtfPYx6Ak6Q": {
+    "blad": "[in#0 @ 0x55ca2332fec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/vtfPYx6Ak6Q-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:49:09Z"
+  },
+  "6JMMz1AC4nM": {
+    "blad": "[mpeg4 @ 0x55f55cc60080] header damaged\n[out#0/wav @ 0x55f55cc672c0] Output file does not contain any stream\nError opening output file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/6JMMz1AC4nM-1.wav.\nError opening output files: ",
+    "gdy": "2026-12-05T07:49:19Z"
+  },
+  "TYPvrNKfkKY": {
+    "blad": "[in#0 @ 0x5564a425bec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/TYPvrNKfkKY-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:49:29Z"
+  },
+  "FrvpDlPZRQ4": {
+    "blad": "[in#0 @ 0x558940306ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/FrvpDlPZRQ4-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:49:39Z"
+  },
+  "Zl2WA9USduA": {
+    "blad": "[in#0 @ 0x561eeb92eec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/Zl2WA9USduA-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:49:48Z"
+  },
+  "tv00Ub5IiIk": {
+    "blad": "[in#0 @ 0x56448abccec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/tv00Ub5IiIk-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:49:58Z"
+  },
+  "R8xqV8AxNv0": {
+    "blad": "[in#0 @ 0x55bb1b972ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/R8xqV8AxNv0-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:50:08Z"
+  },
+  "X0W2XdgnReQ": {
+    "blad": "[in#0 @ 0x55be1723aec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/X0W2XdgnReQ-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:50:19Z"
+  },
+  "SLM27NCEszA": {
+    "blad": "[in#0 @ 0x55a0ddd7dec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/SLM27NCEszA-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:51:21Z"
+  },
+  "nwh1ShCbVcI": {
+    "blad": "[in#0 @ 0x5626a10bbec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/nwh1ShCbVcI-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:51:31Z"
+  },
+  "2i_LN0V7wk4": {
+    "blad": "[in#0 @ 0x563fdee9fec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/2i_LN0V7wk4-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:51:40Z"
+  },
+  "HVBXrF3bCW4": {
+    "blad": "[out#0/wav @ 0x5562e9283580] Output file does not contain any stream\nError opening output file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/HVBXrF3bCW4-1.wav.\nError opening output files: Invalid argument",
+    "gdy": "2026-12-05T07:51:50Z"
+  },
+  "T6npjLPb5vo": {
+    "blad": "[in#0 @ 0x560ecb8a9ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/T6npjLPb5vo-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:00Z"
+  },
+  "fsfTkA1SBGA": {
+    "blad": "[in#0 @ 0x55dba7ab5ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/fsfTkA1SBGA-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:08Z"
+  },
+  "2PDdRSSC62g": {
+    "blad": "[in#0 @ 0x564525ec0ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/2PDdRSSC62g-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:17Z"
+  },
+  "-1OHVsWBtqw": {
+    "blad": "[in#0 @ 0x56038d119ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/-1OHVsWBtqw-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:26Z"
+  },
+  "tRqC10C_6r0": {
+    "blad": "[in#0 @ 0x5620f91b1ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/tRqC10C_6r0-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:37Z"
+  },
+  "qjFdaVOVSR4": {
+    "blad": "[in#0 @ 0x55ff2ffa5ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/qjFdaVOVSR4-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:46Z"
+  },
+  "bBL3lVE3_Gw": {
+    "blad": "[in#0 @ 0x55d6b8e63ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/bBL3lVE3_Gw-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:52:56Z"
+  },
+  "rYDwtQZ3_Ow": {
+    "blad": "[in#0 @ 0x55bbe606fec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/rYDwtQZ3_Ow-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T07:53:04Z"
+  },
+  "yTONf7Op1h4": {
+    "audio_offset": -0.542,
+    "audio_skala": 1.00184,
+    "audio_dlugosc": 1445.544,
+    "wideo_dlugosc": 1450.4,
+    "pary": 23,
+    "rmse": 1.289,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 8,
+      "koniec": 7
+    },
+    "gdy": "2026-12-05T07:53:17Z"
+  },
+  "e3wO1uXx4QY": {
+    "audio_offset": 0.593,
+    "audio_skala": 1.00069,
+    "audio_dlugosc": 1704.333,
+    "wideo_dlugosc": 1708.8,
+    "pary": 18,
+    "rmse": 2.179,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 9,
+      "koniec": 3
+    },
+    "gdy": "2026-12-05T07:53:35Z"
+  },
+  "USp0ccmKIFc": {
+    "audio_offset": 0.106,
+    "audio_skala": 1.0,
+    "audio_dlugosc": 1395.816,
+    "wideo_dlugosc": 1399.8,
+    "pary": 9,
+    "rmse": 3.364,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 0,
+      "koniec": 9
+    },
+    "gdy": "2026-12-05T07:53:50Z"
+  },
+  "LvW5u1Gdqvc": {
+    "audio_offset": -1.08,
+    "audio_skala": 1.00058,
+    "audio_dlugosc": 1504.056,
+    "wideo_dlugosc": 1509.8,
+    "pary": 19,
+    "rmse": 1.604,
+    "model": "tiny",
+    "okna": {
+      "start": 10,
+      "srodek": 6,
+      "koniec": 4
+    },
+    "gdy": "2026-12-05T07:54:04Z"
+  },
+  "H5KMDUygpxU": {
+    "audio_offset": 0.048,
+    "audio_skala": 1.0,
+    "audio_dlugosc": 1730.508,
+    "wideo_dlugosc": 1734.0,
+    "pary": 5,
+    "rmse": 1.973,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 0,
+      "koniec": 5
+    },
+    "gdy": "2026-12-05T07:55:44Z"
+  },
+  "hPUMZlWTEi8": {
+    "audio_offset": -1.344,
+    "audio_skala": 0.93035,
+    "audio_dlugosc": 2441.472,
+    "wideo_dlugosc": 2450.6,
+    "pary": 8,
+    "rmse": 1.037,
+    "model": "tiny",
+    "okna": {
+      "start": 8,
+      "srodek": 0,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T08:01:39Z"
+  },
+  "BwcL0AsZrKE": {
+    "blad": "za mało pewnych dopasowań (0)",
+    "gdy": "2026-12-05T08:04:48Z"
+  },
+  "_iuH-s_tgik": {
+    "blad": "za mało pewnych dopasowań (1)",
+    "gdy": "2026-12-05T08:07:25Z"
   }
 }

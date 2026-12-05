@@ -2,7 +2,7 @@
 .count { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(.35rem, 1.4vw, .7rem); margin-bottom: .65rem; }
 .count-unit { min-width: clamp(3.2rem, 12vw, 4.8rem); padding: clamp(.4rem, 1.2vw, .65rem) .3rem; border-radius: .7rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); }
 .count-digits { display: block; font-family: var(--display, system-ui, sans-serif); font-weight: 800; font-size: clamp(1.35rem, 4vw, 2.1rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.count-unit span { display: block; margin-top: .2rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: #D9D2CA; }
+.count-unit > span { display: block; margin-top: .2rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: #D9D2CA; }
 .count-digits.flip { animation: clkFlip .45s cubic-bezier(.2,.7,.2,1); }
 @keyframes clkFlip { from { transform: translateY(-.2em); opacity: .4; } to { transform: none; opacity: 1; } }
 
@@ -18,14 +18,15 @@
 .styl-cyfrowy .count-digits { font-family: "Segment7", "Courier New", ui-monospace, monospace; color: #f05a3a; text-shadow: 0 0 10px rgb(240 90 58 / .55); letter-spacing: .06em; }
 
 /* Klapkowy (split-flap) */
-.styl-klapkowy .count-unit { background: transparent; border: 0; padding: 0; }
-.styl-klapkowy .count-digits { display: flex; justify-content: center; gap: .12rem; perspective: 200px; }
-.flap-ch { position: relative; width: 1.05em; height: 1.25em; display: inline-block; font-variant-numeric: tabular-nums; }
-.flap-ch .flap-half { position: absolute; left: 0; right: 0; overflow: hidden; background: #1a1917; color: #f4efe8; border: 1px solid #3a3733; box-shadow: 0 2px 0 #0b0a09; }
-.flap-ch .flap-top { top: 0; height: 50%; border-radius: .18em .18em 0 0; line-height: 1.25em; }
-.flap-ch .flap-bot { bottom: 0; height: 50%; border-radius: 0 0 .18em .18em; line-height: 0; padding-top: 0; }
-.flap-ch .flap-bot i { position: absolute; left: 0; right: 0; top: -50%; height: 200%; line-height: 1.25em; font-style: normal; }
-.flap-ch .flap-top, .flap-ch .flap-bot i { text-align: center; font-weight: 800; }
+.styl-klapkowy .count-unit { background: transparent; border: 0; padding: .15rem .1rem; }
+.styl-klapkowy .count-digits { display: flex; justify-content: center; gap: .16rem; perspective: 320px; font-size: clamp(1.6rem, 5vw, 2.5rem); }
+.flap-ch, .flap-ch span, .flap-ch i { font-size: inherit !important; font-weight: 800 !important; letter-spacing: 0 !important; text-transform: none !important; color: #f4efe8 !important; margin: 0 !important; line-height: 1.2em; }
+.flap-ch { position: relative; width: .82em; height: 1.2em; display: inline-block; font-variant-numeric: tabular-nums; transform-style: preserve-3d; }
+.flap-ch .flap-half { position: absolute; left: 0; right: 0; overflow: hidden; background: #161513; color: #f4efe8; border: 1px solid #3a3733; box-shadow: 0 2px 0 #0b0a09; backface-visibility: hidden; }
+.flap-ch .flap-top { top: 0; height: 50%; border-radius: .14em .14em 0 0; border-bottom-color: #0b0a09; line-height: 1.2em; text-align: center; font-weight: 800; }
+.flap-ch .flap-bot { bottom: 0; height: 50%; border-radius: 0 0 .14em .14em; border-top: 0; line-height: 0; }
+.flap-ch .flap-bot i { position: absolute; left: 0; right: 0; top: -100%; height: 200%; line-height: 1.2em; font-style: normal; text-align: center; font-weight: 800; }
+.flap-ch::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.65); z-index: 2; pointer-events: none; }
 .flap-ch.is-flip .flap-top { transform-origin: bottom; animation: flapTop .45s ease-in forwards; }
 .flap-ch.is-flip .flap-bot { transform-origin: top; animation: flapBot .45s ease-out forwards; }
 @keyframes flapTop { 0% { transform: rotateX(0); } 50%, 100% { transform: rotateX(-90deg); } }

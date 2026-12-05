@@ -133,12 +133,12 @@
     if (units.indexOf('h') >= 0) setNum('c-h', two(h));
     if (units.indexOf('m') >= 0) setNum('c-m', two(m));
     if (units.indexOf('s') >= 0) setNum('c-s', two(ss));
-    var lab = sec.querySelectorAll('.count-unit span, .count > div > span');
-    if (lab[0] && units.indexOf('d') >= 0) lab[0].textContent = plural(d, 'dzień', 'dni', 'dni');
-    var hi = units.indexOf('d') >= 0 ? 1 : 0;
-    if (lab[hi] && units.indexOf('h') >= 0) lab[hi].textContent = plural(h, 'godzina', 'godziny', 'godzin');
-    if (lab[hi + 1] && units.indexOf('m') >= 0) lab[hi + 1].textContent = plural(m, 'minuta', 'minuty', 'minut');
-    if (lab[hi + 2] && units.indexOf('s') >= 0) lab[hi + 2].textContent = plural(ss, 'sekunda', 'sekundy', 'sekund');
+    var labs = { d: plural(d, 'dzień', 'dni', 'dni'), h: plural(h, 'godzina', 'godziny', 'godzin'), m: plural(m, 'minuta', 'minuty', 'minut'), s: plural(ss, 'sekunda', 'sekundy', 'sekund') };
+    sec.querySelectorAll('.count-unit').forEach(function (u) {
+      var k = u.getAttribute('data-u');
+      var lab = u.querySelector(':scope > span');
+      if (lab && labs[k]) lab.textContent = labs[k];
+    });
     var when = document.getElementById('c-when');
     if (when) when.textContent = 'Start: ' + new Date(t.at).toLocaleDateString('pl-PL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }) + ', godz. ' + new Date(t.at).toLocaleTimeString('pl-PL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
     if (m !== lastMin) {
