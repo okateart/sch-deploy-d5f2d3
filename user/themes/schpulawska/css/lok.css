@@ -448,6 +448,8 @@ dialog.evd::backdrop { background: rgba(15,10,10,.6); backdrop-filter: blur(3px)
 /* wjeżdżanie sekcji i kart przy przewijaniu */
 .js .rv { opacity: 0; transform: translateY(1.6rem); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
 .js .rv.in { opacity: 1; transform: none; }
+/* Stopka to układ strony, nie karta treści. Zawsze widoczna, też gdy została klasa .rv z poprzedniej podstrony. */
+.js .foot .foot-in.rv, .js .foot .foot-in.rv.in { opacity: 1; transform: none; transition: none; }
 .js .rv.in.card:hover, .js .rv.in.news:hover, .js .rv.in.ev-card:hover { transform: translateY(-6px); transition-delay: 0s; transition-duration: .25s; }
 
 /* karty unoszą się po najechaniu (kazania, wydarzenia, aktualności, serie) */
