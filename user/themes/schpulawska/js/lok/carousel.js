@@ -11,11 +11,20 @@
    Natywne przesuwanie (palec, trackpad, kółko) też zawija: pozycja w strefie
    kopii jest przenoszona o wielokrotność szerokości jednego zestawu.
    Auto: co data-interval sekund LICZONE OD KOŃCA animacji (domyślnie 3 s).
-   Pauza: hover nad torem, przycisk Wstrzymaj, fokus klawiatury, dotyk, poza
-   ekranem, karta w tle. Po „Odtwórz” rusza w ciągu 1 cyklu.
+   Pauza: hover myszy nad torem, przycisk Wstrzymaj, fokus klawiatury, dotyk,
+   kółko, przewijanie palcem (także bezwładność), poza ekranem, karta w tle.
+   Po ręcznym przesunięciu autoplay wraca dopiero ok. 5 s po ostatniej interakcji
+   i dopiero gdy przewijanie (także bezwładność) się skończy. Autoplay nie rusza
+   pozycji w trakcie gestu ani bezwładności i nie walczy ze scroll-snap.
    Kliknięcia strzałek w trakcie animacji nie giną: dokładają się do celu.
    prefers-reduced-motion: skok bez animacji, interwał min. 8 s, Wstrzymaj zostaje. */
 (function () {
+  var instances = window.__schCarousels || (window.__schCarousels = []);
+  function sweepDead() {
+    for (var i = instances.length - 1; i >= 0; i--) {
+      if (!instances[i].alive()) { instances[i].destroy(); instances.splice(i, 1); }
+    }
+  }
   var mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function reduce() { return !!mq.matches; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -28,15 +37,66 @@
     if (!n) return;
     var wantAuto = root.getAttribute('data-auto') !== '0';
     var baseInterval = Math.max(2, Math.min(30, parseInt(root.getAttribute('data-interval'), 10) || 3)) * 1000;
-    var userPaused = !wantAuto, hovering = false, focusIn = false, touching = false, inView = true;
+    var COOLDOWN_MS = 5000;
+    var userPaused = !wantAuto, hovering = false, focusIn = false, inView = true;
+    var pointerDown = false, userScrolling = false, lastUserAt = 0;
+    var prog = false, progRaf = 0, lastScrollProg = false;
     var all = orig.slice(), cloned = false, setW = 0, padL = 0, copies = 1, dots = [], anim = 0, timer = null, busy = false;
     var pending = 0, destLogical = null;
+    var docAC = window.AbortController ? new AbortController() : null;
+    var io = null, rz, roT, ro = null;
+    function docOn(type, fn, opts) {
+      var o = opts || {};
+      if (docAC) o = Object.assign({ signal: docAC.signal }, o);
+      document.addEventListener(type, fn, o);
+    }
+    function winOn(type, fn, opts) {
+      var o = opts || {};
+      if (docAC) o = Object.assign({ signal: docAC.signal }, o);
+      window.addEventListener(type, fn, o);
+    }
+    function alive() { return root.isConnected; }
+    function dropIfDead() {
+      if (alive()) return false;
+      destroy();
+      return true;
+    }
+    var destroyed = false;
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      clearTimer();
+      clearTimeout(scrollIdleT);
+      clearTimeout(rz);
+      clearTimeout(roT);
+      anim++; busy = false;
+      if (io) io.disconnect();
+      if (ro) ro.disconnect();
+      if (docAC) docAC.abort();
+    }
 
     function interval() { return reduce() ? Math.max(baseInterval, 8000) : baseInterval; }
     function duration() { return reduce() ? 0 : 700; }
     function snapDur() { return reduce() ? 0 : 280; }
     function snap(on) { vp.style.scrollSnapType = on ? '' : 'none'; }
-    function jump(x) { snap(false); vp.scrollLeft = x; void vp.offsetWidth; }
+    var progUntil = 0;
+    function markProg() {
+      prog = true;
+      progUntil = performance.now() + 500;
+      if (progRaf) cancelAnimationFrame(progRaf);
+      progRaf = requestAnimationFrame(function () {
+        progRaf = requestAnimationFrame(function () { prog = false; progRaf = 0; });
+      });
+    }
+    function progActive() {
+      return prog || settling || performance.now() < progUntil;
+    }
+    function writeLeft(x) {
+      markProg();
+      vp.style.scrollBehavior = 'auto';
+      vp.scrollLeft = x;
+    }
+    function jump(x) { snap(false); writeLeft(x); void vp.offsetWidth; }
 
     /* Wcięcie, do którego dociągamy lewą krawędź karty (padding / scroll-padding). */
     function viewPad() {
@@ -116,7 +176,7 @@
       var nextSet = all[(copies + 1) * n];
       setW = nextSet ? (nextSet.offsetLeft - mid.offsetLeft) : oneSetWidth();
     }
-    var settling = false, scrollRaf = 0, scrollStopT = null;
+    var settling = false, scrollRaf = 0;
 
     /* Przenosi scrollLeft z zestawu kopii na ten sam widok w zestawie oryginałów.
        Wolno wołać w trakcie gestu: skok o wielokrotność setW nie zmienia pikseli. */
@@ -124,7 +184,7 @@
       return targetLeft(orig[0]);
     }
     function normalize() {
-      if (!cloned || busy || settling) return false;
+      if (!cloned || busy || settling || pointerDown || userScrolling) return false;
       measure();
       if (setW < 2) return false;
       var l = vp.scrollLeft;
@@ -153,6 +213,7 @@
 
     function animateTo(x, done, dur) {
       var from = vp.scrollLeft, d = dur == null ? duration() : dur;
+      if (pointerDown || userScrolling) { if (done) done(); return; }
       if (Math.abs(x - from) < 1 || d === 0) {
         jump(x); normalize(); marks(); if (done) done(); return;
       }
@@ -162,11 +223,15 @@
       var id = anim;
       function frame(now) {
         if (id !== anim) return;
+        if (pointerDown || userScrolling || !alive()) {
+          busy = false;
+          return;
+        }
         var p = Math.min(1, (now - t0) / d);
-        vp.scrollLeft = from + (x - from) * ease(p);
+        writeLeft(from + (x - from) * ease(p));
         if (p < 1) requestAnimationFrame(frame);
         else {
-          vp.scrollLeft = x;
+          writeLeft(x);
           busy = false;
           normalize();
           marks();
@@ -250,14 +315,14 @@
     }
 
     /* Po gestu / zatrzymaniu: dociągnij do najbliższej krawędzi karty. */
-    function settleAlign() {
-      if (busy || touching || settling) return;
+    function settleAlign(done) {
+      if (busy || pointerDown || userScrolling || settling || !alive()) { if (done) done(); return; }
       normalize();
-      if (!all.length) return;
+      if (!all.length) { if (done) done(); return; }
       var i = nearest();
       var x = targetLeft(all[i]);
-      if (Math.abs(vp.scrollLeft - x) > 2) animateTo(x, null, snapDur());
-      else marks();
+      if (Math.abs(vp.scrollLeft - x) > 2) animateTo(x, done, snapDur());
+      else { marks(); if (done) done(); }
     }
 
     function buildDots() {
@@ -279,29 +344,79 @@
       })(i);
     }
 
+    function blockedExceptCooldown() {
+      if (!alive()) return true;
+      if (!wantAuto || userPaused || ctl.hidden || hovering || focusIn) return true;
+      if (pointerDown || userScrolling) return true;
+      if (!inView || document.hidden || busy) return true;
+      return false;
+    }
+    function cooldownLeft() {
+      if (!lastUserAt) return 0;
+      return Math.max(0, COOLDOWN_MS - (Date.now() - lastUserAt));
+    }
     function canPlay() {
-      return wantAuto && !userPaused && !ctl.hidden && !hovering && !focusIn && !touching && inView && !document.hidden && !busy;
+      return !blockedExceptCooldown() && cooldownLeft() === 0;
     }
     function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
     function arm() {
       clearTimer();
-      track.setAttribute('aria-live', canPlay() ? 'off' : 'polite');
-      root.setAttribute('data-playing', canPlay() ? '1' : '0');
-      if (!canPlay()) return;
+      if (dropIfDead()) return;
+      var play = canPlay();
+      track.setAttribute('aria-live', play ? 'off' : 'polite');
+      root.setAttribute('data-playing', play ? '1' : '0');
+      if (blockedExceptCooldown()) return;
+      var wait = Math.max(interval(), cooldownLeft());
       timer = setTimeout(function () {
         timer = null;
-        if (!canPlay()) return;
+        if (dropIfDead()) return;
+        if (blockedExceptCooldown()) return;
+        if (cooldownLeft() > 0) { arm(); return; }
+        if (pointerDown || userScrolling) return;
         step(1, arm);
-      }, interval());
+      }, wait);
     }
     function hold() { clearTimer(); arm(); }
+
+    function noteUser() {
+      lastUserAt = Date.now();
+      pending = 0;
+      destLogical = null;
+      cancelAnim();
+      clearTimer();
+    }
+    function gestureStart() {
+      pointerDown = true;
+      userScrolling = true;
+      prog = false;
+      progUntil = 0;
+      noteUser();
+      arm();
+    }
+    function gestureEnd() {
+      pointerDown = false;
+      lastUserAt = Date.now();
+      bumpScrollIdle();
+    }
+    var scrollIdleT = null;
+    function bumpScrollIdle() {
+      clearTimeout(scrollIdleT);
+      scrollIdleT = setTimeout(scrollSettled, 220);
+    }
+    function scrollSettled() {
+      scrollIdleT = null;
+      if (pointerDown) return;
+      if (lastScrollProg && !userScrolling) { arm(); return; }
+      userScrolling = false;
+      settleAlign(arm);
+    }
 
     function layout() {
       var keep = 0;
       try { keep = current(); } catch (e) { keep = 0; }
       anim++; busy = false; clearTimer();
       root.classList.remove('car-loop');
-      removeClones(); snap(false); vp.scrollLeft = 0;
+      removeClones(); snap(false); writeLeft(0);
       padL = orig[0].offsetLeft;
       var contentW = orig[n - 1].offsetLeft + orig[n - 1].offsetWidth - padL;
       var visW = vp.clientWidth - padL;
@@ -355,30 +470,39 @@
     if (mq.addEventListener) mq.addEventListener('change', function () { arm(); });
 
     function onScroll() {
-      if (settling || busy) return;
+      var programmatic = (progActive() || busy) && !pointerDown && !userScrolling;
+      if (programmatic) {
+        lastScrollProg = true;
+      } else {
+        lastScrollProg = false;
+        userScrolling = true;
+        noteUser();
+      }
       if (!scrollRaf) {
         scrollRaf = requestAnimationFrame(function () {
           scrollRaf = 0;
-          normalize();
+          if (!pointerDown && !userScrolling) normalize();
           marks();
         });
       }
-      clearTimeout(scrollStopT);
-      scrollStopT = setTimeout(function () {
-        touching = false;
-        settleAlign();
-        arm();
-      }, 220);
+      if (!programmatic) bumpScrollIdle();
     }
     vp.addEventListener('scroll', onScroll, { passive: true });
     vp.addEventListener('scrollend', function () {
-      touching = false;
-      clearTimeout(scrollStopT);
-      settleAlign();
-      arm();
+      clearTimeout(scrollIdleT);
+      if (pointerDown) return;
+      if (lastScrollProg && !userScrolling) { arm(); return; }
+      userScrolling = false;
+      settleAlign(arm);
+    }, { passive: true });
+    vp.addEventListener('pointerenter', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      hovering = true; arm();
     });
-    vp.addEventListener('mouseenter', function () { hovering = true; arm(); });
-    vp.addEventListener('mouseleave', function () { hovering = false; arm(); });
+    vp.addEventListener('pointerleave', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      hovering = false; arm();
+    });
     root.addEventListener('focusin', function (e) {
       if (e.target.closest('.car-ctl')) { focusIn = false; arm(); return; }
       var kb = true;
@@ -392,38 +516,49 @@
         focusIn = kb; arm();
       }, 0);
     });
-    vp.addEventListener('touchstart', function () { touching = true; anim++; busy = false; clearTimer(); }, { passive: true });
-    vp.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'touch' || e.pointerType === 'pen') { touching = true; anim++; busy = false; clearTimer(); }
+    vp.addEventListener('pointerdown', function () { gestureStart(); }, { passive: true });
+    vp.addEventListener('touchstart', function () { gestureStart(); }, { passive: true });
+    vp.addEventListener('wheel', function () {
+      userScrolling = true;
+      prog = false;
+      progUntil = 0;
+      noteUser();
+      bumpScrollIdle();
+      arm();
     }, { passive: true });
-    function endGesture() {
-      setTimeout(function () { touching = false; settleAlign(); arm(); }, 320);
-    }
+    function endGesture() { gestureEnd(); }
+    vp.addEventListener('pointerup', endGesture, { passive: true });
+    vp.addEventListener('pointercancel', endGesture, { passive: true });
     vp.addEventListener('touchend', endGesture, { passive: true });
     vp.addEventListener('touchcancel', endGesture, { passive: true });
-    document.addEventListener('visibilitychange', arm);
+    winOn('pointerup', function () { if (pointerDown) gestureEnd(); }, { passive: true });
+    winOn('pointercancel', function () { if (pointerDown) gestureEnd(); }, { passive: true });
+    docOn('visibilitychange', function () { arm(); });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { inView = en[0].isIntersecting; arm(); }, { threshold: 0.2 }).observe(root);
+      io = new IntersectionObserver(function (en) { inView = en[0].isIntersecting; arm(); }, { threshold: 0.2 });
+      io.observe(root);
     }
-    var lastW = window.innerWidth, rz;
-    window.addEventListener('resize', function () {
+    var lastW = window.innerWidth;
+    winOn('resize', function () {
       clearTimeout(rz);
       rz = setTimeout(function () { if (!root.isConnected) return; if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }, 150);
     });
-    window.addEventListener('load', layout);
+    winOn('load', layout);
     if ('ResizeObserver' in window) {
-      var roT, lastTw = 0;
-      new ResizeObserver(function () {
+      var lastTw = 0;
+      ro = new ResizeObserver(function () {
         var w = Math.round(vp.clientWidth);
         if (w === lastTw) return;
         clearTimeout(roT);
         roT = setTimeout(function () { lastTw = Math.round(vp.clientWidth); layout(); }, 80);
       }).observe(vp);
     }
+    instances.push({ alive: alive, destroy: destroy });
     layout();
   }
 
   function scan(scope) {
+    sweepDead();
     [].forEach.call((scope || document).querySelectorAll('[data-carousel]'), function (el) {
       if (el.getAttribute('data-car-ready')) return;
       if (!el.querySelector('.car-viewport') || !el.querySelector('.car-track')) return;
