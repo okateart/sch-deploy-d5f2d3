@@ -400,7 +400,7 @@ class PanelPlugin extends Plugin
                 $o .= '<ul class="items">';
                 foreach ($kosz as $k) {
                     $can = $k['autor'] === $me || $this->user->authorize('admin.super');
-                    $o .= '<li><span class="it"><b>' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span><small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
+                    $o .= '<li><span class="it"><b class="ttl">' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span><small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
                         . ($can ? '<form method="post" class="inl" action="' . $b . '/kosz/przywroc/' . rawurlencode($k['dir']) . '">' . $this->tok() . '<button class="btn small">Przywróć</button></form>' : '<small class="hint">Przywrócić może autor lub opiekun</small>') . '</span></li>';
                 }
                 $o .= '</ul>';
@@ -452,8 +452,9 @@ class PanelPlugin extends Plugin
         $b = $this->h($this->base());
         $o = '<ul class="items">';
         foreach ($items as $i) {
-            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><span class="it"><b>' . $this->h($i['tytul']) . '</b>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
-                . '<span class="acts"><a class="btn small" href="' . $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']) . '">Edytuj</a>'
+            $href = $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']);
+            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
+                . '<span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a>'
                 . ($type === 'aktualnosc' ? $this->archiveBtn($i) : '')
                 . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? ($type === 'aktualnosc'
                     ? '<button type="button" class="btn small ghost" data-del-open data-del-url="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '" data-del-title="' . $this->h($i['tytul']) . '">Usuń</button>'
@@ -1675,7 +1676,10 @@ class PanelPlugin extends Plugin
         foreach ($this->sortRows($this->editablePages(), $mode) as $p) $groups[$p['grupa']][] = $p;
         foreach ($groups as $g => $list) {
             $o .= '<section class="list"><h2>' . $this->h($g) . '</h2><ul class="items">';
-            foreach ($list as $p) $o .= '<li><span class="it"><b>' . $this->h($p['tytul']) . '</b><small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel'])))) . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
+            foreach ($list as $p) {
+                $href = $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel']))));
+                $o .= '<li><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($p['tytul']) . '</a><small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
+            }
             $o .= '</ul></section>';
         }
         $o .= '</div><p class="hint">Napisy i zdjęcie na stronie głównej zmienisz w kafelku <a href="' . $b . '/strona-glowna">Strona główna</a>. Menu, godziny i transmisję zmienia opiekun strony.</p>';
@@ -1877,7 +1881,7 @@ class PanelPlugin extends Plugin
                     . '<td>' . $this->h($this->plDate((string)($w['kiedy'] ?? ''))) . '</td>'
                     . '<td>' . $this->h((string)($w['kto_nazwa'] ?? $w['kto'] ?? '')) . '</td>'
                     . '<td>' . $this->h($akcja) . '</td>'
-                    . '<td><b>' . $this->h($tytul) . '</b><small>' . $this->h($typ) . '</small></td>'
+                    . '<td><a class="ttl" href="' . $b . '/historia/wpis/' . $this->h((string)$w['id']) . '">' . $this->h($tytul) . '</a><small>' . $this->h($typ) . '</small></td>'
                     . '<td>' . $this->h($polaTxt) . '</td>'
                     . '<td><a class="btn small" href="' . $b . '/historia/wpis/' . $this->h((string)$w['id']) . '">Szczegóły</a></td>'
                     . '</tr>';
