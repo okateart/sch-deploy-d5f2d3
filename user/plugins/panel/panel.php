@@ -11,6 +11,7 @@ use Grav\Plugin\Panel\Redakcja;
 use Grav\Plugin\Panel\Migracje;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Wybor;
+use Grav\Theme\Schpulawska\Ikony;
 
 require_once __DIR__ . '/classes/Sanitizer.php';
 require_once __DIR__ . '/classes/Galeria.php';
@@ -21,6 +22,8 @@ $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 $tresci = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Tresci.php';
 if (is_file($tresci)) require_once $tresci;
+$ikony = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Ikony.php';
+if (is_file($ikony)) require_once $ikony;
 
 /**
  * Panel redaktora (/panel) – prosty, polski panel dla osób bez wiedzy technicznej.
@@ -48,6 +51,7 @@ class PanelPlugin extends Plugin
     private $sortPath = '';
     private $editor = false; // strona ma pola WYSIWYG → ładujemy TinyMCE
     private $historiaAkcja = null; // nadpisuje typ wpisu w historii (np. przywrócenie)
+    private $ciszaCache = false; // zbiorczy zapis: wyczyść cache raz na końcu
 
     public static function getSubscribedEvents(): array
     {
@@ -197,6 +201,7 @@ class PanelPlugin extends Plugin
             if ($a === 'edytuj' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->editItem($parts[1], $parts[2], $method); return; }
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
             if ($a === 'archiwum' && ($parts[1] ?? '') === 'aktualnosc' && !empty($parts[2])) { $this->toggleArchive($parts[2], $method); return; }
+            if ($a === 'tagi' && isset(self::TYPES[$parts[1] ?? ''])) { $this->zbiorczeTagi($parts[1], $method); return; }
             if ($a === 'kosz' && ($parts[1] ?? '') === 'przywroc' && !empty($parts[2])) { $this->restoreTrash($parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
@@ -328,11 +333,12 @@ class PanelPlugin extends Plugin
             $mine = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') === $me));
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
             if ($type === 'aktualnosc') { $lists .= $this->newsSection($t, $items, $me, $mode); continue; }
-            $lists .= '<section class="list"><h2>' . $this->h($t['mn']) . '</h2>';
+            $lists .= '<section class="list" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
+            $lists .= $this->bulkTagToolbar($type, '');
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
             if ($rest) $lists .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList($type, array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
             if ($past) $lists .= '<details class="past"><summary>Minione wydarzenia (' . count($past) . ')</summary><p class="hint">Te wydarzenia już się odbyły i nie pokazują się na stronie. Możesz je poprawić albo usunąć swoje.</p>' . $this->itemList($type, $past, $me) . '</details>';
-            $lists .= '</section>';
+            $lists .= $this->bulkTagBar($type, '') . '</section>';
         }
         $lists .= '</div>';
         $this->isHome = true;
@@ -380,19 +386,24 @@ class PanelPlugin extends Plugin
         $arch = array_values(array_filter($items, fn($i) => !empty($i['archiwum'])));
         $kosz = $this->trashItems();
         $tabs = [['aktualne', 'Aktualne', count($live)], ['archiwum', 'Archiwum', count($arch)], ['kosz', 'Kosz', count($kosz)]];
-        $o = '<section class="list news-sec" id="aktualnosci-lista"><h2>' . $this->h($t['mn']) . '</h2><div class="stabs" role="tablist" aria-label="Filtr aktualności">';
+        $o = '<section class="list news-sec" id="aktualnosci-lista"' . ($tab !== 'kosz' ? ' data-bulk' : '') . '><h2>' . $this->h($t['mn']) . '</h2><div class="stabs" role="tablist" aria-label="Filtr aktualności">';
         foreach ($tabs as [$k, $n, $c]) {
             $o .= '<a role="tab" class="stab' . ($tab === $k ? ' on' : '') . '" aria-selected="' . ($tab === $k ? 'true' : 'false') . '" href="' . $b . '/?akt=' . $k . '#aktualnosci-lista" title="' . $this->h($k === 'aktualne' ? 'Pokazywane na stronie' : ($k === 'archiwum' ? 'Ukryte na stronie, zostają w panelu' : 'Usunięte; można przywrócić')) . '">' . $n . ' (' . $c . ')</a>';
         }
         $o .= '</div>';
+        $powrotAkt = '/?akt=' . $tab . '#aktualnosci-lista';
         if ($tab === 'aktualne') {
             $mine = array_values(array_filter($live, fn($i) => ($i['autor'] ?? '') === $me));
             $rest = array_values(array_filter($live, fn($i) => ($i['autor'] ?? '') !== $me));
+            $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
             $o .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList('aktualnosc', $mine, true) : '<p class="hint">Nie masz jeszcze własnych aktualnych wpisów.</p>');
             if ($rest) $o .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList('aktualnosc', array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
+            $o .= $this->bulkTagBar('aktualnosc', $powrotAkt);
         } elseif ($tab === 'archiwum') {
-            $o .= '<p class="hint">Wpisy w archiwum nie pokazują się nigdzie na stronie (ani na głównej, ani w Aktualnościach). Możesz je przywrócić.</p>'
-                . ($arch ? $this->itemList('aktualnosc', array_slice($arch, 0, 100), $me) : '<p class="hint">Archiwum jest puste.</p>');
+            $o .= '<p class="hint">Wpisy w archiwum nie pokazują się nigdzie na stronie (ani na głównej, ani w Aktualnościach). Możesz je przywrócić.</p>';
+            $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
+            $o .= ($arch ? $this->itemList('aktualnosc', array_slice($arch, 0, 100), $me) : '<p class="hint">Archiwum jest puste.</p>');
+            if ($arch) $o .= $this->bulkTagBar('aktualnosc', $powrotAkt);
         } else {
             $o .= '<p class="hint">Usunięte aktualności. „Przywróć” odkłada wpis z powrotem (do archiwum, żeby nie pojawił się od razu na stronie).</p>';
             if (!$kosz) $o .= '<p class="hint">Kosz jest pusty.</p>';
@@ -453,7 +464,7 @@ class PanelPlugin extends Plugin
         $o = '<ul class="items">';
         foreach ($items as $i) {
             $href = $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']);
-            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
+            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
                 . '<span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a>'
                 . ($type === 'aktualnosc' ? $this->archiveBtn($i) : '')
                 . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? ($type === 'aktualnosc'
@@ -499,7 +510,7 @@ class PanelPlugin extends Plugin
         if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
         @touch($dir); @touch(dirname($dir));
         Redakcja::chron($this->grav, $file);
-        try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+        if (!$this->ciszaCache) { try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {} }
         $akcja = $this->historiaAkcja ?: ($nowy ? 'utworzenie' : 'edycja');
         $this->historiaAkcja = null;
         try { Historia::zapisz($this->grav, $this->user, $akcja, $file, $przed, [$header, $content]); } catch (\Throwable $e) {}
@@ -516,7 +527,7 @@ class PanelPlugin extends Plugin
             $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' nauczań wpisanych' : $this->plDate($d));
             $minione = $type === 'wydarzenie' && $this->isPast($h);
             $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']), 'archiwum' => !empty($h['archiwum']),
-                'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis];
+                'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis, 'tagi' => \Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? [])];
         }
         usort($out, fn($a, $b) => strcmp($b['sort'], $a['sort']));
         return $out;
@@ -699,6 +710,8 @@ class PanelPlugin extends Plugin
             $nh = $h;
             $nh['title'] = $title;
             $nh['gdzie'] = $gdzie;
+            $nh['tagi'] = \Grav\Plugin\Panel\Galeria::parsujTagi($_POST['tagi'] ?? '');
+            if (!$nh['tagi']) unset($nh['tagi']);
             if ($type === 'aktualnosc') {
                 $d = $in('data') ?: date('Y-m-d');
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Data ma zły format. Wybierz ją z kalendarza.';
@@ -830,7 +843,9 @@ class PanelPlugin extends Plugin
         }
         if ($type === 'wydarzenie') $pod .= $this->gdzieChips((string)($h['gdzie'] ?? 'razem'));
         else $pod .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
-        $o .= $this->formCard('podstawy', 'Podstawy', 'Tytuł i to, gdzie wpis ma się pokazać.', '#b2462e', $pod, '✎');
+        $pod .= $this->tagEditor(\Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []), 'tagi', 'Tagi', 'Np. „adwent”, „szkoła niedzielna”. Ułatwiają wyszukanie i grupowe oznaczanie wpisów.', 'wpis-tags')
+            . $this->tagDatalist($this->wszystkieTagiWpisow(), 'wpis-tags');
+        $o .= $this->formCard('podstawy', 'Podstawy', 'Tytuł, miejsce publikacji i tagi.', '#b2462e', $pod, '✎');
         if ($type === 'aktualnosc') {
             $vis = $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
             $vis .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
@@ -1092,6 +1107,11 @@ class PanelPlugin extends Plugin
             foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
                 $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
                 $H['fakty'][$i]['opis'] = $in('fakt_opis_' . $i, 120);
+                if (array_key_exists('fakt_ikona_' . $i, $_POST)) {
+                    $ik = $this->czystaIkonaFaktu((string)($_POST['fakt_ikona_' . $i] ?? ''), (string)($H['fakty'][$i]['ikona'] ?? ''));
+                    if ($ik === '') unset($H['fakty'][$i]['ikona']);
+                    else $H['fakty'][$i]['ikona'] = $ik;
+                }
                 $sel = (string)($_POST['fakt_link_strona_' . $i] ?? '');
                 $wlasny = $this->czystyLink((string)($_POST['fakt_link_' . $i] ?? ''));
                 if ($sel === '__inne__') $link = $wlasny;
@@ -1188,6 +1208,7 @@ class PanelPlugin extends Plugin
                     . $txt('fakt_tytul_' . $i, 'Kafelek ' . ($i + 1) . ' – pogrubiony napis', (string)($f['tytul'] ?? ''), '', 80)
                     . $txt('fakt_opis_' . $i, 'Mniejszy napis', (string)($f['opis'] ?? ''), '', 120)
                     . '</div>'
+                    . $this->ikonaFaktuPole('fakt_ikona_' . $i, 'Ikona', (string)($f['ikona'] ?? ''))
                     . $this->odsylaczField('fakt_link_' . $i, 'Odnośnik (opcjonalnie)', 'fakt_link_strona_' . $i, 'fakt_link_' . $i, $odn, (string)($f['link'] ?? ''))
                     . '</div>';
             }
@@ -2271,6 +2292,135 @@ class PanelPlugin extends Plugin
         return $name;
     }
 
+
+    /** Zaznacz wszystkie widoczne wpisy w tej liście (poza zwiniętymi szczegółami). */
+    private function bulkTagToolbar(string $type, string $powrot): string
+    {
+        return '<div class="bulk-tools"><label class="bulk-all"><input type="checkbox" data-bulk-all><span>Zaznacz wszystkie widoczne</span></label></div>';
+    }
+
+    /** Pasek zbiorczego dodawania i usuwania tagów (pola wyboru są poza formularzem, powiązane atrybutem form=). */
+    private function bulkTagBar(string $type, string $powrot): string
+    {
+        $id = 'bulk-' . $type;
+        $o = '<form method="post" class="bulk-bar" id="' . $this->h($id) . '" data-bulk-bar hidden action="' . $this->h($this->base()) . '/tagi/' . $this->h($type) . '">'
+            . $this->tok()
+            . '<input type="hidden" name="powrot" value="' . $this->h($powrot) . '">'
+            . '<span class="cnt" data-bulk-cnt>Zaznaczono: 0</span>'
+            . '<div class="bk-tag"><input type="text" name="tagi" list="wpis-tags-' . $this->h($type) . '" maxlength="80" placeholder="Tag, np. adwent" aria-label="Tag dla zaznaczonych wpisów" autocomplete="off" enterkeyhint="done">'
+            . '<button class="btn small" type="submit" name="akcja" value="dodaj_tag">Dodaj tag</button>'
+            . '<button class="btn small ghost" type="submit" name="akcja" value="usun_tag">Usuń tag</button></div></form>'
+            . $this->tagDatalist($this->wszystkieTagiWpisow($type), 'wpis-tags-' . $type);
+        return $o;
+    }
+
+    /** Tagi ze wszystkich typów wpisów (albo jednego) – do podpowiedzi. */
+    private function wszystkieTagiWpisow(?string $type = null): array
+    {
+        $c = [];
+        $types = $type ? [$type] : array_keys(self::TYPES);
+        foreach ($types as $t) {
+            if (!isset(self::TYPES[$t])) continue;
+            foreach ($this->items($t) as $i) {
+                foreach ((array)($i['tagi'] ?? []) as $tag) $c[$tag] = ($c[$tag] ?? 0) + 1;
+            }
+        }
+        arsort($c);
+        return $c;
+    }
+
+    private function bezpiecznyPowrot(string $raw): string
+    {
+        $raw = trim($raw);
+        if ($raw === '' || $raw === '/') return '';
+        if (preg_match('~^/\?akt=(aktualne|archiwum)(#aktualnosci-lista)?$~', $raw)) return $raw;
+        if ($raw === '/#aktualnosci-lista') return $raw;
+        return '';
+    }
+
+    private function zbiorczeTagi(string $type, string $method): void
+    {
+        $powrot = $this->bezpiecznyPowrot((string)($_POST['powrot'] ?? ''));
+        if ($method !== 'POST') { $this->redirect('', ''); return; }
+        if (!$this->checkCsrf()) { $this->redirect('', 'Formularz był otwarty zbyt długo. Spróbuj jeszcze raz.'); return; }
+        $akcja = (string)($_POST['akcja'] ?? '');
+        if (!in_array($akcja, ['dodaj_tag', 'usun_tag'], true)) { $this->redirect('', 'Wybierz „Dodaj tag” albo „Usuń tag”.'); return; }
+        $tagi = \Grav\Plugin\Panel\Galeria::parsujTagi($_POST['tagi'] ?? '');
+        if (!$tagi) { $this->redirect('', 'Wpisz tag, który mam dodać albo usunąć.'); return; }
+        $slugs = $_POST['wpisy'] ?? [];
+        if (!is_array($slugs)) $slugs = [];
+        $slugs = array_values(array_unique(array_filter(array_map('strval', $slugs), fn($s) => (bool)preg_match('/^[a-z0-9][a-z0-9-]{0,120}$/', $s))));
+        if (!$slugs) { $this->redirect('', 'Zaznacz wpisy, których tagi chcesz zmienić.'); return; }
+        $ok = 0;
+        $pomin = [];
+        $this->ciszaCache = true;
+        try {
+            foreach ($slugs as $slug) {
+                $file = $this->itemFile($type, $slug);
+                if (!$file) { $pomin[] = $slug . ' (nie znaleziono)'; continue; }
+                [$h, $c] = $this->readMd($file);
+                $tytul = (string)($h['title'] ?? $slug);
+                if (!$this->mozeEdytowacWpis($h)) { $pomin[] = $tytul . ' (brak uprawnień)'; continue; }
+                $stare = \Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []);
+                $nowe = $stare;
+                if ($akcja === 'dodaj_tag') {
+                    foreach ($tagi as $tg) if (!in_array($tg, $nowe, true)) $nowe[] = $tg;
+                    $nowe = array_slice($nowe, 0, 20);
+                } else {
+                    $nowe = array_values(array_filter($stare, fn($x) => !in_array($x, $tagi, true)));
+                }
+                if ($nowe === $stare) continue;
+                if ($nowe) $h['tagi'] = $nowe; else unset($h['tagi']);
+                $this->writeMd($file, $h, $c);
+                $ok++;
+            }
+        } finally {
+            $this->ciszaCache = false;
+            try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+        }
+        $etyk = implode(', ', $tagi);
+        if ($akcja === 'dodaj_tag') $msg = $ok ? ('Dodano tag „' . $etyk . '” do ' . $ok . ' ' . ($ok === 1 ? 'wpisu' : 'wpisów') . '.') : 'Żaden zaznaczony wpis nie wymagał zmiany (ten tag już tam był albo wpis pominięto).';
+        else $msg = $ok ? ('Usunięto tag „' . $etyk . '” z ' . $ok . ' ' . ($ok === 1 ? 'wpisu' : 'wpisów') . '.') : 'Żaden zaznaczony wpis nie miał tego tagu (albo wpis pominięto).';
+        if ($pomin) $msg .= ' Pominięto ' . count($pomin) . ': ' . implode('; ', array_slice($pomin, 0, 8)) . (count($pomin) > 8 ? '…' : '') . '.';
+        $this->sset('panel_flash', $msg);
+        $this->redirect(ltrim($powrot, '/'), '');
+    }
+
+    /** Redaktor może edytować każdy wpis (usuwać — tylko własne). */
+    private function mozeEdytowacWpis(array $h): bool
+    {
+        return $this->canUse($this->user);
+    }
+
+    private function czystaIkonaFaktu(string $raw, string $poprzednia = ''): string
+    {
+        $id = strtolower(trim($raw));
+        if ($id === '' || $id === '__brak') return '';
+        if (class_exists(Ikony::class) && Ikony::czyZnana($id)) return $id;
+        if ($poprzednia !== '' && $id === $poprzednia) return $poprzednia;
+        return '';
+    }
+
+    private function ikonaFaktuPole(string $name, string $label, string $cur): string
+    {
+        $zestaw = class_exists(Ikony::class) ? Ikony::zestaw() : [];
+        if ($cur !== '' && !isset($zestaw[$cur])) {
+            $zestaw = [$cur => ['label' => 'Dotychczasowa ikona', 'path' => '']] + $zestaw;
+        }
+        $o = '<fieldset class="fld ikon-pick-wrap"><legend>' . $this->h($label) . '</legend>';
+        $o .= '<p class="hint">Obecna ikona zostaje, jeśli nic nie zmienisz. „Bez ikony” chowa znaczek na kafelku.</p>';
+        $o .= '<div class="ikon-pick" role="radiogroup" aria-label="' . $this->h($label) . '">';
+        $brak = ($cur === '') ? ' checked' : '';
+        $o .= '<label class="ikon-opt"><input type="radio" name="' . $this->h($name) . '" value=""' . $brak . '><span class="ikon-brak" aria-hidden="true">—</span><span>Bez ikony</span></label>';
+        foreach ($zestaw as $id => $info) {
+            $sel = ($cur !== '' && $cur === $id) ? ' checked' : '';
+            $svg = class_exists(Ikony::class) ? Ikony::svg($id) : '';
+            if ($svg === '' && ($info['path'] ?? '') !== '') $svg = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' . $info['path'] . '</svg>';
+            $o .= '<label class="ikon-opt"><input type="radio" name="' . $this->h($name) . '" value="' . $this->h($id) . '"' . $sel . '>' . $svg . '<span>' . $this->h((string)$info['label']) . '</span></label>';
+        }
+        return $o . '</div></fieldset>';
+    }
+
     private function tagChips(array $tags): string
     {
         if (!$tags) return '';
@@ -2280,21 +2430,21 @@ class PanelPlugin extends Plugin
     }
 
     /** Edytor tagów: chipsy z możliwością usunięcia + pole z podpowiedziami (datalist #gal-tags). */
-    private function tagEditor(array $tags, string $name = 'tagi', string $label = 'Tagi', string $hint = ''): string
+    private function tagEditor(array $tags, string $name = 'tagi', string $label = 'Tagi', string $hint = '', string $listId = 'gal-tags'): string
     {
         $o = '<div class="fld tagedit" data-tagedit><span class="lab">' . $this->h($label) . '</span>';
         $o .= '<div class="te-chips" data-te-chips>';
         foreach ($tags as $t) $o .= '<span class="tg-chip x" data-tag="' . $this->h($t) . '">' . $this->h($t) . ' <button type="button" aria-label="Usuń tag ' . $this->h($t) . '" data-te-del>×</button></span>';
         $o .= '</div>';
-        $o .= '<div class="chip-add"><input type="text" data-te-in list="gal-tags" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Wpisz tag, np. szabat" aria-label="Nowy tag"><button type="button" class="btn small ghost" data-te-add>Dodaj</button></div>';
+        $o .= '<div class="chip-add"><input type="text" data-te-in list="' . $this->h($listId) . '" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Wpisz tag, np. szabat" aria-label="Nowy tag"><button type="button" class="btn small ghost" data-te-add>Dodaj</button></div>';
         $o .= '<input type="hidden" name="' . $this->h($name) . '" data-te-val value="' . $this->h(implode(',', $tags)) . '">';
         if ($hint !== '') $o .= '<p class="hint">' . $this->h($hint) . '</p>';
         return $o . '</div>';
     }
 
-    private function tagDatalist(array $all): string
+    private function tagDatalist(array $all, string $id = 'gal-tags'): string
     {
-        $o = '<datalist id="gal-tags">';
+        $o = '<datalist id="' . $this->h($id) . '">';
         foreach (array_keys($all) as $t) $o .= '<option value="' . $this->h((string)$t) . '">';
         return $o . '</datalist>';
     }

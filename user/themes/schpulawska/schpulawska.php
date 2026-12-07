@@ -6,12 +6,14 @@ use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Theme\Schpulawska\Tresci;
 use Grav\Theme\Schpulawska\Ics;
 use Grav\Theme\Schpulawska\Statystyki;
+use Grav\Theme\Schpulawska\Ikony;
 use RocketTheme\Toolbox\Event\Event;
 
 require_once __DIR__ . '/classes/Tresci.php';
 require_once __DIR__ . '/classes/Ics.php';
 require_once __DIR__ . '/classes/Statystyki.php';
 require_once __DIR__ . '/classes/Wybor.php';
+require_once __DIR__ . '/classes/Ikony.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -131,6 +133,7 @@ class Schpulawska extends Theme
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_paleta', [$this, 'paleta']);
         $f('sch_bloki_glownej', fn($h = null) => Tresci::blokiGlownej($h ?? [], true));
+        $twig->addFunction(new \Twig\TwigFunction('sch_fakt_ikona', fn($id, $class = '') => Ikony::svg((string)$id, (string)$class), ['is_safe' => ['html']]));
         $f('sch_status', function ($code) {
             // Grav ustawia kod odpowiedzi z nagłówka strony (http_response_code) po wyrenderowaniu szablonu.
             try { $pg = $this->grav['page']; $hd = $pg->header(); $hd->http_response_code = (int)$code; $pg->header($hd); } catch (\Throwable $e) {}

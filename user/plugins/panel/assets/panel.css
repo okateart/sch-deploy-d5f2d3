@@ -406,3 +406,32 @@ body.edycja .savebar{background:var(--bg)}
 .flap-ch .flap-bot i{position:absolute;left:0;right:0;top:-50%;height:200%;line-height:1.25em;font-style:normal;text-align:center}
 .hint{color:var(--mut)}
 .form-cards .hint{color:var(--mut)}
+
+/* Wybór ikony kafelka pod hasłem */
+.ikon-pick-wrap{margin:0 0 .2rem}
+.ikon-pick-wrap legend{font-weight:700;padding:0}
+.ikon-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:8px;margin:.45rem 0 0}
+.ikon-opt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:76px;padding:8px 6px 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;text-align:center;font-size:.72rem;line-height:1.2}
+.ikon-opt svg{width:24px;height:24px;flex:none}
+.ikon-opt .ikon-brak{display:flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:1.1rem;color:var(--mut)}
+.ikon-opt span:last-child{overflow-wrap:anywhere}
+.ikon-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ikon-opt:hover{border-color:var(--acc2)}
+.ikon-opt:has(input:checked){border-color:var(--acc);background:#fdf1ec;box-shadow:0 0 0 2px #f0b39f}
+.ikon-opt:has(input:focus-visible){outline:3px solid #f0b39f;outline-offset:2px}
+
+/* Odnośnik kafelka: wygodny na telefonie */
+.fld-link select,.fld-link input{width:100%;max-width:36rem;min-height:44px;font-size:1rem}
+
+/* Zbiorcze tagi na listach wpisów */
+.bulk-tools{margin:.2rem 0 .55rem}
+.bulk-all{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer;font-weight:600}
+.bulk-all input,.bulk-ck input{width:1.15rem;height:1.15rem;accent-color:var(--acc)}
+.bulk-ck{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0;cursor:pointer}
+.bulk-bar[hidden]{display:none}
+.bulk-bar{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;background:#fff;color:var(--ink);border-top:1.5px solid var(--line);margin:.6rem -20px -18px;padding:.7rem 20px;border-radius:0 0 var(--r) var(--r);box-shadow:0 -4px 10px rgba(0,0,0,.05)}
+.bulk-bar .cnt{font-weight:700}
+.bulk-bar .bk-tag{display:flex;gap:.5rem;flex:1 1 16rem;flex-wrap:wrap}
+.bulk-bar .bk-tag input{min-height:44px;flex:1 1 10rem;min-width:0;font-size:1rem}
+.it .tg{margin:.15rem 0 .1rem}
+@media(max-width:480px){.bulk-bar{margin:.6rem -20px -18px}.bulk-bar .bk-tag .btn{flex:1 1 auto}}

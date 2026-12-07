@@ -1130,3 +1130,45 @@ document.addEventListener('change', function (e) {
     setInterval(tick, 1000);
   }
 })();
+
+
+/* Zbiorcze tagi na listach wpisów: zaznacz widoczne, pasek Dodaj/Usuń tag. */
+(function () {
+  document.querySelectorAll('[data-bulk]').forEach(function (sec) {
+    function visible(el) {
+      if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) return false;
+      var d = el.closest('details');
+      while (d) {
+        if (!d.open) return false;
+        d = d.parentElement ? d.parentElement.closest('details') : null;
+      }
+      return true;
+    }
+    function items() { return Array.prototype.slice.call(sec.querySelectorAll('[data-bulk-item]')); }
+    function visItems() { return items().filter(visible); }
+    var bar = sec.querySelector('[data-bulk-bar]');
+    var cnt = sec.querySelector('[data-bulk-cnt]');
+    var all = sec.querySelector('[data-bulk-all]');
+    function upd() {
+      var list = items();
+      var vis = visItems();
+      var checked = list.filter(function (c) { return c.checked; });
+      if (cnt) cnt.textContent = 'Zaznaczono: ' + checked.length;
+      if (bar) bar.hidden = checked.length === 0;
+      if (all) {
+        var allOn = vis.length > 0 && vis.every(function (c) { return c.checked; });
+        all.checked = allOn;
+        all.indeterminate = !allOn && vis.some(function (c) { return c.checked; });
+      }
+    }
+    sec.addEventListener('change', function (e) {
+      if (e.target.matches('[data-bulk-all]')) {
+        var on = e.target.checked;
+        visItems().forEach(function (c) { c.checked = on; });
+      }
+      upd();
+    });
+    sec.addEventListener('toggle', upd, true);
+    upd();
+  });
+})();

@@ -5,6 +5,7 @@ use Grav\Common\Grav;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Tresci;
 use Grav\Theme\Schpulawska\Wybor;
+use Grav\Theme\Schpulawska\Ikony;
 
 /**
  * Podgląd niezapisanej edycji: składa HTML z prawdziwych szablonów motywu, nic nie zapisuje na dysku.
@@ -181,6 +182,11 @@ class Podglad
         foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
             if (isset($p['fakt_tytul_' . $i])) $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
             if (isset($p['fakt_opis_' . $i])) $H['fakty'][$i]['opis'] = $in('fakt_opis_' . $i, 120);
+            if (array_key_exists('fakt_ikona_' . $i, $p)) {
+                $ik = strtolower(trim((string)$p['fakt_ikona_' . $i]));
+                if ($ik === '' || $ik === '__brak') unset($H['fakty'][$i]['ikona']);
+                elseif (class_exists(Ikony::class) && Ikony::czyZnana($ik)) $H['fakty'][$i]['ikona'] = $ik;
+            }
             if (isset($p['fakt_link_strona_' . $i]) || isset($p['fakt_link_' . $i])) {
                 $sel = (string)($p['fakt_link_strona_' . $i] ?? '');
                 $wlasny = self::czystyLinkPodglad((string)($p['fakt_link_' . $i] ?? ''));
