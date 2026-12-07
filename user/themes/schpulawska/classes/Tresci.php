@@ -445,6 +445,114 @@ class Tresci
         return '';
     }
 
+    private const PODCAST_RSS = 'https://anchor.fm/s/45f9b4fc/podcast/rss';
+
+    /** Tytuł do porównania kazania z odcinkiem podcastu. */
+    public static function normTytulAudio(string $s): string
+    {
+        $s = mb_strtolower(trim($s), 'UTF-8');
+        $s = str_replace(["\u{2013}", "\u{2014}", '–', '—'], '-', $s);
+        $s = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $s) ?? $s;
+        return trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
+    }
+
+    /** Odcinki podcastu (tytuł + bezpośredni mp3), z cache na dysku. */
+    public static function podcastEpisodes(): array
+    {
+        $mk = 'podcast-eps';
+        if (isset(self::$memo[$mk])) return self::$memo[$mk];
+        $dir = self::grav()['locator']->findResource('user://data', true) . '/podcast-cache';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $file = $dir . '/episodes.json';
+        $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
+        $ttl = 3600;
+        if (is_array($cached) && isset($cached['v']) && is_array($cached['v'])
+            && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 1800)) {
+            return self::$memo[$mk] = $cached['v'];
+        }
+        $xml = self::httpGet(self::PODCAST_RSS, 8);
+        $eps = $xml ? self::parsePodcastEpisodes($xml) : [];
+        if ($eps) {
+            @file_put_contents($file, json_encode(['t' => time(), 'v' => $eps], JSON_UNESCAPED_UNICODE));
+            return self::$memo[$mk] = $eps;
+        }
+        $old = (is_array($cached) && isset($cached['v']) && is_array($cached['v'])) ? $cached['v'] : [];
+        @file_put_contents($file, json_encode(['t' => time(), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+        return self::$memo[$mk] = $old;
+    }
+
+    public static function parsePodcastEpisodes(string $xml): array
+    {
+        $prev = libxml_use_internal_errors(true);
+        $x = simplexml_load_string($xml);
+        libxml_use_internal_errors($prev);
+        if (!$x || !isset($x->channel)) return [];
+        $out = [];
+        foreach ($x->channel->item as $it) {
+            $title = trim((string)$it->title);
+            $enc = $it->enclosure;
+            $url = $enc ? trim((string)$enc['url']) : '';
+            $audio = self::audioFinal($url);
+            if ($title === '' || $audio === '') continue;
+            $it_ = $it->children('http://www.itunes.com/dtds/podcast-1.0.dtd');
+            $dur = trim((string)$it_->duration);
+            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur];
+        }
+        return $out;
+    }
+
+    /** Czas z podcastu (HH:MM:SS) w formacie jak na kartach YouTube: 00:37:33 -> 37:33. */
+    private static function durKrotki(string $d): string
+    {
+        $d = trim($d);
+        if (preg_match('/^(\d{1,2}):(\d{2}):(\d{2})$/', $d, $m)) {
+            $h = (int)$m[1];
+            return $h > 0 ? $h . ':' . $m[2] . ':' . $m[3] : $m[2] . ':' . $m[3];
+        }
+        return $d;
+    }
+
+    /** Dopina audio z podcastu do kazań, które go nie mają. Tylko jednoznaczne dopasowanie tytułu. */
+    private static function dopnijAudioZPodcastu(array &$sermons): void
+    {
+        $need = false;
+        foreach ($sermons as $s) {
+            if (trim((string)($s['audio'] ?? '')) === '' && trim((string)($s['title'] ?? '')) !== '') { $need = true; break; }
+        }
+        if (!$need) return;
+        $eps = self::podcastEpisodes();
+        if (!$eps) return;
+        $byNorm = [];
+        foreach ($eps as $e) {
+            $n = (string)($e['norm'] ?? '');
+            if ($n === '') continue;
+            $byNorm[$n][] = $e;
+        }
+        foreach ($sermons as &$s) {
+            if (trim((string)($s['audio'] ?? '')) !== '') continue;
+            $norm = self::normTytulAudio((string)($s['title'] ?? ''));
+            if ($norm === '') continue;
+            $hit = null;
+            if (isset($byNorm[$norm]) && count($byNorm[$norm]) === 1) {
+                $hit = $byNorm[$norm][0];
+            } else {
+                $cands = [];
+                foreach ($eps as $e) {
+                    $pn = (string)($e['norm'] ?? '');
+                    if ($pn === '' || mb_strlen($norm) < 18) continue;
+                    if (str_contains($pn, $norm) || str_contains($norm, $pn)) $cands[] = $e;
+                }
+                if (count($cands) === 1) $hit = $cands[0];
+            }
+            if (!$hit) continue;
+            $s['audio'] = (string)$hit['audio'];
+            if (trim((string)($s['dur'] ?? '')) === '' && trim((string)($hit['dur'] ?? '')) !== '') {
+                $s['dur'] = self::durKrotki((string)$hit['dur']);
+            }
+        }
+        unset($s);
+    }
+
     /** Adres pliku audio (enclosure mp3/m4a z podcastu albo stary mp3). */
     private static function audioUrl(string $url): string
     {
@@ -583,6 +691,9 @@ class Tresci
                     ];
                 }
             }
+            // Nowe kazania z playlisty YouTube nie mają pola audio w pliku serii.
+            // Jeśli w RSS podcastu jest odcinek o tym samym tytule, dopinamy nagranie automatycznie.
+            self::dopnijAudioZPodcastu($sermons);
             $pokazAudio = self::pokazAudio();
             $sermons = array_values(array_filter($sermons, fn($s) => self::kazanieWidoczne($s, $pokazAudio)));
             if (!$sermons) continue;
