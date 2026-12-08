@@ -920,7 +920,7 @@ class Tresci
                         $s = &$sermons[$byVid[$v['video']]];
                         if ($s['title'] === '') $s['title'] = $v['tytul'];
                         if ($s['date'] === '' && $v['data']) { $s['date'] = $v['data']; $s['dateText'] = self::dataPl($v['data']); }
-                        if ($s['opis'] === '' && $v['opis']) $s['opis'] = self::short($v['opis']);
+                        if ($s['opis'] === '' && $v['opis']) $s['opis'] = self::opisZOpisuYouTube((string)$v['opis'], (string)$p->title(), (string)$v['tytul']);
                         unset($s);
                         continue;
                     }
@@ -929,7 +929,7 @@ class Tresci
                         'title' => $v['tytul'], 'preacher' => (string)($h['kaznodzieja_domyslny'] ?? ''), 'date' => $v['data'], 'dateText' => self::dataPl($v['data']),
                         'passage' => '', 'dur' => '', 'n' => $n, 'thumb' => 'https://i.ytimg.com/vi/' . $v['video'] . '/hqdefault.jpg',
                         'kind' => 'video', 'url' => 'https://www.youtube.com/watch?v=' . $v['video'], 'video' => $v['video'], 'audio' => '',
-                        'opis' => self::short($v['opis']),
+                        'opis' => self::opisZOpisuYouTube((string)$v['opis'], (string)$p->title(), (string)$v['tytul']),
                         'fragmenty' => [], 'opisSample' => false, 'fragmentySample' => false, 'auto' => true,
                     ];
                 }
@@ -1015,6 +1015,29 @@ class Tresci
             return strcmp($b['latest'] ?: (string)$b['year'], $a['latest'] ?: (string)$a['year']);
         });
         return self::$memo[$mk] = $out;
+    }
+
+    /**
+     * Opis kazania z opisu filmu na YouTube do dymka. Opisy na kanale to zwykle tylko
+     * "Seria #N - Tytuł\n\nZaprasza\npastor X" – to samo, co dymek pokazuje już w tytule i wierszu mówcy,
+     * więc taki opis pomijamy (pusty). Zostaje tylko opis, który wnosi coś więcej.
+     */
+    private static function opisZOpisuYouTube(string $opis, string $seriesTitle, string $sermonTitle = ''): string
+    {
+        $t = trim(preg_replace('/\s+/u', ' ', $opis) ?? $opis);
+        if ($t === '') return '';
+        $t = trim((string)preg_replace('/\s*\bzaprasza\b.*$/iu', '', $t));
+        $seria = trim($seriesTitle);
+        if ($seria !== '') {
+            $t = trim((string)preg_replace('/^' . preg_quote($seria, '/') . '\s*(?:[-–—:|]\s*)?(?:#\s*\d+\s*)?(?:[-–—:|]\s*)?/iu', '', $t));
+        }
+        $t = trim((string)preg_replace('/^#\s*\d+\s*(?:[-–—:|]\s*)?/u', '', $t));
+        $t = trim($t, " \t-–—:|");
+        // zostaje sam tytuł (tytuł filmu na YouTube bywa z końcówką „- pastor X”) – dymek i tak pokazuje tytuł i mówcę
+        $nt = self::normTytulAudio($t);
+        $nvt = self::normTytulAudio($sermonTitle);
+        if ($nt !== '' && $nvt !== '' && ($nt === $nvt || str_starts_with($nvt, $nt . ' ') || str_ends_with($nvt, ' ' . $nt) || str_contains($nvt, ' ' . $nt . ' '))) return '';
+        return self::short($t);
     }
 
     private static function short(string $t, int $max = 260): string

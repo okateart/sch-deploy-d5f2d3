@@ -194,6 +194,13 @@
     var it = trItem(), has = !!(it && it.video && it.tr && it.tr.length);
     s.hidden = !has;
     var bb = $('.schp-trbtn', root); if (bb) bb.hidden = !has;
+    if (!has) { // kazanie bez transkrypcji: usuń tekst poprzedniego, żeby nie został w panelu
+      tr.req++;
+      if (tr.vid !== '' || tr.data) {
+        tr.vid = ''; tr.data = null; tr.flat = []; tr.idx = -1;
+        s.querySelector('.schp-tr-txt').innerHTML = '';
+      }
+    }
     var dock = $('.schp-trdock', root);
     dock.hidden = !(mode === 'listen' && has && tr.open);
     if (bb) bb.setAttribute('aria-expanded', String(mode === 'listen' && has && tr.open));
@@ -557,6 +564,9 @@
     root.hidden = false;
     document.documentElement.classList.add('schp-on');
     document.documentElement.classList.toggle('schp-video-on', m === 'watch');
+    // audioItem musi być aktualne przed renderMeta(): przycisk „Tekst” i panel transkrypcji w trybie słuchania
+    // biorą nagranie z audioItem (trItem), inaczej pokazywały transkrypcję poprzedniego nagrania.
+    if (m === 'listen') audioItem = it;
     renderMeta();
     setTimeout(padBar, 0);
     if (m === 'watch') {
@@ -568,7 +578,6 @@
       ensureYt(it.video, opts.t || 0);
       if (!wasOpen) { var mo = $('.schp-modal', root); setTimeout(function () { var x = $('.schp-video .schp-x', root); (x || mo).focus(); }, 30); }
     } else {
-      audioItem = it;
       if (ytPlayer && ytPlayer.pauseVideo) try { ytPlayer.pauseVideo(); } catch (e) {}
       $('.schp-video', root).hidden = true;
       $('.schp-bar', root).hidden = false;
