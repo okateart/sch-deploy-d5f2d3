@@ -466,18 +466,19 @@ class Tresci
         $file = $dir . '/episodes.json';
         $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
         $ttl = 3600;
-        if (is_array($cached) && isset($cached['v']) && is_array($cached['v'])
+        // ver 3: odcinki mają też grafikę odcinka (itunes:image)
+        if (is_array($cached) && isset($cached['v']) && is_array($cached['v']) && (int)($cached['ver'] ?? 1) >= 3
             && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 1800)) {
             return self::$memo[$mk] = $cached['v'];
         }
         $xml = self::httpGet(self::PODCAST_RSS, 8);
         $eps = $xml ? self::parsePodcastEpisodes($xml) : [];
         if ($eps) {
-            @file_put_contents($file, json_encode(['t' => time(), 'v' => $eps], JSON_UNESCAPED_UNICODE));
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'v' => $eps], JSON_UNESCAPED_UNICODE));
             return self::$memo[$mk] = $eps;
         }
         $old = (is_array($cached) && isset($cached['v']) && is_array($cached['v'])) ? $cached['v'] : [];
-        @file_put_contents($file, json_encode(['t' => time(), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+        @file_put_contents($file, json_encode(['t' => time(), 'ver' => (int)($cached['ver'] ?? 1), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
         return self::$memo[$mk] = $old;
     }
 
@@ -496,7 +497,12 @@ class Tresci
             if ($title === '' || $audio === '') continue;
             $it_ = $it->children('http://www.itunes.com/dtds/podcast-1.0.dtd');
             $dur = trim((string)$it_->duration);
-            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur];
+            $img = '';
+            if (isset($it_->image)) {
+                $ia = $it_->image->attributes();
+                $img = $ia ? trim((string)$ia['href']) : '';
+            }
+            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur, 'img' => $img];
         }
         return $out;
     }
@@ -510,6 +516,243 @@ class Tresci
             return $h > 0 ? $h . ':' . $m[2] . ':' . $m[3] : $m[2] . ':' . $m[3];
         }
         return $d;
+    }
+
+    /** Znane nazwiska mówców (z pól kaznodzieja wszystkich serii) -> zapis używany na stronie, np. "zbyszek tarkowski" => "Pastor Zbyszek Tarkowski". */
+    private static function znaniMowcy(): array
+    {
+        $mk = 'znani-mowcy';
+        if (isset(self::$memo[$mk])) return self::$memo[$mk];
+        $map = [];
+        foreach (self::items('kazania') as $p) {
+            foreach ((array)(((array)$p->header())['kazania'] ?? []) as $k) {
+                $full = trim((string)(((array)$k)['kaznodzieja'] ?? ''));
+                if ($full === '') continue;
+                $base = self::mowcaBezTytulu($full);
+                $key = mb_strtolower($base, 'UTF-8');
+                if ($key === '') continue;
+                // przy kilku zapisach zostaje ten z tytułem (Pastor/Prezbiter/Dr)
+                if (!isset($map[$key]) || (mb_strlen($full) > mb_strlen($map[$key]) && $base !== $full)) $map[$key] = $full;
+            }
+        }
+        return self::$memo[$mk] = $map;
+    }
+
+    private static function mowcaBezTytulu(string $s): string
+    {
+        return trim((string)preg_replace('/^(pastor|prezbiter|dr|ks\.|brat)\.?\s+/iu', '', trim($s)));
+    }
+
+    /** Zapis mówcy jak w pozostałych kazaniach: "pastor Zbyszek Tarkowski" / "Zbyszek Tarkowski" -> "Pastor Zbyszek Tarkowski". */
+    private static function normalizujMowce(string $s): string
+    {
+        $s = trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
+        if ($s === '') return '';
+        $key = mb_strtolower(self::mowcaBezTytulu($s), 'UTF-8');
+        $known = self::znaniMowcy();
+        if (isset($known[$key])) return $known[$key];
+        if (preg_match('/^(pastor|prezbiter|dr)\.?\s+(.+)$/iu', $s, $m)) {
+            $role = mb_strtolower($m[1], 'UTF-8');
+            $role = $role === 'dr' ? 'Dr' : mb_strtoupper(mb_substr($role, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($role, 1, null, 'UTF-8');
+            return $role . ' ' . trim($m[2]);
+        }
+        return $s;
+    }
+
+    /**
+     * Tytuł filmu z YouTube/podcastu: "Kwestia życia #5 - Co jest niezbędne…? - pastor Zbyszek Tarkowski".
+     * Zwraca [czysty tytuł, mówca, numer odcinka|null]. Prefiks serii zdejmujemy tylko, gdy po nim jest numer
+     * albo myślnik; końcówkę z mówcą tylko, gdy to znany mówca albo ma tytuł (pastor/prezbiter/dr).
+     */
+    private static function rozbijTytulAuto(string $title, string $seriesTitle): array
+    {
+        $t = trim(preg_replace('/\s+/u', ' ', $title) ?? $title);
+        $num = null;
+        $st = trim($seriesTitle);
+        if ($st !== '' && mb_stripos($t, $st, 0, 'UTF-8') === 0) {
+            $rest = mb_substr($t, mb_strlen($st, 'UTF-8'), null, 'UTF-8');
+            if (preg_match('/^\s*(?:[-–—:]\s*)?#\s*(\d+)\s*(?:[-–—:]\s*|\s+|$)(.*)$/us', $rest, $m)
+                || preg_match('/^\s*(\d{1,3})\s*(?:[-–—:]\s*|\s*$)(.*)$/us', $rest, $m)
+                || preg_match('/^\s*[-–—:|]\s*(?:#\s*(\d+)\s*[-–—:]?\s*)?(.+)$/us', $rest, $m)) {
+                if (($m[1] ?? '') !== '' && ctype_digit($m[1])) $num = (int)$m[1];
+                $cand = trim($m[2] ?? '');
+                if ($cand !== '') $t = $cand;
+            }
+        } elseif (preg_match('/^#\s*(\d+)\s*[-–—:]\s*(.+)$/us', $t, $m)) {
+            $num = (int)$m[1];
+            $t = trim($m[2]);
+        }
+        // "#1 Bóg nie jest odległy" na początku
+        if (preg_match('/^#\s*(\d+)\s+(.+)$/us', $t, $m)) {
+            if ($num === null) $num = (int)$m[1];
+            $t = trim($m[2]);
+        }
+        $speaker = '';
+        if (preg_match('/^(.+?)\s+[-–—]\s+([^-–—]+?)\s*$/us', $t, $m)) {
+            $tail = trim($m[2]);
+            $hasRole = (bool)preg_match('/^(pastor|prezbiter|dr)\.?\s+/iu', $tail);
+            $known = self::znaniMowcy();
+            $isKnown = isset($known[mb_strtolower(self::mowcaBezTytulu($tail), 'UTF-8')]);
+            $words = preg_split('/\s+/u', self::mowcaBezTytulu($tail)) ?: [];
+            if (($hasRole || $isKnown) && count($words) >= 2 && count($words) <= 4 && trim($m[1]) !== '') {
+                $speaker = self::normalizujMowce($tail);
+                $t = trim($m[1]);
+            }
+        }
+        return [$t, $speaker, $num];
+    }
+
+    /** Grafika odcinka z podcastu, zmniejszona do 800×800 i zapisana w images/sch-podcast (katalog publiczny, poza Gitem). */
+    private static function podcastThumbLokalnie(string $url): string
+    {
+        $url = trim($url);
+        if (!preg_match('~^https://[a-z0-9.-]+\.cloudfront\.net/[^\s]+\.(?:jpe?g|png|webp)(?:\?[^\s]*)?$~i', $url)) return '';
+        $root = GRAV_ROOT . '/images/sch-podcast';
+        $name = 'p-' . substr(sha1($url), 0, 16) . '.jpg';
+        $path = $root . '/' . $name;
+        $base = rtrim((string)self::grav()['uri']->rootUrl(false), '/');
+        if (is_file($path) && filesize($path) > 1000) return $base . '/images/sch-podcast/' . $name . '?v=' . filemtime($path);
+        $fail = $root . '/' . $name . '.fail';
+        if (is_file($fail) && time() - (int)filemtime($fail) < 3600) return '';
+        if (!is_dir($root) && !@mkdir($root, 0775, true)) return '';
+        $bin = self::httpGet($url, 6);
+        $src = $bin ? @imagecreatefromstring($bin) : false;
+        if (!$src) { @touch($fail); return ''; }
+        $w = imagesx($src); $h = imagesy($src);
+        $side = min($w, $h);
+        $dst = imagecreatetruecolor(800, 800);
+        imagecopyresampled($dst, $src, 0, 0, (int)(($w - $side) / 2), (int)(($h - $side) / 2), 800, 800, $side, $side);
+        $tmp = $path . '.tmp' . getmypid();
+        $ok = imagejpeg($dst, $tmp, 84);
+        imagedestroy($src); imagedestroy($dst);
+        if (!$ok || !@rename($tmp, $path)) { @unlink($tmp); @touch($fail); return ''; }
+        @unlink($fail);
+        return $base . '/images/sch-podcast/' . $name . '?v=' . filemtime($path);
+    }
+
+    /** Dopasowanie kazania do odcinka podcastu po tytule (dokładne albo zawieranie, tylko jednoznaczne). */
+    private static function dopasujPodcast(string $title, array $eps, array $byNorm): ?array
+    {
+        $norm = self::normTytulAudio($title);
+        if ($norm === '') return null;
+        if (isset($byNorm[$norm]) && count($byNorm[$norm]) === 1) return $byNorm[$norm][0];
+        $cands = [];
+        foreach ($eps as $e) {
+            $pn = (string)($e['norm'] ?? '');
+            if ($pn === '' || mb_strlen($norm) < 18) continue;
+            if (str_contains($pn, $norm) || str_contains($norm, $pn)) $cands[] = $e;
+        }
+        return count($cands) === 1 ? $cands[0] : null;
+    }
+
+    /**
+     * Kazania dołączone automatycznie z playlisty YouTube: czysty tytuł (bez nazwy serii, numeru i mówcy),
+     * mówca w polu mówcy, miniatura w stylu pozostałych odcinków serii (grafika odcinka z podcastu,
+     * jeśli ręczne odcinki serii mają takie grafiki k-ep-*).
+     */
+    private static function uporzadkujAutoKazania(array &$sermons, string $seriesTitle, bool $seriaMaGrafikiPodcastu): void
+    {
+        $auto = false;
+        foreach ($sermons as $s) if (!empty($s['auto'])) { $auto = true; break; }
+        if (!$auto) return;
+        $eps = self::podcastEpisodes();
+        $byNorm = [];
+        foreach ($eps as $e) {
+            $n = (string)($e['norm'] ?? '');
+            if ($n !== '') $byNorm[$n][] = $e;
+        }
+        $used = [];
+        foreach ($sermons as $s) if (empty($s['auto'])) $used[(int)$s['n']] = true;
+        foreach ($sermons as &$s) {
+            if (empty($s['auto'])) continue;
+            $raw = (string)($s['title'] ?? '');
+            [$clean, $speaker, $num] = self::rozbijTytulAuto($raw, $seriesTitle);
+            $hit = $eps ? self::dopasujPodcast($raw, $eps, $byNorm) : null;
+            if ($speaker === '' && $hit) {
+                [, $ps] = self::rozbijTytulAuto((string)$hit['title'], $seriesTitle);
+                $speaker = $ps;
+            }
+            if ($clean !== '') $s['title'] = $clean;
+            if (trim((string)($s['preacher'] ?? '')) === '' && $speaker !== '') $s['preacher'] = $speaker;
+            if ($num !== null && $num > 0 && $num !== (int)$s['n'] && empty($used[$num])) {
+                $s['n'] = $num;
+            }
+            $used[(int)$s['n']] = true;
+            if ($seriaMaGrafikiPodcastu && $hit && !empty($hit['img']) && str_contains((string)($s['thumb'] ?? ''), 'i.ytimg.com')) {
+                $local = self::podcastThumbLokalnie((string)$hit['img']);
+                if ($local !== '') $s['thumb'] = $local;
+            }
+        }
+        unset($s);
+    }
+
+    private static function pluralPl(int $n, string $a, string $b, string $c): string
+    {
+        if ($n === 1) return $a;
+        return (2 <= $n % 10 && $n % 10 <= 4 && !(12 <= $n % 100 && $n % 100 <= 14)) ? $b : $c;
+    }
+
+    /** "Pastor A, Pastor B i Pastor C" */
+    private static function listaNazw(array $xs): string
+    {
+        $xs = array_values($xs);
+        if (!$xs) return '';
+        if (count($xs) === 1) return $xs[0];
+        $last = array_pop($xs);
+        return implode(', ', $xs) . ' i ' . $last;
+    }
+
+    /**
+     * Opis serii złożony z danych kazań – ten sam wzór, którym powstały opisy z `opis_auto: true`:
+     * "5 kazań wygłoszonych od 8 listopada do 7 grudnia 2026. Głoszą: … . Tematy kolejnych kazań: …"
+     * Zwraca [opis, dymek] albo null (brak dat / zbiór „Nauczanie bez serii”).
+     */
+    private static function opisAutoSerii(array $sermons, string $kind): ?array
+    {
+        if ($kind === 'pojedyncze' || !$sermons) return null;
+        $items = $sermons;
+        usort($items, fn($a, $b) => strcmp((string)$a['date'], (string)$b['date']) ?: ((int)$a['n'] <=> (int)$b['n']));
+        $dated = array_values(array_filter($items, fn($s) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$s['date'])));
+        if (!$dated) return null;
+        $first = (string)$dated[0]['date'];
+        $last = (string)$dated[count($dated) - 1]['date'];
+        $n = count($items);
+        $cnt = [];
+        foreach ($items as $s) {
+            $sp = trim((string)($s['preacher'] ?? ''));
+            if ($sp !== '') $cnt[$sp] = ($cnt[$sp] ?? 0) + 1;
+        }
+        arsort($cnt, SORT_NUMERIC); // stabilne: przy remisie zostaje kolejność wystąpień
+        $spk = array_keys($cnt);
+        $dm = fn(string $d) => (int)substr($d, 8, 2) . ' ' . self::MIES_D[(int)substr($d, 5, 2) - 1];
+        $dpl = fn(string $d) => $dm($d) . ' ' . substr($d, 0, 4);
+        if ($first === $last) $per = $dpl($first);
+        elseif (substr($first, 0, 4) !== substr($last, 0, 4)) $per = $dpl($first) . ' do ' . $dpl($last);
+        else $per = $dm($first) . ' do ' . $dpl($last);
+        $opis = $n . ' ' . self::pluralPl($n, 'kazanie', 'kazania', 'kazań') . ' wygłoszone ' . ($first === $last ? 'w dniu ' . $dpl($first) : 'od ' . $per) . '.';
+        if ($spk) $opis .= ' Głoszą: ' . self::listaNazw(array_slice($spk, 0, 6)) . (count($spk) > 6 ? ' i inni' : '') . '.';
+        $titled = [];
+        foreach ($items as $s) {
+            $t = trim((string)($s['title'] ?? ''));
+            if ($t !== '' && !preg_match('/^Część \d+$/u', $t)) $titled[] = $t;
+        }
+        if ($titled) {
+            $shown = array_slice($titled, 0, 8);
+            $tem = implode('; ', $shown) . (count($titled) > 8 ? '…' : '');
+            $lastCh = mb_substr($tem, -1, 1, 'UTF-8');
+            $opis .= ' Tematy kolejnych kazań: ' . $tem . (in_array($lastCh, ['.', '?', '!', '…'], true) ? '' : '.');
+        }
+        $fy = substr($first, 0, 4); $ly = substr($last, 0, 4);
+        $dymek = $n . ' ' . self::pluralPl($n, 'kazanie', 'kazania', 'kazań') . ', ' . ($fy === $ly ? $fy : $fy . '–' . $ly) . '.'
+            . ($spk ? ' Głoszą: ' . self::listaNazw(array_slice($spk, 0, 3)) . (count($spk) > 3 ? ' i inni' : '') . '.' : '');
+        return [$opis, $dymek];
+    }
+
+    private static function normOpis(string $s): string
+    {
+        $s = html_entity_decode(strip_tags($s), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $s = str_replace("\u{00A0}", ' ', $s);
+        return trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
     }
 
     /** Dopina audio z podcastu do kazań, które go nie mają. Tylko jednoznaczne dopasowanie tytułu. */
@@ -694,6 +937,15 @@ class Tresci
             // Nowe kazania z playlisty YouTube nie mają pola audio w pliku serii.
             // Jeśli w RSS podcastu jest odcinek o tym samym tytule, dopinamy nagranie automatycznie.
             self::dopnijAudioZPodcastu($sermons);
+            // ...ani czystego tytułu, mówcy i grafiki odcinka: porządkujemy je tak jak wpisy ręczne.
+            $kep = 0; $zMiniatura = 0;
+            foreach ($manual as $k) {
+                $mn = basename((string)(((array)$k)['miniatura'] ?? ''));
+                if ($mn === '') continue;
+                $zMiniatura++;
+                if (str_starts_with($mn, 'k-ep-')) $kep++;
+            }
+            self::uporzadkujAutoKazania($sermons, (string)$p->title(), $kep > 0 && $kep * 2 >= $zMiniatura);
             $pokazAudio = self::pokazAudio();
             $sermons = array_values(array_filter($sermons, fn($s) => self::kazanieWidoczne($s, $pokazAudio)));
             if (!$sermons) continue;
@@ -707,21 +959,37 @@ class Tresci
                 if ($s['date'] > $latest) $latest = $s['date'];
             }
             $year = (int)($h['rok'] ?? ($latest ? substr($latest, 0, 4) : date('Y')));
+            $kind = in_array((string)($h['rodzaj'] ?? 'seria'), ['seria', 'pojedyncze'], true) ? (string)($h['rodzaj'] ?? 'seria') : 'seria';
+            $descRaw = (string)($h['opis'] ?? '');
+            $dymekRaw = (string)($h['opis_dymek'] ?? '');
+            // Opis automatyczny aktualizuje się o nowe kazania, ale tylko dopóki jest dokładnie tym, co daje wzór
+            // (dla samych wpisów ręcznych albo dla wszystkich). Opis zmieniony ręcznie w panelu zostaje bez zmian.
+            if (!empty($h['opis_auto'])) {
+                $manualS = array_values(array_filter($sermons, fn($s) => empty($s['auto'])));
+                $gAll = self::opisAutoSerii($sermons, $kind);
+                $gMan = self::opisAutoSerii($manualS, $kind);
+                if ($gAll) {
+                    $stored = self::normOpis($descRaw);
+                    if ($stored === self::normOpis($gAll[0]) || ($gMan && $stored === self::normOpis($gMan[0]))) $descRaw = $gAll[0];
+                    $storedD = self::normOpis($dymekRaw);
+                    if ($storedD === self::normOpis($gAll[1]) || ($gMan && $storedD === self::normOpis($gMan[1]))) $dymekRaw = $gAll[1];
+                }
+            }
             $out[] = [
                 'id' => $p->slug(),
                 'title' => (string)$p->title(),
                 'year' => $year,
                 // grupy lat liczone dynamicznie: ostatnie 8 lat osobno, starsze razem (nic nie trzeba zmieniać co roku)
                 'yearGroup' => $year < ((int)date('Y') - 7) ? 'starsze' : (string)$year,
-                'kind' => in_array((string)($h['rodzaj'] ?? 'seria'), ['seria', 'pojedyncze'], true) ? (string)($h['rodzaj'] ?? 'seria') : 'seria',
+                'kind' => $kind,
                 'descAuto' => !empty($h['opis_auto']),
                 'cover' => self::img($p, $h['okladka'] ?? '', null, $abs),
                 'coverAuto' => !empty($h['okladka_auto']),
                 'kolor' => self::kolorOkladki($p, $h),
                 'coverThumb' => self::img($p, $h['okladka'] ?? '', [480, 480], $abs),
-                'desc' => self::plainText((string)($h['opis'] ?? '')),
-                'descHtml' => self::richHtml((string)($h['opis'] ?? '')),
-                'opis' => self::plainText((string)($h['opis_dymek'] ?? ($h['opis'] ?? ''))),
+                'desc' => self::plainText($descRaw),
+                'descHtml' => self::richHtml($descRaw),
+                'opis' => self::plainText($dymekRaw !== '' ? $dymekRaw : $descRaw),
                 'fragmenty' => self::lines($h['cytaty'] ?? []),
                 'opisSample' => !empty($h['opis_przyklad']),
                 'fragmentySample' => !empty($h['opis_przyklad']),

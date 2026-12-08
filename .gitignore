@@ -10,3 +10,6 @@
 /robots.txt
 /user/pages/01.home/default.md
 /user/config/system.yaml
+
+# Grafiki odcinków pobrane z podcastu dla kazań dołączanych automatycznie z YouTube (tworzone na serwerze)
+/images/sch-podcast/
