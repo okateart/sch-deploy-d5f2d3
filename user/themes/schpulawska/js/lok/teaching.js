@@ -69,7 +69,7 @@
   SERIES.forEach(function (s) { if (s.yearGroup === 'starsze') oldMax = Math.max(oldMax, +s.year || 0); else yset[s.yearGroup] = 1; });
   Object.keys(yset).sort(function (a, b) { return b - a; }).forEach(function (y) { YEARS.push([y, y]); });
   if (oldMax) YEARS.push(['starsze', oldMax + ' i starsze']);
-  var year = 'all', q = '', shown = 12, PAGE = 12;
+  var year = 'all', q = '', shown = 12, PAGE = 12, preacher = '';
   var yb = $('years');
   YEARS.forEach(function (y) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'yr'; b.textContent = y[1]; b.setAttribute('data-y', y[0]); b.setAttribute('aria-pressed', y[0] === 'all');
@@ -131,9 +131,28 @@
     }
     return '';
   }
+  // Lista kaznodziejów pod filtrem lat: unikalni mówcy z kazań (bez pustych), alfabetycznie po nazwisku.
+  var psel = $('kaznodzieja');
+  function pkey(n) { var w = String(n).trim().split(/\s+/); return w[w.length - 1] + ' ' + n; }
+  function hasPreacher(s, name) {
+    if ((s.speakers || []).indexOf(name) > -1) return true;
+    return (s.sermons || []).some(function (e) { return String(e.preacher || '').trim() === name; });
+  }
+  if (psel) {
+    var names = {};
+    SERIES.forEach(function (s) {
+      (s.sermons || []).forEach(function (e) { var n = String(e.preacher || '').replace(/\s+/g, ' ').trim(); if (n) names[n] = 1; });
+      (s.speakers || []).forEach(function (n) { n = String(n || '').replace(/\s+/g, ' ').trim(); if (n) names[n] = 1; });
+    });
+    Object.keys(names).sort(function (a, b) { return pkey(a).localeCompare(pkey(b), 'pl'); }).forEach(function (n) {
+      var o = document.createElement('option'); o.value = n; o.textContent = n; psel.appendChild(o);
+    });
+    psel.addEventListener('change', function () { preacher = psel.value; shown = PAGE; render(); });
+  }
+
   function render(keepFocus) {
     var words = q ? q.split(/\s+/) : [];
-    var list = SERIES.filter(function (s) { return (year === 'all' || s.yearGroup === year) && words.every(function (w) { return s._h.indexOf(w) > -1; }); });
+    var list = SERIES.filter(function (s) { return (year === 'all' || s.yearGroup === year) && (!preacher || hasPreacher(s, preacher)) && words.every(function (w) { return s._h.indexOf(w) > -1; }); });
     list.sort(function (a, b) {
       var ap = a.kind === 'pojedyncze', bp = b.kind === 'pojedyncze';
       if (ap !== bp) return ap ? 1 : -1;

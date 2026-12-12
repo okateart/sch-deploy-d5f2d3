@@ -163,3 +163,13 @@
 .tr-hit-a:hover, .tr-hit-a:focus-visible { background: #efe6da; }
 .tr-hit-a mark { background: #f3dc9f; color: inherit; border-radius: .15rem; padding: 0; }
 .tr-hit-t { display: inline-block; font: 700 .75rem var(--display); font-variant-numeric: tabular-nums; color: var(--c-dark); margin-right: .3rem; }
+
+/* wybór kaznodziei pod filtrem lat */
+.preacher-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.preacher-filter label { font-family: var(--display); font-weight: 700; font-size: .85rem; color: var(--ink); }
+.preacher-filter .sel-wrap { position: relative; display: inline-block; max-width: 100%; }
+.preacher-filter select { appearance: none; -webkit-appearance: none; min-height: 44px; min-width: min(100%, 18rem); max-width: 100%; padding: .45rem 2.6rem .45rem 1.05rem; border-radius: var(--btn-radius); border: 1px solid var(--line); background: #fff; font: inherit; font-family: var(--display); font-weight: 700; font-size: .85rem; color: var(--ink); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.preacher-filter select:hover { border-color: var(--c); }
+.preacher-filter select:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 4px rgb(var(--c-rgb) / .15); }
+.preacher-filter .sel-wrap::after { content: ""; position: absolute; right: 1.05rem; top: 50%; width: .55rem; height: .55rem; margin-top: -.4rem; border-right: 2px solid var(--c-dark); border-bottom: 2px solid var(--c-dark); transform: rotate(45deg); pointer-events: none; }
+@media (max-width: 599px) { .preacher-filter .sel-wrap, .preacher-filter select { width: 100%; } .preacher-filter { display: grid; grid-template-columns: 1fr; } }

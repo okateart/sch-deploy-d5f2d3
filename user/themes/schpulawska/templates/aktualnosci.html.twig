@@ -1,8 +1,12 @@
 {% extends 'partials/lok/base.html.twig' %}
 {# Lista aktualności (wszystkie widoczne w tej lokalizacji) albo pojedynczy wpis: ?w=<adres-wpisu> #}
-{% set akt = sch_aktualnosci(sch_key(sch_loc(page))) %}
+{% set akt_wszystkie = sch_aktualnosci(sch_key(sch_loc(page))) %}
+{# Publicznie tylko aktualne wpisy: z ostatnich `aktualne_dni` dni (ustawienie strony Aktualności, domyślnie 180). Starsze zostają w plikach i w panelu. #}
+{% set dni = (page.header.aktualnosci.aktualne_dni ?? 180)|number_format(0, '', '')|default(180) %}
+{% set granica = ('now'|date('U') - dni * 86400)|date('Y-m-d') %}
+{% set akt = akt_wszystkie|filter(a => a.data >= granica)|values %}
 {% set wid = uri.query('w') %}
-{% set one = null %}{% if wid %}{% for a in akt|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
+{% set one = null %}{% if wid %}{% for a in akt_wszystkie|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
 {% block title %}{{ ((one ? one.tytul : 'Aktualności') ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}
 {% block content %}
 {% import 'partials/lok/macros.html.twig' as m %}
@@ -12,6 +16,13 @@
     {% set next_i %}{% for a in akt %}{% if a.id == one.id %}{{ loop.index0 == n - 1 ? 0 : loop.index0 + 1 }}{% endif %}{% endfor %}{% endset %}
     {% set prev = n and prev_i|trim != '' ? akt[prev_i|trim] : null %}
     {% set next = n and next_i|trim != '' ? akt[next_i|trim] : null %}
+    {% if n and prev_i|trim == '' %}
+      {# otwarty wpis jest starszy niż lista aktualnych: „następna” = najnowszy aktualny, „poprzednia” = najstarszy aktualny #}
+      {% set next = akt|first %}{% set prev = akt|last %}
+    {% endif %}
+    {% if prev and next and prev.id == next.id %}{% set prev = null %}{% endif %}
+    {% if next and next.id == one.id %}{% set next = null %}{% endif %}
+    {% if prev and prev.id == one.id %}{% set prev = null %}{% endif %}
     <article class="sec page-art" data-swipe-pages{% if prev %} data-prev="{{ (base ~ '/aktualnosci?w=' ~ prev.id|url_encode)|e }}"{% endif %}{% if next %} data-next="{{ (base ~ '/aktualnosci?w=' ~ next.id|url_encode)|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
       <div class="wrap narrow">
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/aktualnosci">Aktualności</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
@@ -26,9 +37,19 @@
         </p>
         <p class="swipe-hint">Przesuń palcem w bok albo użyj strzałek, żeby przejść do następnej aktualności. Po ostatniej wrócisz do pierwszej.</p>
         {% if prev or next %}
-        <nav class="art-adj" aria-label="Sąsiednie aktualności">
-          {% if prev %}<a class="link" href="{{ base }}/aktualnosci?w={{ prev.id|url_encode }}">← {{ prev.tytul }}</a>{% endif %}
-          {% if next %}<a class="link" href="{{ base }}/aktualnosci?w={{ next.id|url_encode }}">{{ next.tytul }} →</a>{% endif %}
+        <nav class="art-adj art-adj-thumbs" aria-label="Sąsiednie aktualności">
+          {% if prev %}
+          <a class="adj-card adj-prev" href="{{ base }}/aktualnosci?w={{ prev.id|url_encode }}">
+            {% if prev.obraz %}<span class="adj-im"><img src="{{ prev.obraz }}" alt="" loading="lazy" width="160" height="160"></span>{% endif %}
+            <span class="adj-tx"><span class="adj-lbl"><span aria-hidden="true">←</span> Poprzednia</span><b>{{ prev.tytul }}</b></span>
+          </a>
+          {% else %}<span class="adj-empty" aria-hidden="true"></span>{% endif %}
+          {% if next %}
+          <a class="adj-card adj-next" href="{{ base }}/aktualnosci?w={{ next.id|url_encode }}">
+            <span class="adj-tx"><span class="adj-lbl">Następna <span aria-hidden="true">→</span></span><b>{{ next.tytul }}</b></span>
+            {% if next.obraz %}<span class="adj-im"><img src="{{ next.obraz }}" alt="" loading="lazy" width="160" height="160"></span>{% endif %}
+          </a>
+          {% endif %}
         </nav>
         {% endif %}
         <p><a class="link" href="{{ base }}/aktualnosci">← Wszystkie aktualności</a></p>

@@ -55,7 +55,7 @@ sekcje:
   kazania_tytul: Nauczanie
   kazania_opis: Najnowsze nagranie z aktualnej serii. Wszystkie kazania są na YouTube.
   aktualnosci_tytul: Aktualności
-  aktualnosci_opis: Co u nas słychać — krótko i z jednym zdjęciem.
+  aktualnosci_opis: Co u nas słychać.
   aktualnosci_liczba: 10
   aktualnosci_przesuwanie: true
   aktualnosci_interwal: 3

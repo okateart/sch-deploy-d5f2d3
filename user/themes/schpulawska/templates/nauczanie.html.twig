@@ -126,7 +126,7 @@
     <section class="sec sec-alt" id="serie" aria-labelledby="h-ser">
       <div class="wrap">
         <header class="sec-head">
-          <div><p class="eyebrow">Archiwum</p><h2 id="h-ser">{{ N.tytul ?? 'Serie nauczań' }}</h2><p class="lead">{{ N.opis }}</p></div>
+          <div><p class="eyebrow">Archiwum</p><h2 id="h-ser">{{ N.tytul ?? 'Serie nauczań' }}</h2>{% set opis_n = (N.opis ?? '')|trim %}{% set poz = opis_n ? opis_n|split(' Wybierz ', 2) : [] %}{% if poz|length == 2 %}<p class="lead">{{ poz[0] }}<br>Wybierz {{ poz[1] }}</p>{% elseif opis_n %}<p class="lead">{{ opis_n }}</p>{% endif %}</div>
         </header>
         <div class="tools">
           <div class="search">
@@ -135,6 +135,10 @@
             <input type="search" id="q" placeholder="Szukaj: tytuł, kaznodzieja, Rzymian 8 albo słowa z nauczania" autocomplete="off">
           </div>
           <div class="years" id="years" role="group" aria-label="Filtr według roku"></div>
+          <div class="preacher-filter">
+            <label for="kaznodzieja">Kaznodzieja</label>
+            <span class="sel-wrap"><select id="kaznodzieja" name="kaznodzieja"><option value="">Wszyscy kaznodzieje</option></select></span>
+          </div>
         </div>
         <p class="count-res" id="res" aria-live="polite"></p>
         <ul class="sgrid" id="sgrid"></ul>
