@@ -40,8 +40,11 @@
       <img src="{{ url('theme://img/' ~ logo_file) }}?v={{ asset_ver('theme://img/' ~ logo_file) }}" alt="{{ logo_alt }}" width="1600" height="439">
     </a>
     <nav class="menu" id="menu" aria-label="Menu główne">
+      {# „Poznaj nas” to jedna strona z sekcjami (templates/poznaj.html.twig): dawne menu rozwijane nr 1 działa jak zwykły link, nawet gdy kopia redakcyjna ze starym menu wraca po wdrożeniu. #}
+      {% set poznaj_strona = sch_find('/' ~ key ~ '/poznaj-nas') %}
       {% for it in L.menu_glowne ?? [] %}
-        {% if it.rodzaj in ['rozwijane1', 'rozwijane2'] %}
+        {% set jedna_strona = poznaj_strona and it.rodzaj == 'rozwijane1' and (it.nazwa|lower) == 'poznaj nas' %}
+        {% if it.rodzaj in ['rozwijane1', 'rozwijane2'] and not jedna_strona %}
           {% set sub = it.rodzaj == 'rozwijane1' ? (L.menu_rozwijane1 ?? []) : (L.menu_rozwijane2 ?? []) %}
           {% set cols = [] %}{% for s in sub %}{% set cols = cols|merge([s.kolumna|default('1')]) %}{% endfor %}
           {% set cols = cols|array_unique|sort %}
@@ -65,8 +68,9 @@
         {% elseif it.rodzaj == 'przycisk' %}
           <a class="btn-give" href="{{ m.href(it.adres, base) }}"{{ m.ext(it.adres) }}>{{ it.nazwa }}</a>
         {% else %}
-          {% set h = m.href(it.adres, base)|trim %}
-          <a href="{{ h }}"{{ m.ext(it.adres) }}{% if h == page.url %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
+          {% set adres_menu = jedna_strona ? 'poznaj-nas' : it.adres %}
+          {% set h = m.href(adres_menu, base)|trim %}
+          <a href="{{ h }}"{{ m.ext(adres_menu) }}{% if h == page.url %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
         {% endif %}
       {% endfor %}
     </nav>

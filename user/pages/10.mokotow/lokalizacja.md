@@ -172,8 +172,8 @@ menu_glowne:
   adres: kalendarz
   rodzaj: link
 - nazwa: Poznaj nas
-  adres: ''
-  rodzaj: rozwijane1
+  adres: poznaj-nas
+  rodzaj: link
 - nazwa: Co robimy
   adres: ''
   rodzaj: rozwijane2

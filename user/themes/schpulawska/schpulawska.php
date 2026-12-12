@@ -14,6 +14,7 @@ require_once __DIR__ . '/classes/Ics.php';
 require_once __DIR__ . '/classes/Statystyki.php';
 require_once __DIR__ . '/classes/Wybor.php';
 require_once __DIR__ . '/classes/Ikony.php';
+require_once __DIR__ . '/classes/Poznaj.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -132,6 +133,7 @@ class Schpulawska extends Theme
 
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_paleta', [$this, 'paleta']);
+        $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_bloki_glownej', fn($h = null) => Tresci::blokiGlownej($h ?? [], true));
         $twig->addFunction(new \Twig\TwigFunction('sch_fakt_ikona', fn($id, $class = '') => Ikony::svg((string)$id, (string)$class), ['is_safe' => ['html']]));
         $f('sch_status', function ($code) {
@@ -238,6 +240,13 @@ class Schpulawska extends Theme
         if (preg_match('~^/(mokotow|ursynow)/kalendarz/ics$~', $path, $m)
             || (preg_match('~^/(mokotow|ursynow)/kalendarz$~', $path, $m) && $ext === 'ics')) {
             $this->serveIcs($m[1]);
+            return;
+        }
+        // Dawne podstrony działu „Poznaj nas” są teraz sekcjami jednej strony: stare adresy kierują na kotwice.
+        if (preg_match('~^/(mokotow|ursynow)/(o-nas|misja-i-cele|wyznanie-wiary|wartosci|rada-starszych|nabozenstwa|zespol|dojazd)$~', $path, $m)
+            && !isset($_GET['podglad']) && ($uri->query('podglad') === null || $uri->query('podglad') === '')
+            && $this->grav['pages']->find('/' . $m[1] . '/poznaj-nas')) {
+            $this->grav->redirect('/' . $m[1] . '/poznaj-nas#' . \Grav\Theme\Schpulawska\Poznaj::KOTWICE[$m[2]], 301);
             return;
         }
         if ($path === '/api-feed/transkrypcja' || $path === '/api-feed/szukaj-transkrypcje') { $this->serveTranskrypcje($path); return; }

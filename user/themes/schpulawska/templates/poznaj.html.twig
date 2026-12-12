@@ -1,0 +1,93 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# „Poznaj nas” – jedna przewijana strona. Treści sekcji pochodzą z podstron (O nas, Misja i cele, Wyznanie wiary, Wartości, Rada Starszych,
+   Nabożeństwa, Zespół, Dojazd) i nadal edytuje się je osobno: panel → Strony → wybrana strona. Kolejność sekcji: nagłówek `sekcje` tej strony. #}
+{% block title %}{{ (page.title ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}
+{% block content %}
+{% set H = L.hero ?? {} %}
+{% set tla = (H.tla ?? false) ? ((H.tla|first).plik ?? '') : (H.zdjecie ?? '') %}
+{% set tlo_src = tla ? sch_img(loc, tla, 1920, 1080) : '' %}
+{% set tlo_punkt = ((H.tla ?? false) ? ((H.tla|first).punkt ?? '') : '') ?: (H.tlo_punkt ?? '45% 40%') %}
+{% set kotwice = {'o-nas': 'o-nas', 'misja-i-cele': 'misja', 'wyznanie-wiary': 'wyznanie', 'wartosci': 'wartosci', 'rada-starszych': 'rada', 'nabozenstwa': 'nabozenstwa', 'zespol': 'zespol', 'dojazd': 'dojazd'} %}
+{% set slugi = page.header.sekcje ?? (kotwice|keys) %}
+{% set sekcje = [] %}
+{% for sl in slugi %}
+  {% set sp = sch_find('/' ~ key ~ '/' ~ sl) %}
+  {% if sp %}{% set sekcje = sekcje|merge([{slug: sl, id: kotwice[sl] ?? sl, strona: sp}]) %}{% endif %}
+{% endfor %}
+{% set motywy = ['cream', 'dark', 'white'] %}
+<article class="pn">
+  <header class="pn-hero">
+    {% if tlo_src %}<img class="pn-hero-img" src="{{ tlo_src }}" alt="" style="object-position:{{ tlo_punkt }}" fetchpriority="high">{% endif %}
+    <div class="pn-hero-in">
+      <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ page.title }}</span></nav>
+      {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
+      <h1 class="pn-h1">{{ page.title }}</h1>
+      {% if page.header.wstep %}<p class="pn-lead">{{ page.header.wstep }}</p>{% endif %}
+    </div>
+  </header>
+  <nav class="pn-nav" aria-label="Na tej stronie" data-pn-nav>
+    <div class="pn-nav-in">
+      {% for s in sekcje %}<a href="#{{ s.id }}" data-pn-link="{{ s.id }}">{{ s.strona.title }}</a>{% endfor %}
+    </div>
+  </nav>
+
+  {% for s in sekcje %}
+  {% set sp = s.strona %}
+  {% set tresc = sp.content|replace({'<h2': '<h3', '</h2>': '</h3>'}) %}
+  {% set motyw = motywy[loop.index0 % 3] %}
+  <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec>
+    <div class="wrap">
+      <header class="pn-sec-head">
+        <span class="pn-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+        <h2 id="pn-h-{{ s.id }}">{{ sp.title }}</h2>
+        {% if sp.header.wstep %}<p class="pn-sec-lead">{{ sp.header.wstep }}</p>{% endif %}
+      </header>
+
+      {% if s.slug == 'wyznanie-wiary' %}
+        {% set d = sch_podziel(tresc, 'h3') %}
+        {% if d.wstep|trim %}<div class="prose pn-prose">{{ d.wstep|raw }}</div>{% endif %}
+        <div class="pn-acc">
+          {% for e in d.elementy %}
+          <details class="pn-det"{% if loop.first %} open{% endif %}>
+            <summary>{{ e.tytul|raw }}</summary>
+            <div class="prose pn-prose">{{ e.tresc|raw }}</div>
+          </details>
+          {% endfor %}
+        </div>
+      {% elseif s.slug == 'wartosci' %}
+        {% set d = sch_podziel(tresc, 'wartosc') %}
+        {% if d.wstep|trim %}<div class="prose pn-prose pn-intro">{{ d.wstep|raw }}</div>{% endif %}
+        <ol class="pn-vals">
+          {% for e in d.elementy %}
+          <li class="pn-val"><span class="pn-val-n" aria-hidden="true">{{ loop.index }}</span><h3>{{ e.tytul|raw }}</h3>{{ e.tresc|raw }}</li>
+          {% endfor %}
+        </ol>
+        {% if d.ogon|trim %}<div class="prose pn-prose">{{ d.ogon|raw }}</div>{% endif %}
+      {% elseif s.slug == 'rada-starszych' %}
+        {% set d = sch_podziel(tresc, 'osoba') %}
+        {% if d.wstep|trim %}<div class="prose pn-prose pn-intro">{{ d.wstep|raw }}</div>{% endif %}
+        <div class="pn-people">
+          {% for e in d.elementy %}<div class="pn-person">{{ e.tresc|raw }}</div>{% endfor %}
+        </div>
+      {% elseif s.slug == 'zespol' %}
+        {% set d = sch_podziel(tresc, 'h3') %}
+        {% if d.wstep|trim %}<div class="prose pn-prose pn-intro">{{ d.wstep|raw }}</div>{% endif %}
+        <div class="pn-team">
+          {% for e in d.elementy %}
+          <div class="pn-member">
+            <div class="pn-member-h">{{ e.tytul|raw }}</div>
+            <div class="prose pn-prose">{{ e.tresc|raw }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="prose pn-prose">{{ tresc|raw }}</div>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</article>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url('theme://js/lok/poznaj.js') }}?v={{ asset_ver('theme://js/lok/poznaj.js') }}"></script>
+{% endblock %}
