@@ -24,6 +24,12 @@ class Poznaj
      */
     public static function podziel(string $html, string $tryb): array
     {
+        if ($tryb === 'zespol') {
+            $d = self::podziel($html, 'h3');
+            foreach ($d['elementy'] as &$e) $e = array_merge($e, self::rozbierzOsobe((string)$e['tresc']));
+            unset($e);
+            return $d;
+        }
         $wynik = ['wstep' => '', 'elementy' => [], 'ogon' => ''];
         if (trim($html) === '') return $wynik;
         $d = new \DOMDocument('1.0', 'UTF-8');
@@ -78,5 +84,39 @@ class Poznaj
         }
         // ostatni element „osoby” bywa po nim tekst (np. dopisek) – zostaje przy elemencie, jak w treści strony
         return $wynik;
+    }
+
+    /**
+     * Rozbiera opis osoby z zespołu na: zdjęcie, rolę (akapit tylko z pogrubieniem), kontakt (telefon / e-mail) i biogram (reszta).
+     * Dzięki temu karta jest zwarta, a biogram rozwija się po kliknięciu (u osób bez biogramu nie ma przycisku).
+     */
+    public static function rozbierzOsobe(string $html): array
+    {
+        $r = ['zdjecie' => '', 'rola' => '', 'kontakt' => '', 'bio' => ''];
+        if (trim($html) === '') return $r;
+        $d = new \DOMDocument('1.0', 'UTF-8');
+        $prev = libxml_use_internal_errors(true);
+        $d->loadHTML('<?xml encoding="UTF-8"><div id="sch-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors(); libxml_use_internal_errors($prev);
+        $root = $d->getElementById('sch-root');
+        if (!$root) { $r['bio'] = $html; return $r; }
+        foreach (iterator_to_array($root->childNodes) as $n) {
+            $out = (string)$d->saveHTML($n);
+            $txt = trim((string)preg_replace('/\s+/u', ' ', $n->textContent));
+            if (!($n instanceof \DOMElement)) { if ($txt !== '') $r['bio'] .= '<p>' . $out . '</p>'; continue; }
+            $el = strtolower($n->nodeName);
+            if ($el === 'p' && $r['zdjecie'] === '' && $n->getElementsByTagName('img')->length > 0 && $txt === '') { $r['zdjecie'] = $out; continue; }
+            if ($el === 'p') {
+                $kids = [];
+                foreach ($n->childNodes as $c) if (!($c instanceof \DOMText && trim($c->textContent) === '')) $kids[] = $c;
+                $tylkoPogrubienie = count($kids) === 1 && $kids[0] instanceof \DOMElement && in_array(strtolower($kids[0]->nodeName), ['strong', 'b'], true);
+                if ($tylkoPogrubienie && $r['rola'] === '') { $r['rola'] = trim((string)$kids[0]->textContent); continue; }
+                $kontakt = stripos($out, 'mailto:') !== false || preg_match('/^\s*(T|Tel)\s*[:.]/iu', $txt) || preg_match('/^\s*e-?mail\s*:/iu', $txt);
+                if ($kontakt && mb_strlen($txt) < 200) { $r['kontakt'] .= $out; continue; }
+            }
+            $r['bio'] .= $out;
+        }
+        $r['bio'] = trim($r['bio']);
+        return $r;
     }
 }

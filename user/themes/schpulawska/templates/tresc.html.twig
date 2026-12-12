@@ -5,6 +5,8 @@
 {% set tytul = podglad_title is defined ? podglad_title : page.title %}
 {% set tresc = podglad_html is defined ? podglad_html : page.content %}
 {% set img = h.zdjecie ?? '' ? sch_img(page, h.zdjecie) : '' %}
+{# Zdjęcie z nagłówka pokazujemy raz (u góry); ten sam plik wstawiony w treści nie powtarza się. #}
+{% if img %}{% set tresc = sch_bez_duplikatu_obrazu(page, tresc, h.zdjecie) %}{% endif %}
 {% set par = page.parent %}
     <article class="sec page-art page-{{ page.slug }}{% if page.parent.slug == 'zespol' %} page-profil{% endif %}">
       <div class="wrap narrow">

@@ -96,12 +96,10 @@
 .pn-dark { background: radial-gradient(60rem 28rem at 85% -10%, rgb(184 146 74 / .16), transparent 70%), var(--foot); color: var(--foot-ink); }
 .pn-sec + .pn-sec::before { content: ""; position: absolute; top: 0; left: 50%; width: 3.2rem; height: 3px; transform: translateX(-50%); background: var(--c2); border-radius: 3px; }
 .pn-sec-head { position: relative; margin: 0 0 clamp(1.6rem, 4vw, 2.8rem); max-width: 46rem; }
-.pn-num { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(3.2rem, 9vw, 6rem); line-height: .9; color: transparent; -webkit-text-stroke: 1.5px var(--c2); opacity: .75; margin-bottom: .4rem; }
-.pn-sec-head h2 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.1; margin: 0; color: inherit; }
+.pn-sec-head h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.1; margin: 0; color: inherit; }
 .pn-sec-lead { margin: .8rem 0 0; font-size: 1.15rem; line-height: 1.6; color: var(--muted); }
 .pn-dark .pn-sec-head h2 { color: #fff; }
 .pn-dark .pn-sec-lead { color: #d9d2ca; }
-.pn-dark .pn-num { -webkit-text-stroke-color: var(--c-hi); opacity: .6; }
 
 .pn-prose { max-width: 48rem; font-size: clamp(1.02rem, 1.4vw, 1.14rem); line-height: 1.8; }
 .pn-prose > p:first-child { margin-top: 0; }
@@ -124,25 +122,14 @@
 
 /* Wyznanie wiary: rozwijane punkty */
 .pn-acc { display: grid; gap: .7rem; max-width: 52rem; }
-.pn-det { background: #fff; border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); overflow: hidden; }
-.pn-cream .pn-det { background: #fff; }
-.pn-white .pn-det { background: var(--bg); box-shadow: none; }
-.pn-det summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.3rem; font-family: var(--display); }
-.pn-det summary::-webkit-details-marker { display: none; }
-.pn-det summary h3 { margin: 0; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.35; color: var(--ink); }
-.pn-det summary::after { content: "+"; flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--c-soft); color: var(--c-dark); font-size: 1.3rem; line-height: 1; transition: transform .2s, background .2s; }
-.pn-det[open] summary::after { content: "–"; background: var(--c2); color: #fff; }
-.pn-det[open] summary { border-bottom: 1px solid var(--line); }
 .pn-det .pn-prose { padding: 1rem 1.3rem 1.2rem; max-width: none; font-size: 1.04rem; line-height: 1.7; color: var(--ink); }
 .pn-det .pn-prose p { margin: 0 0 .7rem; }
 .pn-det .pn-prose p:last-child { margin-bottom: 0; }
 
 /* Wartości: karty */
 .pn-vals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: clamp(.9rem, 2vw, 1.4rem); counter-reset: v; }
-.pn-val { position: relative; background: #fff; border-radius: var(--r); box-shadow: var(--sh); padding: 3.4rem 1.4rem 1.4rem; border-top: 4px solid var(--c2); line-height: 1.65; color: var(--ink); }
 .pn-val p { margin: 0; }
 .pn-val h3 { margin: 0 0 .5rem; font-size: 1.15rem; line-height: 1.3; color: var(--c-dark); }
-.pn-val-n { position: absolute; top: .9rem; left: 1.4rem; font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: var(--c2); line-height: 1; }
 
 /* Rada Starszych: portrety */
 .pn-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: clamp(1.2rem, 3vw, 2.2rem) clamp(.9rem, 2vw, 1.6rem); }
@@ -159,14 +146,8 @@
 
 /* Zespół: karty osób */
 .pn-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: clamp(1rem, 2.4vw, 1.6rem); align-items: start; }
-.pn-member { background: #fff; border-radius: var(--r); box-shadow: var(--sh); padding: 1.4rem 1.4rem 1.2rem; border-top: 4px solid var(--c2); color: var(--ink); }
-.pn-white .pn-member { background: var(--bg); box-shadow: none; border: 1px solid var(--line); border-top: 4px solid var(--c2); }
-.pn-member-h h3 { margin: 0 0 .8rem; font-size: 1.3rem; line-height: 1.2; color: var(--c-dark); }
 .pn-member .pn-prose { max-width: none; font-size: .98rem; line-height: 1.65; }
 .pn-member .pn-prose p { margin: 0 0 .7rem; }
-.pn-member .pn-prose p:has(> img:only-child) { float: left; margin: 0 1rem .4rem 0; }
-.pn-member .pn-prose img { width: 6.5rem; height: 6.5rem; object-fit: cover; object-position: center top; border-radius: 50%; margin: 0; display: block; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c2); }
-.pn-member .pn-prose::after { content: ""; display: block; clear: both; }
 
 /* Nabożeństwa / Dojazd */
 .pn-nabozenstwa .pn-prose, .pn-dojazd .pn-prose { max-width: 52rem; }
@@ -183,10 +164,10 @@
 
 /* Szeroki ekran: tytuł sekcji po lewej (przykleja się podczas czytania), treść po prawej */
 @media (min-width: 960px) {
-  .pn-sec .wrap { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+  .pn-sec .wrap { display: grid; grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
   .pn-sec .wrap > .pn-sec-head { grid-column: 1; grid-row: 1 / span 8; position: sticky; top: calc(var(--pn-top, 4.4rem) + var(--pn-nav-h, 3.4rem) + 2rem); margin: 0; }
   .pn-sec .wrap > :not(.pn-sec-head) { grid-column: 2; min-width: 0; }
-  .pn-sec-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); overflow-wrap: anywhere; }
+  .pn-sec-head h2 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); overflow-wrap: normal; word-break: normal; hyphens: manual; }
   .pn-prose { max-width: none; }
   .pn-acc { max-width: none; }
   .pn-people { grid-template-columns: repeat(3, 1fr); }
@@ -207,3 +188,65 @@
   .art-adj-thumbs { grid-template-columns: 1fr; }
   .art-adj-thumbs .adj-prev, .art-adj-thumbs .adj-next { grid-column: 1; }
 }
+
+
+/* ---------------- „Poznaj nas”: szlif wizualny ---------------- */
+/* numery sekcji: czysty, pełny kolor (bez obrysu, który na foncie zmiennym rysował krzyżujące się kreski w cyfrach) */
+.pn-num { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8vw, 5.2rem); line-height: .9; letter-spacing: -.02em; color: var(--c2); opacity: .5; margin-bottom: .5rem; font-variant-numeric: lining-nums; -webkit-text-stroke: 0; }
+.pn-dark .pn-num { color: var(--c-hi); opacity: .55; }
+:root { --pn-card-r: 1.1rem 1.1rem 1.1rem 0; --pn-line: #eadfce; }
+
+/* Wyznanie wiary: rozwijane punkty */
+.pn-det { background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 .9rem 1.8rem -1rem rgb(60 40 20 / .22); overflow: hidden; transition: box-shadow .25s, border-color .25s; }
+.pn-white .pn-det { background: var(--bg); box-shadow: none; }
+.pn-det[open] { border-color: #e2cf9f; box-shadow: inset .28rem 0 0 var(--c2), 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1rem rgb(60 40 20 / .28); }
+.pn-det summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.3rem 1.05rem 1.4rem; font-family: var(--display); border-bottom: 0; outline: none; }
+.pn-det summary::-webkit-details-marker { display: none; }
+.pn-det summary h3 { margin: 0; font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.35; color: var(--ink); }
+.pn-det summary::after { content: ""; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--c-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338322D' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 1.15rem no-repeat; transition: transform .25s ease, background-color .2s; }
+.pn-det summary:hover::after { background-color: #efe3c9; }
+.pn-det[open] summary::after { transform: rotate(180deg); background-color: #efe3c9; }
+.pn-det summary:focus-visible { box-shadow: inset 0 0 0 2px var(--c2); border-radius: var(--pn-card-r); }
+.pn-det .pn-prose { padding: .2rem 1.4rem 1.3rem; border-top: 0; max-width: none; font-size: 1.04rem; line-height: 1.7; color: var(--ink); background: linear-gradient(to bottom, rgb(232 205 150 / .22), transparent 1px) top / 100% 1px no-repeat; }
+
+/* Wartości: karty z ostrym lewym dolnym rogiem i złotym znaczkiem z numerem */
+.pn-val { position: relative; background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 4.1rem 1.5rem 1.5rem; line-height: 1.65; color: var(--ink); transition: transform .25s, box-shadow .25s; }
+.pn-val:hover { transform: translateY(-3px); box-shadow: 0 .2rem .6rem rgb(60 40 20 / .08), 0 1.4rem 2.4rem -1rem rgb(60 40 20 / .34); }
+.pn-val::before { content: ""; position: absolute; left: 0; bottom: 0; width: 3px; height: 38%; background: linear-gradient(to top, var(--c2), transparent); border-radius: 0 3px 0 0; }
+.pn-val-n { position: absolute; top: 1.1rem; left: 1.5rem; width: 2.2rem; height: 2.2rem; border-radius: 50% 50% 50% 0; display: grid; place-items: center; background: linear-gradient(135deg, #cfa95a, var(--c2)); color: #fff; font-family: var(--display); font-weight: 800; font-size: 1rem; line-height: 1; box-shadow: 0 .3rem .7rem -.2rem rgb(184 146 74 / .7); }
+.pn-val h3 { margin-top: 0; }
+
+/* Zespół: zwarte karty, biogram rozwijany */
+.pn-team { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); align-items: stretch; }
+.pn-member { display: flex; flex-direction: column; gap: .8rem; background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.3rem 1.4rem 1.1rem; color: var(--ink); }
+.pn-white .pn-member { background: var(--bg); box-shadow: none; }
+.pn-member-top { display: flex; align-items: center; gap: 1rem; }
+.pn-member-photo { flex: none; }
+.pn-member-photo p { margin: 0; }
+.pn-member-photo img { display: block; width: 5.6rem; height: 5.6rem; object-fit: cover; object-position: center top; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c2); }
+.pn-member-id { min-width: 0; }
+.pn-member-h h3 { margin: 0; font-size: 1.25rem; line-height: 1.2; color: var(--c-dark); }
+.pn-rola { margin: .3rem 0 0; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: #8b6914; line-height: 1.4; }
+.pn-kontakt { font-size: .95rem; line-height: 1.55; }
+.pn-kontakt p { margin: 0; overflow-wrap: anywhere; }
+.pn-kontakt a { color: var(--c-dark); }
+.pn-bio { margin-top: auto; border-top: 1px solid var(--pn-line); padding-top: .6rem; }
+.pn-bio summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; font-family: var(--display); font-weight: 700; font-size: .85rem; color: var(--c-dark); padding: .3rem 0; outline: none; }
+.pn-bio summary::-webkit-details-marker { display: none; }
+.pn-bio summary::after { content: ""; width: 1rem; height: 1rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B6914' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; transition: transform .25s; }
+.pn-bio[open] summary::after { transform: rotate(180deg); }
+.pn-bio summary:hover { color: #8b6914; }
+.pn-bio summary:focus-visible { box-shadow: 0 0 0 2px var(--c2); border-radius: .4rem; }
+.pn-bio .pn-bio-less, .pn-bio[open] .pn-bio-more { display: none; }
+.pn-bio[open] .pn-bio-less { display: inline; }
+.pn-bio .pn-prose { max-width: none; font-size: .98rem; line-height: 1.65; padding-top: .5rem; }
+.pn-bio .pn-prose p { margin: 0 0 .7rem; }
+.pn-bio .pn-prose p:last-child { margin-bottom: 0; }
+
+@media (min-width: 960px) and (max-width: 1180px) {
+  .pn-sec .wrap { grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); column-gap: 2rem; }
+  .pn-sec-head h2 { font-size: clamp(1.6rem, 2.6vw, 1.9rem); }
+}
+@media (prefers-reduced-motion: reduce) { .pn-det summary::after, .pn-bio summary::after, .pn-val { transition: none; } }
+/* gdy któraś karta jest rozwinięta, sąsiednie nie rozciągają się razem z nią */
+.pn-team:has(.pn-bio[open]) { align-items: start; }

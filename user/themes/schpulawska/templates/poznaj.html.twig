@@ -70,14 +70,26 @@
           {% for e in d.elementy %}<div class="pn-person">{{ e.tresc|raw }}</div>{% endfor %}
         </div>
       {% elseif s.slug == 'zespol' %}
-        {% set d = sch_podziel(tresc, 'h3') %}
+        {% set d = sch_podziel(tresc, 'zespol') %}
         {% if d.wstep|trim %}<div class="prose pn-prose pn-intro">{{ d.wstep|raw }}</div>{% endif %}
         <div class="pn-team">
           {% for e in d.elementy %}
-          <div class="pn-member">
-            <div class="pn-member-h">{{ e.tytul|raw }}</div>
-            <div class="prose pn-prose">{{ e.tresc|raw }}</div>
-          </div>
+          <article class="pn-member{{ e.zdjecie ? ' has-photo' : '' }}">
+            <div class="pn-member-top">
+              {% if e.zdjecie %}<div class="pn-member-photo">{{ e.zdjecie|raw }}</div>{% endif %}
+              <div class="pn-member-id">
+                <div class="pn-member-h">{{ e.tytul|raw }}</div>
+                {% if e.rola %}<p class="pn-rola">{{ e.rola }}</p>{% endif %}
+              </div>
+            </div>
+            {% if e.kontakt|trim %}<div class="pn-kontakt">{{ e.kontakt|raw }}</div>{% endif %}
+            {% if e.bio|trim %}
+            <details class="pn-bio">
+              <summary><span class="pn-bio-more">Czytaj opis</span><span class="pn-bio-less">Zwiń</span></summary>
+              <div class="prose pn-prose">{{ e.bio|raw }}</div>
+            </details>
+            {% endif %}
+          </article>
           {% endfor %}
         </div>
       {% else %}
