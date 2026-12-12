@@ -678,3 +678,67 @@ html[data-live] .btn-watch .w-on { display: inline; }
 @media (prefers-reduced-motion: reduce) {
   .hero-slides .hero-slide, .hero-slides[data-efekt="zoom"] .hero-slide.on img { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Hero + odliczanie: jedno ciągłe zdjęcie w tle (u góry jaśniejsze, przy odliczaniu mocno przyciemnione) ---------- */
+.hero-wrap { position: relative; isolation: isolate; overflow: hidden; background: var(--foot); }
+.hero-wrap > .px-bg { z-index: -2; }
+/* Kolorystykę (ciepły, ciemny ton) nadaje wyłącznie CSS: filtr na zdjęciu + gradienty. Plik zdjęcia nie jest zmieniany, więc każde zdjęcie wgrane w panelu dostaje ten sam klimat. */
+.hero-wrap .hero-slide img { filter: sepia(.2) saturate(.92) contrast(1.05) brightness(1.03); }
+.hero-wrap > .hero-px .hero-slides::after { opacity: calc(var(--hero-overlay, .55) * .3); } /* lekki, bo ściemnianie robi gradient poniżej */
+.hero-wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(110deg, rgb(var(--c-grad-rgb) / .55) -10%, transparent 50%),
+    linear-gradient(to bottom, rgba(14,14,14,.10) 0%, rgba(14,14,14,.22) 24%, rgba(14,14,14,.58) 46%, rgba(14,14,14,.82) 62%, rgba(24,26,28,.93) 76%, rgba(28,30,33,.96) 100%); }
+.hero.hero-joined { background: none; }
+.hero.hero-joined::before { display: none; }
+.hero.hero-joined::after { height: 2px; background: linear-gradient(to right, transparent, var(--c2) 12%, var(--c2) 88%, transparent); opacity: .85; }
+.hero-wrap > .stream { background: none; }
+.hero-wrap > .stream::before { background: radial-gradient(60rem 18rem at 85% 0%, rgb(var(--c-rgb) / .22), transparent 60%); }
+.hero-wrap .hero h1 { text-shadow: 0 .1rem 1.2rem rgba(0,0,0,.55), 0 .05rem .25rem rgba(0,0,0,.4); }
+.hero-wrap .hero-lead { text-shadow: 0 .05rem .6rem rgba(0,0,0,.5); }
+.hero-wrap .facts li { background: rgba(14,14,14,.42); border-color: rgba(255,255,255,.26); }
+.hero-wrap .count-unit { background: rgba(14,14,14,.35); }
+
+/* ---------- Aktualności: kwadratowe kafelki na całą szerokość strony, nieostre skrajne kafelki, strzałki przy krawędziach ---------- */
+.car-news { --sq: min(72vw, 22rem); --edge: calc((100% - var(--sq)) / 2); margin-inline: calc(var(--pad) * -1); }
+.car-news .car-viewport { margin-inline: 0; padding: .3rem var(--edge) .9rem; scroll-padding-inline: var(--edge); -webkit-mask-image: none; mask-image: none; }
+.car-news.car-loop .car-viewport { -webkit-mask-image: none; mask-image: none; }
+.car-news.car-static .car-viewport { padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+.car-news .car-track { gap: 1rem; }
+.car-news .car-slide { flex: 0 0 var(--sq); }
+.car-news .news { aspect-ratio: 1 / 1; width: 100%; position: relative; border-radius: 1.2rem; background: #2a2724; }
+.car-news .news-im { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.car-news .news-im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.car-news .nb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 1.6rem 3.4rem .85rem .95rem; color: #fff; pointer-events: none;
+  background: linear-gradient(to top, rgba(14,12,10,.9) 0%, rgba(14,12,10,.74) 55%, rgba(14,12,10,0) 100%); }
+.car-news .nb .chips, .car-news .nb .cal-add, .car-news .nb [class*="cal-"] { display: none; }
+.car-news .nb h3 { color: #fff; font-size: 1.02rem; line-height: 1.25; margin: 0 0 .2rem; -webkit-line-clamp: 2; text-shadow: 0 .05rem .4rem rgba(0,0,0,.4); }
+.car-news .nb p:not(.chips) { color: rgba(255,255,255,.86); font-size: .82rem; line-height: 1.35; margin: 0; -webkit-line-clamp: 1; }
+.car-news .nb .news-go { pointer-events: auto; position: absolute; right: .7rem; bottom: .7rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; margin: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; background: var(--c-hi); color: #24201C; font-size: 0; text-decoration: none; transition: transform .2s, background .2s; }
+.car-news .nb .news-go span { font-size: 1.05rem; line-height: 1; font-weight: 800; }
+.car-news .nb .news-go:hover, .car-news .nb .news-go:focus-visible { background: #fff; transform: translateX(2px); }
+/* skrajne kafelki lekko nieostre: nakładki nie łapią dotyku (pointer-events: none), więc przewijanie palcem działa jak dotąd */
+.car-news::before, .car-news::after { content: ""; position: absolute; top: .3rem; height: var(--sq); width: min(var(--edge), 12rem); z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.car-news::before { left: 0; background: linear-gradient(to right, rgb(239 234 227 / .5), rgb(239 234 227 / 0));
+  -webkit-mask-image: linear-gradient(to right, #000 30%, transparent); mask-image: linear-gradient(to right, #000 30%, transparent); }
+.car-news::after { right: 0; background: linear-gradient(to left, rgb(239 234 227 / .6), rgb(239 234 227 / 0));
+  -webkit-mask-image: linear-gradient(to left, #000 30%, transparent); mask-image: linear-gradient(to left, #000 30%, transparent); }
+.car-news.car-static::before, .car-news.car-static::after { display: none; }
+/* strzałki na lewej i prawej krawędzi strony, w pionie na środku kafelków */
+.car-news .car-btn[data-car="prev"], .car-news .car-btn[data-car="next"] { position: absolute; top: calc(.3rem + var(--sq) / 2); transform: translateY(-50%); z-index: 4; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0;
+  background: rgba(255,255,255,.94); color: var(--ink); box-shadow: 0 .2rem .9rem rgba(0,0,0,.28); font-size: 1.6rem; padding-bottom: .12rem; }
+.car-news .car-btn[data-car="prev"] { left: max(.5rem, env(safe-area-inset-left)); }
+.car-news .car-btn[data-car="next"] { right: max(.5rem, env(safe-area-inset-right)); }
+.car-news .car-btn[data-car="prev"]:hover, .car-news .car-btn[data-car="next"]:hover,
+.car-news .car-btn[data-car="prev"]:focus-visible, .car-news .car-btn[data-car="next"]:focus-visible { background: #fff; color: var(--c-dark); box-shadow: 0 .25rem 1.1rem rgba(0,0,0,.36); }
+.car-news .car-ctl { margin-top: .1rem; }
+@media (max-width: 719px) {
+  .car-news { --sq: min(70vw, 22rem); }
+  .car-news .car-btn[data-car="prev"], .car-news .car-btn[data-car="next"] { width: 2.5rem; height: 2.5rem; font-size: 1.45rem; }
+  .car-news .car-btn[data-car="prev"] { left: .3rem; }
+  .car-news .car-btn[data-car="next"] { right: .3rem; }
+  .car-news .nb h3 { font-size: .98rem; }
+}
+@media (prefers-reduced-motion: reduce) { .car-news .nb .news-go { transition: none; } }

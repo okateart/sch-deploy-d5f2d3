@@ -53,9 +53,12 @@
 {# ---------------- O NAS / KONTAKT ---------------- #}
 {% set O = L.o_nas ?? {} %}
 {% set aboutimg = sch_img(loc, O.zdjecie ?? '', 900, 720) %}
-{% for bid in sch_bloki_glownej(L) %}
+{% set bloki = sch_bloki_glownej(L)|values %}
+{% for bid in bloki %}
 {% if bid == 'hero' %}
-    <section class="hero" aria-labelledby="h-hero"{% if hero_slides %} style="--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}')"{% endif %}>
+    {# Gdy zaraz pod hero jest odliczanie (transmisja), zdjęcie hero jest jednym ciągłym tłem pod obiema sekcjami (.hero-wrap): u góry jaśniejsze, przy odliczaniu mocno przyciemnione. #}
+    {% set hero_joined = (hero_slides|length > 0) and (bloki[loop.index0 + 1] ?? '') == 'transmisja' %}
+    {% set hero_bg %}
       <div class="px-bg hero-px"{% if px %} data-px="0.12"{% endif %}>
         <div class="hero-slides" data-hero-slides data-efekt="{{ H.tlo_efekt ?? 'crossfade' }}" data-przejscie="{{ H.tlo_przejscie ?? '1.2' }}" data-czas="{{ H.tlo_czas ?? '8' }}">
           {% for s in hero_slides %}
@@ -65,6 +68,10 @@
           {% endfor %}
         </div>
       </div>
+    {% endset %}
+    {% if hero_joined %}<div class="hero-wrap" style="--hero-overlay:{{ hero_nakladka / 100 }}">{{ hero_bg|raw }}{% endif %}
+    <section class="hero{{ hero_joined ? ' hero-joined' : '' }}" aria-labelledby="h-hero"{% if hero_slides %} style="--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}')"{% endif %}>
+      {% if not hero_joined %}{{ hero_bg|raw }}{% endif %}
       <div class="hero-in">
         <span class="badge">{{ H.plakietka ?? LOK.nazwa }}</span>
         <h1 id="h-hero">{{ H.tytul }}{% if H.tytul_wyrozniony %} <em>{{ H.tytul_wyrozniony }}</em>{% endif %}</h1>
@@ -114,6 +121,7 @@
         </div>
       </div>
     </section>
+    {% if loop.index0 > 0 and bloki[loop.index0 - 1] == 'hero' and (hero_slides|length > 0) %}</div>{% endif %}
 
 {% endif %}
 {% if bid == 'aktualnosci' %}
@@ -124,9 +132,10 @@
           <a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>
         </header>
         {% if feat %}{% include 'partials/lok/news-card.html.twig' with {a: feat, feat: true} %}{% endif %}
+      </div>
         {% if lista|length %}
         {# Karuzela w pętli: przewijana palcem/trackpadem (scroll-snap), strzałki, kropki; przesuwa się sama, gdy kart jest więcej niż mieści się w rzędzie (js/lok/carousel.js). #}
-        <div class="car" id="car-akt" data-carousel data-loop="1" data-auto="{{ (S.aktualnosci_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 3 }}" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
+        <div class="car car-news" id="car-akt" data-carousel data-loop="1" data-auto="{{ (S.aktualnosci_przesuwanie ?? true) ? '1' : '0' }}" data-interval="{{ S.aktualnosci_interwal ?? 3 }}" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
           <div class="car-viewport">
             <ul class="car-track" id="car-akt-track">
               {% for a in lista %}
@@ -142,7 +151,6 @@
           </div>
         </div>
         {% endif %}
-      </div>
     </section>
 
 {% endif %}
