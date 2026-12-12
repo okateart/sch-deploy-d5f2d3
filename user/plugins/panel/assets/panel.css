@@ -435,3 +435,15 @@ body.edycja .savebar{background:var(--bg)}
 .bulk-bar .bk-tag input{min-height:44px;flex:1 1 10rem;min-width:0;font-size:1rem}
 .it .tg{margin:.15rem 0 .1rem}
 @media(max-width:480px){.bulk-bar{margin:.6rem -20px -18px}.bulk-bar .bk-tag .btn{flex:1 1 auto}}
+
+.kolor-fld{display:flex;flex-direction:column;gap:.7rem;align-items:flex-start}
+.klr-row{display:flex;gap:.6rem;align-items:center}
+.kolor-fld input[type=color]{width:64px;height:48px;padding:3px;border:1.5px solid #c9c1b6;border-radius:10px;background:#fff;cursor:pointer}
+.klr-hex{width:8.5rem;min-height:48px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem}
+.klr-sw{display:flex;flex-wrap:wrap;gap:.45rem}
+.klr-s{width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #b8afa3;cursor:pointer;padding:0}
+.klr-s:hover,.klr-s:focus-visible{box-shadow:0 0 0 3px var(--acc,#2f6f4e)}
+.klr-prev{display:block;min-width:min(100%,22rem);padding:.7rem 1rem;border:1.5px solid #c9c1b6;border-radius:12px 12px 12px 0;transition:background .15s,color .15s}
+.klr-prev b{display:block;font-size:1.05rem}
+.klr-prev small{display:block;font-size:.85rem;margin-top:.15rem}
+.klr-prev.klr-off{background:#faf8f5;color:#5a534b}

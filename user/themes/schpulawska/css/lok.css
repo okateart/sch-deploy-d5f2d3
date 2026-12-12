@@ -794,3 +794,33 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .stile-x { position: absolute; top: .5rem; right: .5rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 0; cursor: pointer; background: rgb(255 255 255 / .14); color: #fff; font-size: 1.4rem; line-height: 1; }
 .stile-x:hover { background: rgb(255 255 255 / .28); }
 @media (prefers-reduced-motion: reduce) { .stile-pick { animation: none; } }
+
+/* kalendarz: wyróżnienie kolorem (--kb tło, --kf tekst, --km metadane, --kl obramowania; liczone z kontrastem WCAG) */
+.cal-day.kc { background: var(--kb); color: var(--kf); box-shadow: inset 0 0 0 1px var(--kl); }
+.cal-day.kc.we, .cal-day.kc.has, .cal-day.kc.has.we { background: var(--kb); box-shadow: inset 0 0 0 1px var(--kl); }
+.cal-day.kc .dn { color: var(--kf); }
+.cal-day.kc.today { box-shadow: inset 0 0 0 2px var(--kf); }
+.cal-day.kc.today .dn { color: var(--kb); background: var(--kf); }
+.cal-day.kc.sel, .cal-day.kc.is-pinned { box-shadow: inset 0 0 0 2px var(--kf); }
+.cal-day.kc.out { opacity: .5; }
+.cal-day.kc .more-ev, .cal-day.kc .cds b { color: var(--km); }
+.cal-day.kc .cd { background: var(--kf); }
+.cal-day.kc .cal-hit:hover, .cal-day.kc.sel .cal-hit { background: rgb(255 255 255 / .12); }
+.cal-day.kc:not(.kc-dark) .cal-hit:hover, .cal-day.kc:not(.kc-dark).sel .cal-hit { background: rgb(0 0 0 / .05); }
+.cp.kp { background: var(--kb); color: var(--kf); border: 1px solid var(--kl); border-left: 3px solid var(--kf); }
+.ev-card.kc { background: var(--kb); color: var(--kf); border: 1px solid var(--kl); }
+.ev-card.kc .cb b { color: var(--kf); }
+.ev-card.kc .when, .ev-card.kc .rytm { color: var(--km); }
+.ev-card.kc .chip { background: transparent; color: var(--kf); box-shadow: inset 0 0 0 1px var(--kl); }
+.pv-b.kc { background: var(--kb); color: var(--kf); border: 1px solid var(--kl); border-left: 4px solid var(--kf); border-radius: 0 .7rem .7rem 0; padding: .5rem .7rem .6rem; }
+.pv-b.kc .pv-when { color: var(--km); }
+.pv-b.kc .chip { background: transparent; color: var(--kf); box-shadow: inset 0 0 0 1px var(--kl); }
+.evd-b.kc { background: var(--kb); color: var(--kf); }
+.evd-b.kc .evd-when { color: var(--kf); }
+.evd-b.kc .evd-rytm { color: var(--km); }
+.evd-b.kc .chip { background: transparent; color: var(--kf); box-shadow: inset 0 0 0 1px var(--kl); }
+.evd-b.kc a:not(.btn) { color: inherit; text-decoration: underline; }
+.cd.cd-sq { border-radius: .2rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18); }
+.pv-b.kc h5, .pv-b.kc .pv-d, .pv-b.kc p:not(.pv-when) { color: var(--kf); }
+.evd-b.kc h3, .evd-b.kc .evd-desc, .evd-b.kc .evd-desc p, .evd-b.kc .evd-desc li { color: var(--kf); }
+.ev-card.kc .cb b { color: var(--kf); }

@@ -11,6 +11,7 @@ use Grav\Plugin\Panel\Redakcja;
 use Grav\Plugin\Panel\Migracje;
 use Grav\Plugin\Panel\Sanitizer;
 use Grav\Theme\Schpulawska\Wybor;
+use Grav\Theme\Schpulawska\KolorKal;
 use Grav\Theme\Schpulawska\Ikony;
 
 require_once __DIR__ . '/classes/Sanitizer.php';
@@ -205,6 +206,7 @@ class PanelPlugin extends Plugin
             if ($a === 'kosz' && ($parts[1] ?? '') === 'przywroc' && !empty($parts[2])) { $this->restoreTrash($parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
+            if ($a === 'kalendarz') { $this->calendarColors($method); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
@@ -308,6 +310,82 @@ class PanelPlugin extends Plugin
         return $o . '</select><noscript><button class="btn small" type="submit">Pokaż</button></noscript></form>';
     }
 
+    /* ---------------------------- kolory w kalendarzu ---------------------------- */
+
+    /** Klasa motywu z kolorami kalendarza (walidacja #rrggbb, kontrast WCAG, święta). */
+    private function kolorKal(): string
+    {
+        if (!class_exists(KolorKal::class)) {
+            $f = GRAV_ROOT . '/user/themes/schpulawska/classes/KolorKal.php';
+            if (is_file($f)) require_once $f;
+        }
+        return KolorKal::class;
+    }
+
+    /** Pole „Wyróżnij kolorem”: próbnik koloru, gotowe próbki w palecie strony, „Domyślny / brak” i podgląd z automatycznym kontrastem. */
+    private function kolorField(string $name, string $nameBrak, string $cur, bool $zBrak = true, string $domyslny = ''): string
+    {
+        $K = $this->kolorKal();
+        $cur = $K::norm($cur);
+        $val = $cur !== '' ? $cur : ($domyslny !== '' ? $domyslny : '#dfe8d6');
+        $id = 'k-' . $name;
+        $o = '<div class="fld kolor-fld" data-kolor-box data-kolor-def="' . $this->h($domyslny) . '">';
+        $o .= '<span class="klr-row"><input type="color" id="' . $id . '" name="' . $this->h($name) . '" value="' . $this->h($val) . '" data-kolor-pick aria-label="Wybierz kolor">'
+            . '<input type="text" class="klr-hex" value="' . $this->h($val) . '" data-kolor-hex maxlength="7" pattern="#[0-9a-fA-F]{6}" inputmode="text" aria-label="Kolor jako #rrggbb" spellcheck="false"></span>';
+        $o .= '<span class="klr-sw" role="group" aria-label="Gotowe kolory">';
+        foreach ($K::PROBKI as $hex => $nazwa) $o .= '<button type="button" class="klr-s" data-kolor-sw="' . $this->h($hex) . '" style="background:' . $this->h($hex) . '" title="' . $this->h($nazwa) . '" aria-label="' . $this->h($nazwa . ' ' . $hex) . '"></button>';
+        $o .= '</span>';
+        if ($zBrak) $o .= '<label class="chip-opt klr-none"><input type="checkbox" name="' . $this->h($nameBrak) . '" value="1" data-kolor-none' . ($cur === '' ? ' checked' : '') . '> ' . ($domyslny !== '' ? 'Domyślny kolor strony' : 'Domyślny / brak wyróżnienia') . '</label>';
+        $o .= '<span class="klr-prev" data-kolor-prev aria-live="polite"><b>Tak będzie wyglądać napis</b><small>Data, godzina i miejsce · automatyczny kontrast</small></span>';
+        $o .= '</div>';
+        return $o;
+    }
+
+    /** Domyślne kolory niedziel i świąt (Boże Narodzenie, Wielkanoc) w kalendarzu. */
+    private function calendarColors(string $method): void
+    {
+        $K = $this->kolorKal();
+        $b = $this->h($this->base());
+        $file = $K::plik($this->grav);
+        $errors = [];
+        $cur = $K::ustawienia($this->grav);
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
+            $nowe = [];
+            foreach (['niedziela' => 'Niedziele', 'swieta' => 'Święta'] as $k => $lab) {
+                $kol = trim((string)($_POST['kolor_' . $k] ?? ''));
+                if (!empty($_POST['brak_' . $k]) || $kol === '') { $cur[$k] = $K::DOMYSLNE[$k]; continue; }
+                $n = $K::norm($kol);
+                if ($n === '') $errors[] = $lab . ': zły format koloru. Wybierz kolor z palety albo wpisz go jako #rrggbb.';
+                else $cur[$k] = $nowe[$k] = $n;
+            }
+            if (!$errors) {
+                $dir = dirname($file);
+                if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new \RuntimeException('mkdir ' . $dir);
+                $data = Yaml::dump(['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta']], 3, 2);
+                $tmp = $file . '.tmp' . getmypid();
+                if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
+                Redakcja::chron($this->grav, $file);
+                try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+                $this->redirect('kalendarz', 'Zapisano kolory kalendarza. Zmiana jest już widoczna na stronie.');
+            }
+        }
+        $o = '<p class="lead">Dni w kalendarzu są wyróżnione zielenią: zwykłe niedziele spokojniejszą, a święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głębszą, świąteczną. Tutaj zmienisz oba kolory. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $o .= '<form method="post" class="card form form-cards" novalidate>' . $this->tok();
+        $akt = ['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta']];
+        $o .= $this->formCard('niedziele', 'Zwykłe niedziele', 'Stonowana zieleń pasująca do ciepłych kolorów strony.', '#7a9a6b', $this->kolorFieldDef('kolor_niedziela', 'brak_niedziela', $akt['niedziela'], $K::DOMYSLNE['niedziela']), '☀');
+        $o .= $this->formCard('swieta', 'Święta: Boże Narodzenie i Wielkanoc', 'Głębsza, świąteczna zieleń.', '#2f6f4e', $this->kolorFieldDef('kolor_swieta', 'brak_swieta', $akt['swieta'], $K::DOMYSLNE['swieta']), '✦');
+        $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz kolory</button> <a class="btn ghost" href="' . $b . '">Wróć na pulpit</a></div></form>';
+        $this->render('Kolory kalendarza', $o);
+    }
+
+    /** Pole koloru z opcją „przywróć domyślny”: zaznaczony checkbox = kolor fabryczny. */
+    private function kolorFieldDef(string $name, string $nameBrak, string $cur, string $def): string
+    {
+        return $this->kolorField($name, $nameBrak, $cur === $def ? '' : $cur, true, $def);
+    }
+
     /* ---------------------------- pulpit ---------------------------- */
 
     private function dashboard(): void
@@ -317,6 +395,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Dodaj nauczanie lub serię</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
+            . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Domyślne zielenie niedziel i świąt; wyróżnienie pojedynczego wydarzenia ustawisz w jego edycji</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, nauczania, paleta kolorów</small></a>'
             . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
@@ -334,6 +413,7 @@ class PanelPlugin extends Plugin
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
             if ($type === 'aktualnosc') { $lists .= $this->newsSection($t, $items, $me, $mode); continue; }
             $lists .= '<section class="list" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
+            if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Kolory niedziel i świąt w kalendarzu →</a></p>';
             $lists .= $this->bulkTagToolbar($type, '');
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
             if ($rest) $lists .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList($type, array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
@@ -776,6 +856,11 @@ class PanelPlugin extends Plugin
                 if ($until !== '') $nh['powtarzaj_do'] = $until; else unset($nh['powtarzaj_do']);
                 $nh['opis'] = $this->inlineHtml((string)($_POST['opis'] ?? ''));
                 $nh['link'] = $in('link');
+                // „Wyróżnij kolorem”: tylko poprawny #rrggbb; „Domyślny / brak” usuwa pole
+                $kol = trim((string)($_POST['kolor'] ?? ''));
+                if (!empty($_POST['kolor_brak']) || $kol === '') unset($nh['kolor']);
+                elseif ($this->kolorKal()::norm($kol) === '') $errors[] = 'Kolor wyróżnienia ma zły format. Wybierz kolor z palety albo wpisz go jako #rrggbb.';
+                else $nh['kolor'] = $this->kolorKal()::norm($kol);
             } else {
                 $pl = $in('playlista');
                 if ($pl !== '' && !preg_match('~^https://(www\.|m\.)?(youtube\.com|youtu\.be)/.*list=[A-Za-z0-9_-]+~', $pl)) $errors[] = 'Link do playlisty powinien wyglądać tak: https://www.youtube.com/playlist?list=… Skopiuj go z YouTube (Udostępnij → Kopiuj link).';
@@ -835,7 +920,7 @@ class PanelPlugin extends Plugin
         $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $label = ['aktualnosc' => 'Tytuł aktualności', 'wydarzenie' => 'Nazwa wydarzenia', 'seria' => 'Nazwa serii'][$type];
-        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]);
+        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie'], ['kolor', 'Kolor']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]);
         $o .= $this->formToc($toc);
         $pod = $this->field('tytul', $label, '<input id="tytul" name="tytul" required maxlength="140" value="' . $v('title') . '">', 'Krótko i konkretnie, np. „Zapisy do Szkoły Niedzielnej”.');
         if ($type === 'seria') {
@@ -908,6 +993,7 @@ class PanelPlugin extends Plugin
             $opis .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
             $opis .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
             $o .= $this->formCard('opis', 'Opis i zdjęcie', 'Szczegóły, które widać po kliknięciu w kalendarzu.', '#8a6d1f', $opis, '🖼');
+            $o .= $this->formCard('kolor', 'Wyróżnij kolorem', 'Nieobowiązkowe. Kolor tła wydarzenia w kalendarzu; napisy dobiorą się same, żeby były czytelne.', '#2f6f4e', $this->kolorField('kolor', 'kolor_brak', (string)($h['kolor'] ?? '')), '🎨');
         } else {
             $ser = $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');
             $ser .= $this->field('rok', 'Rok', '<input id="rok" name="rok" type="number" min="2000" max="2100" inputmode="numeric" value="' . $this->h((string)($h['rok'] ?? date('Y'))) . '">', '', 'fld-num');

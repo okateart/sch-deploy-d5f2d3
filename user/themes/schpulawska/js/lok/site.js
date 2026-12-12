@@ -30,6 +30,19 @@
   var CAL = window.SCH_CAL || {}, SHOWPAST = !!CAL.past, NOW = new Date();
   var today = new Date(); today.setHours(0, 0, 0, 0);
 
+  /* ---------- kolory: wyróżnienie wydarzenia + domyślne zielenie (niedziele, święta) ----------
+     Paleta (tło, tekst główny, metadane, obramowania) jest liczona na serwerze z kontrastem WCAG; tu tylko ją stosujemy. */
+  var KOL = CAL.kol || {}, FEST = {};
+  (KOL.swieta || []).forEach(function (x) { FEST[x] = 1; });
+  function kv(p) { return p ? '--kb:' + p.bg + ';--kf:' + p.fg + ';--km:' + p.meta + ';--kl:' + p.line : ''; }
+  function kAttr(p, cls) { return p ? ' class="' + cls + ' kc' + (p.ciemne ? ' kc-dark' : '') + '" style="' + kv(p) + '"' : ' class="' + cls + '"'; }
+  function dayPal(d, evs) {
+    for (var i = 0; i < evs.length; i++) if (evs[i].kol) return evs[i].kol;
+    if (FEST[key(d)] && KOL.sw) return KOL.sw;
+    if (d.getDay() === 0 && KOL.nd) return KOL.nd;
+    return null;
+  }
+
   function timeRange(e) { return pad(e.d.getHours()) + ':' + pad(e.d.getMinutes()) + '–' + pad(e.e.getHours()) + ':' + pad(e.e.getMinutes()); }
   function dateLong(e) { return DOW[e.d.getDay()] + ', ' + e.d.getDate() + ' ' + MONGEN[e.d.getMonth()] + ' ' + e.d.getFullYear(); }
   function chips(e) { return e.scope === 'razem' ? '<span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span>' : ''; }
@@ -73,7 +86,7 @@
     up.sort(function (a, b) { return a.d - b.d; });
     $('upcoming').innerHTML = up.length ? up.map(function (e) {
       var sc = scopeChip(e);
-      return '<article class="card ev-card"><button type="button" class="ev-card-hit" data-i="' + id(e) + '"><span class="im"><img src="' + e.img + '" alt="" loading="lazy"><span class="dbadge"><b>' + e.d.getDate() + '</b><span>' + MONS[e.d.getMonth()] + '</span></span></span>' +
+      return '<article' + kAttr(e.kol, 'card ev-card') + '><button type="button" class="ev-card-hit" data-i="' + id(e) + '"><span class="im"><img src="' + e.img + '" alt="" loading="lazy"><span class="dbadge"><b>' + e.d.getDate() + '</b><span>' + MONS[e.d.getMonth()] + '</span></span></span>' +
         '<span class="cb"><b>' + esc(e.title) + '</b><span class="when">' + DOW[e.d.getDay()] + ', ' + timeRange(e) + ' · ' + esc(e.place) + '</span>' + (e.rytm ? '<span class="rytm">↻ ' + esc(e.rytm) + '</span>' : '') + (sc ? '<span class="chips">' + sc + '</span>' : '') + '</span></button>' +
         '<div class="ev-card-actions">' + addCalHtml(e, true) + '</div></article>';
     }).join('') : '<p class="cal-empty">Brak nadchodzących wydarzeń dla tego filtra.</p>';
@@ -84,6 +97,7 @@
   function open(e) {
     $('evd-img').src = e.img; $('evd-img').alt = '';
     $('evd-title').textContent = e.title;
+    var eb = dlg.querySelector('.evd-b'); if (eb) { eb.className = 'evd-b' + (e.kol ? ' kc' + (e.kol.ciemne ? ' kc-dark' : '') : ''); if (e.kol) eb.setAttribute('style', kv(e.kol)); else eb.removeAttribute('style'); }
     $('evd-when').textContent = dateLong(e) + ', ' + timeRange(e) + ' · ' + e.place;
     var ry = $('evd-rytm'); if (ry) { ry.textContent = e.rytm ? 'Powtarza się: ' + e.rytm : ''; ry.hidden = !e.rytm; }
     $('evd-desc').innerHTML = e.descHtml || ''; // HTML oczyszczony po stronie serwera (biała lista)
@@ -115,11 +129,12 @@
       var d = new Date(start); d.setDate(start.getDate() + i);
       if (i >= 35 && d.getMonth() !== m) break;
       var k = key(d), evs = byDay[k] || [], cls = 'cal-day' + (d.getMonth() !== m ? ' out' : '') + ((d.getDay() === 0 || d.getDay() === 6) ? ' we' : '') + (d.getTime() === today.getTime() ? ' today' : '') + (evs.length ? ' has' : '');
-      html += '<li class="' + cls + '" data-k="' + k + '"><span class="dn"><span class="sr-only">' + dateLong({ d: d }) + '</span><span aria-hidden="true">' + d.getDate() + '</span></span>';
+      var pal = dayPal(d, evs); if (pal) cls += ' kc' + (pal.ciemne ? ' kc-dark' : '');
+      html += '<li class="' + cls + '" data-k="' + k + '"' + (pal ? ' style="' + kv(pal) + '"' : '') + '><span class="dn"><span class="sr-only">' + dateLong({ d: d }) + '</span><span aria-hidden="true">' + d.getDate() + '</span></span>';
       if (evs.length) {
         html += '<button type="button" class="cal-hit" data-day="' + k + '" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(dateLong({ d: d }) + ': ' + evs.length + ' ' + plural(evs.length) + ': ' + evs.map(function (e) { return e.title + ' ' + hm(e); }).join(', ')) + '"></button>';
         html += '<span class="cps" aria-hidden="true">';
-        evs.slice(0, 2).forEach(function (e) { html += '<span class="cp ' + scopeCls(e) + (e.e < NOW ? ' past' : '') + '"><i>' + hm(e) + '</i> ' + esc(e.title) + '</span>'; });
+        evs.slice(0, 2).forEach(function (e) { html += '<span class="cp ' + scopeCls(e) + (e.kol ? ' kp' : '') + (e.e < NOW ? ' past' : '') + '"' + (e.kol ? ' style="' + kv(e.kol) + '"' : '') + '><i>' + hm(e) + '</i> ' + esc(e.title) + '</span>'; });
         if (evs.length > 2) html += '<span class="more-ev">+' + (evs.length - 2) + ' więcej</span>';
         html += '</span><span class="cds" aria-hidden="true">' + evs.slice(0, 4).map(function (e) { return '<span class="cd ' + scopeCls(e) + '"></span>'; }).join('') + (evs.length > 4 ? '<b>+</b>' : '') + '</span>';
       }
@@ -138,7 +153,7 @@
     var title = DOW[d.getDay()].charAt(0).toUpperCase() + DOW[d.getDay()].slice(1) + ', ' + d.getDate() + ' ' + MONGEN[d.getMonth()];
     return '<div class="pv-bar"><h4 class="pv-h">' + title + '</h4><button type="button" class="cal-pop-x" aria-label="Zamknij">×</button></div>' + evs.map(function (e) {
       var sc = scopeChip(e), desc = (e.desc || '').replace(/\s+/g, ' ').trim(); if (desc.length > 150) desc = desc.slice(0, 147).replace(/\s+\S*$/, '') + '…';
-      return '<article class="pv-ev ' + scopeCls(e) + '"><img src="' + esc(e.img) + '" alt="" loading="lazy" width="320" height="180"><div class="pv-b">' +
+      return '<article class="pv-ev ' + scopeCls(e) + '"><img src="' + esc(e.img) + '" alt="" loading="lazy" width="320" height="180"><div' + kAttr(e.kol, 'pv-b') + '>' +
         '<h5>' + esc(e.title) + '</h5><p class="pv-when">' + hm(e) + '–' + pad(e.e.getHours()) + ':' + pad(e.e.getMinutes()) + (e.place ? ' · ' + esc(e.place) : '') + '</p>' +
         (sc ? '<p class="chips">' + sc + '</p>' : '') + (desc ? '<p class="pv-d">' + esc(desc) + '</p>' : '') +
         '<div class="pv-actions"><button type="button" class="pv-more" data-i="' + id(e) + '">Szczegóły<span class="sr-only"> wydarzenia ' + esc(e.title) + '</span> →</button>' + addCalHtml(e, true) + '</div></div></article>';

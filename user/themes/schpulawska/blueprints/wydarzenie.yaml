@@ -83,6 +83,13 @@ form:
               type: text
               label: "Link (nieobowiązkowy), np. do zapisów"
               ordering@: header.obraz
+            header.kolor:
+              type: text
+              label: "Wyróżnij kolorem (#rrggbb, nieobowiązkowe)"
+              help: "Pusty = domyślny wygląd. Kolor napisów dobiera się sam, żeby były czytelne."
+              placeholder: "#dfe8d6"
+              validate: { pattern: '^(#[0-9a-fA-F]{6})?$' }
+              ordering@: header.link
             content:
               unset@: true
         options:

@@ -1172,3 +1172,36 @@ document.addEventListener('change', function (e) {
     upd();
   });
 })();
+
+/* ---- „Wyróżnij kolorem”: próbnik, próbki, podgląd z automatycznym kontrastem (te same wzory co na serwerze: WCAG) ---- */
+(function () {
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function lum(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function ratio(a, b) { var x = lum(a), y = lum(b); if (x < y) { var t = x; x = y; y = t; } return (x + 0.05) / (y + 0.05); }
+  function mix(a, b, t) { var p = rgb(a), q = rgb(b); return '#' + [0, 1, 2].map(function (i) { var v = Math.round(p[i] + (q[i] - p[i]) * t); return ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2); }).join(''); }
+  function pal(bg) {
+    var dark = '#2b2623', fg = ratio(bg, '#ffffff') >= ratio(bg, dark) ? '#ffffff' : dark;
+    var meta = mix(fg, bg, 0.18); if (ratio(meta, bg) < 4.5) meta = fg;
+    return { bg: bg, fg: fg, meta: meta, line: mix(fg, bg, 0.55), ratio: ratio(fg, bg) };
+  }
+  document.querySelectorAll('[data-kolor-box]').forEach(function (box) {
+    var pick = box.querySelector('[data-kolor-pick]'), hex = box.querySelector('[data-kolor-hex]'), none = box.querySelector('[data-kolor-none]'), prev = box.querySelector('[data-kolor-prev]');
+    var def = box.getAttribute('data-kolor-def') || '';
+    function paint() {
+      var useDef = none && none.checked, c = useDef ? (def || '') : pick.value.toLowerCase();
+      pick.disabled = false; hex.disabled = false;
+      if (!c) { prev.style.cssText = ''; prev.classList.add('klr-off'); prev.querySelector('small').textContent = 'Bez wyróżnienia – wydarzenie ma zwykły wygląd.'; return; }
+      var p = pal(c); prev.classList.remove('klr-off');
+      prev.style.cssText = 'background:' + p.bg + ';color:' + p.fg + ';border-color:' + p.line;
+      var sm = prev.querySelector('small'); sm.style.color = p.meta;
+      sm.textContent = 'Data, godzina i miejsce · tekst ' + (p.fg === '#ffffff' ? 'biały' : 'ciemny') + ' (kontrast ' + p.ratio.toFixed(1).replace('.', ',') + ':1)';
+    }
+    function set(v) { v = (v || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return false; pick.value = v; hex.value = v; if (none) none.checked = false; paint(); if (typeof markDirty === 'function') markDirty(); return true; }
+    pick.addEventListener('input', function () { set(pick.value); });
+    hex.addEventListener('input', function () { var v = hex.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (/^#[0-9a-fA-F]{6}$/.test(v)) set(v); });
+    hex.addEventListener('blur', function () { hex.value = pick.value; });
+    box.querySelectorAll('[data-kolor-sw]').forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-kolor-sw')); }); });
+    if (none) none.addEventListener('change', function () { if (none.checked && def) { pick.value = def; hex.value = def; } paint(); });
+    paint();
+  });
+})();

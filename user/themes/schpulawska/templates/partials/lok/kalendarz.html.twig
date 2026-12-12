@@ -1,4 +1,5 @@
 {# Kalendarz: najbliższe wydarzenia (karty) + siatka miesiąca bez zdjęć (zdjęcie i opis w dymku dnia) + filtr lokalizacji + okno szczegółów. Dane: sch_wydarzenia_js(loc). #}
+{% set EV = sch_wydarzenia_js(loc, 2, 8) %}
         <h3 class="sub first">Najbliższe wydarzenia</h3>
         <div class="grid g3 snap" id="upcoming" aria-live="polite"></div>
         <noscript><p>Kalendarz wymaga włączonej obsługi JavaScript. Lista wydarzeń jest też dostępna w <a href="{{ base_url }}/api-feed/wydarzenia.json?lokalizacja={{ key }}">kanale danych</a>.</p></noscript>
@@ -24,6 +25,9 @@
             <span><i class="cd sc-razem"></i> wspólne: Mokotów i Ursynów</span>
             <span><i class="cd sc-own"></i> tylko {{ LOK.nazwa }}</span>
             <span id="lg-other" hidden><i class="cd sc-other"></i> tylko drugi</span>
+            {% set KO = EV.kolory %}
+            {% if KO.nd %}<span><i class="cd cd-sq" style="background:{{ KO.nd.bg }}"></i> niedziela</span>{% endif %}
+            {% if KO.sw %}<span><i class="cd cd-sq" style="background:{{ KO.sw.bg }}"></i> Boże Narodzenie i Wielkanoc</span>{% endif %}
           </div>
           <p class="cal-hint"><span class="h-hov">Najedź na dzień (albo wybierz go klawiaturą), aby zobaczyć podgląd. Kliknij dzień, żeby przypiąć szczegóły pod kalendarzem — wtedy możesz je przewijać. Zamknij krzyżykiem, Esc albo kliknięciem obok.</span><span class="h-tap">Dotknij dnia z wydarzeniem – pod kalendarzem pokaże się zdjęcie, godzina, miejsce i opis.</span></p>
           <div class="cal-day-panel" id="cal-day" aria-live="polite" hidden></div>
@@ -42,12 +46,11 @@
             <div id="evd-add"></div>
           </div>
         </dialog>
-{% set EV = sch_wydarzenia_js(loc, 2, 8) %}
 <script>
   (function () {
     var D = {{ EV.defs|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }};
     var O = {{ EV.occ|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
-    window.SCH_CAL = { past: {{ EV.past ? 'true' : 'false' }}, now: {{ EV.now|json_encode|raw }}, icsBase: {{ (base ~ '/kalendarz/ics')|json_encode|raw }} };
-    window.SCH_EVENTS = O.map(function (o) { var d = D[o[0]]; return { id: d.id, title: d.title, start: o[1], end: o[2], place: d.place, img: d.img, desc: d.desc, descHtml: d.descHtml, scope: d.scope, sample: d.sample, link: d.link, rytm: d.rytm || '' }; });
+    window.SCH_CAL = { kol: {{ EV.kolory|json_encode|raw }}, past: {{ EV.past ? 'true' : 'false' }}, now: {{ EV.now|json_encode|raw }}, icsBase: {{ (base ~ '/kalendarz/ics')|json_encode|raw }} };
+    window.SCH_EVENTS = O.map(function (o) { var d = D[o[0]]; return { id: d.id, title: d.title, start: o[1], end: o[2], place: d.place, img: d.img, desc: d.desc, descHtml: d.descHtml, scope: d.scope, sample: d.sample, link: d.link, rytm: d.rytm || '', kol: d.kol || null }; });
   })();
 </script>

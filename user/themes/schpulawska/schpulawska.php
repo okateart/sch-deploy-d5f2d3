@@ -15,6 +15,7 @@ require_once __DIR__ . '/classes/Statystyki.php';
 require_once __DIR__ . '/classes/Wybor.php';
 require_once __DIR__ . '/classes/Ikony.php';
 require_once __DIR__ . '/classes/Poznaj.php';
+require_once __DIR__ . '/classes/KolorKal.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -184,10 +185,10 @@ class Schpulawska extends Theme
         $to = strtotime(date('Y-m-01 00:00:00') . ' +' . ($fwd + 1) . ' month') - 1;
         $occ = array_map(fn($o) => [$o[0], date('Y-m-d H:i:s', $o[1]), date('Y-m-d H:i:s', $o[2])], Tresci::wystapienia($defs, $from, $to));
         $used = array_flip(array_map(fn($o) => $o[0], $occ));
-        $d = array_map(fn($x) => ['id' => $x['id'], 'title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link'], 'rytm' => $x['rytm'] ?? ''], $defs);
+        $d = array_map(fn($x) => ['id' => $x['id'], 'title' => $x['title'], 'place' => $x['place'], 'desc' => $x['desc'], 'descHtml' => $x['descHtml'], 'img' => $x['img'], 'scope' => $x['scope'], 'sample' => $x['sample'], 'link' => $x['link'], 'kol' => $x['kol'] ?? null, 'rytm' => $x['rytm'] ?? ''], $defs);
         // definicje bez żadnego terminu w zakresie (np. całkiem minione wydarzenia) nie trafiają do kodu strony
         foreach (array_keys($d) as $i) if (!isset($used[$i])) $d[$i] = null;
-        return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s')];
+        return ['defs' => $d, 'occ' => $occ, 'past' => $past, 'now' => date('Y-m-d H:i:s'), 'kolory' => \Grav\Theme\Schpulawska\KolorKal::dlaKalendarza($this->grav)];
     }
 
     /* ---------------- Transkrypcje: plik dla jednego nagrania i wyszukiwanie ---------------- */

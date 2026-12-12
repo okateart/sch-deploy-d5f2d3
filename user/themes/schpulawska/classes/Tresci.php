@@ -3,6 +3,7 @@ namespace Grav\Theme\Schpulawska;
 
 require_once __DIR__ . '/Ics.php';
 require_once __DIR__ . '/Kolor.php';
+require_once __DIR__ . '/KolorKal.php';
 require_once __DIR__ . '/Transkrypcje.php';
 
 use Grav\Common\Grav;
@@ -1129,6 +1130,7 @@ class Tresci
                 'until' => !empty($h['powtarzaj_do']) ? strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') : null,
                 'skip' => $skip,
                 'link' => (string)($h['link'] ?? ''),
+                'kol' => KolorKal::paleta(KolorKal::norm($h['kolor'] ?? '')),
             ];
         }
         return self::$memo[$mk] = $out;
