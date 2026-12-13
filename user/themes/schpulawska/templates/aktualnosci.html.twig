@@ -1,12 +1,9 @@
 {% extends 'partials/lok/base.html.twig' %}
 {# Lista aktualności (wszystkie widoczne w tej lokalizacji) albo pojedynczy wpis: ?w=<adres-wpisu> #}
-{% set akt_wszystkie = sch_aktualnosci(sch_key(sch_loc(page))) %}
-{# Publicznie tylko aktualne wpisy: z ostatnich `aktualne_dni` dni (ustawienie strony Aktualności, domyślnie 180). Starsze zostają w plikach i w panelu. #}
-{% set dni = (page.header.aktualnosci.aktualne_dni ?? 180)|number_format(0, '', '')|default(180) %}
-{% set granica = ('now'|date('U') - dni * 86400)|date('Y-m-d') %}
-{% set akt = akt_wszystkie|filter(a => a.data >= granica)|values %}
+{# Publicznie tylko wpisy ze statusem „Aktualne” z panelu (wpisy z archiwum są już odfiltrowane w sch_aktualnosci()). #}
+{% set akt = sch_aktualnosci(sch_key(sch_loc(page))) %}
 {% set wid = uri.query('w') %}
-{% set one = null %}{% if wid %}{% for a in akt_wszystkie|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
+{% set one = null %}{% if wid %}{% for a in akt|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
 {% block title %}{{ ((one ? one.tytul : 'Aktualności') ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}
 {% block content %}
 {% import 'partials/lok/macros.html.twig' as m %}
@@ -16,10 +13,6 @@
     {% set next_i %}{% for a in akt %}{% if a.id == one.id %}{{ loop.index0 == n - 1 ? 0 : loop.index0 + 1 }}{% endif %}{% endfor %}{% endset %}
     {% set prev = n and prev_i|trim != '' ? akt[prev_i|trim] : null %}
     {% set next = n and next_i|trim != '' ? akt[next_i|trim] : null %}
-    {% if n and prev_i|trim == '' %}
-      {# otwarty wpis jest starszy niż lista aktualnych: „następna” = najnowszy aktualny, „poprzednia” = najstarszy aktualny #}
-      {% set next = akt|first %}{% set prev = akt|last %}
-    {% endif %}
     {% if prev and next and prev.id == next.id %}{% set prev = null %}{% endif %}
     {% if next and next.id == one.id %}{% set next = null %}{% endif %}
     {% if prev and prev.id == one.id %}{% set prev = null %}{% endif %}
