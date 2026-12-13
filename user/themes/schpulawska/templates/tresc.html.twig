@@ -15,7 +15,8 @@
         <h1 class="page-h1">{{ tytul }}</h1>
         {% if h.wstep %}<p class="lead">{{ h.wstep }}</p>{% endif %}
         {% if img %}<img class="page-hero-img{{ par and par.route != loc.route ? ' portrait' : '' }}" src="{{ img }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
-        <div class="prose">{{ tresc|raw }}</div>
+        {# pierwszy nagłówek treści równy tytułowi strony = podwójny tytuł, pomijamy go #}
+        <div class="prose">{{ sch_bez_duplikatu_naglowka(tresc, tytul)|raw }}</div>
         {% set kids = page.children.published %}
         {% if kids|length %}
         <ul class="kids">

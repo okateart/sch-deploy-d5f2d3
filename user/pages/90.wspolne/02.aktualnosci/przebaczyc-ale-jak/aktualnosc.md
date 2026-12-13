@@ -7,7 +7,6 @@ na_glownej: false
 wstep: ZASKAKUJĄCA DROGA NAPRZÓD
 obraz: square.jpg
 ---
-**Przebaczyć, ale jak?**
 
 Od rozgoryczenia i złości
 Do wolności i radości ze szczerego przebaczenia

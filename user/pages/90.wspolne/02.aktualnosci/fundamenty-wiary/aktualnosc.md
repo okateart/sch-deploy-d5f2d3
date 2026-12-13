@@ -7,7 +7,6 @@ na_glownej: false
 wstep: FUNDAMENTY
 obraz: FB-Spotkania-Fundamenty.jpg
 ---
-**FUNDAMENTY WIARY**
 
 Nic, co trwałe, nie powstaje bez fundamentu. Dotyczy to domów, relacji, wartości… i życia duchowego.
 

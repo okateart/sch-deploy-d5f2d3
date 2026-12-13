@@ -3,7 +3,6 @@ title: Kurs ALPHA
 nadtytul: Co robimy
 visible: false
 ---
-## KURS ALPHA
 
 Kurs Alpha stanowi serię spotkań, które w swobodny sposób zgłębiają podstawy wiary chrześcijańskiej. Żadnych nacisków. Żadnej kontroli. Żadnych opłat. A wszystko to po to, by zastanowić się nad pytaniem: Czy w życiu jest coś więcej?
 

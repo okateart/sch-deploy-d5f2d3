@@ -3,7 +3,6 @@ title: Wokół kobiety
 nadtytul: Dla kobiet
 visible: false
 ---
-## WOKÓŁ KOBIETY
 
 **Wokół Kobiety** to spotkania dla pań niezależnie od wieku, wykształcenia, stanu cywilnego czy denominacji. Wyjątkowy klimat tego wydarzenia, serdeczna, pełna ciepła i zrozumienia atmosfera, dają niepowtarzalną okazję do dłuższej chwili refleksji nad własnym życiem, przyjrzenia się samej sobie, odświeżenia relacji z Bogiem oraz doświadczenia uzdrowienia duchowego i emocjonalnego.
 

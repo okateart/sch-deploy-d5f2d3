@@ -119,4 +119,72 @@ class Poznaj
         $r['bio'] = trim($r['bio']);
         return $r;
     }
+
+    /**
+     * Sekcja „Nabożeństwa”: z akapitów treści wyciąga godziny i miejsca nabożeństw oraz pozostałe punkty,
+     * żeby pokazać je jako karty. Tekst w panelu zostaje zwykłym tekstem; gdy układ treści jest inny niż oczekiwany
+     * (np. brak godzin), zwraca null i sekcja pokazuje się jak dotąd.
+     * Zwraca ['wstep' => string, 'nab' => [['nazwa','godzina','miejsce','adres','dopisek','mapa']], 'punkty' => [['typ','tytul','tresc']]]
+     */
+    public static function nabozenstwa(string $html): ?array
+    {
+        $d = new \DOMDocument('1.0', 'UTF-8');
+        $prev = libxml_use_internal_errors(true);
+        $d->loadHTML('<?xml encoding="UTF-8"><div id="sch-nab">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors(); libxml_use_internal_errors($prev);
+        $root = $d->getElementById('sch-nab');
+        if (!$root) return null;
+        $paras = [];
+        foreach ($root->childNodes as $n) {
+            $t = self::czystyTekst($n->textContent);
+            if ($t !== '') $paras[] = $t;
+        }
+        if (!$paras) return null;
+        $first = array_shift($paras);
+        if (!preg_match_all('/\b(Mokot\w*|Ursynow\w*)\s+o\s+godz\.?\s*(\d{1,2})[.:](\d{2})/iu', $first, $mm, PREG_OFFSET_CAPTURE)) return null;
+        $wstep = self::czystyTekst(substr($first, 0, $mm[0][0][1]));
+        $nab = [];
+        $cnt = count($mm[0]);
+        for ($i = 0; $i < $cnt; $i++) {
+            $start = $mm[0][$i][1];
+            $end = $i + 1 < $cnt ? $mm[0][$i + 1][1] : strlen($first);
+            $seg = self::czystyTekst(substr($first, $start, $end - $start));
+            $nazwa = stripos($mm[1][$i][0], 'ursyn') === 0 ? 'Ursynów' : 'Mokotów';
+            $godz = $mm[2][$i][0] . ':' . $mm[3][$i][0];
+            $reszta = self::czystyTekst(preg_replace('/^\S+\s+o\s+godz\.?\s*\d{1,2}[.:]\d{2}\s*/iu', '', $seg));
+            $reszta = preg_replace('/^[,;]?\s*(oraz\s+)?/iu', '', $reszta);
+            $dopisek = '';
+            if (preg_match('/\(([^)]*)\)/u', $reszta, $pm)) { $dopisek = trim($pm[1]); $reszta = self::czystyTekst(str_replace($pm[0], '', $reszta)); }
+            $reszta = trim($reszta, " .,;");
+            $reszta = preg_replace('/\s+(oraz\s+)?na\s*$/iu', '', $reszta);
+            $miejsce = $reszta; $adres = '';
+            if (preg_match('/^(.*?)\s+(przy\s+ul\..*)$/iu', $reszta, $am)) { $miejsce = trim($am[1]); $adres = trim($am[2]); }
+            $adres = preg_replace('/^przy\s+/iu', '', $adres);
+            $q = stripos($nazwa, 'ursyn') === 0 ? 'Nowoursynowska+154a%2C+02-797+Warszawa' : 'Pu%C5%82awska+114%2C+02-620+Warszawa';
+            $nab[] = ['nazwa' => $nazwa, 'godzina' => $godz, 'miejsce' => $miejsce, 'adres' => $adres, 'dopisek' => $dopisek,
+                      'mapa' => 'https://www.google.com/maps/search/?api=1&query=' . $q];
+        }
+        if (count($nab) < 1) return null;
+        $punkty = [];
+        foreach ($paras as $p) {
+            $typ = 'inne'; $tytul = '';
+            if (preg_match('/szko[łl]y? niedzieln/iu', $p)) { $typ = 'szkola'; $tytul = 'Szkoła Niedzielna'; }
+            elseif (preg_match('/maluch|0\s*[–-]\s*3/iu', $p)) { $typ = 'maluchy'; $tytul = 'Rodzice z maluchami'; }
+            elseif (preg_match('/kawiaren|kaw[ęe], herbat/iu', $p)) { $typ = 'kawa'; $tytul = 'Kawiarenka'; }
+            $punkty[] = ['typ' => $typ, 'tytul' => $tytul, 'tresc' => $p];
+        }
+        $wstep = preg_replace('/\s+(na|w)$/iu', '', $wstep);
+        if ($wstep !== '' && !preg_match('/[:.!?]$/u', $wstep)) $wstep .= ':';
+        return ['wstep' => $wstep, 'nab' => $nab, 'punkty' => $punkty];
+    }
+
+    /** Porządkuje tekst: sklejone słowa („11.00w”, „przyul.”), podwójne spacje, zakresy wieku z półpauzą („3–12”). */
+    private static function czystyTekst(string $t): string
+    {
+        $t = str_replace("\xc2\xa0", ' ', $t);
+        $t = preg_replace('/(\d)(w|we)\b/u', '$1 $2', $t);
+        $t = preg_replace('/\b(przy)(ul)\./iu', '$1 $2.', $t);
+        $t = preg_replace('/(\d)\s*-\s*(\d)/u', '$1–$2', $t);
+        return trim((string)preg_replace('/\s+/u', ' ', $t));
+    }
 }

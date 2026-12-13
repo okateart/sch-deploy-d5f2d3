@@ -3,7 +3,6 @@ title: Coffee House
 nadtytul: Modlitwa i pozostałe
 visible: false
 ---
-## COFFEE HOUSE
 
 ![](coffee-house.jpg)
 

@@ -3,7 +3,6 @@ title: Służba międzynarodowa
 nadtytul: Modlitwa i pozostałe
 visible: false
 ---
-## SŁUŻBA MIĘDZYNARODOWA
 
 Nasz Kościół jest społecznością międzynarodową. Są wśród nas Amerykanie, Anglicy, Białorusini, Ukraińcy i oczywiście Polacy. Dzięki temu przenikają się różne języki, kultury, mentalność. Dzięki
 temu doświadczamy braterstwa w wierze i jedności w Chrystusie. Nasze działania wyrażają się na 4 sposoby:

@@ -42,14 +42,39 @@
     <nav class="menu" id="menu" aria-label="Menu główne">
       {# „Poznaj nas” to jedna strona z sekcjami (templates/poznaj.html.twig): dawne menu rozwijane nr 1 działa jak zwykły link, nawet gdy kopia redakcyjna ze starym menu wraca po wdrożeniu. #}
       {% set poznaj_strona = sch_find('/' ~ key ~ '/poznaj-nas') %}
-      {% for it in L.menu_glowne ?? [] %}
+      {# Menu od 12.2026: Witamy (strona startowa), Poznaj nas, Co robimy ▾ (z Poradnią), Nauczanie, Kalendarz, Kontakt.
+         Układamy je tutaj, a nie tylko w treści lokalizacji, bo kopia redakcyjna (panel / user/data/redakcja) może przywrócić stare menu. #}
+      {% set menu_src = L.menu_glowne ?? [] %}
+      {% set menu_std = [] %}
+      {% set co = null %}{% set wesprzyj = [] %}
+      {% for it in menu_src %}
+        {% if it.rodzaj == 'rozwijane2' or (it.nazwa|lower|trim) == 'co robimy' %}{% set co = it %}
+        {% elseif it.rodzaj == 'przycisk' %}{% set wesprzyj = wesprzyj|merge([it]) %}{% endif %}
+      {% endfor %}
+      {% set menu_std = [{'nazwa': 'Witamy', 'adres': '', 'rodzaj': 'start'}] %}
+      {% for it in menu_src %}{% if (it.nazwa|lower|trim) == 'poznaj nas' %}{% set menu_std = menu_std|merge([it]) %}{% endif %}{% endfor %}
+      {% if co %}{% set menu_std = menu_std|merge([co|merge({'rodzaj': 'rozwijane2'})]) %}{% endif %}
+      {% for want in ['nauczanie', 'kalendarz', 'kontakt'] %}
+        {% set found = null %}{% for it in menu_src %}{% if found is null and (it.adres|default('')|trim('/')|lower) == want %}{% set found = it %}{% endif %}{% endfor %}
+        {% set menu_std = menu_std|merge([found ?? {'nazwa': want|capitalize, 'adres': want, 'rodzaj': 'link'}]) %}
+      {% endfor %}
+      {% set menu_std = menu_std|merge(wesprzyj) %}
+      {# podmenu „Co robimy”: Poradnia na końcu, jeśli jej tam nie ma #}
+      {% set sub2 = L.menu_rozwijane2 ?? [] %}
+      {% set ma_poradnie = false %}{% for s2 in sub2 %}{% if (s2.adres|default('')|trim('/')|lower) == 'poradnia' %}{% set ma_poradnie = true %}{% endif %}{% endfor %}
+      {% if not ma_poradnie %}{% set sub2 = sub2|merge([{'nazwa': 'Poradnia', 'adres': 'poradnia', 'kolumna': '1', 'wyglad': 'zwykly'}]) %}{% endif %}
+      {# adresy podmenu „Co robimy” – do podświetlenia przycisku na tych stronach #}
+      {% set sub2_urls = [] %}{% for s2 in sub2 %}{% if s2.adres|default('')|trim %}{% set sub2_urls = sub2_urls|merge([m.href(s2.adres, base)|trim]) %}{% endif %}{% endfor %}
+      {% set p_tresc = page.template in ['aktualnosc', 'aktualnosci'] %}
+      {% for it in menu_std %}
         {% set jedna_strona = poznaj_strona and it.rodzaj == 'rozwijane1' and (it.nazwa|lower) == 'poznaj nas' %}
         {% if it.rodzaj in ['rozwijane1', 'rozwijane2'] and not jedna_strona %}
-          {% set sub = it.rodzaj == 'rozwijane1' ? (L.menu_rozwijane1 ?? []) : (L.menu_rozwijane2 ?? []) %}
+          {% set sub = it.rodzaj == 'rozwijane1' ? (L.menu_rozwijane1 ?? []) : sub2 %}
+          {% set sub_aktywne = it.rodzaj == 'rozwijane2' and page.url in sub2_urls %}
           {% set cols = [] %}{% for s in sub %}{% set cols = cols|merge([s.kolumna|default('1')]) %}{% endfor %}
           {% set cols = cols|array_unique|sort %}
           <div class="has-sub">
-            <button type="button" class="sub-btn" id="btn-{{ it.rodzaj }}" aria-expanded="false" aria-controls="mega-{{ it.rodzaj }}">
+            <button type="button" class="sub-btn{{ sub_aktywne ? ' is-current' : '' }}" id="btn-{{ it.rodzaj }}"{{ sub_aktywne ? ' data-current="true"' : '' }} aria-expanded="false" aria-controls="mega-{{ it.rodzaj }}">
               {{ it.nazwa }} <span class="caret" aria-hidden="true"></span>
             </button>
             <div class="mega" id="mega-{{ it.rodzaj }}" role="region" aria-labelledby="btn-{{ it.rodzaj }}">
@@ -67,10 +92,13 @@
           </div>
         {% elseif it.rodzaj == 'przycisk' %}
           <a class="btn-give" href="{{ m.href(it.adres, base) }}"{{ m.ext(it.adres) }}>{{ it.nazwa }}</a>
+        {% elseif it.rodzaj == 'start' %}
+          <a href="{{ base }}"{% if page.url == base or p_tresc %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
         {% else %}
           {% set adres_menu = jedna_strona ? 'poznaj-nas' : it.adres %}
           {% set h = m.href(adres_menu, base)|trim %}
-          <a href="{{ h }}"{{ m.ext(adres_menu) }}{% if h == page.url %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
+          {% set akt = h == page.url or ((it.nazwa|lower|trim) == 'poznaj nas' and poznaj_strona and page.url == poznaj_strona.url) or ((it.adres|default('')|trim) == 'nauczanie' and page.url starts with (base ~ '/nauczanie/')) %}
+          <a href="{{ h }}"{{ m.ext(adres_menu) }}{% if akt %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
         {% endif %}
       {% endfor %}
     </nav>
@@ -93,9 +121,10 @@
 
   <footer class="foot">
     <div class="foot-in">
+      {# Logo nad całym rzędem kolumn, żeby nagłówki MOKOTÓW / BIURO KOŚCIOŁA / URSYNÓW zaczynały się na jednej linii. #}
+      {% set logo_foot = key == 'ursynow' ? 'logo-ursynow-foot.png' : 'logo-mokotow-foot.png' %}
+      <a class="foot-logo" href="{{ base }}"><img src="{{ url('theme://img/' ~ logo_foot) }}?v={{ asset_ver('theme://img/' ~ logo_foot) }}" alt="{{ logo_alt }}" width="2065" height="567"></a>
       <div>
-        {% set logo_foot = key == 'ursynow' ? 'logo-ursynow-foot.png' : 'logo-mokotow-foot.png' %}
-        <a class="foot-logo" href="{{ base }}"><img src="{{ url('theme://img/' ~ logo_foot) }}?v={{ asset_ver('theme://img/' ~ logo_foot) }}" alt="{{ logo_alt }}" width="2065" height="567"></a>
         <h2>{{ LOK.nazwa }}</h2>
         <p>{{ LOK.adres }}<br>{{ LOK.dzien }}, godz. {{ LOK.godzina }}<br><a href="{{ LOK.mapa }}" rel="noopener">Pokaż na mapie</a></p>
       </div>
@@ -126,6 +155,7 @@
   <script src="{{ url('theme://js/lok/swipe.js') }}?v={{ asset_ver('theme://js/lok/swipe.js') }}"></script>
   {% block scripts %}{% endblock %}
   <script src="{{ url('theme://js/lok/fx.js') }}?v={{ asset_ver('theme://js/lok/fx.js') }}"></script>
+  <script src="{{ url('theme://js/lok/details-anim.js') }}?v={{ asset_ver('theme://js/lok/details-anim.js') }}"></script>
   {% if podglad is defined %}
   <script>document.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') && a.getAttribute('href') !== '#') e.preventDefault(); }, true);</script>
   {% else %}

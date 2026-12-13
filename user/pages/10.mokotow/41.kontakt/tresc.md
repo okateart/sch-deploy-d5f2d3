@@ -3,7 +3,6 @@ title: Kontakt
 nadtytul: Kontakt
 visible: false
 ---
-## KONTAKT
 
 **Społeczność Chrześcijańska Puławska MOKOTÓW**
 

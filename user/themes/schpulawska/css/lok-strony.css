@@ -265,3 +265,57 @@
 @media (prefers-reduced-motion: reduce) {
   .kids a:hover, .art-adj-thumbs .adj-card:hover, .pn-val:hover, .pn-member:hover, .pn-det:hover { transform: none !important; }
 }
+
+/* ---------- Poznaj nas, 06 Nabożeństwa: wstęp, karty Mokotów / Ursynów i punkty z ikonami ---------- */
+.pn-nab-intro { margin: 0 0 1.4rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.55; color: var(--ink); }
+.pn-nab-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 0 0 1.1rem; }
+.pn-nab-card { position: relative; background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28);
+  padding: 1.3rem 1.5rem 1.35rem 1.7rem; overflow: hidden; transition: var(--lift-t); }
+.pn-nab-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .28rem; background: linear-gradient(to bottom, var(--c-hi), var(--c2)); }
+.pn-nab-loc { margin: 0 0 .2rem; font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; }
+.pn-nab-time { margin: 0 0 .55rem; font-family: var(--display); font-weight: 800; font-size: clamp(2.3rem, 4.2vw, 3.1rem); line-height: 1; color: var(--c-dark); font-variant-numeric: tabular-nums; }
+.pn-nab-place { margin: 0; font-weight: 700; color: var(--ink); }
+.pn-nab-addr { margin: .1rem 0 0; color: var(--ink); }
+.pn-nab-note { margin: .15rem 0 0; color: var(--muted); font-size: .95rem; }
+.pn-nab-map { display: inline-block; margin-top: .8rem; font-family: var(--display); font-weight: 700; font-size: .86rem; color: var(--c-dark); text-underline-offset: .2em; }
+.pn-nab-pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: .8rem; }
+.pn-nab-pt { display: flex; gap: .9rem; align-items: flex-start; background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 .8rem 1.6rem -1.1rem rgb(60 40 20 / .24);
+  padding: 1.1rem 1.15rem 1.15rem; transition: var(--lift-t); }
+.pn-nab-ico { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50% 50% 50% 0; display: grid; place-items: center; background: var(--c-soft); color: #8b6914; }
+.pn-nab-ico svg { width: 1.35rem; height: 1.35rem; }
+.pn-nab-pt h3 { margin: 0 0 .3rem; font-size: 1.05rem; line-height: 1.3; color: var(--c-dark); }
+.pn-nab-pt p { margin: 0; font-size: .97rem; line-height: 1.55; color: var(--ink); }
+.pn-nab-card, .pn-nab-pt, .pn-nab-card *, .pn-nab-pt * { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (hover: hover) and (pointer: fine) {
+  .pn-nab-card:hover, .pn-nab-pt:hover { transform: translateY(var(--lift-y)); box-shadow: var(--lift-sh); position: relative; z-index: 3; }
+}
+@media (max-width: 640px) { .pn-nab-cards { grid-template-columns: 1fr; } }
+
+/* ---------- Szkoła Niedzielna i Dla młodzieży: lead, karty z faktami, listy, kontakt (styl jak sekcja Nabożeństwa) ---------- */
+.prose .sn-lead { font-size: clamp(1.1rem, 1.7vw, 1.25rem); line-height: 1.6; color: var(--ink); margin: 0 0 1.4rem; }
+.sn-fakty { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.2rem; }
+.sn-fakty-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sn-fakt { position: relative; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: 18px 18px 18px 0; overflow: hidden;
+  box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.05rem 1.2rem 1.1rem 1.45rem; transition: var(--lift-t); }
+.sn-fakt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .28rem; background: linear-gradient(to bottom, var(--c-hi), var(--c2)); }
+.prose .sn-fakt p { margin: 0; line-height: 1.5; }
+.prose .sn-fakt .sn-fakt-l { margin: 0 0 .3rem; font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; }
+.sn-fakt, .sn-fakt * { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.prose .sn-cta { margin: .6rem 0 1rem; }
+.prose .sn-cta .btn { text-decoration: none; }
+.prose ul.sn-lista, .page-szkola-niedzielna .prose ul { list-style: none; padding: 0; display: grid; gap: .6rem; margin: .8rem 0 1.2rem; }
+.prose ul.sn-lista li, .page-szkola-niedzielna .prose ul li { position: relative; margin: 0; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: 14px 14px 14px 0;
+  padding: .7rem 1rem .7rem 2.3rem; box-shadow: 0 .1rem .3rem rgb(60 40 20 / .04), 0 .6rem 1.2rem -1rem rgb(60 40 20 / .22); }
+.prose ul.sn-lista li::before, .page-szkola-niedzielna .prose ul li::before { content: ""; position: absolute; left: 1rem; top: 1.2rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c2); }
+.prose .sn-kontakt { background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: 18px 18px 18px 0; border-left: .28rem solid var(--c2);
+  box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1rem 1.3rem 1.05rem 1.3rem; margin: 0 0 .9rem; transition: var(--lift-t); }
+.prose .sn-kontakt p { margin: 0; }
+.prose .sn-k-rola { font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; margin-bottom: .2rem !important; }
+.prose .sn-k-osoba { font-family: var(--display); font-weight: 800; font-size: 1.25rem; color: var(--c-dark); }
+.prose .sn-k-dane { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: .35rem !important; }
+.page-szkola-niedzielna .prose h2, .page-dla-mlodziezy .prose h2 { padding-top: .2rem; }
+.page-szkola-niedzielna .prose h2::after, .page-dla-mlodziezy .prose h2::after { content: ""; display: block; width: 2.6rem; height: .18rem; margin-top: .45rem; border-radius: 2px; background: linear-gradient(to right, var(--c-hi), var(--c2)); }
+@media (hover: hover) and (pointer: fine) {
+  .sn-fakt:hover, .prose .sn-kontakt:hover { transform: translateY(var(--lift-y)); box-shadow: var(--lift-sh); position: relative; z-index: 3; }
+}
+@media (max-width: 760px) { .sn-fakty, .sn-fakty-3 { grid-template-columns: 1fr; } }

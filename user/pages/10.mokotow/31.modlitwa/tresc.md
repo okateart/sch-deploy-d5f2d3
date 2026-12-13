@@ -4,7 +4,6 @@ nadtytul: Modlitwa i pozostałe
 visible: false
 zdjecie: Baner_Modlitwa_Razem.jpg
 ---
-## MODLITWA
 
 Modlitwa jest nieodłączną częścią życia Kościoła, a co za tym idzie, każdego chrześcijanina. Przez modlitwę uwielbiamy Boga, wyrażamy naszą wdzięczność i okazujemy naszą ufność przynosząc nasze prośby. Tak jak mówi werset z Listu do Filipian 4,6-7:
 

@@ -92,6 +92,36 @@
           </article>
           {% endfor %}
         </div>
+      {% elseif s.slug == 'nabozenstwa' and sch_nabozenstwa(tresc) %}
+        {% set NB = sch_nabozenstwa(tresc) %}
+        {% if NB.wstep %}<p class="pn-nab-intro">{{ NB.wstep }}</p>{% endif %}
+        <div class="pn-nab-cards">
+          {% for n in NB.nab %}
+          <article class="pn-nab-card">
+            <p class="pn-nab-loc">{{ n.nazwa }}</p>
+            <p class="pn-nab-time"><span class="sr-only">godz. </span>{{ n.godzina }}</p>
+            {% if n.miejsce %}<p class="pn-nab-place">{{ n.miejsce|capitalize }}</p>{% endif %}
+            {% if n.adres %}<p class="pn-nab-addr">{{ n.adres }}</p>{% endif %}
+            {% if n.dopisek %}<p class="pn-nab-note">{{ n.dopisek }}</p>{% endif %}
+            <a class="pn-nab-map" href="{{ n.mapa }}" rel="noopener" target="_blank">Pokaż na mapie</a>
+          </article>
+          {% endfor %}
+        </div>
+        {% if NB.punkty %}
+        <ul class="pn-nab-pts">
+          {% for p in NB.punkty %}
+          <li class="pn-nab-pt pn-nab-{{ p.typ }}">
+            <span class="pn-nab-ico" aria-hidden="true">
+              {% if p.typ == 'szkola' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/><path d="M9 7h7M9 11h5"/></svg>
+              {% elseif p.typ == 'maluchy' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/><path d="M10.5 7h.01M13.5 7h.01"/></svg>
+              {% elseif p.typ == 'kawa' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2.5M12 3v2.5"/></svg>
+              {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>{% endif %}
+            </span>
+            <div>{% if p.tytul %}<h3>{{ p.tytul }}</h3>{% endif %}<p>{{ p.tresc }}</p></div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       {% else %}
         <div class="prose pn-prose">{{ tresc|raw }}</div>
       {% endif %}

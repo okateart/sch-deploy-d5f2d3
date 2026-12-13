@@ -227,6 +227,44 @@ class Tresci
     }
 
     /** Usuwa z treści artykułu zdjęcia, które powtarzają grafikę z nagłówka (ten sam plik albo ta sama kompozycja w innym kadrze). */
+    /**
+     * Zabezpieczenie przed podwójnym tytułem (12.2026): jeśli pierwszy element treści to nagłówek (h1–h6)
+     * albo akapit złożony wyłącznie z pogrubienia, który po normalizacji (wielkość liter, polskie znaki,
+     * interpunkcja, białe znaki) jest równy tytułowi strony – pomijamy go. Nagłówki inne niż tytuł zostają.
+     * Działa też na kopiach redakcyjnych (panel), które mogą przywrócić stary nagłówek.
+     */
+    public static function bezDuplikatuNaglowka(string $html, $tytul): string
+    {
+        $tytul = trim(html_entity_decode(strip_tags((string)$tytul), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($html === '' || $tytul === '') return $html;
+        $cel = self::normNaglowek($tytul);
+        if ($cel === '') return $html;
+        if (!preg_match('~^\s*(?:<!--.*?-->\s*)?<(h[1-6]|p)\b[^>]*>(.*?)</\1>~is', $html, $m, PREG_OFFSET_CAPTURE)) return $html;
+        $tag = strtolower($m[1][0]);
+        $inner = $m[2][0];
+        if ($tag === 'p') {
+            $t = trim($inner);
+            // pogrubiony akapit w całości: <strong>…</strong> / <b>…</b> (ew. z <em> w środku), bez dalszego tekstu
+            if (!preg_match('~^(?:<(?:strong|b)\b[^>]*>\s*)+(?:<em\b[^>]*>\s*)?.*?(?:\s*</em>)?(?:\s*</(?:strong|b)>)+$~is', $t)) return $html;
+        }
+        if (stripos($inner, '<img') !== false) return $html;
+        $txt = trim(html_entity_decode(strip_tags($inner), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($txt === '' || self::normNaglowek($txt) !== $cel) return $html;
+        $start = $m[0][1];
+        $len = strlen($m[0][0]);
+        return substr($html, 0, $start) . substr($html, $start + $len);
+    }
+
+    private static function normNaglowek(string $s): string
+    {
+        $s = html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $s = str_replace("\xc2\xa0", ' ', $s);
+        $s = mb_strtolower($s, 'UTF-8');
+        $s = strtr($s, ['ą'=>'a','ć'=>'c','ę'=>'e','ł'=>'l','ń'=>'n','ó'=>'o','ś'=>'s','ź'=>'z','ż'=>'z']);
+        $s = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $s);
+        return trim(preg_replace('/\s+/u', ' ', (string)$s));
+    }
+
     public static function bezDuplikatuObrazu($page, string $html, $obraz = ''): string
     {
         if (!$page || $html === '' || stripos($html, '<img') === false) return $html;

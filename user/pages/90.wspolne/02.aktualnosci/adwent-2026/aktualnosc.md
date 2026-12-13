@@ -13,7 +13,6 @@ obraz: adwent-2026.jpg
 zrodlo: https://mokotow.schpulawska.pl/?project=adwent-2026
 wp_id: 8532
 ---
-**ADWENT 2026**
 
 W tym roku Adwent rozpoczyna się w niedzielę 29 listopada. Trwa cztery tygodnie i kończy się wraz z zapadnięciem zmroku w Wigilię Bożego Narodzenia. Kolejne niedziele Adwentu przypadają 6, 13 i 20 grudnia.
 

@@ -125,6 +125,7 @@ class Schpulawska extends Theme
         $f('sch_is_html', fn($s) => ($c = Tresci::san()) ? $c::looksHtml((string)$s) : false);
         $f('sch_rich', fn($s) => Tresci::richHtml((string)$s));
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
+        $f('sch_bez_duplikatu_naglowka', fn($html, $tytul = '') => Tresci::bezDuplikatuNaglowka((string)$html, $tytul));
         $f('sch_bez_duplikatu_obrazu', fn($page, $html = '', $obraz = '') => Tresci::bezDuplikatuObrazu($page, (string)$html, $obraz));
         $f('sch_jako_lista', fn($v) => \Grav\Theme\Schpulawska\Wybor::jakoLista($v));
         $f('sch_lista_pl', fn($v, $male = false) => \Grav\Theme\Schpulawska\Wybor::złącz(\Grav\Theme\Schpulawska\Wybor::jakoLista($v), (bool)$male));
@@ -135,6 +136,7 @@ class Schpulawska extends Theme
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_paleta', [$this, 'paleta']);
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
+        $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));
         $f('sch_bloki_glownej', fn($h = null) => Tresci::blokiGlownej($h ?? [], true));
         $twig->addFunction(new \Twig\TwigFunction('sch_fakt_ikona', fn($id, $class = '') => Ikony::svg((string)$id, (string)$class), ['is_safe' => ['html']]));
         $f('sch_status', function ($code) {
