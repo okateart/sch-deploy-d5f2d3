@@ -113,3 +113,10 @@
   .g-more-filters > summary { display: none; }
   .g-more-filters { gap: 1rem; }
 }
+
+/* Unoszenie kafelków po najechaniu kursorem (t266u) – zob. lok.css */
+.gcard { transition: var(--lift-t, transform .24s, box-shadow .24s); }
+@media (hover: hover) and (pointer: fine) {
+  .gcard:hover { transform: translateY(var(--lift-y, -8px)); box-shadow: var(--lift-sh, 0 26px 44px -12px rgba(24, 24, 27, .36), 0 10px 20px -8px rgba(24, 24, 27, .22)); position: relative; z-index: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .gcard:hover { transform: none !important; } }

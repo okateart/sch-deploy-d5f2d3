@@ -250,3 +250,18 @@
 @media (prefers-reduced-motion: reduce) { .pn-det summary::after, .pn-bio summary::after, .pn-val { transition: none; } }
 /* gdy któraś karta jest rozwinięta, sąsiednie nie rozciągają się razem z nią */
 .pn-team:has(.pn-bio[open]) { align-items: start; }
+
+/* Unoszenie kafelków po najechaniu kursorem (t266u) – zob. lok.css */
+.kids a, .art-adj-thumbs .adj-card, .pn-val, .pn-member, .pn-det { transition: var(--lift-t, transform .24s, box-shadow .24s); }
+@media (hover: hover) and (pointer: fine) {
+  .kids a:hover, .art-adj-thumbs .adj-card:hover, .pn-val:hover, .pn-member:hover, .pn-det:hover {
+    transform: translateY(var(--lift-y, -8px));
+    box-shadow: var(--lift-sh, 0 26px 44px -12px rgba(24, 24, 27, .36), 0 10px 20px -8px rgba(24, 24, 27, .22));
+    position: relative;
+    z-index: 3;
+  }
+  .pn-det[open]:hover { box-shadow: inset .28rem 0 0 var(--c2), var(--lift-sh, 0 20px 38px -10px rgba(24, 24, 27, .26)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kids a:hover, .art-adj-thumbs .adj-card:hover, .pn-val:hover, .pn-member:hover, .pn-det:hover { transform: none !important; }
+}

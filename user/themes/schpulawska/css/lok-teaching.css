@@ -185,3 +185,17 @@
 .kz-reset { margin-left: .6rem; border: 1px solid var(--line); background: #fff; color: var(--c-dark); font: inherit; font-weight: 700; font-size: .82rem; padding: .3rem .85rem; min-height: 36px; border-radius: var(--btn-radius); cursor: pointer; }
 .kz-reset:hover, .kz-reset:focus-visible { border-color: var(--c); background: var(--c-soft); }
 .kz-none-reset { display: block; margin: 1rem auto 0; }
+
+/* Unoszenie kafelków po najechaniu kursorem (t266u) – zob. lok.css */
+.sgrid a, .srow { transition: var(--lift-t, transform .24s, box-shadow .24s); }
+@media (hover: hover) and (pointer: fine) {
+  .sgrid a:hover, .sgrid a:focus-visible, .srow:hover, .js .rv.in.srow:hover {
+    transform: translateY(var(--lift-y, -8px));
+    box-shadow: var(--lift-sh, 0 26px 44px -12px rgba(24, 24, 27, .36), 0 10px 20px -8px rgba(24, 24, 27, .22));
+    position: relative;
+    z-index: 3;
+  }
+  .srow:hover { transform: translateY(-5px); }
+}
+/* wiersz kazania dostaje klasę .rv (wjazd przy przewijaniu), która ustawia transform: none – hover musi ją nadpisać */
+@media (prefers-reduced-motion: reduce) { .sgrid a:hover, .srow:hover, .js .rv.in.srow:hover { transform: none !important; } }

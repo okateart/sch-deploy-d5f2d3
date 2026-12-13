@@ -824,3 +824,44 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .pv-b.kc h5, .pv-b.kc .pv-d, .pv-b.kc p:not(.pv-when) { color: var(--kf); }
 .evd-b.kc h3, .evd-b.kc .evd-desc, .evd-b.kc .evd-desc p, .evd-b.kc .evd-desc li { color: var(--kf); }
 .ev-card.kc .cb b { color: var(--kf); }
+
+/* =====================================================================
+   Unoszenie kafelków po najechaniu kursorem (t266u): kafelek podnosi się i zostawia pod sobą wyraźny cień.
+   Tylko mysz/trackpad (hover: hover + pointer: fine); przy prefers-reduced-motion bez przesunięcia, zostaje sam cień.
+   ===================================================================== */
+:root {
+  --lift-y: -8px;
+  --lift-sh: 0 26px 44px -12px rgba(24, 24, 27, .36), 0 10px 20px -8px rgba(24, 24, 27, .22);
+  --lift-sh-dark: 0 26px 46px -12px rgba(0, 0, 0, .58), 0 10px 20px -8px rgba(0, 0, 0, .36);
+  --lift-t: transform .24s cubic-bezier(.22, 1, .36, 1), box-shadow .24s cubic-bezier(.22, 1, .36, 1);
+}
+/* karuzele: zapas w pionie, żeby uniesiony kafelek (8 px) i cień pod nim nie były ucięte; ujemne marginesy zachowują dotychczasowe odstępy */
+.car-viewport, .car-news .car-viewport { padding-top: 1.3rem; padding-bottom: 3.6rem; margin-top: -1rem; margin-bottom: -2.7rem; }
+.car-news::before, .car-news::after { top: 1.3rem; }
+.car-news .car-btn[data-car="prev"], .car-news .car-btn[data-car="next"] { top: calc(1.3rem + var(--sq) / 2); }
+@media (max-width: 719px) { .snap { padding-top: 1.3rem; padding-bottom: 3.6rem; margin-top: -1rem; margin-bottom: -2.6rem; } }
+
+.news, .card, .ev-card, .news-feat, .feat-sermon, .duo-card, .series a, .car-sermons-sq .stile { transition: var(--lift-t); }
+
+@media (hover: hover) and (pointer: fine) {
+  .news:hover, .card:hover, .ev-card:hover, .news-feat:hover, .feat-sermon:hover, .duo-card:hover, .series a:hover,
+  .js .rv.in.card:hover, .js .rv.in.news:hover, .js .rv.in.ev-card:hover,
+  .car .news:hover, .car-sermons .card:hover,
+  .js .car-slide .rv:hover.card, .js .car-slide .rv:hover.news,
+  .js .car-slide.is-clone .news:hover, .js .car-slide.is-clone .card:hover, .js .car-slide.is-clone .stile:hover {
+    transform: translateY(var(--lift-y));
+    box-shadow: var(--lift-sh);
+    position: relative;
+    z-index: 3;
+  }
+  /* kwadratowy kafelek kazania: unosi się cała płytka (.stile), a nie link w środku */
+  .car-sermons-sq .stile:hover { transform: translateY(var(--lift-y)); box-shadow: var(--lift-sh-dark); position: relative; z-index: 3; }
+  .car-sermons-sq .stile:hover .card, .car-sermons-sq .stile .card:hover { transform: none; box-shadow: none; }
+  .car-news .news:hover, .car-sermons-sq .stile:hover { box-shadow: var(--lift-sh-dark); }
+}
+.news:focus-visible, .card:focus-visible, .stile:focus-visible { z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  .news:hover, .card:hover, .ev-card:hover, .news-feat:hover, .feat-sermon:hover, .duo-card:hover, .series a:hover,
+  .car .news:hover, .car-sermons .card:hover, .car-sermons-sq .stile:hover,
+  .js .rv.in.card:hover, .js .rv.in.news:hover, .js .rv.in.ev-card:hover { transform: none !important; transition: box-shadow .2s; }
+}
