@@ -11,7 +11,9 @@ przycisk:
 tytul_oryginalny: Projekt odNowa
 obraz: news-odnowa.jpg
 ---
-Izajasz 43:19 „Bo oto mam dokonać czegoś NOWEGO…”
+> „Bo oto mam dokonać czegoś NOWEGO…”
+>
+> <cite>Izajasz 43,19</cite>
 
 Podobnie jak obietnica Boga dana Jego ludowi Izraelowi po doświadczeniu trudności, wysiedleń i niepewności, Bóg jest w stanie stworzyć NOWĄ drogę dla ludzi w naszym mieście, DROGĘ której potrzebują.
 

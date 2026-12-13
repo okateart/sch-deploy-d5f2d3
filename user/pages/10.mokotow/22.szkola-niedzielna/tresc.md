@@ -25,9 +25,11 @@ lub po nabożeństwach/spotkaniach Młodej Generacji u prowadzących zajęcia.
 
 **Szkoła Niedzielna**, przez niektórych pieszczotliwie zwana „Szkółką”, w Społeczności Chrześcijańskiej „Puławska” to niesamowite miejsce i czas, w którym wypełniamy jeden z podstawowych nakazów Jezusa Chrystusa:
 
-> *„Idźcie, więc i nauczajcie wszystkie narody, udzielając im chrztu w imię Ojca, i Syna i Ducha Świętego.*
+> „Idźcie, więc i nauczajcie wszystkie narody, udzielając im chrztu w imię Ojca, i Syna i Ducha Świętego.
 >
-> *Uczcie je zachowywać wszystko, co przykazałem*” (Mat.28,19)
+> Uczcie je zachowywać wszystko, co przykazałem.”
+>
+> <cite>Ewangelia Mateusza 28,19</cite>
 
 Biblijna zasada jest prosta: ***każde pokolenie odpowiada za przekazanie wiary następnemu pokoleniu.*** To znaczy, że główna odpowiedzialność spoczywa na rodzicach, a rolą Kościoła jest wspieranie rodziców w tym wyzwaniu. Dlatego tworzymy przestrzeń, w której dzieci i rodzice oraz wolontariusze zaangażowani w nauczanie szkoły niedzielnej i przedstawienia na Nabożeństwach Rodzinnych razem uczą się o Bogu.
 

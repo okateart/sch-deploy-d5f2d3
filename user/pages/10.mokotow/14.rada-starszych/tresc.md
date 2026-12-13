@@ -17,13 +17,15 @@ Starsi jako:
 
 O biblijnych wymaganiach wobec osób pełniących taką służbę czytamy w Nowym Testamencie:
 
-1 List do Tymoteusza 3, 1-7
+> „Słuszne jest stwierdzenie, że kto ubiega się o starszeństwo, pragnie pięknej pracy. Starszy zatem ma być nienaganny. Powinien być mężem jednej żony, człowiekiem trzeźwo myślącym, umiarkowanym, przyzwoitym, gościnnym, zdolnym do nauczania, wolnym od nałogów, nie wybuchowym, lecz łagodnym, niekłótliwym, nie nastawionym na pieniądz, dobrze kierującym własnym domem, dzieci trzymającym w posłuszeństwie, z wszelką godnością. Bo skoro ktoś nie potrafi kierować własnym domem, jak może troszczyć się o kościół Boży? Starszy nie powinien być człowiekiem świeżo nawróconym, aby nie popadł w pychę i nie ściągnął na siebie wyroku podobnego jak diabeł. Powinien natomiast cieszyć się dobrą opinią u ludzi spoza kościoła, aby nie spotkał się z lekceważeniem i nie wpadł w sidła diabła.”
+>
+> <cite>1 List do Tymoteusza 3,1–7</cite>
 
-> Słuszne jest stwierdzenie, że kto ubiega się o starszeństwo, pragnie pięknej pracy. Starszy zatem ma być nienaganny. Powinien być mężem jednej żony, człowiekiem trzeźwo myślącym, umiarkowanym, przyzwoitym, gościnnym, zdolnym do nauczania, wolnym od nałogów, nie wybuchowym, lecz łagodnym, niekłótliwym, nie nastawionym na pieniądz, dobrze kierującym własnym domem, dzieci trzymającym w posłuszeństwie, z wszelką godnością. Bo skoro ktoś nie potrafi kierować własnym domem, jak może troszczyć się o kościół Boży? Starszy nie powinien być człowiekiem świeżo nawróconym, aby nie popadł w pychę i nie ściągnął na siebie wyroku podobnego jak diabeł. Powinien natomiast cieszyć się dobrą opinią u ludzi spoza kościoła, aby nie spotkał się z lekceważeniem i nie wpadł w sidła diabła.
+<!-- -->
 
-List do Tytusa 1,5-9
-
-> Pozostawiłem cię na Krecie po to, abyś uporządkował pozostałe sprawy i — jak ci nakazałem — ustanowił w miastach starszych. Mogą nimi być ludzie nienaganni. Powinni być mężami jednej żony i mieć wierzące dzieci, wolne od zarzutu rozwiązłości lub niekarności. Starszy, jako powiernik Boży, powinien być nienaganny, niesamowolny, nieskory do gniewu, wolny od nałogów, niewybuchowy i niechciwy brudnego zysku. Ponadto powinien być gościnny, kochający to, co dobre, rozsądny, sprawiedliwy, oddany sprawie, zdyscyplinowany, trzymający się — zgodnie z udzielaną nauką — wiernego przekazu Słowa, tak aby był w stanie udzielić zachęty w ramach zdrowych zasad wiary, a także przekonać przeciwników.
+> „Pozostawiłem cię na Krecie po to, abyś uporządkował pozostałe sprawy i — jak ci nakazałem — ustanowił w miastach starszych. Mogą nimi być ludzie nienaganni. Powinni być mężami jednej żony i mieć wierzące dzieci, wolne od zarzutu rozwiązłości lub niekarności. Starszy, jako powiernik Boży, powinien być nienaganny, niesamowolny, nieskory do gniewu, wolny od nałogów, niewybuchowy i niechciwy brudnego zysku. Ponadto powinien być gościnny, kochający to, co dobre, rozsądny, sprawiedliwy, oddany sprawie, zdyscyplinowany, trzymający się — zgodnie z udzielaną nauką — wiernego przekazu Słowa, tak aby był w stanie udzielić zachęty w ramach zdrowych zasad wiary, a także przekonać przeciwników.”
+>
+> <cite>List do Tytusa 1,5–9</cite>
 
 Adres e-mail Rady Starszych to: **[rada@schpulawska.pl](mailto:rada@schpulawska.pl) W skład Rady Starszych wchodzą:**
 
@@ -35,7 +37,7 @@ Adres e-mail Rady Starszych to: **[rada@schpulawska.pl](mailto:rada@schpulawska.
 
 ![Kazimierz Barczuk](KBarczuk-1.png "Kazimierz Barczuk")
 
-#### Pastor, Dyrektor MIsji Poślij Mnie
+#### Pastor, Dyrektor Misji Poślij Mnie
 
 ### [Kazimierz Barczuk](../zespol/kazimierz-barczuk)
 

@@ -15,6 +15,7 @@ require_once __DIR__ . '/classes/Statystyki.php';
 require_once __DIR__ . '/classes/Wybor.php';
 require_once __DIR__ . '/classes/Ikony.php';
 require_once __DIR__ . '/classes/Poznaj.php';
+require_once __DIR__ . '/classes/Profil.php';
 require_once __DIR__ . '/classes/KolorKal.php';
 
 /**
@@ -125,6 +126,11 @@ class Schpulawska extends Theme
         $f('sch_is_html', fn($s) => ($c = Tresci::san()) ? $c::looksHtml((string)$s) : false);
         $f('sch_rich', fn($s) => Tresci::richHtml((string)$s));
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
+        $f('sch_profil_dane', fn($page, $tytul = '') => \Grav\Theme\Schpulawska\Profil::dane($page, (string)$tytul));
+        $f('sch_profil_inni', fn($page) => \Grav\Theme\Schpulawska\Profil::inni($page));
+        $f('sch_profil_akapity', fn($html) => \Grav\Theme\Schpulawska\Profil::akapity((string)$html));
+        $f('sch_sygnatura', fn($s) => Tresci::sygnatura($s));
+        $f('sch_cytat', fn($s) => Tresci::cytat($s));
         $f('sch_bez_duplikatu_naglowka', fn($html, $tytul = '') => Tresci::bezDuplikatuNaglowka((string)$html, $tytul));
         $f('sch_bez_duplikatu_obrazu', fn($page, $html = '', $obraz = '') => Tresci::bezDuplikatuObrazu($page, (string)$html, $obraz));
         $f('sch_jako_lista', fn($v) => \Grav\Theme\Schpulawska\Wybor::jakoLista($v));

@@ -7,7 +7,9 @@ visible: false
 
 Poradnia Wytchnienie prowadzi swoją działalność w ramach Społeczności Chrześcijańskiej Puławska i w oparciu o jej osobowość prawną.
 
-„Pan czyni wszystko, co zechce, na niebie i na ziemi, w morzach i we wszystkich głębinach” Psalm 135;6.
+> „Pan czyni wszystko, co zechce, na niebie i na ziemi, w morzach i we wszystkich głębinach.”
+>
+> <cite>Psalm 135,6</cite>
 
 Nasze serca i dusze często są ciemnymi głębinami, do których rzadko dochodzi światło. Bóg jest światłością i może rozświetlić każdy mrok, z którym się borykamy. Dlatego ufając Bogu, że jest odpowiedzią na nasze bolączki, słabości i zranienia, oferujemy pomoc i wsparcie w ramach naszej Poradni Chrześcijańskiej każdemu, kto szuka wytchnienia i odpowiedzi na swoje pytania. Zaczerpnij z „wody żywej” i szukaj odpowiedzi dla siebie! Nie musisz zmagać się z trudnościami samotnie. Zgłoś się do naszej Poradni. Chcemy pomóc Ci będąc wsparciem w drodze dochodzenia do pozytywnych zmian w sobie, uzdrawiania relacji z bliskimi, przebaczenia, odnajdywania sensu życia… a czasem w zaakceptowaniu sytuacji, których zmienić się nie da.
 

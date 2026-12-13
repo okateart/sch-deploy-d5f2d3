@@ -5,9 +5,11 @@ visible: false
 zdjecie: Baner_Modlitwa_Razem.jpg
 ---
 
-Modlitwa jest nieodłączną częścią życia Kościoła, a co za tym idzie, każdego chrześcijanina. Przez modlitwę uwielbiamy Boga, wyrażamy naszą wdzięczność i okazujemy naszą ufność przynosząc nasze prośby. Tak jak mówi werset z Listu do Filipian 4,6-7:
+Modlitwa jest nieodłączną częścią życia Kościoła, a co za tym idzie, każdego chrześcijanina. Przez modlitwę uwielbiamy Boga, wyrażamy naszą wdzięczność i okazujemy naszą ufność przynosząc nasze prośby. Tak jak mówi werset z Listu do Filipian 4,6–7:
 
-> *Przestańcie martwić się o cokolwiek. Raczej w każdej sprawie, gdy się modlicie i prosicie, z wdzięcznością przedstawiajcie swoje potrzeby Bogu. A pokój Boży, którego nie ogarnie żaden umysł, będzie w Chrystusie Jezusie strzegł waszych serc oraz m*yśli.
+> „Przestańcie martwić się o cokolwiek. Raczej w każdej sprawie, gdy się modlicie i prosicie, z wdzięcznością przedstawiajcie swoje potrzeby Bogu. A pokój Boży, którego nie ogarnie żaden umysł, będzie w Chrystusie Jezusie strzegł waszych serc oraz myśli.”
+>
+> <cite>List do Filipian 4,6–7</cite>
 
 ## DOŁĄCZ DO MODLITWY
 

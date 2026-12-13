@@ -226,6 +226,24 @@ class Tresci
         return [0, 0];
     }
 
+    /** Podpis cytatu w polskim zapisie: "Mt 3:16-17" -> "Mt 3,16–17" (przecinek, półpauza, bez spacji po przecinku). */
+    public static function sygnatura($s): string
+    {
+        $s = trim((string)$s);
+        $s = preg_replace('/(\d)\s*[:;]\s*(\d)/u', '$1,$2', $s);
+        $s = preg_replace('/(\d),\s+(\d)/u', '$1,$2', $s);
+        $s = preg_replace('/(\d[a-z]?)\s*[-‐‑‒—]\s*(\d)/u', '$1–$2', $s);
+        return $s;
+    }
+
+    /** Tekst cytatu w jednym kroju cudzysłowu: „…" (bez podwajania). */
+    public static function cytat($s): string
+    {
+        $s = trim((string)$s);
+        $s = trim($s, " \t\n\r\"'„”“‟«»");
+        return $s === '' ? '' : '„' . $s . '”';
+    }
+
     /** Usuwa z treści artykułu zdjęcia, które powtarzają grafikę z nagłówka (ten sam plik albo ta sama kompozycja w innym kadrze). */
     /**
      * Zabezpieczenie przed podwójnym tytułem (12.2026): jeśli pierwszy element treści to nagłówek (h1–h6)

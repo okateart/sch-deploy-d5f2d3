@@ -118,7 +118,7 @@
             </div>
           </div>
         </article>
-        {% if N.cytat %}<blockquote class="verse"><p>{{ N.cytat }}</p><cite>{{ N.cytat_zrodlo }}</cite></blockquote>{% endif %}
+        {% if N.cytat %}<blockquote class="verse"><p>{{ sch_cytat(N.cytat) }}</p><cite>{{ sch_sygnatura(N.cytat_zrodlo) }}</cite></blockquote>{% endif %}
       </div>
     </section>
     {% endif %}

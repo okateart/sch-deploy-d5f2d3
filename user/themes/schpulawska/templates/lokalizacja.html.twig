@@ -239,7 +239,7 @@
           {% endif %}
           {% endfor %}
         </ul>
-        {% if S.cytat ?? false %}<blockquote class="verse"><p>{{ S.cytat }}</p><cite>{{ S.cytat_zrodlo }}</cite></blockquote>{% endif %}
+        {% if S.cytat ?? false %}<blockquote class="verse"><p>{{ sch_cytat(S.cytat) }}</p><cite>{{ sch_sygnatura(S.cytat_zrodlo) }}</cite></blockquote>{% endif %}
       </div>
     </section>
 {% endif %}

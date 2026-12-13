@@ -15,7 +15,7 @@ Paula Michalik T: 603 789 169 e-mail: [wokol.kobiety@schpulawska.pl](mailto:woko
 
 ![](logo.png)
 
-*\* Jeśli chcesz przeznaczyć jakąś kwotę na rzecz spotkania Wokół Kobiety, prosimy wpłatę na konto:**Społeczność Chrześcijańska “Puławska”**Puławska 114, 02-620 Warszawa*
+*\* Jeśli chcesz przeznaczyć jakąś kwotę na rzecz spotkania Wokół Kobiety, prosimy wpłatę na konto:**Społeczność Chrześcijańska „Puławska”**Puławska 114, 02-620 Warszawa*
 
 *Nr rachunku: 18 1240 1112 1111 0010 3066 9403*
 *Tytuł: WOKÓŁ KOBIETY*

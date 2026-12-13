@@ -30,7 +30,7 @@ Społeczność Chrześcijańska Puławska zaczyna każdy rok od czasu postu i mo
 
 W Biblii widzimy, że lud Boży zarówno w Starym, jak i w Nowym Testamencie wracał do postu w ważnych momentach: gdy szukał Bożego prowadzenia, pokuty, ochrony, odnowienia. Post nie jest religijną ciekawostką, ale normalną praktyką życia z Bogiem (zobacz np. Ks. Nehemiasza 9, Ks. Estery 4, Ew. Mateusza 4).
 
-Jezus, zapytany o post, powiedział, że przyjdzie czas, gdy Jego uczniowie **będą pościć** (Ew. Mateusza 9:15). Zwróćmy uwagę: nie mówi „jeśli kiedyś będą mieli ochotę”, ale zakłada, że post będzie częścią życia ludzi, którzy za Nim idą. Dlatego co roku świadomie wchodzimy w ten czas – nie po to, by odznaczyć duchowe wyzwanie jako “zaliczone”, ale by **szukać Boga bardziej, niż robimy to na co dzień**.
+Jezus, zapytany o post, powiedział, że przyjdzie czas, gdy Jego uczniowie **będą pościć** (Ew. Mateusza 9:15). Zwróćmy uwagę: nie mówi „jeśli kiedyś będą mieli ochotę”, ale zakłada, że post będzie częścią życia ludzi, którzy za Nim idą. Dlatego co roku świadomie wchodzimy w ten czas – nie po to, by odznaczyć duchowe wyzwanie jako „zaliczone”, ale by **szukać Boga bardziej, niż robimy to na co dzień**.
 
 ## JAK POŚCIĆ?
 

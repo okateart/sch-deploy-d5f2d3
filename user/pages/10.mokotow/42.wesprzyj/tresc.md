@@ -25,13 +25,13 @@ Account name: Spolecznosc Chrzescijanska Pulawska
 Bank: PEKAO SA
 KOD BIC/SWIFT: PKOPPLPW
 Account number: **PL81 1240 1112 1789 0011 1272 9931 Konto służby Wokół Kobiety:**
-Społeczność Chrześcijańska “Puławska”
+Społeczność Chrześcijańska „Puławska”
 Puławska 114, 02-620 Warszawa
 
 Nr konta: **18 1240 1112 1111 0010 3066 9403**
 Tytułem: WOKÓŁ KOBIETY
 
-**“Dobro Czynić” Misja Charytatywna Kościoła Chrystusowego w RP**
+**„Dobro Czynić” Misja Charytatywna Kościoła Chrystusowego w RP**
 Organizacja Pożytku Publicznego – KRS 0000253759
 Puławska 114/4, 02-620 Warszawa
 

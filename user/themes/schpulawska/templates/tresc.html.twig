@@ -8,6 +8,53 @@
 {# Zdjęcie z nagłówka pokazujemy raz (u góry); ten sam plik wstawiony w treści nie powtarza się. #}
 {% if img %}{% set tresc = sch_bez_duplikatu_obrazu(page, tresc, h.zdjecie) %}{% endif %}
 {% set par = page.parent %}
+{% if par and par.slug == 'zespol' %}
+{# Karta osoby z zespołu: zdjęcie z podpisem, rola pod nazwiskiem, biogram w akapitach z inicjałem, kontakt (jeśli jest), inne osoby. #}
+{% set d = sch_profil_dane(page, tytul) %}
+{% set akap = sch_profil_akapity(tresc) %}
+{% set inni = sch_profil_inni(page) %}
+    <article class="sec page-art page-{{ page.slug }} page-profil">
+      <div class="wrap wz-wrap">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/poznaj-nas#zespol">Zespół</a> › <span aria-current="page">{{ tytul }}</span></nav>
+        <div class="wz{% if not img %} wz-bez-zdjecia{% endif %}">
+          {% if img %}
+          <figure class="wz-fig">
+            <div class="wz-frame"><img src="{{ img }}" alt="{{ tytul }}" data-pv-slot="zdjecie"></div>
+            <figcaption>{{ tytul }}{% if d.rola %} · {{ d.rola }}{% endif %}</figcaption>
+          </figure>
+          {% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+          <div class="wz-txt">
+            <h1 class="wz-name">{{ tytul }}</h1>
+            {% if d.rola %}<p class="wz-role">{{ d.rola }}</p>{% endif %}
+            {% if h.wstep %}<p class="lead">{{ h.wstep }}</p>{% endif %}
+            {% if d.telefon or d.email %}
+            <p class="wz-contact">
+              {% if d.telefon %}<a href="tel:{{ d.telefon|replace({' ': '', '-': ''}) }}">Tel. {{ d.telefon }}</a>{% endif %}
+              {% if d.email %}<a href="mailto:{{ d.email }}">{{ d.email }}</a>{% endif %}
+            </p>
+            {% endif %}
+            {% if akap|length %}
+            <div class="wz-bio">
+              {% for a in akap %}<p{% if loop.first %} class="wz-first{% if a|striptags|length < 90 %} wz-short{% endif %}"{% endif %}>{{ a|raw }}</p>{% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% if inni|length %}
+          <section class="wz-inni" aria-labelledby="wz-inni-h">
+            <h2 id="wz-inni-h">Inne osoby z zespołu</h2>
+            <ul class="wz-og">
+              {% for k in inni %}
+              {% set kimg = k.header.zdjecie ?? '' ? sch_img(k, k.header.zdjecie, 240, 240) : '' %}
+              <li><a href="{{ k.url }}">{% if kimg %}<img src="{{ kimg }}" alt="" loading="lazy" width="100" height="100">{% else %}<span class="wz-ph" aria-hidden="true">{{ k.title|slice(0, 1) }}</span>{% endif %}<span>{{ k.title }}</span></a></li>
+              {% endfor %}
+            </ul>
+          </section>
+          {% endif %}
+          <a class="wz-back" href="{{ base }}/poznaj-nas#zespol"><span aria-hidden="true">←</span> Wróć do zespołu</a>
+        </div>
+      </div>
+    </article>
+{% else %}
     <article class="sec page-art page-{{ page.slug }}{% if page.parent.slug == 'zespol' %} page-profil{% endif %}">
       <div class="wrap narrow">
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% endif %} <span aria-current="page">{{ tytul }}</span></nav>
@@ -28,4 +75,5 @@
         {% endif %}
       </div>
     </article>
+{% endif %}
 {% endblock %}

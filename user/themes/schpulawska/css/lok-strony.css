@@ -15,13 +15,40 @@
 .prose a:not(.btn) { color: var(--c-dark); }
 .prose img { border-radius: .8rem; margin: 1rem 0; max-height: 42rem; width: auto; }
 .prose p > img:only-child { margin-inline: auto; }
-.prose blockquote { margin: 1.4rem 0; padding: .8rem 1.2rem; border-left: 4px solid var(--c); background: var(--c-soft); border-radius: 0 .8rem .8rem 0; }
-.prose blockquote p:last-child { margin: 0; }
 .prose ul, .prose ol { padding-left: 1.3rem; }
 .prose li { margin: .25rem 0; }
 .prose table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
 .prose td, .prose th { border: 1px solid var(--line); padding: .5rem .7rem; text-align: left; }
 .prose .btn { margin: .3rem .4rem .3rem 0; }
+
+/* Cytat biblijny / cytat w treści — jeden wygląd w całym serwisie (wariant A):
+   złota linia z lewej, szeryf, podpis WIELKIMI literami pod tekstem.
+   Działa na każdym <blockquote> (także na starym znaczniku), a podpis to <cite>
+   wewnątrz cytatu lub .cyt-ref. */
+:root { --cyt-serif: 'Libre Baskerville', 'EB Garamond', Georgia, 'Times New Roman', serif; --cyt-gold: #8b6914; }
+.prose blockquote, .pn-prose blockquote, .verse {
+  position: relative; margin: 1.6rem 0 1.8rem; padding: .2rem 0 .2rem 1.6rem;
+  border: 0; border-left: 3px solid var(--c2); border-radius: 0; background: transparent; box-shadow: none;
+  font-family: var(--cyt-serif); font-style: normal; font-size: 1.08em; line-height: 1.75; color: var(--ink);
+  max-width: 44rem; overflow-wrap: break-word; hyphens: manual;
+}
+.pn-prose blockquote::before, .prose blockquote::before { content: none; display: none; }
+.prose blockquote p, .pn-prose blockquote p, .verse p { margin: 0 0 .55rem; font-family: inherit; font-size: inherit; font-weight: 400; line-height: inherit; text-wrap: pretty; }
+.prose blockquote p:last-child, .pn-prose blockquote p:last-child, .verse p:last-child { margin-bottom: 0; }
+.prose blockquote em, .prose blockquote strong, .pn-prose blockquote em, .pn-prose blockquote strong, .verse em, .verse strong { font-style: normal; font-weight: 400; }
+.prose blockquote cite, .pn-prose blockquote cite, .verse cite, .cyt-ref {
+  display: block; margin-top: .65rem; font-family: var(--display); font-style: normal; font-weight: 700;
+  font-size: .82rem; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--cyt-gold);
+}
+.prose blockquote cite::before, .pn-prose blockquote cite::before, .verse cite::before, .cyt-ref::before { content: "— "; }
+.verse { margin: 2.4rem auto 0; max-width: 46rem; text-align: left; }
+.verse p { font-size: clamp(1.02rem, 2vw, 1.2rem); }
+.pn-dark .prose blockquote, .pn-dark .pn-prose blockquote { color: #f3efe6; background: transparent; border: 0; border-left: 3px solid var(--c2); box-shadow: none; }
+.pn-dark blockquote cite, .pn-dark .cyt-ref { color: var(--c-hi); }
+@media (max-width: 719px) {
+  .prose blockquote, .pn-prose blockquote, .verse { padding-left: 1.1rem; font-size: 1.02em; line-height: 1.7; }
+  .prose blockquote cite, .pn-prose blockquote cite, .verse cite, .cyt-ref { font-size: .76rem; letter-spacing: .1em; }
+}
 .embed { position: relative; aspect-ratio: 16 / 9; margin: 1.4rem 0; border-radius: var(--r); overflow: hidden; background: #ddd; }
 .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .kids { list-style: none; padding: 0; margin: 2.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
@@ -32,9 +59,6 @@
 .pager a { min-width: 2.75rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--btn-radius); background: var(--card); border: 2px solid var(--line); text-decoration: none; font-weight: 700; }
 .pager a[aria-current] { background: var(--c); border-color: var(--c); color: #fff; }
 .notice { background: var(--c-soft); padding: .8rem 1rem; border-radius: .8rem; }
-.verse { margin: 2.4rem auto 0; max-width: 46rem; text-align: center; font-family: var(--display); }
-.verse p { font-size: clamp(1.05rem, 2.2vw, 1.3rem); font-weight: 600; line-height: 1.45; margin: 0 0 .5rem; }
-.verse cite { font-style: normal; color: var(--c-dark); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
 .duo { display: grid; gap: 1.2rem; }
 @media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } }
 .duo-card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: clamp(1.4rem, 3vw, 2.4rem); }
@@ -110,10 +134,6 @@
 .pn-dark .pn-prose h3 { color: #fff; }
 .pn-dark .pn-prose a:not(.btn), .pn-dark .pn-person a { color: var(--c-hi); }
 .pn-dark .pn-prose h4 { color: var(--c-hi); }
-.pn-prose blockquote { position: relative; margin: 1.8rem 0; padding: 1.6rem 1.6rem 1.4rem 3.6rem; border: 0; border-radius: var(--r); background: var(--c-soft); font-size: 1.1em; font-style: italic; box-shadow: var(--sh); }
-.pn-prose blockquote::before { content: "„"; position: absolute; left: .9rem; top: .1rem; font-family: Georgia, serif; font-size: 4rem; line-height: 1; color: var(--c2); font-style: normal; }
-.pn-dark .pn-prose blockquote { background: rgb(255 255 255 / .06); box-shadow: none; border: 1px solid rgb(255 255 255 / .12); color: #fff; }
-.pn-dark .pn-prose blockquote::before { color: var(--c-hi); }
 .pn-prose strong { font-weight: 800; }
 
 /* Misja: pierwszy, wyróżniony nagłówek jako hasło */
@@ -156,8 +176,6 @@
 @media (max-width: 719px) {
   .pn-hero { min-height: 15rem; align-items: flex-end; }
   .pn-nav a { font-size: .78rem; padding: .5rem .8rem; }
-  .pn-prose blockquote { padding: 1.5rem 1.1rem 1.1rem 2.8rem; }
-  .pn-prose blockquote::before { left: .6rem; font-size: 3.4rem; }
   .pn-people { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .pn-nav a, .pn-det summary::after { transition: none; } }
@@ -319,3 +337,41 @@
   .sn-fakt:hover, .prose .sn-kontakt:hover { transform: translateY(var(--lift-y)); box-shadow: var(--lift-sh); position: relative; z-index: 3; }
 }
 @media (max-width: 760px) { .sn-fakty, .sn-fakty-3 { grid-template-columns: 1fr; } }
+
+/* Strona osoby z zespołu (karta „C”): zdjęcie z podpisem po lewej, nazwisko, rola, biogram z inicjałem po prawej,
+   na dole „Inne osoby z zespołu”. Bez zdjęcia / roli / kontaktu odpowiednie elementy po prostu się nie pojawiają. */
+.page-profil .wz-wrap { max-width: 64rem; }
+.wz { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem 2.6rem; align-items: start; margin-top: .6rem; }
+.wz * { box-sizing: border-box; }
+.wz.wz-bez-zdjecia { grid-template-columns: minmax(0, 1fr); }
+.wz-fig { margin: 0; }
+.wz-frame { background: linear-gradient(160deg, #fff, var(--bg-2)); border: 1px solid var(--line); border-radius: 26px 26px 26px 0; padding: 1.4rem; box-shadow: 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); }
+.wz-frame img { display: block; width: 100%; height: auto; background: transparent; }
+.wz-fig figcaption { margin-top: .6rem; font-size: .88rem; line-height: 1.4; color: var(--muted); text-align: center; text-wrap: balance; }
+.wz-txt { min-width: 0; }
+.wz-name { font-family: var(--display); font-weight: 800; color: var(--ink); line-height: 1.1; margin: 0; font-size: clamp(2rem, 4vw, 2.9rem); text-wrap: balance; overflow-wrap: break-word; }
+.wz-role { font-family: var(--display); font-weight: 700; color: var(--cyt-gold, #8b6914); letter-spacing: .04em; margin: .35rem 0 .8rem; }
+.wz-contact { margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-weight: 600; }
+.wz-contact a { color: var(--c-dark); overflow-wrap: anywhere; }
+.wz-bio { max-width: 38rem; margin-top: 1.3rem; }
+.wz-bio p { margin: 0 0 1rem; line-height: 1.75; }
+.wz-bio p.wz-first { font-size: 1.18rem; line-height: 1.65; color: var(--c-dark); }
+.wz-bio p.wz-first::first-letter { float: left; font-family: var(--display); font-weight: 800; font-size: 3.9rem; line-height: .8; padding: .3rem .55rem 0 0; color: var(--cyt-gold, #8b6914); }
+.wz-inni { grid-column: 1 / -1; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.wz-inni h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+.wz-og { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); gap: 1.1rem .8rem; }
+.wz-og a { display: block; text-align: center; text-decoration: none; color: var(--ink); font-size: .86rem; font-weight: 600; line-height: 1.3; }
+.wz-og a:hover span:last-child { text-decoration: underline; text-underline-offset: .2em; }
+.wz-og img, .wz-ph { display: block; width: 100%; max-width: 6.2rem; aspect-ratio: 1; margin: 0 auto .4rem; border-radius: 50%; background: transparent; object-fit: cover; }
+.wz-ph { display: grid; place-items: center; background: var(--bg-2); border: 1px solid var(--line); font-family: var(--display); font-weight: 800; font-size: 1.8rem; color: var(--cyt-gold, #8b6914); }
+.wz-back { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .4rem; justify-self: start; font-family: var(--display); font-weight: 700; color: var(--c-dark); text-decoration: none; }
+.wz-back:hover { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 760px) {
+  .wz { grid-template-columns: minmax(0, 1fr); }
+  .wz-fig { max-width: 17rem; margin: 0 auto; width: 100%; }
+  .wz-og { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wz-bio p.wz-first { font-size: 1.1rem; }
+}
+/* długi adres w treści (np. link do formularza) nie może rozpychać strony na telefonie */
+main a[href^="http"] { overflow-wrap: anywhere; }
+.wz-bio p.wz-short::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-weight: inherit; font-family: inherit; }
