@@ -73,13 +73,13 @@
   var yb = $('years');
   YEARS.forEach(function (y) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'yr'; b.textContent = y[1]; b.setAttribute('data-y', y[0]); b.setAttribute('aria-pressed', y[0] === 'all');
-    b.addEventListener('click', function () { year = y[0]; shown = PAGE; [].forEach.call(yb.children, function (c) { c.setAttribute('aria-pressed', c === b); }); render(); });
+    b.addEventListener('click', function () { year = y[0]; shown = preacher ? KZ_PAGE : PAGE; [].forEach.call(yb.children, function (c) { c.setAttribute('aria-pressed', c === b); }); render(); });
     yb.appendChild(b);
   });
   SERIES.forEach(function (s) {
     s._h = T.norm([s.title, s.speakers.join(' '), s.passages.join(' '), s.desc, s.sermons.map(function (e) { return e.title + ' ' + e.preacher + ' ' + e.passage; }).join(' '), s.year].join(' '));
   });
-  $('q').addEventListener('input', function (e) { q = T.norm(e.target.value).trim(); shown = PAGE; render(); trSearch(e.target.value); });
+  $('q').addEventListener('input', function (e) { q = T.norm(e.target.value).trim(); shown = preacher ? KZ_PAGE : PAGE; render(); trSearch(e.target.value); });
 
   /* ---- wyszukiwanie w treści nauczań (transkrypcje, po stronie serwera) ---- */
   var trBox = $('tr-wyn'), trT = null, trReq = 0, ITEMS = {};
@@ -119,7 +119,7 @@
       }).catch(function () { if (my === trReq) trBox.hidden = true; });
     }, 350);
   }
-  $('more').addEventListener('click', function () { shown += PAGE; render(true); });
+  $('more').addEventListener('click', function () { shown += preacher ? KZ_PAGE : PAGE; render(true); });
 
   function hit(s, words) { // co pasuje poza tytułem serii (podpowiedź)
     if (!words.length) return '';
@@ -147,11 +147,71 @@
     Object.keys(names).sort(function (a, b) { return pkey(a).localeCompare(pkey(b), 'pl'); }).forEach(function (n) {
       var o = document.createElement('option'); o.value = n; o.textContent = n; psel.appendChild(o);
     });
-    psel.addEventListener('change', function () { preacher = psel.value; shown = PAGE; render(); });
+    psel.addEventListener('change', function () { preacher = psel.value; shown = preacher ? KZ_PAGE : PAGE; render(); });
+  }
+  [$('res'), $('none')].forEach(function (box) { box.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-kz-reset]')) return;
+    preacher = ''; if (psel) psel.value = ''; q = ''; $('q').value = ''; year = 'all';
+    [].forEach.call(yb.children, function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-y') === 'all'); });
+    shown = PAGE; render(); trSearch('');
+    if (psel) psel.focus();
+  }); });
+
+  /* ---- wybrany kaznodzieja: zamiast serii pokazujemy jego pojedyncze kazania (od najnowszych) ---- */
+  var KZ_PAGE = 20;
+  function inYear(s, e) {
+    if (year === 'all') return true;
+    if (year === 'starsze') return (+(e.date || '').slice(0, 4) || +s.year || 0) <= oldMax;
+    return s.yearGroup === year;
+  }
+  function kzRow(x) {
+    var s = x.s, e = x.e, id = s.id + ':' + e.n;
+    var th = e.thumb ? '<img src="' + T.esc(e.thumb) + '" alt="" loading="lazy">' : '<span class="gradbg" style="--g:' + T.grad(s.id) + '"></span>';
+    var meta = [e.dateText, e.dur, e.passage].filter(Boolean).map(T.esc).join(' · ');
+    var seria = s.kind === 'pojedyncze' ? '<span class="kz-seria kz-single">Nauczanie bez serii</span>'
+      : '<a class="kz-seria" href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '">Seria: ' + T.esc(s.title) + '</a>';
+    var btn = '';
+    if (e.video) btn += '<button type="button" class="btn btn-primary" data-sch-play="watch" data-id="' + T.esc(id) + '">Obejrzyj</button>';
+    if (e.audio) btn += '<button type="button" class="btn btn-line" data-sch-play="listen" data-id="' + T.esc(id) + '">Posłuchaj</button>';
+    if (!btn && e.url && e.url !== '#') btn = '<a class="btn btn-line" href="' + T.esc(e.url) + '" rel="noopener" target="_blank">Otwórz nagranie</a>';
+    return '<li class="srow kz-row' + (e.video ? ' is-linked" data-sch-play="watch" data-id="' + T.esc(id) : '') + '" data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '</span>' +
+      '<div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher || preacher) + '</p><p class="sm">' + meta + '</p><p class="sm kz-sl">' + seria + '</p></div><span class="go">' + btn + '</span></li>';
+  }
+  function renderPreacher(words) {
+    var all = [];
+    SERIES.forEach(function (s) {
+      (s.sermons || []).forEach(function (e) {
+        if (String(e.preacher || '').replace(/\s+/g, ' ').trim() !== preacher || !inYear(s, e)) return;
+        if (words.length) {
+          var h = T.norm([e.title, e.preacher, e.passage, s.title, e.opis || ''].join(' '));
+          if (!words.every(function (w) { return h.indexOf(w) > -1; })) return;
+        }
+        all.push({ s: s, e: e });
+      });
+    });
+    all.sort(function (a, b) { return a.e.date < b.e.date ? 1 : a.e.date > b.e.date ? -1 : b.e.n - a.e.n; });
+    $('sgrid').classList.add('kz-list');
+    $('sgrid').setAttribute('data-sch-queue', '');
+    $('sgrid').innerHTML = all.slice(0, shown).map(kzRow).join('');
+    var n = all.length;
+    var extra = [];
+    if (year !== 'all') extra.push('rok:\u00a0' + (year === 'starsze' ? oldMax + '\u00a0i starsze' : year));
+    if (q) extra.push('„' + $('q').value.trim() + '”');
+    var reset = '<button type="button" class="kz-reset" data-kz-reset>Pokaż wszystkie serie</button>';
+    $('res').innerHTML = n
+      ? '<b class="kz-count">Kazania: ' + T.esc(preacher) + ' (' + n + ')</b>' + (extra.length ? ' <span class="kz-extra">· ' + T.esc(extra.join(' · ')) + '</span>' : '') + ' ' + reset
+      : '<b class="kz-count">Kazania: ' + T.esc(preacher) + ' (0)</b> ' + reset;
+    var none = $('none');
+    none.hidden = n > 0;
+    if (!n) none.innerHTML = 'Brak kazań kaznodziei ' + T.esc(preacher) + (extra.length ? ' dla wybranych filtrów (' + T.esc(extra.join(', ')) + ')' : '') + '. <button type="button" class="btn btn-line kz-none-reset" data-kz-reset>Wyczyść filtry</button>';
+    $('more').parentNode.hidden = n <= shown;
+    if (window.schReveal) window.schReveal($('sgrid'));
   }
 
   function render(keepFocus) {
     var words = q ? q.split(/\s+/) : [];
+    if (preacher) { renderPreacher(words); return; }
+    $('sgrid').classList.remove('kz-list'); $('sgrid').removeAttribute('data-sch-queue');
     var list = SERIES.filter(function (s) { return (year === 'all' || s.yearGroup === year) && (!preacher || hasPreacher(s, preacher)) && words.every(function (w) { return s._h.indexOf(w) > -1; }); });
     list.sort(function (a, b) {
       var ap = a.kind === 'pojedyncze', bp = b.kind === 'pojedyncze';

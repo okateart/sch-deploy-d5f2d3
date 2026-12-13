@@ -173,3 +173,15 @@
 .preacher-filter select:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 4px rgb(var(--c-rgb) / .15); }
 .preacher-filter .sel-wrap::after { content: ""; position: absolute; right: 1.05rem; top: 50%; width: .55rem; height: .55rem; margin-top: -.4rem; border-right: 2px solid var(--c-dark); border-bottom: 2px solid var(--c-dark); transform: rotate(45deg); pointer-events: none; }
 @media (max-width: 599px) { .preacher-filter .sel-wrap, .preacher-filter select { width: 100%; } .preacher-filter { display: grid; grid-template-columns: 1fr; } }
+
+/* wybrany kaznodzieja: lista pojedynczych kazań (ten sam wygląd co lista kazań w serii) */
+.sgrid.kz-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+.kz-row .kz-sl { margin-top: .25rem; }
+.kz-seria { color: var(--c-dark); font-weight: 700; text-decoration: none; border-bottom: 1px solid rgb(var(--c-rgb) / .35); }
+.kz-seria:hover, .kz-seria:focus-visible { border-bottom-color: currentColor; }
+.kz-seria.kz-single { color: var(--muted); font-weight: 600; border-bottom: 0; }
+.kz-extra { white-space: nowrap; }
+.kz-count { color: var(--ink); font-family: var(--display); font-size: 1rem; }
+.kz-reset { margin-left: .6rem; border: 1px solid var(--line); background: #fff; color: var(--c-dark); font: inherit; font-weight: 700; font-size: .82rem; padding: .3rem .85rem; min-height: 36px; border-radius: var(--btn-radius); cursor: pointer; }
+.kz-reset:hover, .kz-reset:focus-visible { border-color: var(--c); background: var(--c-soft); }
+.kz-none-reset { display: block; margin: 1rem auto 0; }
