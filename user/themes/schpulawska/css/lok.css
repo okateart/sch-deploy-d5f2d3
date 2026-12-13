@@ -1,7 +1,7 @@
 /* Strony lokalizacji (Mokotów, Ursynów) — przeniesione z makiety v5 (tools/port_assets.py). Paleta czerwona (v2), te same zmienne co portal. */
 :root {
-  --bg: #F7F4F0; --bg-2: #EFEAE3; --card: #fff;
-  --ink: #2f3337; --muted: #5C5C5C; --line: #E4DDD4;
+  --bg: #e5ede6; --bg-2: #d8e4da; --card: #fff; /* tło: szałwiowa zieleń (zamiast beżu) */
+  --ink: #2f3337; --muted: #5C5C5C; --line: #c6d6c9;
   /* Czerwień Mokotowa (--a) zostaje tylko jako kolor lokalizacji: logo, główny przycisk w hero, plakietka i przełącznik lokalizacji, kropka „na żywo”.
      Pozostałe akcenty używają spokojniejszej palety --c (wybór: ustawienie „Paleta akcentu”, domyślnie a; zob. bloki html[data-paleta] niżej). */
   --a: #E31B1B; --a-dark: #B10E0E; --a-soft: #FCE9E7; --a-night: #3a0707;
@@ -232,7 +232,7 @@ body.menu-lock { overflow: hidden; }
 
 /* aktualności */
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .7rem; }
-.chip { display: inline-block; font-family: var(--display); font-weight: 700; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; padding: .22rem .6rem; border-radius: 99px; background: #EFEAE3; color: var(--muted); white-space: nowrap; }
+.chip { display: inline-block; font-family: var(--display); font-weight: 700; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; padding: .22rem .6rem; border-radius: 99px; background: var(--bg-2); color: var(--muted); white-space: nowrap; }
 .chip-scope { background: #fff; color: var(--c-dark); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb) / .35); }
 .chip-hi { background: var(--c-soft); color: var(--c-dark); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb) / .28); }
 .news { display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s; position: relative; }
@@ -242,7 +242,7 @@ body.menu-lock { overflow: hidden; }
 .news .cal-add,
 .news a.news-go { position: relative; z-index: 3; }
 .news-feat:hover { transform: none; }
-.news-im { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #f1ebe3; }
+.news-im { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--bg); }
 .news-im img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center; }
 .nb { padding: 1.1rem 1.25rem 1.4rem; display: flex; flex-direction: column; flex: 1; }
 .nb h3 { font-weight: 800; font-size: 1.15rem; margin-bottom: .45rem; }
@@ -290,10 +290,10 @@ body.menu-lock { overflow: hidden; }
 .cal-nav:disabled { opacity: .35; cursor: default; background: #fff; border-color: var(--line); color: var(--ink); }
 .cal-dow, .cal-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .cal-dow li { text-align: center; font-family: var(--display); font-weight: 700; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .3rem 0; }
-.cal-day { position: relative; min-height: 4.4rem; background: #FBF9F6; border-radius: .55rem; padding: .3rem; display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.cal-day { position: relative; min-height: 4.4rem; background: #f5f8f5; border-radius: .55rem; padding: .3rem; display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .cal-day.out { background: transparent; }
 .cal-day.out .dn { opacity: .35; }
-.cal-day.we { background: #F6F1EA; }
+.cal-day.we { background: #edf3ee; }
 .cal-day.today { background: var(--c-soft); box-shadow: inset 0 0 0 2px var(--c); }
 .dn { font-family: var(--display); font-weight: 700; font-size: .78rem; color: var(--muted); padding: 0 .15rem; }
 .cal-day.today .dn { color: #fff; background: var(--c); border-radius: 99px; align-self: flex-start; min-width: 1.5rem; text-align: center; padding: .05rem .3rem; }
@@ -302,12 +302,12 @@ body.menu-lock { overflow: hidden; }
 .cal-hit:hover, .cal-day.sel .cal-hit { background: rgb(var(--c-rgb) / .06); }
 .cal-hit:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .cal-day.has { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-.cal-day.has.we { background: #FBF6EF; }
+.cal-day.has.we { background: #f7faf7; }
 .cal-day.sel { box-shadow: inset 0 0 0 2px var(--c); }
 .cps { display: none; flex-direction: column; gap: .2rem; min-width: 0; }
 .cp { display: block; font-size: .7rem; font-weight: 600; line-height: 1.25; padding: .15rem .35rem; border-radius: .3rem; background: var(--c-soft); color: var(--c-dark); border-left: 3px solid var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cp i { font-style: normal; font-weight: 800; }
-.cp.sc-own { background: #F2EEE8; color: var(--ink); border-left-color: #8a7f72; }
+.cp.sc-own { background: #edf2ee; color: var(--ink); border-left-color: #8a7f72; }
 .cp.sc-other { background: #E8EEF6; color: #1d3557; border-left-color: #3b6aa8; }
 .cp.past { opacity: .55; }
 .cds { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-top: auto; padding: 0 .1rem .15rem; }
@@ -721,9 +721,9 @@ html[data-live] .btn-watch .w-on { display: inline; }
 /* skrajne kafelki lekko nieostre: nakładki nie łapią dotyku (pointer-events: none), więc przewijanie palcem działa jak dotąd */
 .car-news::before, .car-news::after { content: ""; position: absolute; top: .3rem; height: var(--sq); width: min(var(--edge), 12rem); z-index: 2; pointer-events: none;
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
-.car-news::before { left: 0; background: linear-gradient(to right, rgb(239 234 227 / .5), rgb(239 234 227 / 0));
+.car-news::before { left: 0; background: linear-gradient(to right, rgb(216 228 218 / .5), rgb(216 228 218 / 0));
   -webkit-mask-image: linear-gradient(to right, #000 30%, transparent); mask-image: linear-gradient(to right, #000 30%, transparent); }
-.car-news::after { right: 0; background: linear-gradient(to left, rgb(239 234 227 / .6), rgb(239 234 227 / 0));
+.car-news::after { right: 0; background: linear-gradient(to left, rgb(216 228 218 / .6), rgb(216 228 218 / 0));
   -webkit-mask-image: linear-gradient(to left, #000 30%, transparent); mask-image: linear-gradient(to left, #000 30%, transparent); }
 .car-news.car-static::before, .car-news.car-static::after { display: none; }
 /* strzałki na lewej i prawej krawędzi strony, w pionie na środku kafelków */
@@ -746,7 +746,7 @@ html[data-live] .btn-watch .w-on { display: inline; }
 /* ---------- Aktualności: dwie (lub więcej) wyróżnione obok siebie na całej szerokości strony ---------- */
 .news-feat-pair { display: grid; grid-template-columns: 1fr; gap: clamp(.9rem, 1.6vw, 1.4rem); margin-bottom: clamp(.9rem, 2vw, 1.5rem); }
 .news-feat-pair .news-feat { margin: 0; display: flex; flex-direction: column; height: 100%; }
-.news-feat-pair .news-feat .news-im { flex: 0 0 auto; width: 100%; max-width: none; aspect-ratio: 16 / 9; height: auto; align-self: auto; background: #f1ebe3; position: relative; overflow: hidden; }
+.news-feat-pair .news-feat .news-im { flex: 0 0 auto; width: 100%; max-width: none; aspect-ratio: 16 / 9; height: auto; align-self: auto; background: var(--bg); position: relative; overflow: hidden; }
 .news-feat-pair .news-feat .news-im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .news-feat-pair .news-feat .news-im::after { display: none; }
 .news-feat-pair .news-feat .nb { flex: 1 1 auto; min-width: 0; padding: clamp(1.1rem, 2vw, 1.8rem) clamp(1.2rem, 2.2vw, 2rem) clamp(1.2rem, 2vw, 1.8rem); justify-content: flex-start; }
@@ -775,8 +775,8 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .car-sermons-sq .stile .cb .by { display: block; font-size: .82rem; color: rgba(255,255,255,.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
 .car-sermons-sq .stile-link:focus-visible { outline: 3px solid var(--c-hi); outline-offset: -3px; }
 /* sekcja kazań ma jaśniejsze tło niż aktualności – dopasowanie przyciemnienia rozmytych krawędzi */
-.car-sermons-sq::before { background: linear-gradient(to right, rgb(247 244 240 / .5), rgb(247 244 240 / 0)); }
-.car-sermons-sq::after { background: linear-gradient(to left, rgb(247 244 240 / .6), rgb(247 244 240 / 0)); }
+.car-sermons-sq::before { background: linear-gradient(to right, rgb(229 237 230 / .5), rgb(229 237 230 / 0)); }
+.car-sermons-sq::after { background: linear-gradient(to left, rgb(229 237 230 / .6), rgb(229 237 230 / 0)); }
 
 .stile-pick { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding: 1.2rem 1rem 1rem; text-align: center;
   background: rgb(24 20 17 / .82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; animation: stile-in .18s ease-out; }

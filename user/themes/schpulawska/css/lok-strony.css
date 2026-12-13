@@ -66,8 +66,8 @@
 .evd-desc ul, .evd-desc ol, .sr-desc ul, .sr-desc ol { padding-left: 1.3rem; margin: 0 0 .7rem; }
 .evd-desc a:not(.btn), .sr-desc a:not(.btn) { color: var(--c-dark); }
 .prose table.tabela { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .98rem; }
-.prose table.tabela td, .prose table.tabela th { border: 1px solid var(--line, #ddd6cc); padding: .5rem .7rem; vertical-align: top; }
-.prose table.tabela th { background: #f3eee7; text-align: left; }
+.prose table.tabela td, .prose table.tabela th { border: 1px solid var(--line, #c6d6c9); padding: .5rem .7rem; vertical-align: top; }
+.prose table.tabela th { background: #edf3ee; text-align: left; }
 .prose a.btn { text-decoration: none; }
 .prose p > a.btn:only-child { margin: .4rem 0; }
 
@@ -83,7 +83,7 @@
 .pn-h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.04; font-weight: 800; color: #fff; margin: 0 0 .9rem; text-shadow: 0 .1rem 1.4rem rgb(0 0 0 / .35); }
 .pn-lead { max-width: 40rem; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.55; color: #f2eee8; margin: 0; text-shadow: 0 .05rem .8rem rgb(0 0 0 / .4); }
 
-.pn-nav { position: sticky; top: var(--pn-top, 4.4rem); z-index: 60; background: rgb(247 244 240 / .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); box-shadow: 0 .3rem 1rem -.6rem rgb(40 20 10 / .25); }
+.pn-nav { position: sticky; top: var(--pn-top, 4.4rem); z-index: 60; background: rgb(229 237 230 / .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); box-shadow: 0 .3rem 1rem -.6rem rgb(40 20 10 / .25); }
 .pn-nav-in { max-width: 74rem; margin-inline: auto; display: flex; gap: .4rem; padding: .55rem var(--pad); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pn-nav-in::-webkit-scrollbar { display: none; }
 .pn-nav a { flex: none; font-family: var(--display); font-weight: 700; font-size: .8rem; letter-spacing: .04em; color: var(--c-dark); text-decoration: none; padding: .5rem .95rem; border-radius: 999px; border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s; white-space: nowrap; }
@@ -92,7 +92,7 @@
 
 .pn-sec { position: relative; padding: clamp(3.2rem, 8vw, 6.5rem) var(--pad); scroll-margin-top: calc(var(--pn-top, 4.4rem) + var(--pn-nav-h, 3.4rem) - 5rem); /* html ma już scroll-padding-top: 5rem */ overflow: clip; }
 .pn-cream { background: var(--bg); color: var(--ink); }
-.pn-white { background: #fff; color: var(--ink); }
+.pn-white { background: var(--bg-2); color: var(--ink); } /* jasne sekcje: szałwia ciemniejsza, białe karty wyraźnie się odcinają */
 .pn-dark { background: radial-gradient(60rem 28rem at 85% -10%, rgb(184 146 74 / .16), transparent 70%), var(--foot); color: var(--foot-ink); }
 .pn-sec + .pn-sec::before { content: ""; position: absolute; top: 0; left: 50%; width: 3.2rem; height: 3px; transform: translateX(-50%); background: var(--c2); border-radius: 3px; }
 .pn-sec-head { position: relative; margin: 0 0 clamp(1.6rem, 4vw, 2.8rem); max-width: 46rem; }
@@ -194,11 +194,11 @@
 /* numery sekcji: czysty, pełny kolor (bez obrysu, który na foncie zmiennym rysował krzyżujące się kreski w cyfrach) */
 .pn-num { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8vw, 5.2rem); line-height: .9; letter-spacing: -.02em; color: var(--c2); opacity: .5; margin-bottom: .5rem; font-variant-numeric: lining-nums; -webkit-text-stroke: 0; }
 .pn-dark .pn-num { color: var(--c-hi); opacity: .55; }
-:root { --pn-card-r: 1.1rem 1.1rem 1.1rem 0; --pn-line: #eadfce; }
+:root { --pn-card-r: 1.1rem 1.1rem 1.1rem 0; --pn-line: #c6d6c9; }
 
 /* Wyznanie wiary: rozwijane punkty */
 .pn-det { background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 .9rem 1.8rem -1rem rgb(60 40 20 / .22); overflow: hidden; transition: box-shadow .25s, border-color .25s; }
-.pn-white .pn-det { background: var(--bg); box-shadow: none; }
+.pn-white .pn-det { background: #fff; }
 .pn-det[open] { border-color: #e2cf9f; box-shadow: inset .28rem 0 0 var(--c2), 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1rem rgb(60 40 20 / .28); }
 .pn-det summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.3rem 1.05rem 1.4rem; font-family: var(--display); border-bottom: 0; outline: none; }
 .pn-det summary::-webkit-details-marker { display: none; }
@@ -219,7 +219,7 @@
 /* Zespół: zwarte karty, biogram rozwijany */
 .pn-team { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); align-items: stretch; }
 .pn-member { display: flex; flex-direction: column; gap: .8rem; background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.3rem 1.4rem 1.1rem; color: var(--ink); }
-.pn-white .pn-member { background: var(--bg); box-shadow: none; }
+.pn-white .pn-member { background: #fff; }
 .pn-member-top { display: flex; align-items: center; gap: 1rem; }
 .pn-member-photo { flex: none; }
 .pn-member-photo p { margin: 0; }
