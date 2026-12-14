@@ -462,3 +462,23 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .pn-dark .kk:not(.kk-ciemna) .kk-dane a { color: var(--c-dark); }
 .pn-dark .kk:not(.kk-ciemna) .kk-btn-mail { color: var(--c-dark); border-color: var(--c-dark); }
 .pn-dark .kk:not(.kk-ciemna) .kk-btn-tel { color: var(--btn-fg, #fff); }
+
+/* t291: numer konta zawsze w jednej linii (rozmiar dopasowany do szerokości pola), przycisk Kopiuj pod numerem */
+.ws-nr { container-type: inline-size; flex-direction: column; align-items: flex-start; }
+.ws-nr-l { flex-basis: auto; }
+.ws-nr-v { flex: none; width: 100%; white-space: nowrap; font-size: min(1.18rem, 4.35cqi); overflow-wrap: normal; }
+.ws-nr-v > span { margin-right: .28em; }
+.ws-kopiuj { align-self: flex-start; }
+@media (max-width: 760px) { .ws-konto { padding-left: .9rem; padding-right: .7rem; } .ws-nr { padding-left: .6rem; padding-right: .6rem; } }
+
+/* t292: BLIK i kwoty w jednej linii; na telefonie kwoty jako przewijany pasek wewnątrz bloku */
+.ws-online { display: flex; align-items: center; gap: 1rem; }
+.prose .ws-online .ws-blik { margin: 0; flex: none; }
+.prose .ws-blik img { height: 3rem; }
+.prose .ws-online .ws-kwoty { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: .45rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .15rem .1rem .35rem; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.prose .ws-kwoty .btn { flex: none; min-width: 0; scroll-snap-align: start; padding-left: .9rem; padding-right: .9rem; white-space: nowrap; }
+@media (max-width: 760px) {
+  .ws-online { flex-direction: column; align-items: stretch; gap: .6rem; }
+  .prose .ws-online .ws-blik img { height: 2.75rem; }
+  .prose .ws-online .ws-kwoty { width: 100%; }
+}

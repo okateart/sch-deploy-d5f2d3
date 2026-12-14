@@ -57,6 +57,7 @@ visible: false
 <p class="ws-odbiorca">Organizacja Pożytku Publicznego – KRS 0000253759</p>
 <p class="ws-odbiorca">Puławska 114/4, 02-620 Warszawa</p>
 <div class="ws-nr"><span class="ws-nr-l">Nr konta</span><span class="ws-nr-v"><span>43</span> <span>1240</span> <span>1112</span> <span>1111</span> <span>0010</span> <span>0977</span> <span>0400</span></span><button type="button" class="ws-kopiuj" data-kopiuj>Kopiuj</button></div>
+<p class="ws-tytul">Tytułem: SCh Puławska</p>
 </div>
 </div>
 
