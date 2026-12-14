@@ -11,4 +11,10 @@ Spotkania dla mężczyzn odbywają się co kilka tygodni i mają formę śniadan
 
 Kontakt:
 
-**Zbigniew Tarkowski602 194 125e-mail [z.tarkowski@schpulawska.pl](mailto:z.tarkowski@schpulawska.pl)**
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-osoba">Zbigniew Tarkowski</p>
+<p class="kk-dane"><a href="tel:+48602194125">602 194 125</a><a href="mailto:z.tarkowski@schpulawska.pl">z.tarkowski@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48602194125">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:z.tarkowski@schpulawska.pl">Napisz</a></p>
+</div>
+</div>

@@ -29,24 +29,25 @@
 .prose blockquote, .pn-prose blockquote, .verse {
   position: relative; margin: 1.6rem 0 1.8rem; padding: .2rem 0 .2rem 1.6rem;
   border: 0; border-left: 3px solid var(--c2); border-radius: 0; background: transparent; box-shadow: none;
-  font-family: var(--cyt-serif); font-style: normal; font-size: 1.08em; line-height: 1.75; color: var(--ink);
+  font-family: var(--cyt-serif); font-style: italic; font-size: 1rem; line-height: 1.75; color: var(--ink);
   max-width: 44rem; overflow-wrap: break-word; hyphens: manual;
 }
 .pn-prose blockquote::before, .prose blockquote::before { content: none; display: none; }
 .prose blockquote p, .pn-prose blockquote p, .verse p { margin: 0 0 .55rem; font-family: inherit; font-size: inherit; font-weight: 400; line-height: inherit; text-wrap: pretty; }
 .prose blockquote p:last-child, .pn-prose blockquote p:last-child, .verse p:last-child { margin-bottom: 0; }
-.prose blockquote em, .prose blockquote strong, .pn-prose blockquote em, .pn-prose blockquote strong, .verse em, .verse strong { font-style: normal; font-weight: 400; }
+.prose blockquote em, .prose blockquote strong, .pn-prose blockquote em, .pn-prose blockquote strong, .verse em, .verse strong { font-style: italic; font-weight: 400; }
 .prose blockquote cite, .pn-prose blockquote cite, .verse cite, .cyt-ref {
   display: block; margin-top: .65rem; font-family: var(--display); font-style: normal; font-weight: 700;
   font-size: .82rem; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--cyt-gold);
 }
 .prose blockquote cite::before, .pn-prose blockquote cite::before, .verse cite::before, .cyt-ref::before { content: "— "; }
 .verse { margin: 2.4rem auto 0; max-width: 46rem; text-align: left; }
-.verse p { font-size: clamp(1.02rem, 2vw, 1.2rem); }
+.verse p { font-size: 1rem; }
 .pn-dark .prose blockquote, .pn-dark .pn-prose blockquote { color: #f3efe6; background: transparent; border: 0; border-left: 3px solid var(--c2); box-shadow: none; }
 .pn-dark blockquote cite, .pn-dark .cyt-ref { color: var(--c-hi); }
 @media (max-width: 719px) {
-  .prose blockquote, .pn-prose blockquote, .verse { padding-left: 1.1rem; font-size: 1.02em; line-height: 1.7; }
+  .prose blockquote, .pn-prose blockquote, .verse { padding-left: 1.1rem; font-size: 1.05rem; line-height: 1.7; }
+  .verse p { font-size: inherit; }
   .prose blockquote cite, .pn-prose blockquote cite, .verse cite, .cyt-ref { font-size: .76rem; letter-spacing: .1em; }
 }
 .embed { position: relative; aspect-ratio: 16 / 9; margin: 1.4rem 0; border-radius: var(--r); overflow: hidden; background: #ddd; }
@@ -408,3 +409,56 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 }
 @media (max-width: 760px) { .kt-lok, .prose ul.kt-linki { grid-template-columns: minmax(0, 1fr); } }
 .kt-nw { white-space: nowrap; }
+
+/* Wspólna karta kontaktu (partials/lok/kontakt-karta.html.twig) — jasne tło; wariant ciemny: .kk-ciemna lub wewnątrz .g-cta */
+.kk-siatka { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 1rem 0 1.4rem; }
+.kk { background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28);
+  padding: 1.15rem 1.25rem 1.25rem; color: var(--ink); min-width: 0; }
+.prose .kk p, .kk p { margin: 0 0 .35rem; }
+.kk .kk-etykieta { font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; }
+.kk .kk-osoba { font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.3; color: var(--c-dark); margin-bottom: .6rem; overflow-wrap: anywhere; }
+.kk .kk-dane { display: flex; flex-direction: column; gap: .15rem; }
+.prose .kk .kk-dane a, .kk .kk-dane a { color: var(--c-dark); text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; width: fit-content; }
+.kk .kk-akcje { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem !important; }
+.kk .kk-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.2rem; border-radius: var(--btn-radius); font-family: var(--display); font-weight: 700; text-decoration: none !important; border: 2px solid transparent; }
+.prose .kk .kk-btn-tel, .kk .kk-btn-tel { background: var(--btn-bg, var(--c)); color: var(--btn-fg, #fff); }
+.prose .kk .kk-btn-mail, .kk .kk-btn-mail { background: transparent; color: var(--c-dark); border-color: var(--c-dark); }
+.kk-ciemna, .g-cta .kk { background: #3a3f44; border-color: transparent; box-shadow: none; color: #f2eee8; }
+.kk-ciemna .kk-osoba, .g-cta .kk .kk-osoba { color: #fff; }
+.kk-ciemna .kk-etykieta, .g-cta .kk .kk-etykieta { color: var(--c-hi); }
+.kk-ciemna .kk-dane a, .g-cta .kk .kk-dane a { color: #f2eee8; }
+.kk-ciemna .kk-btn-tel, .g-cta .kk .kk-btn-tel { background: #fff; color: var(--foot); }
+.kk-ciemna .kk-btn-mail, .g-cta .kk .kk-btn-mail { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.7); }
+/* karta kontaktu w miejscu dotychczasowego kontaktu: bez własnego tła i ramki, gdy siedzi w innej karcie lub pod nazwiskiem */
+.kk.kk-w-karcie, .kk.kk-profil { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.kk.kk-w-karcie { margin-top: .55rem; }
+.kk.kk-profil { margin-top: 1.1rem; }
+.kk.kk-w-karcie .kk-dane, .kk.kk-profil .kk-dane { flex-direction: row; flex-wrap: wrap; gap: .25rem 1.3rem; font-weight: 700; }
+
+/* Wesprzyj: płatności online i karty kont */
+.ws-online { background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.2rem 1.3rem 1.3rem; margin: .6rem 0 1.4rem; }
+.prose .ws-blik { margin: 0 0 .9rem; }
+.prose .ws-blik img { display: block; width: auto; height: 3.2rem; margin: 0; border-radius: 0; }
+.prose .ws-kwoty { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+.prose .ws-kwoty .btn { margin: 0; min-width: 5.6rem; }
+.ws-konta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: .6rem 0 1.4rem; }
+.ws-konto { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.15rem 1.25rem 1.25rem 1.45rem; overflow: hidden; min-width: 0; }
+.ws-konto::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .28rem; background: linear-gradient(to bottom, var(--c-hi), var(--c2)); }
+.prose .ws-konto p { margin: 0 0 .2rem; line-height: 1.45; }
+.prose .ws-etykieta { font-family: var(--display); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #8b6914; margin-bottom: .55rem; }
+.prose .ws-konto .ws-odbiorca:first-of-type { font-weight: 700; }
+.ws-nr { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; margin-top: .8rem; padding: .65rem .8rem; background: var(--bg-2, #f2f6f2); border-radius: .6rem .6rem .6rem 0; }
+.ws-nr-l { flex-basis: 100%; font-family: var(--display); font-weight: 700; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ws-nr-v { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: clamp(.98rem, 1.6vw, 1.18rem); font-weight: 600; letter-spacing: .02em; color: var(--ink); overflow-wrap: anywhere; }
+.ws-kopiuj { flex: none; min-height: 40px; padding: .35rem .95rem; border: 2px solid var(--c-dark); border-radius: var(--btn-radius); background: transparent; color: var(--c-dark); font-family: var(--display); font-weight: 700; font-size: .85rem; cursor: pointer; }
+.ws-kopiuj:hover { background: var(--c-soft); }
+.ws-kopiuj.is-ok { background: var(--c-dark); color: #fff; }
+.prose .ws-konto .ws-tytul { margin-top: .6rem; font-weight: 700; }
+.prose .ws-rodo, .prose .ws-rodo em { font-size: .82rem; line-height: 1.55; color: var(--muted); }
+@media (max-width: 760px) { .ws-konta { grid-template-columns: minmax(0, 1fr); } }
+.kk-siatka { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+.ws-nr-v > span { white-space: nowrap; display: inline-block; margin-right: .3em; }
+/* Jasna karta kontaktu w ciemnej sekcji (np. Rada Starszych): kolory jak na jasnym tle */
+.pn-dark .kk:not(.kk-ciemna) .kk-dane a { color: var(--c-dark); }
+.pn-dark .kk:not(.kk-ciemna) .kk-btn-mail { color: var(--c-dark); border-color: var(--c-dark); }
+.pn-dark .kk:not(.kk-ciemna) .kk-btn-tel { color: var(--btn-fg, #fff); }

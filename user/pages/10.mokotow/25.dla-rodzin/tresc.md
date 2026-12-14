@@ -18,4 +18,11 @@ Nasz cel chcemy realizować przez:
 
 Jeżeli chciałbyś włączyć się w Służbę Rodzin SCh Puławska – prosimy, skontaktuj się z nami:
 
-**Grzegorz i Patrycja Piwowar**e-mail:**[sluzbarodzin@schpulawska.pl](mailto:sluzbarodzin@schpulawska.pl)**
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-etykieta">Służba Rodzin</p>
+<p class="kk-osoba">Grzegorz i Patrycja Piwowar</p>
+<p class="kk-dane"><a href="mailto:sluzbarodzin@schpulawska.pl">sluzbarodzin@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-mail" href="mailto:sluzbarodzin@schpulawska.pl">Napisz</a></p>
+</div>
+</div>

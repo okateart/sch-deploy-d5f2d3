@@ -9,6 +9,8 @@
   <script src="{{ url('theme://js/lok/grupy.js') }}?v={{ asset_ver('theme://js/lok/grupy.js') }}"></script>
 {% endblock %}
 {% block content %}
+{% import 'partials/lok/kontakt-karta.html.twig' as kk %}
+
 {% set img = H.zdjecie ?? '' ? sch_img(page, H.zdjecie) : (loc ? sch_img(loc, 'pas-grupy.jpg') : '') %}
 {% set grupy = H.grupy ?? [] %}
 {% set mail = H.pytania_email ?? 'malagrupa@schpulawska.pl' %}
@@ -223,16 +225,7 @@
           <p class="g-lead">Aby zapisać się do małej grupy, skontaktuj się z pastorem swojej lokalizacji:</p>
           <div class="g-cta-grid">
             {% for k in H.kontakty ?? [] %}
-            <div class="g-cta-card">
-              <p class="eyebrow">{{ k.obszar }}</p>
-              <h3>{{ k.osoba }}</h3>
-              {% if k.telefon %}<p><a href="tel:{{ k.telefon|replace({' ': ''}) }}">{{ k.telefon }}</a></p>{% endif %}
-              {% if k.email %}<p><a href="mailto:{{ k.email }}">{{ k.email }}</a></p>{% endif %}
-              <p class="row">
-                {% if k.telefon %}<a class="btn btn-primary" href="tel:{{ k.telefon|replace({' ': ''}) }}">Zadzwoń</a>{% endif %}
-                {% if k.email %}<a class="btn btn-ghost" href="mailto:{{ k.email }}?subject={{ ('Mała grupa – ' ~ k.obszar)|url_encode }}">Napisz</a>{% endif %}
-              </p>
-            </div>
+            {{ kk.karta(k.obszar, k.osoba, k.telefon, k.email, 'Mała grupa – ' ~ k.obszar, 'kk-ciemna') }}
             {% endfor %}
           </div>
           <p class="g-cta-mail">Ogólny adres do pytań: <a href="mailto:{{ mail }}">{{ mail }}</a>. Publiczna lista nie podaje telefonów ani adresów e-mail prowadzących grup, poza pastorami powyżej.</p>

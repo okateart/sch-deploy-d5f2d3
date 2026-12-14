@@ -80,8 +80,11 @@ Nie lubimy stawiać ocen. Wolimy z naszymi dziećmi rozmawiać i zwyczajnie być
 
 ## Kontakt
 
-<div class="sn-kontakt">
-<p class="sn-k-rola">Dyrektor Szkoły Niedzielnej</p>
-<p class="sn-k-osoba">Ania Sadowska</p>
-<p class="sn-k-dane"><span>T: <a href="tel:+48502661841">502 661 841</a></span><span>@: <a href="mailto:szkolaniedzielna@schpulawska.pl">szkolaniedzielna@schpulawska.pl</a></span></p>
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-etykieta">Dyrektor Szkoły Niedzielnej</p>
+<p class="kk-osoba">Ania Sadowska</p>
+<p class="kk-dane"><a href="tel:+48502661841">502 661 841</a><a href="mailto:szkolaniedzielna@schpulawska.pl">szkolaniedzielna@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48502661841">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:szkolaniedzielna@schpulawska.pl">Napisz</a></p>
+</div>
 </div>

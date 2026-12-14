@@ -13,7 +13,10 @@ visible: false
 <p class="kt-biuro-t">Biuro Kościoła</p>
 <p>lokal nr 6, II piętro, wejście od ul. Puławskiej</p>
 <p>czynne od poniedziałku do piątku 9:00 – 16:00</p>
-<p class="kt-dane"><a href="tel:+48228440562">T: +48 22 844 05 62</a><a href="mailto:biuro@schpulawska.pl">e-mail: biuro@schpulawska.pl</a></p>
+<div class="kk kk-w-karcie">
+<p class="kk-dane"><a href="tel:+48228440562">T: +48 22 844 05 62</a><a href="mailto:biuro@schpulawska.pl">e-mail: biuro@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48228440562">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:biuro@schpulawska.pl">Napisz</a></p>
+</div>
 </div>
 </div>
 <div class="kt-karta">

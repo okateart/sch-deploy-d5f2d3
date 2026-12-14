@@ -1,0 +1,23 @@
+{# Wspólna karta kontaktu (jak karty pastorów na stronie Małe grupy):
+   mała złota etykieta (rola / obszar / służba), pogrubione imię lub nazwa, telefon i e-mail jako odsyłacze,
+   przyciski „Zadzwoń” i „Napisz” tylko dla danych, które są. Kolory dopasowują się do jasnego i ciemnego tła.
+   Parametry: etykieta, osoba, telefon (wyświetlany zapis), email, temat (temat wiadomości, opcjonalnie), klasa. #}
+{% macro karta(etykieta = '', osoba = '', telefon = '', email = '', temat = '', klasa = '') %}
+{% set tel_href = telefon|replace({' ': '', '-': '', '(': '', ')': '', 'Tel.': '', 'T:': ''}) %}
+<div class="kk {{ klasa }}">
+  {% if etykieta %}<p class="kk-etykieta">{{ etykieta }}</p>{% endif %}
+  {% if osoba %}<p class="kk-osoba">{{ osoba }}</p>{% endif %}
+  {% if telefon or email %}
+  <p class="kk-dane">
+    {% if telefon %}<a href="tel:{{ tel_href }}">{{ telefon }}</a>{% endif %}
+    {% if email %}<a href="mailto:{{ email }}">{{ email }}</a>{% endif %}
+  </p>
+  {% endif %}
+  {% if telefon or email %}
+  <p class="kk-akcje">
+    {% if telefon %}<a class="kk-btn kk-btn-tel" href="tel:{{ tel_href }}">Zadzwoń</a>{% endif %}
+    {% if email %}<a class="kk-btn kk-btn-mail" href="mailto:{{ email }}{{ temat ? '?subject=' ~ temat|url_encode : '' }}">Napisz</a>{% endif %}
+  </p>
+  {% endif %}
+</div>
+{% endmacro %}

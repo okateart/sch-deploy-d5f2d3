@@ -36,7 +36,15 @@ W czasie spotkań staramy się nie dawać gotowych rad, ale towarzyszyć każdem
 
 Pierwszorazowa konsultacja jest bezpłatna, polega na określenia problemu i ustaleniu dalszych działań. Osoby korzystające z regularnych spotkań ponoszą odpłatność zgodnie z zasadami u wybranego specjalisty. Kwota zależna jest od możliwości finansowych konkretnej osoby.
 
-Kontakt pod numerem 694 446 050, email: poradnia@schpulawska.pl lub przez fanpage na FB (messenger) [Poradnia Chrześcijańska Wytchnienie](https://www.facebook.com/profile.php?id=100063644017294). Spotkania odbywają się po ustaleniu konkretnych terminów na terenie Chrześcijańskiej Społeczności Puławska lub w gabinetach specjalistów (Mokotów, Targówek).
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-etykieta">Poradnia Wytchnienie</p>
+<p class="kk-dane"><a href="tel:+48694446050">694 446 050</a><a href="mailto:poradnia@schpulawska.pl">poradnia@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48694446050">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:poradnia@schpulawska.pl">Napisz</a></p>
+</div>
+</div>
+
+Można też skontaktować się przez fanpage na FB (messenger) [Poradnia Chrześcijańska Wytchnienie](https://www.facebook.com/profile.php?id=100063644017294). Spotkania odbywają się po ustaleniu konkretnych terminów na terenie Chrześcijańskiej Społeczności Puławska lub w gabinetach specjalistów (Mokotów, Targówek).
 
 Nasi specjaliści:
 

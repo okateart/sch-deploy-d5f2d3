@@ -39,4 +39,15 @@ Tematy, które porusza Alpha:
 - Gdzie jest Bóg, skoro jest tyle zła na tym świecie?
 - Kto może odpowiedzieć na wszystkie pytania?
 - Czy Bóg mi wybaczy?
-- Tu możesz zapytać o sens życia i śmierci**Zapraszamy do udziału w Kursie Alfa.Kontakt:** e-mail: [alpha@schpulawska.pl](mailto:alpha@schpulawska.pl)
+- Tu możesz zapytać o sens życia i śmierci
+
+**Zapraszamy do udziału w Kursie Alfa.**
+
+Kontakt:
+
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-dane"><a href="mailto:alpha@schpulawska.pl">alpha@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-mail" href="mailto:alpha@schpulawska.pl">Napisz</a></p>
+</div>
+</div>

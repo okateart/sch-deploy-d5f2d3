@@ -32,13 +32,16 @@ Spotkania Młodej Generacji odbywają się w ramach Międzyszkolnego Punktu Kate
 
 ## Kontakt
 
-<div class="sn-kontakt">
-<p class="sn-k-rola">Duszpasterstwo Młodego Pokolenia</p>
-<p class="sn-k-osoba">Szymon Pietrzak</p>
-<p class="sn-k-dane"><span>tel: <a href="tel:+48694446053">694 446 053</a></span><span><a href="mailto:sz.pietrzak@schpulawska.pl">sz.pietrzak@schpulawska.pl</a></span></p>
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-etykieta">Duszpasterstwo Młodego Pokolenia</p>
+<p class="kk-osoba">Szymon Pietrzak</p>
+<p class="kk-dane"><a href="tel:+48694446053">694 446 053</a><a href="mailto:sz.pietrzak@schpulawska.pl">sz.pietrzak@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48694446053">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:sz.pietrzak@schpulawska.pl">Napisz</a></p>
 </div>
-
-<div class="sn-kontakt">
-<p class="sn-k-osoba">Marta Tarkowska</p>
-<p class="sn-k-dane"><span>tel: <a href="tel:+48508937604">508 937 604</a></span><span><a href="mailto:marta.tarkowska@schpulawska.pl">marta.tarkowska@schpulawska.pl</a></span></p>
+<div class="kk">
+<p class="kk-osoba">Marta Tarkowska</p>
+<p class="kk-dane"><a href="tel:+48508937604">508 937 604</a><a href="mailto:marta.tarkowska@schpulawska.pl">marta.tarkowska@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48508937604">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:marta.tarkowska@schpulawska.pl">Napisz</a></p>
+</div>
 </div>

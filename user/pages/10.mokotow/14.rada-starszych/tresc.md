@@ -27,7 +27,17 @@ O biblijnych wymaganiach wobec osób pełniących taką służbę czytamy w Nowy
 >
 > <cite>List do Tytusa 1,5–9</cite>
 
-Adres e-mail Rady Starszych to: **[rada@schpulawska.pl](mailto:rada@schpulawska.pl) W skład Rady Starszych wchodzą:**
+Adres e-mail Rady Starszych to:
+
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-etykieta">Rada Starszych</p>
+<p class="kk-dane"><a href="mailto:rada@schpulawska.pl">rada@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-mail" href="mailto:rada@schpulawska.pl">Napisz</a></p>
+</div>
+</div>
+
+**W skład Rady Starszych wchodzą:**
 
 ![Zbyszek Tarkowski](ZbyszekT.png "Zbyszek Tarkowski")
 

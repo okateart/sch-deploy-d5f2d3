@@ -1,6 +1,7 @@
 {% extends 'partials/lok/base.html.twig' %}
 {# Zwykła podstrona z treścią (O nas, Małe grupy, Poradnia, Kontakt…). Edycja: panel → Strony → wybrana strona. #}
 {% block content %}
+{% import 'partials/lok/kontakt-karta.html.twig' as kk %}
 {% set h = podglad_h is defined ? podglad_h : page.header %}
 {% set tytul = podglad_title is defined ? podglad_title : page.title %}
 {% set tresc = podglad_html is defined ? podglad_html : page.content %}
@@ -28,10 +29,7 @@
             {% if d.rola %}<p class="wz-role">{{ d.rola }}</p>{% endif %}
             {% if h.wstep %}<p class="lead">{{ h.wstep }}</p>{% endif %}
             {% if d.telefon or d.email %}
-            <p class="wz-contact">
-              {% if d.telefon %}<a href="tel:{{ d.telefon|replace({' ': '', '-': ''}) }}">Tel. {{ d.telefon }}</a>{% endif %}
-              {% if d.email %}<a href="mailto:{{ d.email }}">{{ d.email }}</a>{% endif %}
-            </p>
+            {{ kk.karta('', '', d.telefon ? 'Tel. ' ~ d.telefon : '', d.email, '', 'kk-profil') }}
             {% endif %}
             {% if akap|length %}
             <div class="wz-bio">

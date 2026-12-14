@@ -8,10 +8,27 @@ visible: false
 
 Pragnieniem zaangażowanych w służbie Wokół Kobiety pań jest przybliżanie kobiet do Jezusa Chrystusa oraz wspieranie ich w budowaniu i umacnianiu duchowego fundamentu. Uczestniczki mają niepowtarzalną okazję włączenia się do współtworzenia kolejnych edycji.
 
-**W konferencji może wziąć udział każda kobieta po wcześniejszym osobistym zaproszeniu przez jedną z uczestniczek poprzednich edycji. Kontakt:
-Beata Maksymiuk T: 696 048 817
-Ania Sadowska T: 502 661 841
-Paula Michalik T: 603 789 169 e-mail: [wokol.kobiety@schpulawska.pl](mailto:wokol.kobiety@schpulawska.pl)**
+**W konferencji może wziąć udział każda kobieta po wcześniejszym osobistym zaproszeniu przez jedną z uczestniczek poprzednich edycji.**
+
+Kontakt:
+
+<div class="kk-siatka">
+<div class="kk">
+<p class="kk-osoba">Beata Maksymiuk</p>
+<p class="kk-dane"><a href="tel:+48696048817">696 048 817</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48696048817">Zadzwoń</a></p>
+</div>
+<div class="kk">
+<p class="kk-osoba">Ania Sadowska</p>
+<p class="kk-dane"><a href="tel:+48502661841">502 661 841</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48502661841">Zadzwoń</a></p>
+</div>
+<div class="kk">
+<p class="kk-osoba">Paula Michalik</p>
+<p class="kk-dane"><a href="tel:+48603789169">603 789 169</a><a href="mailto:wokol.kobiety@schpulawska.pl">wokol.kobiety@schpulawska.pl</a></p>
+<p class="kk-akcje"><a class="kk-btn kk-btn-tel" href="tel:+48603789169">Zadzwoń</a><a class="kk-btn kk-btn-mail" href="mailto:wokol.kobiety@schpulawska.pl">Napisz</a></p>
+</div>
+</div>
 
 ![](logo.png)
 

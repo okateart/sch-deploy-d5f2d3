@@ -3,6 +3,7 @@
 {% block title %}{{ page.title|e }}{% endblock %}
 {% block content %}
 {% import 'partials/lok/macros.html.twig' as m %}
+{% import 'partials/lok/kontakt-karta.html.twig' as kk %}
 {% set H = L.hero ?? {} %}
 {% set TR = L.transmisja ?? {} %}
 {% set S = L.sekcje ?? {} %}
@@ -243,8 +244,9 @@
           <p>{{ O.tekst }}</p>
           <dl class="contact">
             <div><dt>Nabożeństwo</dt><dd>{{ LOK.dzien }}, {{ LOK.godzina }} · {{ LOK.adres }}{% if LOK.wejscie %} ({{ LOK.wejscie }}){% endif %}</dd></div>
-            <div><dt>Biuro Kościoła</dt><dd>{{ LOK.biuro.gdzie }} · {{ LOK.biuro.godziny }}<br><a href="tel:{{ LOK.biuro.telefon|replace({' ': ''}) }}">{{ LOK.biuro.telefon }}</a> · <a href="mailto:{{ LOK.biuro.email }}">{{ LOK.biuro.email }}</a></dd></div>
+            <div><dt>Biuro Kościoła</dt><dd>{{ LOK.biuro.gdzie }} · {{ LOK.biuro.godziny }}</dd></div>
           </dl>
+          <div class="kk-siatka">{{ kk.karta('Biuro Kościoła', '', LOK.biuro.telefon, LOK.biuro.email) }}</div>
           {% if O.pastorzy ?? [] %}
           <h3 class="pastors-h">{{ O.pastorzy_tytul ?? 'Nasi pastorzy' }}</h3>
           <ul class="pastors">
