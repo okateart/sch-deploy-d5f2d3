@@ -259,8 +259,6 @@ class Schpulawska extends Theme
             return;
         }
         if ($path === '/api-feed/transkrypcja' || $path === '/api-feed/szukaj-transkrypcje') { $this->serveTranskrypcje($path); return; }
-        // TYMCZASOWE: test pobierania napisów z YouTube (tylko odczyt) – usunąć po teście.
-        if ($path === '/api-feed/transkrypcja-test') { require_once __DIR__ . '/classes/TranskrypcjaTest.php'; \Grav\Theme\Schpulawska\TranskrypcjaTest::obsluz(); return; }
         if (!preg_match('~^/api-feed/(aktualnosci|kazania|wydarzenia)(\.json)?$~', $path . ($ext && !str_ends_with($path, '.' . $ext) ? '.' . $ext : ''), $m)) return;
         $type = $m[1];
         $key = (string)($_GET['lokalizacja'] ?? 'mokotow');
