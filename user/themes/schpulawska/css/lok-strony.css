@@ -52,7 +52,7 @@
 .embed { position: relative; aspect-ratio: 16 / 9; margin: 1.4rem 0; border-radius: var(--r); overflow: hidden; background: #ddd; }
 .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .kids { list-style: none; padding: 0; margin: 2.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; }
-.kids a { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1rem; background: var(--card); border-radius: var(--r); box-shadow: var(--sh); text-decoration: none; text-align: center; transition: transform .2s, box-shadow .2s; }
+.kids a { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1rem; background: var(--card); border-radius: var(--tile-r); box-shadow: var(--sh); text-decoration: none; text-align: center; transition: transform .2s, box-shadow .2s; }
 .kids a:hover { transform: translateY(-3px); box-shadow: var(--sh-h); }
 .kids img { width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; }
 .pager { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 2rem; }
@@ -61,7 +61,7 @@
 .notice { background: var(--c-soft); padding: .8rem 1rem; border-radius: .8rem; }
 .duo { display: grid; gap: 1.2rem; }
 @media (min-width: 860px) { .duo { grid-template-columns: 1fr 1fr; } }
-.duo-card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: clamp(1.4rem, 3vw, 2.4rem); }
+.duo-card { background: var(--card); border-radius: var(--tile-r); box-shadow: var(--sh); padding: clamp(1.4rem, 3vw, 2.4rem); }
 .duo-card h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: .8rem; }
 .duo-dark { background: var(--foot); color: var(--foot-ink); }
 .duo-dark .eyebrow { color: var(--c-hi); }
@@ -193,7 +193,7 @@
 
 /* ---------------- Pojedyncza aktualność: kafelki z miniaturą poprzedniej i następnej ---------------- */
 .art-adj-thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.7rem, 1.6vw, 1.1rem); margin: 1.6rem 0 1.2rem; }
-.art-adj-thumbs .adj-card { display: flex; align-items: center; gap: .9rem; padding: .7rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s, border-color .2s; min-width: 0; }
+.art-adj-thumbs .adj-card { display: flex; align-items: center; gap: .9rem; padding: .7rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--tile-r); box-shadow: var(--sh); text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s, border-color .2s; min-width: 0; }
 .art-adj-thumbs .adj-card:hover { transform: translateY(-2px); box-shadow: var(--sh-h); border-color: var(--c2); }
 .art-adj-thumbs .adj-next { justify-content: flex-end; text-align: right; grid-column: 2; }
 .art-adj-thumbs .adj-prev { grid-column: 1; }
@@ -212,7 +212,7 @@
 /* numery sekcji: czysty, pełny kolor (bez obrysu, który na foncie zmiennym rysował krzyżujące się kreski w cyfrach) */
 .pn-num { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8vw, 5.2rem); line-height: .9; letter-spacing: -.02em; color: var(--c2); opacity: .5; margin-bottom: .5rem; font-variant-numeric: lining-nums; -webkit-text-stroke: 0; }
 .pn-dark .pn-num { color: var(--c-hi); opacity: .55; }
-:root { --pn-card-r: 1.1rem 1.1rem 1.1rem 0; --pn-line: #c6d6c9; }
+:root { --pn-card-r: var(--tile-r); --pn-line: #c6d6c9; }
 
 /* Wyznanie wiary: rozwijane punkty */
 .pn-det { background: #fff; border: 1px solid var(--pn-line); border-radius: var(--pn-card-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 .9rem 1.8rem -1rem rgb(60 40 20 / .22); overflow: hidden; transition: box-shadow .25s, border-color .25s; }
@@ -313,7 +313,7 @@
 .prose .sn-lead { font-size: clamp(1.1rem, 1.7vw, 1.25rem); line-height: 1.6; color: var(--ink); margin: 0 0 1.4rem; }
 .sn-fakty { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.2rem; }
 .sn-fakty-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sn-fakt { position: relative; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: 18px 18px 18px 0; overflow: hidden;
+.sn-fakt { position: relative; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); overflow: hidden;
   box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.05rem 1.2rem 1.1rem 1.45rem; transition: var(--lift-t); }
 .sn-fakt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .28rem; background: linear-gradient(to bottom, var(--c-hi), var(--c2)); }
 .prose .sn-fakt p { margin: 0; line-height: 1.5; }
@@ -322,10 +322,10 @@
 .prose .sn-cta { margin: .6rem 0 1rem; }
 .prose .sn-cta .btn { text-decoration: none; }
 .prose ul.sn-lista, .page-szkola-niedzielna .prose ul { list-style: none; padding: 0; display: grid; gap: .6rem; margin: .8rem 0 1.2rem; }
-.prose ul.sn-lista li, .page-szkola-niedzielna .prose ul li { position: relative; margin: 0; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: 14px 14px 14px 0;
+.prose ul.sn-lista li, .page-szkola-niedzielna .prose ul li { position: relative; margin: 0; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r);
   padding: .7rem 1rem .7rem 2.3rem; box-shadow: 0 .1rem .3rem rgb(60 40 20 / .04), 0 .6rem 1.2rem -1rem rgb(60 40 20 / .22); }
 .prose ul.sn-lista li::before, .page-szkola-niedzielna .prose ul li::before { content: ""; position: absolute; left: 1rem; top: 1.2rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c2); }
-.prose .sn-kontakt { background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: 18px 18px 18px 0; border-left: .28rem solid var(--c2);
+.prose .sn-kontakt { background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); border-left: .28rem solid var(--c2);
   box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1rem 1.3rem 1.05rem 1.3rem; margin: 0 0 .9rem; transition: var(--lift-t); }
 .prose .sn-kontakt p { margin: 0; }
 .prose .sn-k-rola { font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; margin-bottom: .2rem !important; }
@@ -375,3 +375,36 @@
 /* długi adres w treści (np. link do formularza) nie może rozpychać strony na telefonie */
 main a[href^="http"] { overflow-wrap: anywhere; }
 .wz-bio p.wz-short::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-weight: inherit; font-family: inherit; }
+
+/* ---------- Kontakt: karty lokalizacji, parking, kafelki linków, dojazd ---------- */
+.kt-lok { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 0 0 1.1rem; align-items: stretch; }
+.kt-karta { position: relative; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); overflow: hidden;
+  box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28); padding: 1.2rem 1.4rem 1.3rem 1.6rem; transition: var(--lift-t); }
+.kt-karta::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .28rem; background: linear-gradient(to bottom, var(--c-hi), var(--c2)); }
+.prose .kt-etykieta { margin: 0 0 .15rem; font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; }
+.prose .kt-nazwa { margin: 0 0 .45rem; padding: 0; font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; color: var(--c-dark); }
+.prose .kt-nazwa::after { content: none; display: none; }
+.prose .kt-adres { margin: 0; font-size: 1.08rem; line-height: 1.5; }
+.kt-biuro { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line, #c6d6c9); }
+.prose .kt-biuro p { margin: 0; line-height: 1.5; }
+.prose .kt-biuro .kt-biuro-t { font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; margin-bottom: .3rem; }
+.prose .kt-dane { display: flex; flex-wrap: wrap; gap: .25rem 1.3rem; margin-top: .55rem !important; font-weight: 700; }
+.prose .kt-dane a { color: var(--c-dark); text-underline-offset: .2em; }
+.kt-park { position: relative; background: var(--c-soft); border: 1px solid var(--line, #c6d6c9); border-left: .28rem solid var(--c2); border-radius: var(--tile-r); padding: .95rem 1.2rem 1rem 1.35rem; margin: 0 0 .6rem; }
+.prose .kt-park p { margin: 0; line-height: 1.55; }
+.prose .kt-park .kt-park-t { font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #8b6914; margin-bottom: .3rem; }
+.prose ul.kt-linki { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.prose ul.kt-linki li { margin: 0; padding: 0; background: none; }
+.prose ul.kt-linki li::before { content: none; display: none; }
+.prose ul.kt-linki a { display: flex; flex-direction: column; justify-content: center; gap: .15rem; height: 100%; min-height: 3.6rem; padding: .8rem 2.4rem .85rem 1.15rem; position: relative;
+  background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r); text-decoration: none; color: var(--ink);
+  box-shadow: 0 .1rem .3rem rgb(60 40 20 / .04), 0 .6rem 1.2rem -1rem rgb(60 40 20 / .22); transition: var(--lift-t); }
+.prose ul.kt-linki a::after { content: "↗"; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #8b6914; font-weight: 700; }
+.kt-l-n { font-family: var(--display); font-weight: 700; font-size: 1.02rem; line-height: 1.3; color: var(--c-dark); overflow-wrap: anywhere; }
+.kt-l-o { font-size: .92rem; line-height: 1.4; color: var(--muted); }
+.prose .kt-dojazd { font-weight: 700; margin: .2rem 0 .8rem; }
+@media (hover: hover) and (pointer: fine) {
+  .kt-karta:hover, .prose ul.kt-linki a:hover { transform: translateY(var(--lift-y)); box-shadow: var(--lift-sh); position: relative; z-index: 3; }
+}
+@media (max-width: 760px) { .kt-lok, .prose ul.kt-linki { grid-template-columns: minmax(0, 1fr); } }
+.kt-nw { white-space: nowrap; }

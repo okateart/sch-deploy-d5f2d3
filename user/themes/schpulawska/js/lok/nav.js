@@ -122,11 +122,20 @@
     [].forEach.call(doc.body.classList, function (c) { if (/^t-/.test(c)) document.body.classList.add(c); });
   }
   function syncMenu(doc) {
+    // Tylko linki menu: przełącznik lokalizacji i logo mają ten sam adres co „Witamy” i zawsze aria-current,
+    // więc wcześniej „Witamy” zostawało podkreślone po przejściu na inną stronę.
     var nu = {};
-    [].forEach.call(doc.querySelectorAll('.menu a, .loc-switch a, .logo'), function (a) { nu[a.getAttribute('href')] = a.hasAttribute('aria-current') ? a.getAttribute('aria-current') : null; });
+    [].forEach.call(doc.querySelectorAll('.menu a'), function (a) { nu[a.getAttribute('href')] = a.hasAttribute('aria-current') ? a.getAttribute('aria-current') : null; });
     [].forEach.call(document.querySelectorAll('.menu a'), function (a) {
       var v = nu[a.getAttribute('href')];
       if (v) a.setAttribute('aria-current', v); else a.removeAttribute('aria-current');
+    });
+    // Przyciski menu rozwijanego („Co robimy”): stan bierzemy z nowej strony, żeby nie zostawał po wyjściu z podstrony.
+    [].forEach.call(document.querySelectorAll('.menu .sub-btn'), function (btn) {
+      var nb = btn.id ? doc.getElementById(btn.id) : null;
+      var on = !!(nb && nb.classList.contains('is-current'));
+      btn.classList.toggle('is-current', on);
+      if (on) btn.setAttribute('data-current', 'true'); else btn.removeAttribute('data-current');
     });
   }
 

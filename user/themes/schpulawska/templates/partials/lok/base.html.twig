@@ -42,7 +42,7 @@
     <nav class="menu" id="menu" aria-label="Menu główne">
       {# „Poznaj nas” to jedna strona z sekcjami (templates/poznaj.html.twig): dawne menu rozwijane nr 1 działa jak zwykły link, nawet gdy kopia redakcyjna ze starym menu wraca po wdrożeniu. #}
       {% set poznaj_strona = sch_find('/' ~ key ~ '/poznaj-nas') %}
-      {# Menu od 12.2026: Witamy (strona startowa), Poznaj nas, Co robimy ▾ (z Poradnią), Nauczanie, Kalendarz, Kontakt.
+      {# Menu od 12.2026: Witamy (strona startowa), Poznaj nas, Co robimy ▾ (z Poradnią), Nauczanie, Kalendarz, Małe grupy, Kontakt.
          Układamy je tutaj, a nie tylko w treści lokalizacji, bo kopia redakcyjna (panel / user/data/redakcja) może przywrócić stare menu. #}
       {% set menu_src = L.menu_glowne ?? [] %}
       {% set menu_std = [] %}
@@ -54,15 +54,17 @@
       {% set menu_std = [{'nazwa': 'Witamy', 'adres': '', 'rodzaj': 'start'}] %}
       {% for it in menu_src %}{% if (it.nazwa|lower|trim) == 'poznaj nas' %}{% set menu_std = menu_std|merge([it]) %}{% endif %}{% endfor %}
       {% if co %}{% set menu_std = menu_std|merge([co|merge({'rodzaj': 'rozwijane2'})]) %}{% endif %}
-      {% for want in ['nauczanie', 'kalendarz', 'kontakt'] %}
+      {% for want in ['nauczanie', 'kalendarz', 'male-grupy', 'kontakt'] %}
         {% set found = null %}{% for it in menu_src %}{% if found is null and (it.adres|default('')|trim('/')|lower) == want %}{% set found = it %}{% endif %}{% endfor %}
-        {% set menu_std = menu_std|merge([found ?? {'nazwa': want|capitalize, 'adres': want, 'rodzaj': 'link'}]) %}
+        {% set menu_std = menu_std|merge([found ?? {'nazwa': want == 'male-grupy' ? 'Małe grupy' : want|capitalize, 'adres': want, 'rodzaj': 'link'}]) %}
       {% endfor %}
       {% set menu_std = menu_std|merge(wesprzyj) %}
       {# podmenu „Co robimy”: Poradnia na końcu, jeśli jej tam nie ma #}
       {% set sub2 = L.menu_rozwijane2 ?? [] %}
       {% set ma_poradnie = false %}{% for s2 in sub2 %}{% if (s2.adres|default('')|trim('/')|lower) == 'poradnia' %}{% set ma_poradnie = true %}{% endif %}{% endfor %}
       {% if not ma_poradnie %}{% set sub2 = sub2|merge([{'nazwa': 'Poradnia', 'adres': 'poradnia', 'kolumna': '1', 'wyglad': 'zwykly'}]) %}{% endif %}
+      {# „Małe grupy” jest teraz osobną pozycją menu głównego – z podmenu „Co robimy” ją usuwamy, żeby nie była dwa razy #}
+      {% set sub2 = sub2|filter(s2 => (s2.adres|default('')|trim('/')|lower) != 'male-grupy') %}
       {# adresy podmenu „Co robimy” – do podświetlenia przycisku na tych stronach #}
       {% set sub2_urls = [] %}{% for s2 in sub2 %}{% if s2.adres|default('')|trim %}{% set sub2_urls = sub2_urls|merge([m.href(s2.adres, base)|trim]) %}{% endif %}{% endfor %}
       {% set p_tresc = page.template in ['aktualnosc', 'aktualnosci'] %}
@@ -93,7 +95,7 @@
         {% elseif it.rodzaj == 'przycisk' %}
           <a class="btn-give" href="{{ m.href(it.adres, base) }}"{{ m.ext(it.adres) }}>{{ it.nazwa }}</a>
         {% elseif it.rodzaj == 'start' %}
-          <a href="{{ base }}"{% if page.url == base or p_tresc %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
+          <a href="{{ base }}"{% if page.url == base %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
         {% else %}
           {% set adres_menu = jedna_strona ? 'poznaj-nas' : it.adres %}
           {% set h = m.href(adres_menu, base)|trim %}
