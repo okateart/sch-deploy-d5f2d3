@@ -33,6 +33,7 @@
 {% set hero_nakladka = (H.tlo_nakladka ?? 55)|number_format(0, '', '') %}
 {# ---------------- AKTUALNOŚCI ---------------- #}
 {% set akt = sch_aktualnosci(key) %}
+{% set akt = akt|filter(a => a.rodzaj != 'dzialanie') %}{# Działania tylko w sekcji „Działania” na /aktualnosci #}
 {% if S.aktualnosci_ukrywaj_po_terminie ?? true %}
   {% set akt = akt|filter(a => a.w_terminie) %}
 {% endif %}

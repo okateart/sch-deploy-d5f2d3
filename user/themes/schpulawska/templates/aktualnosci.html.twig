@@ -2,8 +2,12 @@
 {# Lista aktualności (wszystkie widoczne w tej lokalizacji) albo pojedynczy wpis: ?w=<adres-wpisu> #}
 {# Publicznie tylko wpisy ze statusem „Aktualne” z panelu (wpisy z archiwum są już odfiltrowane w sch_aktualnosci()). #}
 {% set akt = sch_aktualnosci(sch_key(sch_loc(page))) %}
+{# Działania (rodzaj: dzialanie) mają własną sekcję pod siatką; w siatce aktualności i w „Pokaż więcej” liczą się tylko aktualności. Wpis ?w= może być jednym i drugim. #}
+{% set wszystkie = akt %}
+{% set dzialania = wszystkie|filter(a => a.rodzaj == 'dzialanie')|values %}
+{% set akt = wszystkie|filter(a => a.rodzaj != 'dzialanie')|values %}
 {% set wid = uri.query('w') %}
-{% set one = null %}{% if wid %}{% for a in akt|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
+{% set one = null %}{% if wid %}{% for a in wszystkie|filter(a => a.id == wid) %}{% set one = a %}{% endfor %}{% endif %}
 {% block title %}{{ ((one ? one.tytul : 'Aktualności') ~ ' – Społeczność Chrześcijańska Puławska, ' ~ LOK.nazwa)|e }}{% endblock %}
 {% block content %}
 {% import 'partials/lok/macros.html.twig' as m %}
@@ -83,6 +87,29 @@
         {% endif %}
       </div>
     </section>
+    {% if dzialania|length %}
+    {# Sekcja „Działania”: stałe inicjatywy i sprawy, ta sama siatka kart co aktualności, na osobnym pasie w innym odcieniu. #}
+    <section class="sec dzialania-sec" id="dzialania" aria-labelledby="h-dzialania">
+      <div class="wrap">
+        <header class="sec-head">
+          <div><p class="eyebrow">Działania</p><h2 id="h-dzialania">Stałe inicjatywy i sprawy</h2></div>
+        </header>
+        <div class="grid g3 akt-grid dzialania-grid">
+          {% for a in dzialania %}
+          {% set href = base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+          {% set ts = a.data ? a.data|date('U') : null %}
+          <article class="card ev-card akt-card dzialanie-card">
+            <a class="ev-card-hit" href="{{ href }}">
+              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
+              <span class="cb"><b>{{ a.tytul }}</b>{% if a.wstep %}<span class="when">{{ a.wstep }}</span>{% endif %}{% if a.gdzie == 'razem' %}<span class="chips"><span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span></span>{% endif %}</span>
+            </a>
+            <div class="ev-card-actions"><a class="btn btn-line akt-czytaj" href="{{ href }}">Czytaj<span class="sr-only">: {{ a.tytul }}</span></a></div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
 {% endif %}
 {% endblock %}
 

@@ -930,3 +930,7 @@ details.g-faq-x {}
 @media (max-width: 719px) {
   .pv-ev img { aspect-ratio: 16 / 9; }
 }
+
+/* Sekcja „Działania” pod siatką aktualności: pełnej szerokości pas w cieplejszym, złotawym odcieniu z cienką linią u góry. */
+.dzialania-sec { background: #f1e9d8; border-top: 1px solid rgba(140, 112, 60, .35); }
+.dzialania-sec .sec-head { margin-bottom: 1.4rem; }

@@ -430,6 +430,8 @@ class Tresci
                 'obraz' => self::img($p, $h['obraz'] ?? '', ($__d[0] > $__d[1] && $__d[1] > 0) ? null : [800, 800], $abs),
                 'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
                 'wyroznij' => !empty($h['wyroznij']),
+                // rodzaj wpisu: brak pola = aktualność; „dzialanie” = stała inicjatywa (sekcja „Działania” pod aktualnościami)
+                'rodzaj' => (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc',
                 'na_glownej' => !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']),
                 'gdzie' => $g,
                 'etykieta' => self::scopeLabel($g),

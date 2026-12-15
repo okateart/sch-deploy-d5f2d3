@@ -523,7 +523,7 @@ class PanelPlugin extends Plugin
             $name = basename($d);
             $ts = substr($name, 0, 15);
             $kiedy = \DateTime::createFromFormat('Ymd-His', $ts, new \DateTimeZone('Europe/Warsaw'));
-            $out[] = ['dir' => $name, 'tytul' => (string)($h['title'] ?? $name), 'autor' => (string)($h['autor'] ?? ''), 'kiedy' => $kiedy ? $kiedy->getTimestamp() : (int)filemtime($d), 'slug' => preg_replace('/^\d{8}-\d{6}-aktualnosc-/', '', $name), 'obraz' => $this->newsImageName($d, $h['obraz'] ?? '')];
+            $out[] = ['dir' => $name, 'tytul' => (string)($h['title'] ?? $name), 'autor' => (string)($h['autor'] ?? ''), 'kiedy' => $kiedy ? $kiedy->getTimestamp() : (int)filemtime($d), 'slug' => preg_replace('/^\d{8}-\d{6}-aktualnosc-/', '', $name), 'obraz' => $this->newsImageName($d, $h['obraz'] ?? ''), 'rodzaj' => (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc'];
         }
         usort($out, fn($a, $b) => $b['kiedy'] <=> $a['kiedy']);
         return $out;
@@ -532,12 +532,14 @@ class PanelPlugin extends Plugin
     private function newsSection(array $t, array $items, string $me, string $mode): string
     {
         $tab = (string)($_GET['akt'] ?? 'aktualne');
-        if (!in_array($tab, ['aktualne', 'archiwum', 'kosz'], true)) $tab = 'aktualne';
+        if (!in_array($tab, ['aktualne', 'dzialania', 'archiwum', 'kosz'], true)) $tab = 'aktualne';
         $b = $this->h($this->base());
-        $live = array_values(array_filter($items, fn($i) => empty($i['archiwum'])));
+        $jestDz = fn($i) => ($i['rodzaj'] ?? '') === 'dzialanie';
+        $live = array_values(array_filter($items, fn($i) => empty($i['archiwum']) && !$jestDz($i)));
+        $dzial = array_values(array_filter($items, fn($i) => empty($i['archiwum']) && $jestDz($i)));
         $arch = array_values(array_filter($items, fn($i) => !empty($i['archiwum'])));
         $kosz = $this->trashItems();
-        $tabs = [['aktualne', 'Aktualne', count($live)], ['archiwum', 'Archiwum', count($arch)], ['kosz', 'Kosz', count($kosz)]];
+        $tabs = [['aktualne', 'Aktualne', count($live)], ['dzialania', 'Działania', count($dzial)], ['archiwum', 'Archiwum', count($arch)], ['kosz', 'Kosz', count($kosz)]];
         $o = '<section class="list news-sec" id="aktualnosci-lista"' . ($tab !== 'kosz' ? ' data-bulk' : '') . '><h2>' . $this->h($t['mn']) . '</h2><div class="stabs" role="tablist" aria-label="Filtr aktualności">';
         foreach ($tabs as [$k, $n, $c]) {
             $o .= '<a role="tab" class="stab' . ($tab === $k ? ' on' : '') . '" aria-selected="' . ($tab === $k ? 'true' : 'false') . '" href="' . $b . '/?akt=' . $k . '#aktualnosci-lista" title="' . $this->h($k === 'aktualne' ? 'Pokazywane na stronie' : ($k === 'archiwum' ? 'Ukryte na stronie, zostają w panelu' : 'Usunięte; można przywrócić')) . '">' . $n . ' (' . $c . ')</a>';
@@ -551,6 +553,11 @@ class PanelPlugin extends Plugin
             $o .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList('aktualnosc', $mine, true) : '<p class="hint">Nie masz jeszcze własnych aktualnych wpisów.</p>');
             if ($rest) $o .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList('aktualnosc', array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
             $o .= $this->bulkTagBar('aktualnosc', $powrotAkt, 'aktualne');
+        } elseif ($tab === 'dzialania') {
+            $o .= '<p class="hint">Stałe inicjatywy i sprawy (np. chrzest, 1,5% podatku). Na stronie są w osobnej sekcji „Działania” pod aktualnościami. <a class="btn small" href="' . $b . '/dodaj/aktualnosc?rodzaj=dzialanie">＋ Dodaj działanie</a></p>';
+            $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
+            $o .= ($dzial ? $this->itemList('aktualnosc', $dzial, $me) : '<p class="hint">Nie ma jeszcze żadnych działań. Użyj „Dodaj działanie” albo zaznacz aktualności i wybierz „Przenieś zaznaczone do Działań”.</p>');
+            if ($dzial) $o .= $this->bulkTagBar('aktualnosc', $powrotAkt, 'dzialania');
         } elseif ($tab === 'archiwum') {
             $o .= '<p class="hint">Wpisy w archiwum nie pokazują się nigdzie na stronie (ani na głównej, ani w Aktualnościach). Możesz je przywrócić.</p>';
             $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
@@ -563,7 +570,7 @@ class PanelPlugin extends Plugin
                 $o .= '<ul class="items">';
                 foreach ($kosz as $k) {
                     $can = $k['autor'] === $me || $this->user->authorize('admin.super');
-                    $o .= '<li class="kosz-li">' . $this->newsThumbHtml($k['obraz'] ?? '', $b . '/aktualnosc/mini-kosz/' . rawurlencode($k['dir'])) . '<span class="it"><b class="ttl">' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span><small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
+                    $o .= '<li class="kosz-li">' . $this->newsThumbHtml($k['obraz'] ?? '', $b . '/aktualnosc/mini-kosz/' . rawurlencode($k['dir'])) . '<span class="it"><b class="ttl">' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span>' . ((($k['rodzaj'] ?? '') === 'dzialanie') ? '<span class="st-chip rodz">Działanie</span>' : '') . '<small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
                         . ($can ? '<form method="post" class="inl" action="' . $b . '/kosz/przywroc/' . rawurlencode($k['dir']) . '">' . $this->tok() . '<button class="btn small">Przywróć</button></form>' : '<small class="hint">Przywrócić może autor lub opiekun</small>') . '</span></li>';
                 }
                 $o .= '</ul>';
@@ -616,7 +623,7 @@ class PanelPlugin extends Plugin
         $o = '<ul class="items">';
         foreach ($items as $i) {
             $href = $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']);
-            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label>' . ($type === 'aktualnosc' ? $this->newsThumbHtml($i['obraz'] ?? '', $b . '/aktualnosc/mini/' . rawurlencode($i['slug'])) : '') . '<span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
+            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label>' . ($type === 'aktualnosc' ? $this->newsThumbHtml($i['obraz'] ?? '', $b . '/aktualnosc/mini/' . rawurlencode($i['slug'])) : '') . '<span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' . ((($i['rodzaj'] ?? '') === 'dzialanie') ? '<span class="st-chip rodz">Działanie</span>' : '') : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
                 . '<span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a>'
                 . ($type === 'aktualnosc' ? $this->archiveBtn($i) : '')
                 . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? ($type === 'aktualnosc'
@@ -680,7 +687,8 @@ class PanelPlugin extends Plugin
             $minione = $type === 'wydarzenie' && $this->isPast($h);
             $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']), 'archiwum' => !empty($h['archiwum']),
                 'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis, 'tagi' => \Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []),
-                'obraz' => $type === 'aktualnosc' ? $this->newsImageName(dirname($f), $h['obraz'] ?? '') : ''];
+                'obraz' => $type === 'aktualnosc' ? $this->newsImageName(dirname($f), $h['obraz'] ?? '') : '',
+                'rodzaj' => $type === 'aktualnosc' && (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc'];
         }
         usort($out, fn($a, $b) => strcmp($b['sort'], $a['sort']));
         return $out;
@@ -851,6 +859,7 @@ class PanelPlugin extends Plugin
         $file = $slug ? $this->itemFile($type, $slug) : null;
         if ($slug && !$file) { $this->redirect('', ''); }
         [$h, $content] = $file ? $this->readMd($file) : [[], ''];
+        if (!$file && $type === 'aktualnosc' && ($_GET['rodzaj'] ?? '') === 'dzialanie') $h['rodzaj'] = 'dzialanie';
         $loaded = true; // $content to surowa treść pliku; po POST – już HTML z formularza
         $errors = [];
         if ($method === 'POST') {
@@ -870,6 +879,8 @@ class PanelPlugin extends Plugin
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Data ma zły format. Wybierz ją z kalendarza.';
                 $nh['date'] = $d . ' ' . (isset($h['date']) && is_string($h['date']) && strlen($h['date']) > 10 ? substr($h['date'], 11, 5) : date('H:i'));
                 $nh['wyroznij'] = !empty($_POST['wyroznij']);
+                // rodzaj: „dzialanie” zapisujemy w nagłówku; aktualność = brak pola
+                if (isset($_POST['rodzaj'])) { if ($_POST['rodzaj'] === 'dzialanie') $nh['rodzaj'] = 'dzialanie'; else unset($nh['rodzaj']); }
                 if (!empty($_POST['archiwum'])) $nh['archiwum'] = true; else unset($nh['archiwum']);
                 $nh['na_glownej'] = !empty($_POST['na_glownej']);
                 $do = $in('widoczna_do');
@@ -1001,6 +1012,13 @@ class PanelPlugin extends Plugin
         }
         if ($type === 'wydarzenie') $pod .= $this->gdzieChips((string)($h['gdzie'] ?? 'razem'));
         else $pod .= $this->gdzieField((string)($h['gdzie'] ?? 'razem'));
+        if ($type === 'aktualnosc') {
+            $rodz = (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc';
+            $pod .= '<fieldset class="grp rodzaj-fld"><legend>Rodzaj wpisu</legend><div class="rodzaj-opts">'
+                . '<label class="ikon-opt"><input type="radio" name="rodzaj" value="aktualnosc"' . ($rodz === 'aktualnosc' ? ' checked' : '') . '> <span><b>Aktualność</b><small>Ogłoszenie w siatce aktualności na podstronie Aktualności.</small></span></label>'
+                . '<label class="ikon-opt"><input type="radio" name="rodzaj" value="dzialanie"' . ($rodz === 'dzialanie' ? ' checked' : '') . '> <span><b>Działanie</b><small>Stała inicjatywa lub sprawa (np. chrzest, 1,5% podatku) – w sekcji „Działania” pod aktualnościami.</small></span></label>'
+                . '</div></fieldset>';
+        }
         $pod .= $this->tagEditor(\Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []), 'tagi', 'Tagi', 'Np. „adwent”, „szkoła niedzielna”. Ułatwiają wyszukanie i grupowe oznaczanie wpisów.', 'wpis-tags')
             . $this->tagDatalist($this->wszystkieTagiWpisow(), 'wpis-tags');
         $o .= $this->formCard('podstawy', 'Podstawy', 'Tytuł, miejsce publikacji i tagi.', '#b2462e', $pod, '✎');
@@ -2472,6 +2490,12 @@ class PanelPlugin extends Plugin
             } else {
                 $akcje .= '<button class="btn small" type="submit" name="akcja" value="archiwum"' . $fa . ' data-bulk-label="Przenieś zaznaczone do archiwum">Przenieś zaznaczone do archiwum</button>';
             }
+            if ($aktTab === 'dzialania' || $aktTab === 'archiwum') {
+                $akcje .= '<button class="btn small ghost" type="submit" name="akcja" value="do_aktualnosci"' . $fa . ' data-bulk-label="Przenieś zaznaczone do Aktualności">Przenieś zaznaczone do Aktualności</button>';
+            }
+            if ($aktTab !== 'dzialania') {
+                $akcje .= '<button class="btn small ghost" type="submit" name="akcja" value="do_dzialan"' . $fa . ' data-bulk-label="Przenieś zaznaczone do Działań">Przenieś zaznaczone do Działań</button>';
+            }
             $akcje .= '<button class="btn small danger" type="submit" name="akcja" value="usun"' . $fa . ' data-bulk-label="Usuń zaznaczone" data-bulk-usun>Usuń zaznaczone</button></div>';
         }
         $o = '<form method="post" class="bulk-bar" id="' . $this->h($id) . '" data-bulk-bar hidden action="' . $this->h($this->base()) . '/tagi/' . $this->h($type) . '">'
@@ -2496,7 +2520,7 @@ class PanelPlugin extends Plugin
         if ($method !== 'POST') { $this->redirect(ltrim($powrot, '/'), ''); return; }
         if (!$this->checkCsrf()) { $this->redirect(ltrim($powrot, '/'), 'Formularz był otwarty zbyt długo. Spróbuj jeszcze raz.'); return; }
         $akcja = (string)($_POST['akcja'] ?? '');
-        if (!in_array($akcja, ['archiwum', 'przywroc', 'usun'], true)) { $this->redirect(ltrim($powrot, '/'), 'Wybierz działanie dla zaznaczonych wpisów.'); return; }
+        if (!in_array($akcja, ['archiwum', 'przywroc', 'usun', 'do_dzialan', 'do_aktualnosci'], true)) { $this->redirect(ltrim($powrot, '/'), 'Wybierz działanie dla zaznaczonych wpisów.'); return; }
         $slugs = $_POST['wpisy'] ?? [];
         if (!is_array($slugs)) $slugs = [];
         $slugs = array_values(array_unique(array_filter(array_map(fn($s) => is_string($s) ? $s : '', $slugs), fn($s) => (bool)preg_match('/^[a-z0-9][a-z0-9-]{0,120}$/', $s))));
@@ -2524,6 +2548,19 @@ class PanelPlugin extends Plugin
                     $ok++;
                     continue;
                 }
+                if ($akcja === 'do_dzialan' || $akcja === 'do_aktualnosci') {
+                    $jest = (($h['rodzaj'] ?? '') === 'dzialanie');
+                    if ($akcja === 'do_dzialan') {
+                        if ($jest) { $bez++; continue; }
+                        $h['rodzaj'] = 'dzialanie';
+                    } else {
+                        if (!$jest) { $bez++; continue; }
+                        unset($h['rodzaj']);
+                    }
+                    $this->writeMd($file, $h, $c);
+                    $ok++;
+                    continue;
+                }
                 $arch = !empty($h['archiwum']);
                 if ($akcja === 'archiwum') {
                     if ($arch) { $bez++; continue; }
@@ -2542,8 +2579,10 @@ class PanelPlugin extends Plugin
         $wpisow = fn(int $n) => $n . ' ' . ($n === 1 ? 'wpis' : ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14) ? 'wpisy' : 'wpisów'));
         if ($akcja === 'archiwum') $msg = 'Przeniesiono do archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy nie pokazują się już na stronie.' : '');
         elseif ($akcja === 'przywroc') $msg = 'Przywrócono z archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy znów są na stronie.' : '');
+        elseif ($akcja === 'do_dzialan') $msg = 'Przeniesiono do Działań: ' . $ok . '.' . ($ok ? ' Na stronie są teraz w sekcji „Działania”.' : '');
+        elseif ($akcja === 'do_aktualnosci') $msg = 'Przeniesiono do Aktualności: ' . $ok . '.' . ($ok ? ' Na stronie są teraz w siatce aktualności.' : '');
         else $msg = 'Usunięto: ' . $ok . '.' . ($ok ? ' Wpisy są w koszu i można je przywrócić.' : '');
-        if ($bez) $msg .= ' Bez zmian: ' . $wpisow($bez) . ($akcja === 'archiwum' ? ' (już w archiwum).' : ' (nie były w archiwum).');
+        if ($bez) $msg .= ' Bez zmian: ' . $wpisow($bez) . ($akcja === 'archiwum' ? ' (już w archiwum).' : ($akcja === 'przywroc' ? ' (nie były w archiwum).' : ($akcja === 'do_dzialan' ? ' (już w Działaniach).' : ($akcja === 'do_aktualnosci' ? ' (już w Aktualnościach).' : ''))));
         if ($pomin) $msg .= ' Pominięto ' . count($pomin) . ': ' . implode('; ', array_slice($pomin, 0, 8)) . (count($pomin) > 8 ? '…' : '') . '.';
         $this->sset('panel_flash', $msg);
         if ($akcja === 'przywroc') $powrot = '/?akt=archiwum#aktualnosci-lista';

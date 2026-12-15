@@ -463,3 +463,11 @@ body.edycja .savebar{background:var(--bg)}
 .news-sec .items li .bulk-ck{margin-top:-2px}
 .news-sec .items li .akt-mini{margin-top:2px}
 @media(max-width:560px){.akt-mini{width:72px;height:40px;border-radius:6px}.news-sec .items li{gap:8px}.news-sec .items li .it{flex:1 1 140px}}
+
+/* Rodzaj wpisu: Aktualność / Działanie */
+.rodzaj-opts{display:flex;flex-wrap:wrap;gap:.6rem}
+.rodzaj-opts .ikon-opt{flex:1 1 16rem;display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.rodzaj-opts .ikon-opt input{margin-top:.25rem;width:1.15rem;height:1.15rem;accent-color:var(--acc);flex:none}
+.rodzaj-opts .ikon-opt b{display:block}
+.rodzaj-opts .ikon-opt small{display:block;color:#5a534b;font-size:.85rem}
+.st-chip.rodz{background:#efe3c8;color:#5b4514}
