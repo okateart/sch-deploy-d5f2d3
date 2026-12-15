@@ -3424,6 +3424,11 @@ class PanelPlugin extends Plugin
             foreach (['eyebrow' => 80, 'hello' => 40, 'line_a' => 60, 'line_b' => 60, 'lead' => 400] as $f => $max) {
                 if (array_key_exists('welcome_' . $f, $_POST)) $W[$f] = mb_substr(trim(preg_replace('/[ \t]+/u', ' ', strip_tags((string)$_POST['welcome_' . $f]))), 0, $max);
             }
+            // t333: wyrównanie tekstu powitania
+            if (array_key_exists('welcome_wyrownanie', $_POST)) {
+                $wy = (string)$_POST['welcome_wyrownanie'];
+                $W['wyrownanie'] = in_array($wy, ['left', 'right'], true) ? $wy : 'center';
+            }
             $P['welcome'] = $W;
             if (array_key_exists('hint', $_POST)) $P['hint'] = mb_substr(trim(strip_tags((string)$_POST['hint'])), 0, 300);
             $dir = dirname($file);
@@ -3479,6 +3484,8 @@ class PanelPlugin extends Plugin
             $g .= $this->field('welcome_' . $f, $lbl, '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($W[$f] ?? '') . '">');
         }
         // t332: pole „Tekst pod wyborem lokalizacji” usunięte – pasek nie jest już wyświetlany
+        $wyr = in_array((string)($W['wyrownanie'] ?? ''), ['left', 'right'], true) ? (string)$W['wyrownanie'] : 'center';
+        $g .= $this->field('welcome_wyrownanie', 'Wyrównanie tekstu powitania', $this->selectOpts('welcome_wyrownanie', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $wyr), 'Dotyczy napisu nad nagłówkiem, „Witaj!”, nagłówka i tekstu pod nim.', 'fld-short');
         $o .= $this->formCard('strona', 'Strona i powitanie', 'Tytuł i opis dla wyszukiwarek oraz powitanie nad wyborem lokalizacji.', '#4A433D', $g, '⌂');
         $dir = dirname($this->portalFile());
         $defs = ['mokotow' => ['#E31B1B', '45', '40'], 'ursynow' => ['#0096F8', '55', '50']];

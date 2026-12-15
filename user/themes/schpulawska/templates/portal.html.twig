@@ -102,7 +102,9 @@
   </header>
 
   <main>
-    <section class="welcome" aria-labelledby="h-welcome">
+    {# t333: wyrównanie tekstu powitania z panelu (portal.welcome.wyrownanie: left|center|right); brak = środek #}
+    {% set wyr = (P.welcome.wyrownanie ?? 'center') in ['left', 'right'] ? P.welcome.wyrownanie : 'center' %}
+    <section class="welcome{{ wyr != 'center' ? ' wyr-' ~ wyr : '' }}" aria-labelledby="h-welcome" data-wyrownanie="{{ wyr }}">
       <p class="eyebrow">{{ w.eyebrow }}</p>
       <h1 id="h-welcome"><span class="hello">{{ w.hello }}</span> <span class="ca">{{ w.line_a }}</span> <span class="cb">{{ w.line_b }}</span></h1>
       <p class="lead">{{ w.lead|nl2br }}</p>

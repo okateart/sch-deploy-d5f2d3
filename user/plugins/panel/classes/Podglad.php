@@ -437,6 +437,7 @@ class Podglad
         $P = (array)($h['portal'] ?? []);
         $W = (array)($P['welcome'] ?? []);
         foreach (['eyebrow', 'hello', 'line_a', 'line_b', 'lead'] as $f) if (isset($p['welcome_' . $f])) $W[$f] = $in('welcome_' . $f, 400);
+        if (isset($p['welcome_wyrownanie'])) { $wy = (string)$p['welcome_wyrownanie']; $W['wyrownanie'] = in_array($wy, ['left', 'right'], true) ? $wy : 'center'; }
         $P['welcome'] = $W;
         if (isset($p['hint'])) $P['hint'] = $in('hint', 300);
         $root = rtrim($this->grav['uri']->rootUrl(false), '/');

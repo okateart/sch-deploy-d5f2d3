@@ -236,3 +236,12 @@ a { color: inherit; text-underline-offset: .15em; }
 }
 /* stopka wspólna z resztą strony */
 .portal-foot .foot { margin: 0; }
+
+/* t333: powitanie na stronie tytułowej – akapit pod nagłówkiem wyśrodkowany względem tej samej osi.
+   Przyczyna przesunięcia: lok.css (ładowany po portal.css) ustawia .lead { margin: .5rem 0 0 }, co kasowało margin-inline:auto. */
+.welcome .lead { margin: 0 auto 1.2rem; max-width: 42rem; text-align: center; }
+/* t333: ustawienie z panelu „Wyrównanie tekstu powitania” (domyślnie do środka) */
+.welcome.wyr-left { text-align: left; }
+.welcome.wyr-left .lead { margin-left: 0; margin-right: auto; text-align: left; }
+.welcome.wyr-right { text-align: right; }
+.welcome.wyr-right .lead { margin-left: auto; margin-right: 0; text-align: right; }
