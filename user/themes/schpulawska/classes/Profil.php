@@ -62,13 +62,33 @@ class Profil
         return $r;
     }
 
+    /** Slugi osób z Rady Starszych – z odsyłaczy w treści strony „Rada Starszych” (np. ../zespol/zbyszek-tarkowski). */
+    public static function starsi($page): array
+    {
+        $rada = self::strona($page, 'rada-starszych');
+        if (!$rada) return [];
+        return preg_match_all('~href="[^"]*/zespol/([^"/#?]+)"~u', (string)$rada->content(), $mm) ? array_values(array_unique($mm[1])) : [];
+    }
+
+    /**
+     * t331: grupa osoby – 'starsi', gdy osoba jest na stronie „Rada Starszych”, inaczej 'zespol'.
+     * Pole nagłówka `grupa` (starsi|zespol) ma pierwszeństwo, jeśli ktoś je kiedyś wpisze.
+     */
+    public static function grupa($page): string
+    {
+        $g = strtolower(trim((string)($page->header()->grupa ?? '')));
+        if (in_array($g, ['starsi', 'zespol'], true)) return $g;
+        return in_array($page->slug(), self::starsi($page), true) ? 'starsi' : 'zespol';
+    }
+
     /** Pozostałe osoby z zespołu: najpierw w kolejności Rady Starszych, potem reszta (alfabetycznie jak w katalogu). */
     public static function inni($page): array
     {
         $rodzic = $page->parent();
         if (!$rodzic) return [];
         $wszyscy = [];
-        foreach ($rodzic->children()->published() as $c) if ($c->slug() !== $page->slug()) $wszyscy[$c->slug()] = $c;
+        $grupa = self::grupa($page);
+        foreach ($rodzic->children()->published() as $c) if ($c->slug() !== $page->slug() && self::grupa($c) === $grupa) $wszyscy[$c->slug()] = $c;
         $kol = [];
         $rada = self::strona($page, 'rada-starszych');
         if ($rada && preg_match_all('~href="[^"]*/zespol/([^"/#?]+)"~u', (string)$rada->content(), $mm)) $kol = $mm[1];

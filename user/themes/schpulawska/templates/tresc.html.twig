@@ -14,9 +14,10 @@
 {% set d = sch_profil_dane(page, tytul) %}
 {% set akap = sch_profil_akapity(tresc) %}
 {% set inni = sch_profil_inni(page) %}
+{% set starsi = sch_profil_grupa(page) == 'starsi' %}
     <article class="sec page-art page-{{ page.slug }} page-profil">
       <div class="wrap wz-wrap">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/poznaj-nas#zespol">Zespół</a> › <span aria-current="page">{{ tytul }}</span></nav>
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/poznaj-nas#{{ starsi ? 'rada' : 'zespol' }}">{{ starsi ? 'Starsi' : 'Zespół' }}</a> › <span aria-current="page">{{ tytul }}</span></nav>
         <div class="wz{% if not img %} wz-bez-zdjecia{% endif %}">
           {% if img %}
           <figure class="wz-fig">
@@ -39,7 +40,7 @@
           </div>
           {% if inni|length %}
           <section class="wz-inni" aria-labelledby="wz-inni-h">
-            <h2 id="wz-inni-h">Inne osoby z zespołu</h2>
+            <h2 id="wz-inni-h">{{ starsi ? 'Inni starsi' : 'Inne osoby z zespołu' }}</h2>
             <ul class="wz-og">
               {% for k in inni %}
               {% set kimg = k.header.zdjecie ?? '' ? sch_img(k, k.header.zdjecie, 240, 240) : '' %}
@@ -48,7 +49,7 @@
             </ul>
           </section>
           {% endif %}
-          <a class="wz-back" href="{{ base }}/poznaj-nas#zespol"><span aria-hidden="true">←</span> Wróć do zespołu</a>
+          <a class="wz-back" href="{{ base }}/poznaj-nas#{{ starsi ? 'rada' : 'zespol' }}"><span aria-hidden="true">←</span> {{ starsi ? 'Wróć do starszych' : 'Wróć do zespołu' }}</a>
         </div>
       </div>
     </article>

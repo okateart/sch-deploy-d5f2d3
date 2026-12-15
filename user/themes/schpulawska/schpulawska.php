@@ -129,6 +129,7 @@ class Schpulawska extends Theme
         $f('sch_data_pl', fn($d) => Tresci::dataPl((string)$d));
         $f('sch_profil_dane', fn($page, $tytul = '') => \Grav\Theme\Schpulawska\Profil::dane($page, (string)$tytul));
         $f('sch_profil_inni', fn($page) => \Grav\Theme\Schpulawska\Profil::inni($page));
+        $f('sch_profil_grupa', fn($page) => $page ? \Grav\Theme\Schpulawska\Profil::grupa($page) : 'zespol');
         $f('sch_profil_akapity', fn($html) => \Grav\Theme\Schpulawska\Profil::akapity((string)$html));
         $f('sch_sygnatura', fn($s) => Tresci::sygnatura($s));
         $f('sch_cytat', fn($s) => Tresci::cytat($s));
