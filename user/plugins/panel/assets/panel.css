@@ -452,3 +452,14 @@ body.edycja .savebar{background:var(--bg)}
 .bulk-bar .bk-akt .btn{min-height:44px}
 .bulk-bar .bk-akt .btn[disabled]{opacity:.5;cursor:not-allowed}
 @media(max-width:480px){.bulk-bar .bk-akt{flex:1 1 100%}.bulk-bar .bk-akt .btn{flex:1 1 auto}}
+
+/* Miniatura grafiki aktualności na liście (Aktualne, Archiwum, Kosz): 96×54 (16:9), na telefonie 72×40 */
+.akt-mini{flex:none;display:block;width:96px;height:54px;border-radius:8px;overflow:hidden;background:#ece6dd;border:1px solid #e0d8cc}
+.akt-mini img{display:block;width:100%;height:100%;object-fit:cover}
+.akt-mini.brak{background:repeating-linear-gradient(135deg,#ece6dd 0 6px,#e4dccf 6px 12px)}
+.news-sec .items li{gap:10px}
+.news-sec .items li .it{flex:1 1 200px}
+.news-sec .items li{align-items:flex-start}
+.news-sec .items li .bulk-ck{margin-top:-2px}
+.news-sec .items li .akt-mini{margin-top:2px}
+@media(max-width:560px){.akt-mini{width:72px;height:40px;border-radius:6px}.news-sec .items li{gap:8px}.news-sec .items li .it{flex:1 1 140px}}

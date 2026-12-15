@@ -209,6 +209,8 @@ class PanelPlugin extends Plugin
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
             if ($a === 'kalendarz') { $this->calendarColors($method); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
+            if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->newsThumb('wpis', rawurldecode((string)$parts[2])); return; }
+            if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini-kosz' && !empty($parts[2])) { $this->newsThumb('kosz', rawurldecode((string)$parts[2])); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
@@ -435,6 +437,75 @@ class PanelPlugin extends Plugin
             . '<input type="hidden" name="stan" value="' . ($arch ? 'aktualne' : 'archiwum') . '"><button class="btn small ghost" title="' . $this->h($tip) . '">' . ($arch ? 'Przywróć z archiwum' : 'Do archiwum') . '</button></form>';
     }
 
+    /** Nazwa pliku obrazka aktualności, jeśli leży w katalogu wpisu; inaczej ''. */
+    private function newsImageName(string $dir, $obraz): string
+    {
+        if (is_array($obraz)) { $obraz = reset($obraz); if (is_array($obraz)) $obraz = $obraz['name'] ?? ''; }
+        $obraz = basename(trim((string)$obraz));
+        if ($obraz === '' || !preg_match('/\.(jpe?g|png|webp|gif)$/i', $obraz) || !is_file($dir . '/' . $obraz)) return '';
+        return $obraz;
+    }
+
+    /** Miniatura 16:9 na liście aktualności (albo neutralny placeholder, gdy wpis nie ma obrazka). */
+    private function newsThumbHtml(string $obraz, string $url): string
+    {
+        if ($obraz === '') return '<span class="akt-mini brak" aria-hidden="true"></span>';
+        return '<span class="akt-mini" aria-hidden="true"><img src="' . $this->h($url) . '" alt="" loading="lazy" decoding="async" width="96" height="54"></span>';
+    }
+
+    /**
+     * GET /panel/aktualnosc/mini/<slug> i /panel/aktualnosc/mini-kosz/<katalog> – mała miniatura 192×108 (16:9)
+     * zamiast pełnej grafiki. Tylko dla zalogowanych (trasa jest za sprawdzeniem logowania).
+     */
+    private function newsThumb(string $skad, string $id): void
+    {
+        $dir = null;
+        if ($skad === 'wpis') {
+            $f = $this->itemFile('aktualnosc', $id);
+            if ($f) $dir = dirname($f);
+        } elseif (preg_match('/^\d{8}-\d{6}-aktualnosc-[a-z0-9][a-z0-9-]{0,120}$/', $id)) {
+            $d = $this->trashDir() . '/' . $id;
+            if (is_dir($d)) $dir = $d;
+        }
+        $src = '';
+        if ($dir) {
+            $f = $dir . '/' . self::TYPES['aktualnosc']['template'] . '.md';
+            if (is_file($f)) { [$h] = $this->readMd($f); $n = $this->newsImageName($dir, $h['obraz'] ?? ''); if ($n !== '') $src = $dir . '/' . $n; }
+        }
+        $out = $src !== '' ? $this->newsThumbFile($src) : '';
+        if ($out === '' || !is_file($out)) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'Brak miniatury.'; exit; }
+        while (ob_get_level() > 0) @ob_end_clean();
+        header('Content-Type: image/jpeg');
+        header('Cache-Control: private, max-age=86400');
+        header('Content-Length: ' . filesize($out));
+        readfile($out);
+        exit;
+    }
+
+    /** Zapisuje (raz) przyciętą do 16:9 miniaturę 192×108 w cache i zwraca jej ścieżkę. */
+    private function newsThumbFile(string $src): string
+    {
+        if (!function_exists('imagecreatefromstring')) return '';
+        $cache = (string)$this->grav['locator']->findResource('cache://', true) . '/panel-mini';
+        $dst = $cache . '/' . sha1($src . '|' . filemtime($src) . '|' . filesize($src)) . '.jpg';
+        if (is_file($dst)) return $dst;
+        $info = @getimagesize($src);
+        $im = $info ? @imagecreatefromstring((string)file_get_contents($src)) : false;
+        if (!$im) return '';
+        if (function_exists('imagepalettetotruecolor')) @imagepalettetotruecolor($im);
+        [$w, $h] = [(int)$info[0], (int)$info[1]];
+        if ($w < 1 || $h < 1) return '';
+        $tw = 192; $th = 108;
+        // kadr ze środka, proporcje 16:9 (object-fit: cover)
+        if ($w / $h > $tw / $th) { $cw = (int)round($h * $tw / $th); $ch = $h; } else { $cw = $w; $ch = (int)round($w * $th / $tw); }
+        $cx = (int)(($w - $cw) / 2); $cy = (int)(($h - $ch) / 2);
+        $res = imagecreatetruecolor($tw, $th);
+        imagefill($res, 0, 0, imagecolorallocate($res, 255, 255, 255));
+        imagecopyresampled($res, $im, 0, 0, $cx, $cy, $tw, $th, $cw, $ch);
+        if (!is_dir($cache)) @mkdir($cache, 0755, true);
+        return @imagejpeg($res, $dst, 80) ? $dst : '';
+    }
+
     private function trashDir(): string
     {
         $d = (string)$this->grav['locator']->findResource('user://data', true) . '/panel-kosz';
@@ -452,7 +523,7 @@ class PanelPlugin extends Plugin
             $name = basename($d);
             $ts = substr($name, 0, 15);
             $kiedy = \DateTime::createFromFormat('Ymd-His', $ts, new \DateTimeZone('Europe/Warsaw'));
-            $out[] = ['dir' => $name, 'tytul' => (string)($h['title'] ?? $name), 'autor' => (string)($h['autor'] ?? ''), 'kiedy' => $kiedy ? $kiedy->getTimestamp() : (int)filemtime($d), 'slug' => preg_replace('/^\d{8}-\d{6}-aktualnosc-/', '', $name)];
+            $out[] = ['dir' => $name, 'tytul' => (string)($h['title'] ?? $name), 'autor' => (string)($h['autor'] ?? ''), 'kiedy' => $kiedy ? $kiedy->getTimestamp() : (int)filemtime($d), 'slug' => preg_replace('/^\d{8}-\d{6}-aktualnosc-/', '', $name), 'obraz' => $this->newsImageName($d, $h['obraz'] ?? '')];
         }
         usort($out, fn($a, $b) => $b['kiedy'] <=> $a['kiedy']);
         return $out;
@@ -492,7 +563,7 @@ class PanelPlugin extends Plugin
                 $o .= '<ul class="items">';
                 foreach ($kosz as $k) {
                     $can = $k['autor'] === $me || $this->user->authorize('admin.super');
-                    $o .= '<li><span class="it"><b class="ttl">' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span><small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
+                    $o .= '<li class="kosz-li">' . $this->newsThumbHtml($k['obraz'] ?? '', $b . '/aktualnosc/mini-kosz/' . rawurlencode($k['dir'])) . '<span class="it"><b class="ttl">' . $this->h($k['tytul']) . '</b><span class="st-chip kosz">Kosz</span><small>usunięto ' . $this->h($this->plDate(date('Y-m-d H:i', $k['kiedy']))) . ($k['autor'] ? ' · autor: ' . $this->h($k['autor']) : '') . '</small></span><span class="acts">'
                         . ($can ? '<form method="post" class="inl" action="' . $b . '/kosz/przywroc/' . rawurlencode($k['dir']) . '">' . $this->tok() . '<button class="btn small">Przywróć</button></form>' : '<small class="hint">Przywrócić może autor lub opiekun</small>') . '</span></li>';
                 }
                 $o .= '</ul>';
@@ -545,7 +616,7 @@ class PanelPlugin extends Plugin
         $o = '<ul class="items">';
         foreach ($items as $i) {
             $href = $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']);
-            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
+            $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label>' . ($type === 'aktualnosc' ? $this->newsThumbHtml($i['obraz'] ?? '', $b . '/aktualnosc/mini/' . rawurlencode($i['slug'])) : '') . '<span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
                 . '<span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a>'
                 . ($type === 'aktualnosc' ? $this->archiveBtn($i) : '')
                 . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? ($type === 'aktualnosc'
@@ -608,7 +679,8 @@ class PanelPlugin extends Plugin
             $opis = $type === 'wydarzenie' ? $this->plDate($d) . (($h['powtarzaj'] ?? 'nie') !== 'nie' ? ' · powtarza się' : '') : ($type === 'seria' ? 'rok ' . $d . ' · ' . count((array)($h['kazania'] ?? [])) . ' nauczań wpisanych' : $this->plDate($d));
             $minione = $type === 'wydarzenie' && $this->isPast($h);
             $out[] = ['minione' => $minione, 'slug' => $slug, 'tytul' => (string)($h['title'] ?? $slug), 'gdzie' => (string)($h['gdzie'] ?? 'razem'), 'wyroznij' => !empty($h['wyroznij']), 'archiwum' => !empty($h['archiwum']),
-                'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis, 'tagi' => \Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? [])];
+                'autor' => (string)($h['autor'] ?? ''), 'mtime' => (int)filemtime($f), 'sort' => $d . (string)filemtime($f), 'opis' => $opis, 'tagi' => \Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []),
+                'obraz' => $type === 'aktualnosc' ? $this->newsImageName(dirname($f), $h['obraz'] ?? '') : ''];
         }
         usort($out, fn($a, $b) => strcmp($b['sort'], $a['sort']));
         return $out;
