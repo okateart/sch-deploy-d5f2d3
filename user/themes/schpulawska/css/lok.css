@@ -584,6 +584,8 @@ html[data-live] .btn-watch .w-on { display: inline; }
 #aktualnosci .sec-head { margin-bottom: .7rem; }
 #aktualnosci .sec-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
 #aktualnosci .sec-head .lead { font-size: .98rem; margin-top: .2rem; }
+/* wyróżnione aktualności bez karuzeli: bez odstępu, który oddzielał kartę od karuzeli */
+#aktualnosci.akt-bez-karuzeli .news-feat, #aktualnosci.akt-bez-karuzeli .news-feat-pair { margin-bottom: 0; }
 @media (max-width: 859px) {
   .news-feat .news-im { width: 100%; margin: 0; border-radius: 0; aspect-ratio: auto; }
   .news-feat .nb { padding: .9rem 1.1rem 1.2rem; }
