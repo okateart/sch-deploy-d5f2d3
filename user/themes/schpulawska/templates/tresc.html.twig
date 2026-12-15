@@ -27,7 +27,7 @@
           <div class="wz-txt">
             <h1 class="wz-name">{{ tytul }}</h1>
             {% if d.rola %}<p class="wz-role">{{ d.rola }}</p>{% endif %}
-            {% if h.wstep %}<p class="lead">{{ h.wstep }}</p>{% endif %}
+            {% if h.wstep %}<p class="lead">{{ h.wstep|nl2br }}</p>{% endif %}
             {% if d.telefon or d.email %}
             {{ kk.karta('', '', d.telefon ? 'Tel. ' ~ d.telefon : '', d.email, '', 'kk-profil') }}
             {% endif %}
@@ -58,7 +58,7 @@
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% endif %} <span aria-current="page">{{ tytul }}</span></nav>
         {% if h.nadtytul %}<p class="eyebrow">{{ h.nadtytul }}</p>{% endif %}
         <h1 class="page-h1">{{ tytul }}</h1>
-        {% if h.wstep %}<p class="lead">{{ h.wstep }}</p>{% endif %}
+        {% if h.wstep %}<p class="lead">{{ h.wstep|nl2br }}</p>{% endif %}
         {% if img %}<img class="page-hero-img{{ par and par.route != loc.route ? ' portrait' : '' }}" src="{{ img }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
         {# pierwszy nagłówek treści równy tytułowi strony = podwójny tytuł, pomijamy go #}
         <div class="prose">{{ sch_bez_duplikatu_naglowka(tresc, tytul)|raw }}</div>

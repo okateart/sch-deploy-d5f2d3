@@ -52,6 +52,9 @@
         {% elseif it.rodzaj == 'przycisk' %}{% set wesprzyj = wesprzyj|merge([it]) %}{% endif %}
       {% endfor %}
       {% set menu_std = [{'nazwa': 'Witamy', 'adres': '', 'rodzaj': 'start'}] %}
+      {# t325u: „Aktualności” zaraz obok „Witamy” (druga pozycja), na komputerze i w menu mobilnym #}
+      {% set akt_menu = null %}{% for it in menu_src %}{% if akt_menu is null and (it.adres|default('')|trim('/')|lower) == 'aktualnosci' %}{% set akt_menu = it %}{% endif %}{% endfor %}
+      {% set menu_std = menu_std|merge([akt_menu ?? {'nazwa': 'Aktualności', 'adres': 'aktualnosci', 'rodzaj': 'link'}]) %}
       {% for it in menu_src %}{% if (it.nazwa|lower|trim) == 'poznaj nas' %}{% set menu_std = menu_std|merge([it]) %}{% endif %}{% endfor %}
       {% if co %}{% set menu_std = menu_std|merge([co|merge({'rodzaj': 'rozwijane2'})]) %}{% endif %}
       {# 12.2026 (t315u): „Małe grupy” wraca do podmenu „Co robimy” i znika z menu głównego #}

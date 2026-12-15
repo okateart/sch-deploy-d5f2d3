@@ -966,3 +966,27 @@ details.g-faq-x {}
   .feat-band.feat-right .news-im { order: 0; }
   .feat-band .feat-bg::before { background-position: center bottom; }
 }
+
+/* t325: cały blok aktualności (nagłówek + pas wyróżnienia) w tle pierwszego wyróżnienia */
+#aktualnosci.akt-blok-tlo { position: relative; overflow: hidden; isolation: isolate; background: var(--fb-bg, var(--bg-2)); color: var(--fb-fg, inherit); }
+#aktualnosci.akt-blok-tlo > .feat-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+#aktualnosci.akt-blok-tlo > .feat-bg::before { content: ""; position: absolute; inset: 0; background: var(--fb-img) center / cover no-repeat;
+  filter: blur(var(--fb-blur, 0px)); transform: scale(calc(1.04 + var(--fb-blur, 0px) * 0.006)); }
+#aktualnosci.akt-blok-tlo > .feat-ov { position: absolute; inset: 0; z-index: -1; background: var(--fb-ov, transparent); pointer-events: none; }
+#aktualnosci.akt-blok-tlo > .wrap { position: relative; z-index: 1; }
+#aktualnosci.akt-blok-tlo .sec-head .eyebrow, #aktualnosci.akt-blok-tlo .sec-head .lead { color: var(--fb-fg2, inherit); }
+#aktualnosci.akt-blok-tlo .sec-head h2 { color: var(--fb-fg, inherit); }
+#aktualnosci.akt-blok-tlo .sec-head .more { color: var(--fb-fg, inherit); border-bottom-color: var(--fb-fg, currentColor); }
+#aktualnosci.akt-blok-tlo .sec-head .more:hover { color: var(--fb-fg, inherit); opacity: .85; }
+/* pas wyróżnienia w tym samym tle co nagłówek – bez własnej warstwy, żeby nie było szwu */
+#aktualnosci.akt-blok-tlo .feat-bands { position: relative; z-index: 1; }
+#aktualnosci.akt-blok-tlo .feat-band:first-child { background: transparent; }
+#aktualnosci.akt-blok-tlo .feat-band:first-child > .feat-bg, #aktualnosci.akt-blok-tlo .feat-band:first-child > .feat-ov { display: none; }
+#aktualnosci.akt-blok-tlo.akt-bez-karuzeli .sec-head { margin-bottom: clamp(1.2rem, 2.5vw, 2rem); }
+
+/* t326: grafika w pasie wyróżnionej aktualności większa – ok. 58% szerokości kontenera na desktopie, pełna szerokość nad tekstem na telefonie */
+@media (min-width: 900px) {
+  .feat-band .feat-in { grid-template-columns: minmax(0, 58%) minmax(0, 1fr); }
+  .feat-band.feat-right .feat-in { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
+}
+#aktualnosci.akt-bez-karuzeli .sec-head { align-items: center; }

@@ -202,9 +202,18 @@ class Podglad
         $in = function (string $k, int $max = 200) use ($p) {
             return mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($p[$k] ?? '')))), 0, $max);
         };
+        // t328: pola wielowierszowe – zachowaj złamania linii (Shift+Enter), tak jak przy zapisie
+        $ml = function (string $k, int $max = 200) use ($p) {
+            $v = strip_tags((string)($p[$k] ?? ''));
+            $v = str_replace(["\r\n", "\r"], "\n", $v);
+            $v = preg_replace('/[^\S\n]+/u', ' ', $v);
+            $v = preg_replace('/ *\n */', "\n", $v);
+            $v = preg_replace('/\n{3,}/', "\n\n", $v);
+            return mb_substr(trim($v), 0, $max);
+        };
         $H = (array)($h['hero'] ?? []);
         foreach (['plakietka' => 40, 'tytul' => 80, 'tytul_wyrozniony' => 60, 'opis' => 400, 'przycisk_dojazd' => 40, 'zdjecie_opis' => 160] as $k => $max) {
-            if (isset($p['hero_' . $k])) $H[$k] = $in('hero_' . $k, $max);
+            if (isset($p['hero_' . $k])) $H[$k] = $k === 'opis' ? $ml('hero_' . $k, $max) : $in('hero_' . $k, $max);
         }
         foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
             if (isset($p['fakt_tytul_' . $i])) $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
@@ -227,7 +236,7 @@ class Podglad
         $h['hero'] = $H;
         $S = (array)($h['sekcje'] ?? []);
         foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) {
-            if (isset($p['sekcje_' . $k])) $S[$k] = $in('sekcje_' . $k, $max);
+            if (isset($p['sekcje_' . $k])) $S[$k] = in_array($k, ['kazania_opis', 'aktualnosci_opis'], true) ? $ml('sekcje_' . $k, $max) : $in('sekcje_' . $k, $max);
         }
         if (isset($p['sekcje_aktualnosci_liczba'])) $S['aktualnosci_liczba'] = max(1, min(20, (int)$p['sekcje_aktualnosci_liczba']));
         if (isset($p['sekcje_kazania_liczba'])) $S['kazania_liczba'] = max(1, min(16, (int)$p['sekcje_kazania_liczba']));
@@ -235,7 +244,7 @@ class Podglad
         $R = (array)($h['rodzina'] ?? []);
         if (array_key_exists('rodzina_tytul', $p) || array_key_exists('rodzina_opis', $p) || array_key_exists('rodzina_wesprzyj_tytul', $p)) {
             foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) {
-                if (isset($p['rodzina_' . $k])) $R[$k] = $in('rodzina_' . $k, $max);
+                if (isset($p['rodzina_' . $k])) $R[$k] = in_array($k, ['opis', 'wesprzyj_opis'], true) ? $ml('rodzina_' . $k, $max) : $in('rodzina_' . $k, $max);
             }
         }
         $h['rodzina'] = $R;
@@ -248,7 +257,7 @@ class Podglad
         $h['pas_grupy'] = $Gp;
         $O = (array)($h['o_nas'] ?? []);
         foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) {
-            if (isset($p['o_nas_' . $k])) $O[$k] = $in('o_nas_' . $k, $max);
+            if (isset($p['o_nas_' . $k])) $O[$k] = $k === 'tekst' ? $ml('o_nas_' . $k, $max) : $in('o_nas_' . $k, $max);
         }
         $h['o_nas'] = $O;
         $Wg = (array)($h['wyglad'] ?? []);
@@ -266,7 +275,7 @@ class Podglad
             $dz = (string)($p['tr_dzien'] ?? ($TR['dzien'] ?? '0'));
             $TR['dzien'] = preg_match('/^[0-6]$/', $dz) ? $dz : '0';
             foreach (['od' => 5, 'do' => 5, 'nadtytul' => 60, 'tytul_czekanie' => 120, 'tytul_na_zywo' => 120, 'tekst_czekanie' => 400, 'tekst_na_zywo' => 400, 'przycisk_tekst' => 60, 'przycisk_link' => 200] as $k => $max) {
-                if (isset($p['tr_' . $k])) $TR[$k] = $in('tr_' . $k, $max);
+                if (isset($p['tr_' . $k])) $TR[$k] = in_array($k, ['tekst_czekanie', 'tekst_na_zywo'], true) ? $ml('tr_' . $k, $max) : $in('tr_' . $k, $max);
             }
             if (isset($p['tr_data'])) $TR['data'] = str_replace('T', ' ', $in('tr_data', 16));
             if (isset($p['tr_po'])) $TR['po_jednorazowym'] = (($p['tr_po'] ?? '') === 'ukryj') ? 'ukryj' : 'tygodniowy';

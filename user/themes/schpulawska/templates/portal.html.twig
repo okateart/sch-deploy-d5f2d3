@@ -105,7 +105,7 @@
     <section class="welcome" aria-labelledby="h-welcome">
       <p class="eyebrow">{{ w.eyebrow }}</p>
       <h1 id="h-welcome"><span class="hello">{{ w.hello }}</span> <span class="ca">{{ w.line_a }}</span> <span class="cb">{{ w.line_b }}</span></h1>
-      <p class="lead">{{ w.lead }}</p>
+      <p class="lead">{{ w.lead|nl2br }}</p>
     </section>
 
     <section id="wybor" class="stage" aria-label="Wybierz lokalizację">
@@ -127,7 +127,7 @@
           <span class="badge">{{ loc.badge }}</span>
           <h2 id="h-loc-{{ loop.index }}">{{ loc.title }}</h2>
           <p class="when"><strong>{{ loc.day }}, godz. {{ loc.hour }}</strong></p>
-          <p class="where">{{ loc.address }}{% if loc.address_note %}<br><span>{{ loc.address_note }}</span>{% endif %}</p>
+          <p class="where">{{ loc.address }}{% if loc.address_note %}<br><span>{{ loc.address_note|nl2br }}</span>{% endif %}</p>
           {% if loc.description %}<p class="desc">{{ loc.description }}</p>{% endif %}
           <ul class="extra">
             {% for n in [1, 2] %}
@@ -152,7 +152,7 @@
       {% endfor %}
     </section>
 
-    <p class="hint">{{ hint }}</p>
+    <p class="hint">{{ hint|nl2br }}</p>
 
     {# Transmisja: odliczanie albo (w czasie nadawania, Europe/Warsaw) okno z osadzoną transmisją. Podgląd: ?live=1 #}
     <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ channel|e('html') }}" data-day="{{ s.day|e('html') }}" data-start="{{ s.start_time|e('html') }}" data-end="{{ s.end_time|e('html') }}" data-state="wait">
@@ -160,7 +160,7 @@
         <div class="stream-head">
           <p class="eyebrow">{{ s.eyebrow }}</p>
           <h2 id="h-stream"><span class="when-wait">{{ s.title_wait }}</span><span class="when-live">{{ s.title_live }}</span></h2>
-          <p class="stream-sub"><span class="when-wait">{{ s.text_wait }}</span><span class="when-live">{{ s.text_live }}</span></p>
+          <p class="stream-sub"><span class="when-wait">{{ s.text_wait|nl2br }}</span><span class="when-live">{{ s.text_live|nl2br }}</span></p>
         </div>
 
         <div class="stream-wait">

@@ -80,7 +80,7 @@
       <div class="hero-in">
         <span class="badge">{{ H.plakietka ?? LOK.nazwa }}</span>
         <h1 id="h-hero">{{ H.tytul }}{% if H.tytul_wyrozniony %} <em>{{ H.tytul_wyrozniony }}</em>{% endif %}</h1>
-        {% if H.opis %}<p class="hero-lead">{{ H.opis }}</p>{% endif %}
+        {% if H.opis %}<p class="hero-lead">{{ H.opis|nl2br }}</p>{% endif %}
         <div class="hero-actions">
           <a class="btn btn-brand btn-watch" href="#transmisja"><span class="live-dot" aria-hidden="true"></span><span class="w-off">Oglądaj online</span><span class="w-on">NA ŻYWO — oglądaj</span></a>
           <a class="btn btn-ghost" href="{{ LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd ?? 'Jak dojechać' }}</a>
@@ -105,7 +105,7 @@
           <p class="eyebrow">{{ TR.nadtytul ?? 'Transmisja online' }}</p>
           <p class="live-pill when-live"><span class="live-dot" aria-hidden="true"></span>NA ŻYWO</p>
           <h2 id="h-stream"><span class="when-wait">{{ TR.tytul_czekanie }}</span><span class="when-live">{{ TR.tytul_na_zywo }}</span></h2>
-          <p class="stream-sub"><span class="when-wait">{{ TR.tekst_czekanie }}</span><span class="when-live">{{ TR.tekst_na_zywo }}</span></p>
+          <p class="stream-sub"><span class="when-wait">{{ TR.tekst_czekanie|nl2br }}</span><span class="when-live">{{ TR.tekst_na_zywo|nl2br }}</span></p>
         </div>
         <div class="stream-wait">
           <div class="count" data-count role="timer" aria-label="Czas do transmisji">
@@ -137,10 +137,14 @@
 {% set akt_karuzela = AKT_NA_GLOWNEJ %}
 {% set akt_wyroznione = AKT_NA_GLOWNEJ or AKT_SPECJALNE_NA_GLOWNEJ %}
 {% if bid == 'aktualnosci' and (akt_karuzela or (akt_wyroznione and feats|length)) %}
-    <section class="sec sec-alt{{ akt_karuzela ? '' : ' akt-bez-karuzeli' }}" id="aktualnosci" aria-labelledby="h-akt">
+    {# t325u: gdy jest wyróżniona aktualność, nagłówek sekcji dostaje to samo tło co pierwszy pas wyróżnienia (kolor / rozmyta grafika / własna grafika) #}
+    {% set akt_blok = (not akt_karuzela and feats|length) ? (feats|first).wyr|default(null) : null %}
+    <section class="sec sec-alt{{ akt_karuzela ? '' : ' akt-bez-karuzeli' }}{{ akt_blok ? ' akt-blok-tlo akt-blok-' ~ akt_blok.tryb : '' }}" id="aktualnosci" aria-labelledby="h-akt"{{ akt_blok ? (' style="' ~ akt_blok.style ~ '"')|raw : '' }}>
+      {% if akt_blok and akt_blok.tryb != 'kolor' %}<span class="feat-bg" aria-hidden="true"></span><span class="feat-ov" aria-hidden="true"></span>{% endif %}
       <div class="wrap">
         <header class="sec-head">
-          <div><p class="eyebrow">Ogłoszenia</p><h2 id="h-akt">{{ S.aktualnosci_tytul ?? 'Aktualności' }}</h2>{% if akt_opis %}<p class="lead">{{ akt_opis }}</p>{% endif %}</div>
+          {# t327u: w nagłówku sekcji tylko tytuł „Aktualności” (bez etykiety „Ogłoszenia” i podtytułu) #}
+          <div><h2 id="h-akt">{{ S.aktualnosci_tytul ?? 'Aktualności' }}</h2></div>
           <a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>
         </header>
       </div>
@@ -175,7 +179,7 @@
     <section class="sec" id="kazania" aria-labelledby="h-kaz">
       <div class="wrap">
         <header class="sec-head">
-          <div><p class="eyebrow">Słuchaj i oglądaj</p><h2 id="h-kaz">{{ S.kazania_tytul ?? 'Nauczanie' }}</h2><p class="lead">{{ S.kazania_opis }}</p></div>
+          <div><p class="eyebrow">Słuchaj i oglądaj</p><h2 id="h-kaz">{{ S.kazania_tytul ?? 'Nauczanie' }}</h2><p class="lead">{{ S.kazania_opis|nl2br }}</p></div>
           <a class="more" href="{{ base }}/nauczanie">Wszystkie serie <span aria-hidden="true">→</span></a>
         </header>
         {% if ost|length %}
@@ -232,13 +236,13 @@
         <div class="duo-card">
           <p class="eyebrow">Dla najmłodszych</p>
           <h2>{{ R.tytul }}</h2>
-          <p>{{ R.opis }}</p>
+          <p>{{ R.opis|nl2br }}</p>
           <p class="row">{% for b in R.przyciski ?? [] %}<a class="btn {{ loop.first ? 'btn-primary' : 'btn-line' }}" href="{{ m.href(b.link, base) }}">{{ b.tekst }}</a>{% endfor %}</p>
         </div>
         <div class="duo-card duo-dark">
           <p class="eyebrow">Hojność</p>
           <h2>{{ R.wesprzyj_tytul }}</h2>
-          <p>{{ R.wesprzyj_opis }}</p>
+          <p>{{ R.wesprzyj_opis|nl2br }}</p>
           <p class="row"><a class="btn btn-primary" href="{{ m.href(R.wesprzyj_link, base) }}">{{ R.wesprzyj_przycisk }}</a></p>
         </div>
       </div>
@@ -253,7 +257,7 @@
         <div class="about-txt">
           <p class="eyebrow">{{ O.nadtytul }}</p>
           <h2 id="h-kon">{{ O.tytul }}</h2>
-          <p>{{ O.tekst }}</p>
+          <p>{{ O.tekst|nl2br }}</p>
           <dl class="contact">
             <div><dt>Nabożeństwo</dt><dd>{{ LOK.dzien }}, {{ LOK.godzina }} · {{ LOK.adres }}{% if LOK.wejscie %} ({{ LOK.wejscie }}){% endif %}</dd></div>
             <div><dt>Biuro Kościoła</dt><dd>{{ LOK.biuro.gdzie }} · {{ LOK.biuro.godziny }}</dd></div>

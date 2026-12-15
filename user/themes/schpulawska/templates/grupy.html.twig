@@ -52,7 +52,7 @@
             <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ tytul_strony }}</span></nav>
             {% if H.nadtytul %}<p class="eyebrow">{{ H.nadtytul }}</p>{% endif %}
             <h1 class="page-h1">{{ tytul_strony }}</h1>
-            {% if H.wstep %}<p class="lead">{{ H.wstep }}</p>{% endif %}
+            {% if H.wstep %}<p class="lead">{{ H.wstep|nl2br }}</p>{% endif %}
             <p class="g-hero-actions">
               <a class="btn btn-primary" href="#lista-grup">Zobacz grupy</a>
               <a class="btn btn-ghost" href="#dolacz">Chcę dołączyć</a>
@@ -65,13 +65,13 @@
       <section class="g-sec g-why" aria-labelledby="h-why">
         <div class="wrap">
           <h2 id="h-why">Dlaczego małe grupy</h2>
-          {% if H.opis %}<p class="g-lead">{{ H.opis }}</p>{% endif %}
+          {% if H.opis %}<p class="g-lead">{{ H.opis|nl2br }}</p>{% endif %}
           <ul class="g-why-list">
             {% for p in H.dlaczego %}
             <li>
               <span class="g-why-n" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
               <h3>{{ p.tytul }}</h3>
-              <p>{{ p.tekst }}</p>
+              <p>{{ p.tekst|nl2br }}</p>
             </li>
             {% endfor %}
           </ul>
@@ -208,7 +208,7 @@
             <li class="g-step">
               <span class="g-why-n" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
               <h3>{{ k.tytul }}</h3>
-              <p>{{ k.tekst }}</p>
+              <p>{{ k.tekst|nl2br }}</p>
             </li>
             {% endfor %}
           </ol>
@@ -219,7 +219,7 @@
       <section class="g-sec g-cta" id="dolacz" aria-labelledby="h-dolacz">
         <div class="wrap">
           <h2 id="h-dolacz">Skontaktuj się i dołącz</h2>
-          <p class="g-lead">{{ H.zaproszenie ?? 'Zapraszamy, dołącz do małej grupy. Jeśli masz więcej pytań, napisz:' }}
+          <p class="g-lead">{{ (H.zaproszenie ?? 'Zapraszamy, dołącz do małej grupy. Jeśli masz więcej pytań, napisz:')|nl2br }}
             <a href="mailto:{{ mail }}">{{ mail }}</a>
           </p>
           <p class="g-lead">Aby zapisać się do małej grupy, skontaktuj się z pastorem swojej lokalizacji:</p>
@@ -240,7 +240,7 @@
             {% for f in H.faq %}
             <details>
               <summary>{{ f.pytanie }}</summary>
-              <p>{{ f.odpowiedz }}</p>
+              <p>{{ f.odpowiedz|nl2br }}</p>
             </details>
             {% endfor %}
           </div>

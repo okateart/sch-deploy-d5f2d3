@@ -22,7 +22,7 @@
       <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ page.title }}</span></nav>
       {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
       <h1 class="pn-h1">{{ page.title }}</h1>
-      {% if page.header.wstep %}<p class="pn-lead">{{ page.header.wstep }}</p>{% endif %}
+      {% if page.header.wstep %}<p class="pn-lead">{{ page.header.wstep|nl2br }}</p>{% endif %}
     </div>
   </header>
   <nav class="pn-nav" aria-label="Na tej stronie" data-pn-nav>
@@ -40,7 +40,7 @@
       <header class="pn-sec-head">
         <span class="pn-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
         <h2 id="pn-h-{{ s.id }}">{{ sp.title }}</h2>
-        {% if sp.header.wstep %}<p class="pn-sec-lead">{{ sp.header.wstep }}</p>{% endif %}
+        {% if sp.header.wstep %}<p class="pn-sec-lead">{{ sp.header.wstep|nl2br }}</p>{% endif %}
       </header>
 
       {% if s.slug == 'wyznanie-wiary' %}

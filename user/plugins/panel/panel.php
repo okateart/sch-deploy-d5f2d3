@@ -1414,6 +1414,15 @@ class PanelPlugin extends Plugin
         [$h, $content] = $this->readMd($file);
         $errors = [];
         $in = fn(string $k, int $max = 200) => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($_POST[$k] ?? '')))), 0, $max);
+        // t328: pola wielowierszowe – zachowaj złamania linii (Shift+Enter), resztę białych znaków scal
+        $ml = function (string $k, int $max = 200) {
+            $v = strip_tags((string)($_POST[$k] ?? ''));
+            $v = str_replace(["\r\n", "\r"], "\n", $v);
+            $v = preg_replace('/[^\S\n]+/u', ' ', $v);
+            $v = preg_replace('/ *\n */', "\n", $v);
+            $v = preg_replace('/\n{3,}/', "\n\n", $v);
+            return mb_substr(trim($v), 0, $max);
+        };
         $flag = fn(string $k) => !empty($_POST[$k]);
         if ($method === 'POST') {
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz – Twoje wpisy są zachowane.';
@@ -1421,7 +1430,7 @@ class PanelPlugin extends Plugin
             $H['plakietka'] = $in('hero_plakietka', 40);
             $H['tytul'] = $in('hero_tytul', 80);
             $H['tytul_wyrozniony'] = $in('hero_tytul_wyrozniony', 60);
-            $H['opis'] = $in('hero_opis', 400);
+            $H['opis'] = $ml('hero_opis', 400);
             $H['przycisk_dojazd'] = $in('hero_przycisk_dojazd', 40);
             $H['zdjecie_opis'] = $in('hero_zdjecie_opis', 160);
             foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
@@ -1443,7 +1452,7 @@ class PanelPlugin extends Plugin
             if ($H['tytul'] === '' && $H['tytul_wyrozniony'] === '') $errors[] = 'Wpisz hasło na górze strony (pierwszą lub drugą część).';
             $h['hero'] = $H;
             $S = (array)($h['sekcje'] ?? []);
-            foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) $S[$k] = $in('sekcje_' . $k, $max);
+            foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) $S[$k] = in_array($k, ['kazania_opis', 'aktualnosci_opis'], true) ? $ml('sekcje_' . $k, $max) : $in('sekcje_' . $k, $max);
             $n = (int)($_POST['sekcje_aktualnosci_liczba'] ?? 10);
             if ($n < 1 || $n > 20) $errors[] = 'Liczba aktualności w karuzeli to liczba od 1 do 20.';
             $S['aktualnosci_liczba'] = max(1, min(20, $n));
@@ -1467,16 +1476,16 @@ class PanelPlugin extends Plugin
             foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) $Gp[$k] = $in('pas_grupy_' . $k, $max);
             $h['pas_grupy'] = $Gp;
             $R = (array)($h['rodzina'] ?? []);
-            foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) $R[$k] = $in('rodzina_' . $k, $max);
+            foreach (['tytul' => 120, 'opis' => 300, 'wesprzyj_tytul' => 80, 'wesprzyj_opis' => 400, 'wesprzyj_przycisk' => 30] as $k => $max) $R[$k] = in_array($k, ['opis', 'wesprzyj_opis'], true) ? $ml('rodzina_' . $k, $max) : $in('rodzina_' . $k, $max);
             $h['rodzina'] = $R;
             $O = (array)($h['o_nas'] ?? []);
-            foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) $O[$k] = $in('o_nas_' . $k, $max);
+            foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) $O[$k] = $k === 'tekst' ? $ml('o_nas_' . $k, $max) : $in('o_nas_' . $k, $max);
             $h['o_nas'] = $O;
 
             if (!$errors) {
                 try {
                     $this->zapiszKolejnoscBlokow($h);
-                    $this->zapiszTransmisje($h, $in, $flag);
+                    $this->zapiszTransmisje($h, $in, $flag, $ml);
                     $this->zapiszTloHero($h, dirname($file));
                     $img = $this->upload('zdjecie', dirname($file));
                     if ($img !== '') {
@@ -2371,7 +2380,7 @@ class PanelPlugin extends Plugin
         }
         if ($out) $h['kolejnosc_blokow'] = $out;
     }
-    private function zapiszTransmisje(array &$h, callable $in, callable $flag): void
+    private function zapiszTransmisje(array &$h, callable $in, callable $flag, ?callable $ml = null): void
     {
         $TR = (array)($h['transmisja'] ?? []);
         $typ = $in('tr_typ', 20);
@@ -2384,7 +2393,7 @@ class PanelPlugin extends Plugin
         $TR['data'] = $data;
         $TR['po_jednorazowym'] = (($_POST['tr_po'] ?? '') === 'ukryj') ? 'ukryj' : 'tygodniowy';
         foreach (['nadtytul' => 60, 'tytul_czekanie' => 120, 'tytul_na_zywo' => 120, 'tekst_czekanie' => 400, 'tekst_na_zywo' => 400, 'przycisk_tekst' => 60, 'przycisk_link' => 200] as $k => $max) {
-            $TR[$k] = $in('tr_' . $k, $max);
+            $TR[$k] = ($ml && in_array($k, ['tekst_czekanie', 'tekst_na_zywo'], true)) ? $ml('tr_' . $k, $max) : $in('tr_' . $k, $max);
         }
         $TR['pokaz_dni'] = $flag('tr_pokaz_dni');
         $TR['pokaz_godziny'] = $flag('tr_pokaz_godziny');
