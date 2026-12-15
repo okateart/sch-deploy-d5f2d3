@@ -3478,7 +3478,7 @@ class PanelPlugin extends Plugin
         foreach (['eyebrow' => 'Napis nad nagłówkiem', 'hello' => 'Powitanie', 'line_a' => 'Nagłówek – pierwsza część', 'line_b' => 'Nagłówek – druga część (kolorowa)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
             $g .= $this->field('welcome_' . $f, $lbl, '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($W[$f] ?? '') . '">');
         }
-        $g .= $this->field('hint', 'Tekst pod wyborem lokalizacji', '<input id="hint" name="hint" value="' . $e($P['hint'] ?? '') . '">');
+        // t332: pole „Tekst pod wyborem lokalizacji” usunięte – pasek nie jest już wyświetlany
         $o .= $this->formCard('strona', 'Strona i powitanie', 'Tytuł i opis dla wyszukiwarek oraz powitanie nad wyborem lokalizacji.', '#4A433D', $g, '⌂');
         $dir = dirname($this->portalFile());
         $defs = ['mokotow' => ['#E31B1B', '45', '40'], 'ursynow' => ['#0096F8', '55', '50']];

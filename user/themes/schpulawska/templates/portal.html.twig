@@ -55,7 +55,7 @@
 {% set so = d_social|merge((P.social ?? {})|filter(v => v is not null and v != '')) %}
 {% set f = d_footer|merge((P.footer ?? {})|filter(v => v is not null and v != '')) %}
 {% set seam_label = P.seam_label|default('lub') %}
-{% set hint = P.hint|default('Nie wiesz, który wybrać? Oba miejsca to ten sam kościół, ta sama wspólnota. Wybierz po prostu to, które masz bliżej.') %}
+{# t332: pasek „Nie wiesz, który wybrać?…” pod wyborem lokalizacji usunięty na prośbę redaktora (także gdy zapisany w danych/kopii redakcyjnej) #}
 
 {# identyfikator kanału: UC… albo link zawierający /channel/UC… #}
 {% set channel = s.channel_id|trim %}
@@ -151,8 +151,6 @@
       {% endif %}
       {% endfor %}
     </section>
-
-    <p class="hint">{{ hint|nl2br }}</p>
 
     {# Transmisja: odliczanie albo (w czasie nadawania, Europe/Warsaw) okno z osadzoną transmisją. Podgląd: ?live=1 #}
     <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ channel|e('html') }}" data-day="{{ s.day|e('html') }}" data-start="{{ s.start_time|e('html') }}" data-end="{{ s.end_time|e('html') }}" data-state="wait">

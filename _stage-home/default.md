@@ -49,7 +49,7 @@ portal:
     button_label: "Chcę być na Ursynowie"
     button_url: "https://ursynow.schpulawska.pl/"
   seam_label: "lub"
-  hint: "Nie wiesz, który wybrać? Oba miejsca to ten sam kościół, ta sama wspólnota. Wybierz po prostu to, które masz bliżej."
+  hint: ''
   stream:
     eyebrow: "Transmisja online"
     day: "0"
