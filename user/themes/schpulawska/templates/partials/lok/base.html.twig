@@ -99,8 +99,8 @@
         {% else %}
           {% set adres_menu = jedna_strona ? 'poznaj-nas' : it.adres %}
           {% set h = m.href(adres_menu, base)|trim %}
-          {% set akt = h == page.url or ((it.nazwa|lower|trim) == 'poznaj nas' and poznaj_strona and page.url == poznaj_strona.url) or ((it.adres|default('')|trim) == 'nauczanie' and page.url starts with (base ~ '/nauczanie/')) %}
-          <a href="{{ h }}"{{ m.ext(adres_menu) }}{% if akt %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
+          {% set link_aktywny = h == page.url or ((it.nazwa|lower|trim) == 'poznaj nas' and poznaj_strona and page.url == poznaj_strona.url) or ((it.adres|default('')|trim) == 'nauczanie' and page.url starts with (base ~ '/nauczanie/')) %}
+          <a href="{{ h }}"{{ m.ext(adres_menu) }}{% if link_aktywny %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
         {% endif %}
       {% endfor %}
     </nav>
