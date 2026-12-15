@@ -128,7 +128,10 @@
     {% if loop.index0 > 0 and bloki[loop.index0 - 1] == 'hero' and (hero_slides|length > 0) %}</div>{% endif %}
 
 {% endif %}
-{% if bid == 'aktualnosci' %}
+{# Aktualności zdjęte ze strony głównej (będą później przeniesione do kalendarza). Treść aktualności i kod sekcji zostają bez zmian.
+   Aby przywrócić sekcję, ustaw AKT_NA_GLOWNEJ na true. #}
+{% set AKT_NA_GLOWNEJ = false %}
+{% if bid == 'aktualnosci' and AKT_NA_GLOWNEJ %}
     <section class="sec sec-alt" id="aktualnosci" aria-labelledby="h-akt">
       <div class="wrap">
         <header class="sec-head">
