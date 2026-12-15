@@ -432,6 +432,7 @@ class Tresci
                 'wyroznij' => !empty($h['wyroznij']),
                 // rodzaj wpisu: brak pola = aktualność; „dzialanie” = stała inicjatywa (sekcja „Działania” pod aktualnościami)
                 'rodzaj' => (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc',
+                'wyr' => self::wyroznienieTlo($p, $h, $abs),
                 'na_glownej' => !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']),
                 'gdzie' => $g,
                 'etykieta' => self::scopeLabel($g),
@@ -445,6 +446,71 @@ class Tresci
         }
         usort($out, fn($a, $b) => strcmp($b['data'], $a['data']));
         return self::$memo[$mk] = $out;
+    }
+
+    /** Adres obrazka z katalogu (bez obiektu strony), proporcjonalnie zmniejszony do $maxW. */
+    private static function imgFitUrl(string $dir, string $src, bool $abs, int $maxW = 1600): string
+    {
+        $grav = \Grav\Common\Grav::instance();
+        $root = rtrim((string)$grav['locator']->findResource('page://', true), '/');
+        $rel = substr($dir, strlen($root) + 1);
+        $base = rtrim((string)$grav['uri']->rootUrl($abs), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel))) . '/';
+        return $base . rawurlencode(basename($src));
+    }
+
+    /** Ścieżka pliku obrazka z mediów strony (albo ''). */
+    public static function imgPath($p, $file): string
+    {
+        if (is_array($file)) { $file = reset($file); $file = is_array($file) ? ($file['name'] ?? '') : $file; }
+        $file = basename(trim((string)$file));
+        if ($file === '' || !$p) return '';
+        try { $m = $p->media()->get($file); $src = $m && method_exists($m, 'path') ? (string)$m->path() : ''; } catch (\Throwable $e) { $src = ''; }
+        if ($src === '' || !is_file($src)) { $src = rtrim((string)$p->path(), '/') . '/' . $file; }
+        return is_file($src) ? $src : '';
+    }
+
+    /**
+     * Tło pasa wyróżnionej aktualności. $h – nagłówek wpisu (albo niezapisane pola podglądu), $dir – katalog wpisu (gdy brak strony).
+     * @return array{tryb:string,kolor:string,kolor_auto:string,blur:int,bg:string,bg_mobile:string,style:string,kontrast:float}
+     */
+    public static function wyroznienieTlo($p, array $h, bool $abs = false, ?string $dir = null, ?string $obrazUrl = null, ?string $tloUrlOverride = null): array
+    {
+        $tryb = Wyroznienie::tryb($h['wyroznienie_tlo'] ?? '');
+        $dir = $dir ?? ($p ? (string)$p->path() : '');
+        $imgSrc = $p ? self::imgPath($p, $h['obraz'] ?? '') : '';
+        if ($imgSrc === '' && $dir !== '') { $f = basename((string)(is_array($h['obraz'] ?? '') ? '' : ($h['obraz'] ?? ''))); if ($f !== '' && is_file($dir . '/' . $f)) $imgSrc = $dir . '/' . $f; }
+        $auto = $imgSrc !== '' ? Wyroznienie::dominujacy($imgSrc) : '#e5ede6';
+        $kolor = Wyroznienie::hex($h['wyroznienie_kolor'] ?? '') ?: $auto;
+        $blur = Wyroznienie::rozmycie($h['wyroznienie_rozmycie'] ?? null, $tryb);
+        $bg = '';
+        $tloPlik = basename(trim((string)($h['wyroznienie_tlo_plik'] ?? '')));
+        if ($tryb === 'grafika' && $tloUrlOverride === null && ($tloPlik === '' || $dir === '' || !is_file($dir . '/' . $tloPlik))) $tryb = ($imgSrc !== '' || $obrazUrl) ? 'rozmyte' : 'kolor';
+        if ($tryb === 'rozmyte') {
+            if ($p) $bg = self::imgFit($p, $h['obraz'] ?? '', 1600, $abs);
+            elseif ($obrazUrl !== null) $bg = $obrazUrl;
+            elseif ($imgSrc !== '') $bg = self::imgFitUrl($dir, $imgSrc, $abs);
+            if ($bg === '') $tryb = 'kolor';
+        } elseif ($tryb === 'grafika') {
+            if ($tloUrlOverride !== null) $bg = $tloUrlOverride;
+            elseif ($p) $bg = self::imgFit($p, $tloPlik, 2400, $abs);
+            if ($bg === '' && $dir !== '' && $tloPlik !== '' && is_file($dir . '/' . $tloPlik)) {
+                $root = rtrim((string)\Grav\Common\Grav::instance()['locator']->findResource('page://', true), '/');
+                $rel = substr($dir, strlen($root) + 1);
+                $bg = rtrim((string)\Grav\Common\Grav::instance()['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel))) . '/' . rawurlencode($tloPlik);
+            }
+            if ($bg === '') $tryb = 'kolor';
+        }
+        if ($tryb === 'kolor') {
+            $avg = Wyroznienie::rgb($kolor);
+        } else {
+            $src = $tryb === 'grafika' ? ($dir !== '' ? $dir . '/' . $tloPlik : '') : $imgSrc;
+            $avg = $src !== '' && is_file($src) ? Wyroznienie::sredniKolor($src, $kolor) : Wyroznienie::rgb($kolor);
+        }
+        $k = Wyroznienie::kolory($avg, $tryb !== 'kolor');
+        $style = '--fb-bg:' . $kolor . ';--fb-fg:' . $k['fg'] . ';--fb-fg2:' . $k['fg2'] . ';--fb-btn-bg:' . $k['btn_bg'] . ';--fb-btn-fg:' . $k['btn_fg']
+            . ';--fb-chip-bg:' . $k['chip_bg'] . ';--fb-chip-fg:' . $k['chip_fg'] . ';--fb-chip-line:' . $k['chip_line'] . ';--fb-ov:' . $k['overlay'] . ';--fb-blur:' . $blur . 'px'
+            . ($bg !== '' ? ";--fb-img:url('" . str_replace(["'", '"', '(', ')'], '', $bg) . "')" : '');
+        return ['tryb' => $tryb, 'kolor' => $kolor, 'kolor_auto' => $auto, 'blur' => $blur, 'bg' => $bg, 'style' => $style, 'kontrast' => $k['kontrast'], 'jasny_tekst' => $k['jasny_tekst']];
     }
 
     /* ======================= KAZANIA ======================= */

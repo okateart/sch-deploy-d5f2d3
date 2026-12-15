@@ -143,12 +143,11 @@
           <div><p class="eyebrow">Ogłoszenia</p><h2 id="h-akt">{{ S.aktualnosci_tytul ?? 'Aktualności' }}</h2>{% if akt_opis %}<p class="lead">{{ akt_opis }}</p>{% endif %}</div>
           <a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>
         </header>
-        {% if feats|length == 1 %}{% include 'partials/lok/news-card.html.twig' with {a: feats|first, feat: true} %}{% endif %}
       </div>
-        {% if feats|length > 1 %}
-        {# Dwie (lub więcej) wyróżnione aktualności: obok siebie na całej szerokości strony; na wąskim ekranie jedna pod drugą. #}
-        <div class="news-feat-pair news-feat-pair-{{ feats|length }}">
-          {% for f in feats %}{% include 'partials/lok/news-card.html.twig' with {a: f, feat: true} %}{% endfor %}
+        {% if feats|length %}
+        {# Wyróżnione aktualności: każda jako pas na całą szerokość ekranu, jedna pod drugą; grafika naprzemiennie po lewej i po prawej. #}
+        <div class="feat-bands feat-bands-{{ feats|length }}">
+          {% for f in feats %}{% include 'partials/lok/news-card.html.twig' with {a: f, feat: true, strona: loop.index is odd ? 'left' : 'right'} %}{% endfor %}
         </div>
         {% endif %}
         {% if akt_karuzela and lista|length %}

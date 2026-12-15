@@ -471,3 +471,8 @@ body.edycja .savebar{background:var(--bg)}
 .rodzaj-opts .ikon-opt b{display:block}
 .rodzaj-opts .ikon-opt small{display:block;color:#5a534b;font-size:.85rem}
 .st-chip.rodz{background:#efe3c8;color:#5b4514}
+
+/* „Tło wyróżnienia” */
+.wyr-fld [hidden]{display:none!important}
+.wyr-fld input[type=range]{width:100%;max-width:28rem;accent-color:var(--acc);min-height:44px}
+.wyr-fld .preview img{display:block;max-width:20rem;width:100%;height:auto}

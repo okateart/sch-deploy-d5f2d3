@@ -879,6 +879,8 @@ class PanelPlugin extends Plugin
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Data ma zły format. Wybierz ją z kalendarza.';
                 $nh['date'] = $d . ' ' . (isset($h['date']) && is_string($h['date']) && strlen($h['date']) > 10 ? substr($h['date'], 11, 5) : date('H:i'));
                 $nh['wyroznij'] = !empty($_POST['wyroznij']);
+                $wyrBlad = $this->zapiszWyroznienieTlo($nh);
+                if ($wyrBlad !== '') $errors[] = $wyrBlad;
                 // rodzaj: „dzialanie” zapisujemy w nagłówku; aktualność = brak pola
                 if (isset($_POST['rodzaj'])) { if ($_POST['rodzaj'] === 'dzialanie') $nh['rodzaj'] = 'dzialanie'; else unset($nh['rodzaj']); }
                 if (!empty($_POST['archiwum'])) $nh['archiwum'] = true; else unset($nh['archiwum']);
@@ -974,6 +976,10 @@ class PanelPlugin extends Plugin
                     // nowa okładka = stary kolor dominujący i znacznik „okładka wygenerowana” są nieaktualne (kolor policzy się sam, gdy będzie potrzebny)
                     if ($zmianaObrazu && $type === 'seria') unset($nh['okladka_kolor'], $nh['okladka_auto']);
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+                if (!$errors && $type === 'aktualnosc') {
+                    $tb = $this->zapiszTloGrafike(dirname($file), $nh);
+                    if ($tb !== '') $errors[] = $tb;
+                }
                 if (!$errors) {
                     if ($type === 'seria' && !empty($nh['aktualna'])) $this->unsetCurrent($slug);
                     $nh['zmienione_przez'] = $this->user->username;
@@ -1025,6 +1031,7 @@ class PanelPlugin extends Plugin
         if ($type === 'aktualnosc') {
             $vis = $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
             $vis .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
+            $vis .= $this->wyroznienieTloFields($h, $edit ? $slug : null);
             $vis .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
             $vis .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
@@ -1122,6 +1129,125 @@ class PanelPlugin extends Plugin
         $o .= '</div><p class="hint">Zaznacz obie lokalizacje, żeby wydarzenie było widoczne na Mokotowie i Ursynowie.</p></fieldset>';
         return $o;
     }
+    private function wyroznienieKlasy(): void
+    {
+        foreach (['Wyroznienie', 'Tresci'] as $c) {
+            $f = GRAV_ROOT . '/user/themes/schpulawska/classes/' . $c . '.php';
+            if (!class_exists('\\Grav\\Theme\\Schpulawska\\' . $c) && is_file($f)) require_once $f;
+        }
+    }
+
+    /** Pola „Tło wyróżnienia” w edycji aktualności. */
+    private function wyroznienieTloFields(array $h, ?string $slug): string
+    {
+        $this->wyroznienieKlasy();
+        $W = '\\Grav\\Theme\\Schpulawska\\Wyroznienie';
+        $tryb = $W::tryb($h['wyroznienie_tlo'] ?? '');
+        $auto = '#e5ede6';
+        $dir = !empty($h['_dir']) ? (string)$h['_dir'] : '';
+        if ($dir !== '') {
+            $ob = $h['obraz'] ?? '';
+            if (is_array($ob)) { $ob = reset($ob); $ob = is_array($ob) ? ($ob['name'] ?? '') : $ob; }
+            $src = $dir . '/' . basename((string)$ob);
+            if ((string)$ob !== '' && is_file($src)) $auto = $W::dominujacy($src);
+        }
+        $kolor = $W::hex($h['wyroznienie_kolor'] ?? '') ?: $auto;
+        $blur = $W::rozmycie($h['wyroznienie_rozmycie'] ?? null, $tryb);
+        $plik = basename((string)($h['wyroznienie_tlo_plik'] ?? ''));
+        $maPlik = $plik !== '' && $dir !== '' && is_file($dir . '/' . $plik);
+        $opt = function (string $v, string $t, string $d) use ($tryb) {
+            return '<label class="ikon-opt"><input type="radio" name="wyroznienie_tlo" value="' . $v . '"' . ($tryb === $v ? ' checked' : '') . ' data-wyr-tryb> <span><b>' . $t . '</b><small>' . $d . '</small></span></label>';
+        };
+        $o = '<fieldset class="grp wyr-fld" data-wyr><legend>Tło wyróżnienia</legend>'
+            . '<p class="hint">Dotyczy wyróżnionej aktualności na stronie głównej (pas na całą szerokość). Kolory napisów i przycisku dobierają się same, żeby były czytelne.</p>'
+            . '<div class="rodzaj-opts">'
+            . $opt('rozmyte', 'Rozmyte tło', 'Ta sama grafika co przy wpisie, rozmyta, na całym pasie.')
+            . $opt('kolor', 'Wybrany kolor', 'Jednolity kolor. Na początku kolor dominujący grafiki (' . $this->h($auto) . ').')
+            . $opt('grafika', 'Własna grafika tła', 'Osobna grafika jako tło pasa, np. niebo z falami.')
+            . '</div>';
+        $o .= '<div class="fld kolor-fld" data-wyr-kolor><label for="k-wyroznienie_kolor">Kolor tła</label><span class="klr-row">'
+            . '<input type="color" id="k-wyroznienie_kolor" name="wyroznienie_kolor" value="' . $this->h($kolor) . '" aria-label="Wybierz kolor tła wyróżnienia">'
+            . '<input type="text" class="klr-hex" name="wyroznienie_kolor_hex" value="' . $this->h($kolor) . '" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Kolor jako #rrggbb" spellcheck="false"></span>'
+            . '<p class="hint">Kolor dominujący grafiki: <b>' . $this->h($auto) . '</b>. <button type="button" class="btn small ghost" data-wyr-auto="' . $this->h($auto) . '">Użyj koloru grafiki</button></p></div>';
+        $o .= '<div class="fld" data-wyr-grafika><label for="tlo_grafika">Grafika tła</label>'
+            . ($maPlik ? '<div class="preview"><img src="' . $this->h($this->pagesUrl() . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir) . '/' . $plik)))) . '" alt="Obecna grafika tła" style="max-width:20rem;border-radius:8px"><p class="hint">Obecna grafika tła: <b>' . $this->h($plik) . '</b></p></div>'
+                . '<label class="inline"><input type="checkbox" name="usun_tlo_grafika" value="1"> Usuń grafikę tła</label>' : '<p class="hint">Nie ma jeszcze grafiki tła. Bez niej pas pokaże rozmytą grafikę wpisu albo kolor.</p>')
+            . '<input id="tlo_grafika" name="tlo_grafika" type="file" accept="image/jpeg,image/png,image/webp">'
+            . '<p class="hint">JPG, PNG albo WEBP. Plik zostanie zapisany jako tlo-….jpg w katalogu wpisu.</p></div>';
+        $o .= '<div class="fld" data-wyr-blur><label for="wyroznienie_rozmycie">Siła rozmycia: <output data-wyr-blur-out>' . (int)$blur . '</output> px</label>'
+            . '<input type="range" id="wyroznienie_rozmycie" name="wyroznienie_rozmycie" min="0" max="40" step="1" value="' . (int)$blur . '" data-wyr-blur-in>'
+            . '<p class="hint">0 = ostre tło, 40 = bardzo rozmyte. Działa dla „Rozmyte tło” i „Własna grafika tła”.</p></div>';
+        return $o . '</fieldset>';
+    }
+
+    /**
+     * Zapis pól „Tło wyróżnienia”. Plik tła jest sprawdzany tak samo jak zdjęcie wpisu (upload()), a potem zapisywany jako tlo-*.jpg.
+     * Zwraca komunikat błędu albo ''.
+     */
+    private function zapiszWyroznienieTlo(array &$nh): string
+    {
+        if (!isset($_POST['wyroznienie_tlo'])) return '';
+        $this->wyroznienieKlasy();
+        $W = '\\Grav\\Theme\\Schpulawska\\Wyroznienie';
+        $tryb = $W::tryb($_POST['wyroznienie_tlo']);
+        $nh['wyroznienie_tlo'] = $tryb;
+        $kol = trim((string)($_POST['wyroznienie_kolor_hex'] ?? ''));
+        if ($W::hex($kol) === '') $kol = trim((string)($_POST['wyroznienie_kolor'] ?? ''));
+        $kol = $W::hex($kol);
+        if ($kol !== '') $nh['wyroznienie_kolor'] = $kol;
+        if (isset($_POST['wyroznienie_rozmycie']) && is_numeric($_POST['wyroznienie_rozmycie'])) {
+            $nh['wyroznienie_rozmycie'] = $W::rozmycie($_POST['wyroznienie_rozmycie'], $tryb);
+        }
+        $this->wyrUpload = null;
+        return '';
+    }
+
+    /** Po zapisaniu zdjęcia: obsługa pliku tła (potrzebny katalog wpisu). */
+    private ?array $wyrUpload = null;
+
+    private function zapiszTloGrafike(string $dir, array &$nh): string
+    {
+        if (!isset($_POST['wyroznienie_tlo'])) return '';
+        try {
+            $name = $this->upload('tlo_grafika', $dir);
+        } catch (\DomainException $e) {
+            return 'Grafika tła: ' . $e->getMessage();
+        }
+        $stary = basename((string)($nh['wyroznienie_tlo_plik'] ?? ''));
+        if ($name !== '') {
+            $jpg = $this->naJpgTlo($dir, $name);
+            if ($jpg === '') return 'Grafika tła: nie udało się zapisać pliku jako JPG.';
+            if ($stary !== '' && $stary !== $jpg && is_file($dir . '/' . $stary)) @unlink($dir . '/' . $stary);
+            $nh['wyroznienie_tlo_plik'] = $jpg;
+        } elseif (!empty($_POST['usun_tlo_grafika'])) {
+            if ($stary !== '' && is_file($dir . '/' . $stary)) @unlink($dir . '/' . $stary);
+            unset($nh['wyroznienie_tlo_plik']);
+        }
+        return '';
+    }
+
+    /** Zamienia wgrany plik na tlo-<nazwa>.jpg (bez powiększania). */
+    private function naJpgTlo(string $dir, string $name): string
+    {
+        $src = $dir . '/' . $name;
+        $base = preg_replace('/\.[a-z0-9]+$/i', '', $name);
+        $base = preg_replace('/^tlo-/', '', (string)$base);
+        $dstName = 'tlo-' . $base . '.jpg';
+        $dst = $dir . '/' . $dstName;
+        if (!function_exists('imagecreatefromstring')) return '';
+        $im = @imagecreatefromstring((string)file_get_contents($src));
+        if (!$im) return '';
+        if (function_exists('imagepalettetotruecolor')) @imagepalettetotruecolor($im);
+        $w = imagesx($im); $hh = imagesy($im);
+        $res = imagecreatetruecolor($w, $hh);
+        imagefill($res, 0, 0, imagecolorallocate($res, 255, 255, 255));
+        imagecopy($res, $im, 0, 0, 0, 0, $w, $hh);
+        $ok = imagejpeg($res, $dst, 86);
+        if ($src !== $dst && is_file($src)) @unlink($src);
+        if ($ok) { @chmod($dst, 0644); try { Redakcja::chron($this->grav, $dst); } catch (\Throwable $e) {} }
+        return $ok ? $dstName : '';
+    }
+
     private function switchField(string $name, string $label, bool $on, string $hint): string
     {
         return '<div class="fld sw"><label class="switch"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($label) . '</span></label><p class="hint">' . $this->h($hint) . '</p></div>';

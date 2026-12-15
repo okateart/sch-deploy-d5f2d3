@@ -70,7 +70,33 @@ class Podglad
             'przycisk_link' => trim((string)($p['przycisk_link'] ?? '')),
             'przyklad' => false,
             'tresc_html' => $html,
+            'wyr' => $this->wyroznienie($p, $file),
+            'rodzaj' => (($p['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc',
         ];
+    }
+
+    /** Tło wyróżnienia z niezapisanych pól formularza (ta sama logika co na stronie głównej). */
+    private function wyroznienie(array $p, ?string $file): array
+    {
+        foreach (['Wyroznienie', 'Tresci'] as $c) {
+            $f = GRAV_ROOT . '/user/themes/schpulawska/classes/' . $c . '.php';
+            if (!class_exists('\\Grav\\Theme\\Schpulawska\\' . $c) && is_file($f)) require_once $f;
+        }
+        $h = $file ? (($this->ctx['readMd'])($file))[0] : [];
+        foreach (['wyroznienie_tlo', 'wyroznienie_rozmycie'] as $k) if (isset($p[$k])) $h[$k] = $p[$k];
+        $kol = trim((string)($p['wyroznienie_kolor_hex'] ?? ''));
+        if (\Grav\Theme\Schpulawska\Wyroznienie::hex($kol) === '') $kol = trim((string)($p['wyroznienie_kolor'] ?? ''));
+        if ($kol !== '') $h['wyroznienie_kolor'] = $kol;
+        if (!empty($p['usun_zdjecie'])) $h['obraz'] = '';
+        if (!empty($p['usun_tlo_grafika'])) $h['wyroznienie_tlo_plik'] = '';
+        $page = null;
+        if ($file) { try { $page = $this->grav['pages']->get(dirname($file)); } catch (\Throwable $e) { $page = null; } }
+        $img = $this->obraz($p, $file, 'obraz');
+        try {
+            return \Grav\Theme\Schpulawska\Tresci::wyroznienieTlo($page ?: null, $h, false, $file ? dirname($file) : null, $img !== '' ? $img : null);
+        } catch (\Throwable $e) {
+            return ['tryb' => 'kolor', 'style' => '', 'bg' => ''];
+        }
     }
 
     private function wydarzenie(array $p): array

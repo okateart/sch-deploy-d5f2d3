@@ -23,12 +23,15 @@
     </article>
   {% endif %}
   {% if widok != 'artykul' %}
-    <section class="sec">
+    <section class="sec{{ one.wyroznij ? ' sec-alt akt-bez-karuzeli pv-feat' : '' }}"{{ one.wyroznij ? ' id="aktualnosci"' : '' }}>
       <div class="wrap">
-        <p class="eyebrow">{{ one.wyroznij ? 'Wyróżniona karta na stronie głównej' : 'Karta na stronie głównej i liście Aktualności' }}</p>
-        <div class="news-grid" style="max-width:{{ one.wyroznij ? '100%' : '24rem' }}">
-          {% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: one.wyroznij} %}
-        </div>
+        <p class="eyebrow">{{ one.wyroznij ? 'Wyróżniona aktualność na stronie głównej' : 'Karta na stronie głównej i liście Aktualności' }}</p>
+        {% if not one.wyroznij %}<div class="news-grid" style="max-width:24rem">
+          {% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: false} %}
+        </div>{% endif %}
+      </div>
+      {% if one.wyroznij %}<div class="feat-bands feat-bands-1">{% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: true} %}</div>{% endif %}
+      <div class="wrap">
         {% if one.wyroznij %}
           <p class="eyebrow" style="margin-top:2rem">Karta na liście Aktualności</p>
           <div class="news-grid" style="max-width:24rem">

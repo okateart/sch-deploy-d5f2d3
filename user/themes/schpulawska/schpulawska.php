@@ -13,6 +13,7 @@ require_once __DIR__ . '/classes/Tresci.php';
 require_once __DIR__ . '/classes/Ics.php';
 require_once __DIR__ . '/classes/Statystyki.php';
 require_once __DIR__ . '/classes/Wybor.php';
+require_once __DIR__ . '/classes/Wyroznienie.php';
 require_once __DIR__ . '/classes/Ikony.php';
 require_once __DIR__ . '/classes/Poznaj.php';
 require_once __DIR__ . '/classes/Profil.php';

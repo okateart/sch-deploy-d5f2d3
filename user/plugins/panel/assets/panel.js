@@ -632,6 +632,28 @@ document.addEventListener('change', function (e) {
     }
   }
 
+  var localBg = '';
+  function applyLocalBg(doc) {
+    if (!doc) return;
+    var band = doc.querySelector('.feat-band');
+    if (!band) return;
+    var r = form.querySelector('input[name="wyroznienie_rozmycie"]');
+    if (r && r.value !== '') band.style.setProperty('--fb-blur', parseInt(r.value, 10) + 'px');
+    var inp = form.querySelector('input[name="tlo_grafika"]');
+    var t = form.querySelector('input[name="wyroznienie_tlo"]:checked');
+    if (inp && inp.files && inp.files[0] && t && t.value === 'grafika') {
+      if (localBg) try { URL.revokeObjectURL(localBg); } catch (e) {}
+      localBg = URL.createObjectURL(inp.files[0]);
+      band.style.setProperty('--fb-img', 'url(' + localBg + ')');
+      if (!band.querySelector('.feat-bg')) {
+        band.classList.remove('feat-kolor'); band.classList.add('feat-grafika');
+        var bg = doc.createElement('span'); bg.className = 'feat-bg'; bg.setAttribute('aria-hidden', 'true');
+        var ov = doc.createElement('span'); ov.className = 'feat-ov'; ov.setAttribute('aria-hidden', 'true');
+        band.insertBefore(ov, band.firstChild); band.insertBefore(bg, band.firstChild);
+      }
+    }
+  }
+
   function collect() {
     if (window.tinymce) try { window.tinymce.triggerSave(); } catch (e) {}
     var fd = new FormData(form);
@@ -654,6 +676,8 @@ document.addEventListener('change', function (e) {
     fd.forEach(function (v, k) { if (typeof v === 'string') sig += k + '=' + v + '\n'; });
     var inp = form.querySelector('input[name="zdjecie"]');
     sig += inp && inp.files && inp.files[0] ? 'file:' + inp.files[0].name + inp.files[0].size : '';
+    var tb = form.querySelector('input[name="tlo_grafika"]');
+    sig += tb && tb.files && tb.files[0] ? 'tlo:' + tb.files[0].name + tb.files[0].size : '';
     if (sig === last) return;
     last = sig;
     setStatus('Odświeżam podgląd…');
@@ -661,7 +685,7 @@ document.addEventListener('change', function (e) {
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
       .then(function (html) {
         frame.srcdoc = html;
-        frame.addEventListener('load', function once() { frame.removeEventListener('load', once); applyLocalImage(frame.contentDocument); }, { once: true });
+        frame.addEventListener('load', function once() { frame.removeEventListener('load', once); applyLocalImage(frame.contentDocument); applyLocalBg(frame.contentDocument); }, { once: true });
         setStatus('');
       })
       .catch(function () { setStatus('Nie udało się odświeżyć podglądu. Sprawdź połączenie i spróbuj jeszcze raz.'); });
@@ -1216,4 +1240,44 @@ document.addEventListener('change', function (e) {
     if (none) none.addEventListener('change', function () { if (none.checked && def) { pick.value = def; hex.value = def; } paint(); });
     paint();
   });
+})();
+
+/* ---- „Tło wyróżnienia” w edycji aktualności: pola zależne od trybu, suwak rozmycia, kolor grafiki, podgląd nowej grafiki tła ---- */
+(function () {
+  var box = document.querySelector('[data-wyr]');
+  if (box) {
+    var form = box.closest('form');
+    var blurIn = box.querySelector('[data-wyr-blur-in]');
+    var blurOut = box.querySelector('[data-wyr-blur-out]');
+    var blurTouched = false;
+    function tryb() { var c = box.querySelector('input[name="wyroznienie_tlo"]:checked'); return c ? c.value : 'kolor'; }
+    function upd() {
+      var t = tryb();
+      var k = box.querySelector('[data-wyr-kolor]'); if (k) k.hidden = t !== 'kolor';
+      var g = box.querySelector('[data-wyr-grafika]'); if (g) g.hidden = t !== 'grafika';
+      var b = box.querySelector('[data-wyr-blur]'); if (b) b.hidden = t === 'kolor';
+    }
+    box.addEventListener('change', function (e) {
+      if (e.target.matches('[data-wyr-tryb]')) {
+        if (!blurTouched && blurIn && !blurIn.dataset.zapisane) { blurIn.value = tryb() === 'rozmyte' ? 24 : 0; }
+        upd();
+      }
+    });
+    if (blurIn) {
+      if (blurIn.value !== '' ) blurIn.dataset.zapisane = '1';
+      blurIn.addEventListener('input', function () { blurTouched = true; if (blurOut) blurOut.textContent = blurIn.value; blurIn.dispatchEvent(new Event('change', { bubbles: true })); });
+    }
+    var pick = box.querySelector('#k-wyroznienie_kolor');
+    var hex = box.querySelector('input[name="wyroznienie_kolor_hex"]');
+    if (pick && hex) {
+      pick.addEventListener('input', function () { hex.value = pick.value; hex.dispatchEvent(new Event('change', { bubbles: true })); });
+      hex.addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(hex.value.trim())) pick.value = hex.value.trim(); });
+    }
+    var auto = box.querySelector('[data-wyr-auto]');
+    if (auto && pick && hex) auto.addEventListener('click', function () {
+      pick.value = auto.getAttribute('data-wyr-auto'); hex.value = pick.value;
+      hex.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    upd();
+  }
 })();
