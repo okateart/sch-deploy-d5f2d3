@@ -259,7 +259,8 @@
 {% endif %}
 {% if bid == 'kontakt' %}
     {# t330: dwie połowy na całą szerokość ekranu – po lewej zdjęcia (pokaz slajdów), po prawej dotychczasowy tekst #}
-    <section class="sec about-split{{ R.pokaz ?? false ? '' : '' }}" id="kontakt" aria-labelledby="h-kon">
+    {# t339: ciemny, redakcyjny wygląd sekcji (wybrana propozycja C) #}
+    <section class="sec about-split about-dark" id="kontakt" aria-labelledby="h-kon">
       <div class="about about-grid">
         {% set pk = O.pokaz ?? {} %}{% set pk_ef = (pk.efekt ?? 'przenikanie') in ['przenikanie', 'przesuniecie', 'zoom', 'brak'] ? (pk.efekt ?? 'przenikanie') : 'przenikanie' %}{% set pk_zoom = (pk.zoom ?? 'brak') in ['brak', 'delikatny', 'mocny'] ? (pk.zoom ?? 'brak') : 'brak' %}{% set pk_cz = (pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty or (pk.czas ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty ? 5.5 : (pk.czas|replace({',': '.'}))) : 5.5 %}{% set pk_pz = (pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty or (pk.przejscie ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty ? 1 : (pk.przejscie|replace({',': '.'}))) : 1 %}
         <div class="about-media" data-about-slides data-efekt="{{ pk_ef }}" data-czas="{{ max(3, min(15, pk_cz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-przejscie="{{ max(0.3, min(3, pk_pz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-zoom="{{ pk_zoom }}" role="group" aria-roledescription="pokaz slajdów" aria-label="{{ O.zdjecie_opis ?: 'Zdjęcia' }}">
@@ -276,6 +277,7 @@
             <div><dt>Biuro Kościoła</dt><dd>{{ LOK.biuro.gdzie }} · {{ LOK.biuro.godziny }}</dd></div>
           </dl>
           <div class="kk-siatka">{{ kk.karta('Biuro Kościoła', '', LOK.biuro.telefon, LOK.biuro.email) }}</div>
+          {% if LOK.mapa %}<p class="about-mapa"><a href="{{ LOK.mapa }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Jak dojechać</a></p>{% endif %}
           {% if O.pastorzy ?? [] %}
           <h3 class="pastors-h">{{ O.pastorzy_tytul ?? 'Nasi pastorzy' }}</h3>
           <ul class="pastors">

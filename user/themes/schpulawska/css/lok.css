@@ -1039,3 +1039,49 @@ details.g-faq-x {}
 @media (prefers-reduced-motion: reduce) {
   #kontakt.about-split .about-slide, #kontakt.about-split .about-slide img { transition: none !important; animation: none !important; transform: none !important; }
 }
+
+/* t339: „O nas i kontakt” – ciemny, redakcyjny wygląd (wybrana propozycja C): grafitowe tło, zdjęcie z zaokrąglonymi rogami,
+   informacje w dwóch kolumnach z cienkimi liniami, przyciski-pastylki, pastorzy w kartach, link „Jak dojechać” */
+#kontakt.about-dark .about-mapa { margin: 1rem 0 0; }
+#kontakt.about-dark .about-mapa a { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--display); font-weight: 700; font-size: .92rem; text-decoration: none; }
+#kontakt.about-dark .about-mapa svg { flex: none; }
+
+
+#kontakt.about-dark { background: #24201c; color: #f2eee8; padding: 0; }
+#kontakt.about-dark .about-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center;
+  width: min(100% - 2 * var(--pad), 76rem); max-width: none; margin: 0 auto; padding: clamp(2.6rem, 6vw, 5.5rem) 0; }
+#kontakt.about-dark .about-media { min-height: clamp(26rem, 40vw, 38rem); border-radius: 1.6rem 1.6rem 1.6rem .3rem; box-shadow: 0 2rem 4rem -1.2rem rgba(0,0,0,.7), 0 0 0 1px rgba(232,205,150,.18); }
+#kontakt.about-dark .about-txt-col { padding: 0; display: block; }
+#kontakt.about-dark .about-txt { max-width: 36rem; }
+#kontakt.about-dark .eyebrow { color: var(--c-hi); }
+#kontakt.about-dark .about-txt h2 { color: #fff; font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.08; letter-spacing: -.02em; }
+#kontakt.about-dark .about-txt > p:not(.eyebrow):not(.about-mapa) { color: #d6d0c7; font-size: 1.05rem; }
+#kontakt.about-dark .contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; margin-top: 1.6rem; border-top: 1px solid rgba(232,205,150,.28); }
+#kontakt.about-dark .contact > div { padding: 1rem 0; border-bottom: 1px solid rgba(232,205,150,.28); }
+#kontakt.about-dark .contact dt { color: var(--c-hi); }
+#kontakt.about-dark .contact dd { color: #f2eee8; }
+#kontakt.about-dark .about-mapa a { color: var(--c-hi); }
+#kontakt.about-dark .about-mapa a:hover { text-decoration: underline; }
+#kontakt.about-dark .kk { background: rgba(255,255,255,.05); border-color: rgba(232,205,150,.25); box-shadow: none; color: #f2eee8; }
+#kontakt.about-dark .kk .kk-etykieta { color: var(--c-hi); }
+#kontakt.about-dark .kk .kk-dane a { color: #f2eee8; }
+#kontakt.about-dark .kk .kk-btn { border-radius: 999px; }
+#kontakt.about-dark .kk .kk-btn-tel { background: var(--c2); color: #1f1b17; }
+#kontakt.about-dark .kk .kk-btn-mail { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+#kontakt.about-dark .pastors-h { color: #fff; }
+#kontakt.about-dark .pastors { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+#kontakt.about-dark .pastors li { display: flex; }
+#kontakt.about-dark .pastors a { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(232,205,150,.2); border-radius: 1.1rem 1.1rem 1.1rem .25rem; padding: .8rem .9rem; transition: background .2s; }
+#kontakt.about-dark .pastors a:hover { background: rgba(255,255,255,.1); }
+#kontakt.about-dark .pastors img { width: 4.4rem; height: 4.4rem; box-shadow: 0 0 0 2px rgba(232,205,150,.55); }
+#kontakt.about-dark .pastors b { color: #fff; }
+#kontakt.about-dark .pastors small { color: #c9c2b8; }
+@media (max-width: 859px) {
+  #kontakt.about-dark .about-grid { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; padding: 2rem 0 2.6rem; }
+  #kontakt.about-dark .about-media { min-height: 0; aspect-ratio: 4 / 3; }
+  #kontakt.about-dark .about-txt { max-width: none; }
+}
+@media (max-width: 520px) {
+  #kontakt.about-dark .contact { grid-template-columns: minmax(0, 1fr); }
+  #kontakt.about-dark .pastors { grid-template-columns: minmax(0, 1fr); }
+}
