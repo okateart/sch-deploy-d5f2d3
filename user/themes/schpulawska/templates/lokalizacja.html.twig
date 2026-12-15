@@ -60,8 +60,11 @@
 {% set aboutimg = sch_img(loc, O.zdjecie ?? '', 900, 720) %}
 {# t330: zdjęcia sekcji „O nas i kontakt” – lista o_nas.zdjecia (panel), a gdy jej nie ma, dotychczasowe pojedyncze o_nas.zdjecie #}
 {% set about_list = [] %}
-{% for z in O.zdjecia ?? [] %}{% set pl = z is iterable ? (z.plik ?? '') : z %}{% if pl and sch_img(loc, pl) %}{% set about_list = about_list|merge([{src: sch_img(loc, pl), opis: (z is iterable ? (z.opis ?? '') : '')}]) %}{% endif %}{% endfor %}
-{% if not about_list and aboutimg %}{% set about_list = [{src: aboutimg, opis: O.zdjecie_opis ?? ''}] %}{% endif %}
+{# t334: lekkie wersje zdjęć (dłuższy bok ≤ 800/1200/1600 px, JPEG q78) zamiast oryginałów #}
+{% macro slide(loc, pl, opis) %}{% set s16 = sch_slide(loc, pl, 1600) ?: sch_img(loc, pl) %}{% set s8 = sch_slide(loc, pl, 800) %}{% set s12 = sch_slide(loc, pl, 1200) %}{% set dm = sch_slide_dims(loc, pl, 1600) %}{{ {src: s16, srcset: (s8 and s12 and s16 ? s8 ~ ' 800w, ' ~ s12 ~ ' 1200w, ' ~ s16 ~ ' 1600w' : ''), dims: dm, opis: opis}|json_encode|raw }}{% endmacro %}
+{% import _self as ab %}
+{% for z in O.zdjecia ?? [] %}{% set pl = z is iterable ? (z.plik ?? '') : z %}{% if pl and sch_img(loc, pl) %}{% set about_list = about_list|merge([ab.slide(loc, pl, (z is iterable ? (z.opis ?? '') : ''))|json_decode]) %}{% endif %}{% endfor %}
+{% if not about_list and (O.zdjecie ?? '') and sch_img(loc, O.zdjecie) %}{% set about_list = [ab.slide(loc, O.zdjecie, O.zdjecie_opis ?? '')|json_decode] %}{% endif %}
 {% set bloki = sch_bloki_glownej(L)|values %}
 {% for bid in bloki %}
 {% if bid == 'hero' %}
@@ -258,13 +261,11 @@
     {# t330: dwie połowy na całą szerokość ekranu – po lewej zdjęcia (pokaz slajdów), po prawej dotychczasowy tekst #}
     <section class="sec about-split{{ R.pokaz ?? false ? '' : '' }}" id="kontakt" aria-labelledby="h-kon">
       <div class="about about-grid">
-        <div class="about-media" data-about-slides role="group" aria-roledescription="pokaz slajdów" aria-label="{{ O.zdjecie_opis ?: 'Zdjęcia' }}">
+        {% set pk = O.pokaz ?? {} %}{% set pk_ef = (pk.efekt ?? 'przenikanie') in ['przenikanie', 'przesuniecie', 'zoom', 'brak'] ? (pk.efekt ?? 'przenikanie') : 'przenikanie' %}{% set pk_zoom = (pk.zoom ?? 'brak') in ['brak', 'delikatny', 'mocny'] ? (pk.zoom ?? 'brak') : 'brak' %}{% set pk_cz = (pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty or (pk.czas ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty ? 5.5 : (pk.czas|replace({',': '.'}))) : 5.5 %}{% set pk_pz = (pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty or (pk.przejscie ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty ? 1 : (pk.przejscie|replace({',': '.'}))) : 1 %}
+        <div class="about-media" data-about-slides data-efekt="{{ pk_ef }}" data-czas="{{ max(3, min(15, pk_cz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-przejscie="{{ max(0.3, min(3, pk_pz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-zoom="{{ pk_zoom }}" role="group" aria-roledescription="pokaz slajdów" aria-label="{{ O.zdjecie_opis ?: 'Zdjęcia' }}">
           {% for z in about_list %}
-          <div class="about-slide{{ loop.first ? ' on' : '' }}"><img {% if loop.first %}src="{{ z.src|e }}"{% else %}data-src="{{ z.src|e }}"{% endif %} alt="{{ (z.opis ?: (loop.first ? O.zdjecie_opis : ''))|e }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async"></div>
+          <div class="about-slide{{ loop.first ? ' on' : '' }}"><img {% if loop.first %}src="{{ z.src|e }}"{% if z.srcset %} srcset="{{ z.srcset|e }}" sizes="(min-width: 860px) 50vw, 100vw"{% endif %} fetchpriority="high"{% else %}data-src="{{ z.src|e }}"{% if z.srcset %} data-srcset="{{ z.srcset|e }}" data-sizes="(min-width: 860px) 50vw, 100vw"{% endif %}{% endif %} alt="{{ (z.opis ?: (loop.first ? O.zdjecie_opis : ''))|e }}"{% if z.dims %} width="{{ z.dims[0] }}" height="{{ z.dims[1] }}"{% endif %} loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async"></div>
           {% endfor %}
-          {% if about_list|length > 1 %}
-          <div class="about-dots" role="tablist" aria-label="Wybór zdjęcia">{% for z in about_list %}<button type="button" class="about-dot{{ loop.first ? ' on' : '' }}" role="tab" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-label="Zdjęcie {{ loop.index }} z {{ about_list|length }}" data-about-dot="{{ loop.index0 }}"></button>{% endfor %}</div>
-          {% endif %}
         </div>
         <div class="about-txt-col"><div class="about-txt">
           <p class="eyebrow">{{ O.nadtytul }}</p>

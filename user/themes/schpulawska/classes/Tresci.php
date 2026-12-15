@@ -179,6 +179,87 @@ class Tresci
     private static int $imgMaxW = 0;
 
     /** Obrazek bez kadrowania, zmniejszony proporcjonalnie do szerokości $maxW, jeśli jest szerszy. */
+    /**
+     * t334: lekka wersja zdjęcia pokazu slajdów „O nas i kontakt”.
+     * Skaluje proporcjonalnie tak, aby DŁUŻSZY bok miał najwyżej $max px (zdjęcia pionowe też), JPEG quality $q,
+     * zapis w cache obrazów Grava (images/). Zwraca URL albo '' gdy się nie da (wtedy szablon użyje zwykłego adresu).
+     */
+    public static function imgSlide(PageInterface $p, $file, int $max = 1600, int $q = 78): string
+    {
+        if (is_array($file)) { $file = reset($file); $file = is_array($file) ? ($file['name'] ?? '') : $file; }
+        $file = basename(trim((string)$file));
+        if ($file === '' || !function_exists('imagecreatetruecolor')) return '';
+        $src = self::imgPath($p, $file);
+        if ($src === '') return '';
+        $info = @getimagesize($src);
+        if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) return '';
+        try {
+            $grav = \Grav\Common\Grav::instance();
+            $cdir = (string)$grav['locator']->findResource('cache://images', true, true);
+            $curl = rtrim((string)$grav['uri']->rootUrl(false), '/') . '/' . trim((string)$grav['locator']->findResource('cache://images', false), '/');
+        } catch (\Throwable $e) { return ''; }
+        if ($cdir === '' || !is_dir($cdir)) return '';
+        $ext = $info[2] === IMAGETYPE_PNG ? 'png' : 'jpg';
+        $key = substr(sha1($src . '|' . filemtime($src) . '|' . filesize($src) . '|slide|' . $max . '|' . $q), 0, 24);
+        $name = 'sch-slide-' . $key . '-' . $max . '.' . $ext;
+        $dst = rtrim($cdir, '/') . '/' . $name;
+        if (!is_file($dst)) {
+            // duże oryginały (np. 6000×4000 z aparatu wrzucone przez FTP) potrzebują dużo pamięci GD;
+            // jeśli się nie da, zwracamy '' i szablon użyje zwykłego adresu (strona nie może się wywalić)
+            $need = (int)($info[0] * $info[1] * 5.5) + 24 * 1024 * 1024;
+            $lim = self::memBytes((string)ini_get('memory_limit'));
+            if ($lim > 0 && memory_get_usage(true) + $need > $lim) {
+                $want = (int)ceil((memory_get_usage(true) + $need) / 1048576) + 16;
+                if ($want > 512 || @ini_set('memory_limit', $want . 'M') === false) return '';
+                $lim2 = self::memBytes((string)ini_get('memory_limit'));
+                if ($lim2 > 0 && memory_get_usage(true) + $need > $lim2) return '';
+            }
+            $im = @imagecreatefromstring((string)file_get_contents($src));
+            if (!$im) return '';
+            if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+                $ex = @exif_read_data($src);
+                $o = (int)($ex['Orientation'] ?? 0);
+                if ($o === 3) $im = imagerotate($im, 180, 0);
+                elseif ($o === 6) $im = imagerotate($im, -90, 0);
+                elseif ($o === 8) $im = imagerotate($im, 90, 0);
+            }
+            $w = imagesx($im); $h = imagesy($im);
+            $sc = min(1, $max / max($w, $h));
+            if ($sc < 1) {
+                $nw = max(1, (int)round($w * $sc)); $nh = max(1, (int)round($h * $sc));
+                $rs = imagecreatetruecolor($nw, $nh);
+                if ($ext === 'png') { imagealphablending($rs, false); imagesavealpha($rs, true); }
+                imagecopyresampled($rs, $im, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                $im = $rs;
+            }
+            $tmp = $dst . '.tmp' . getmypid();
+            $ok = $ext === 'png' ? imagepng($im, $tmp, 7) : imagejpeg($im, $tmp, $q);
+            if (!$ok || !@rename($tmp, $dst)) { @unlink($tmp); return ''; }
+            @chmod($dst, 0644);
+        }
+        return $curl . '/' . $name . '?v=' . (int)filemtime($src);
+    }
+
+    /** memory_limit w bajtach (-1 = bez limitu → 0). */
+    private static function memBytes(string $v): int
+    {
+        $v = trim($v);
+        if ($v === '' || $v === '-1') return 0;
+        $n = (int)$v; $u = strtolower(substr($v, -1));
+        if ($u === 'g') $n *= 1024 * 1024 * 1024; elseif ($u === 'm') $n *= 1024 * 1024; elseif ($u === 'k') $n *= 1024;
+        return $n;
+    }
+
+    /** t334: wymiary lekkiej wersji (do atrybutów width/height), albo null. */
+    public static function imgSlideDims(PageInterface $p, $file, int $max = 1600): ?array
+    {
+        $src = self::imgPath($p, is_array($file) ? (string)(reset($file) ?: '') : $file);
+        $info = $src !== '' ? @getimagesize($src) : false;
+        if (!$info) return null;
+        $sc = min(1, $max / max($info[0], $info[1]));
+        return [(int)round($info[0] * $sc), (int)round($info[1] * $sc)];
+    }
+
     public static function imgFit(PageInterface $p, $file, int $maxW, bool $abs = false): string
     {
         self::$imgMaxW = $maxW;

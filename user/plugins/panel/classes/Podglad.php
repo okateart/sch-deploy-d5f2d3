@@ -274,6 +274,20 @@ class Podglad
             if ($lst) $O['zdjecie'] = $lst[0]['plik']; else unset($O['zdjecie']);
             $h['o_nas'] = $O;
         }
+        // t335: podgląd ustawień pokazu slajdów
+        if (isset($p['o_nas_pokaz_efekt']) || isset($p['o_nas_pokaz_czas'])) {
+            $ef = (string)($p['o_nas_pokaz_efekt'] ?? 'przenikanie');
+            $zm = (string)($p['o_nas_pokaz_zoom'] ?? 'brak');
+            $cz = str_replace(',', '.', (string)($p['o_nas_pokaz_czas'] ?? '5.5'));
+            $pz = str_replace(',', '.', (string)($p['o_nas_pokaz_przejscie'] ?? '1'));
+            $O['pokaz'] = [
+                'efekt' => in_array($ef, ['przenikanie', 'przesuniecie', 'zoom', 'brak'], true) ? $ef : 'przenikanie',
+                'czas' => round(max(3, min(15, is_numeric($cz) ? (float)$cz : 5.5)), 1),
+                'przejscie' => round(max(0.3, min(3, is_numeric($pz) ? (float)$pz : 1)), 1),
+                'zoom' => in_array($zm, ['brak', 'delikatny', 'mocny'], true) ? $zm : 'brak',
+            ];
+            $h['o_nas'] = $O;
+        }
         $Wg = (array)($h['wyglad'] ?? []);
         if (isset($p['wyglad_paleta']) && in_array($p['wyglad_paleta'], ['a', 'b', 'c', 'czerwona'], true)) $Wg['paleta'] = $p['wyglad_paleta'];
         if (array_key_exists('wyglad_paralaksa', $p)) $Wg['paralaksa'] = !empty($p['wyglad_paralaksa']);

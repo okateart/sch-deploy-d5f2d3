@@ -2439,6 +2439,19 @@ class PanelPlugin extends Plugin
         $o .= '</div><input type="hidden" name="o_nas_zdjecia_edytowane" value="1">'
             . '<label for="o_nas_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label><input id="o_nas_zdjecia" name="o_nas_zdjecia[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo zaznacz zdjęcia z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
             . $this->galleryPickerWiele('o_nas_galeria[]');
+        // t335: ustawienia pokazu slajdów
+        $pk = (array)($O['pokaz'] ?? []);
+        $ef = in_array((string)($pk['efekt'] ?? ''), ['przenikanie', 'przesuniecie', 'zoom', 'brak'], true) ? (string)$pk['efekt'] : 'przenikanie';
+        $zm = in_array((string)($pk['zoom'] ?? ''), ['brak', 'delikatny', 'mocny'], true) ? (string)$pk['zoom'] : 'brak';
+        $cz = is_numeric($pk['czas'] ?? null) ? (float)$pk['czas'] : 5.5;
+        $pz = is_numeric($pk['przejscie'] ?? null) ? (float)$pk['przejscie'] : 1.0;
+        $fmt = fn($v) => rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.');
+        $o .= $this->formSub('Pokaz slajdów', '<div class="onas-pokaz">'
+            . $this->field('o_nas_pokaz_efekt', 'Efekt przejścia', $this->selectOpts('o_nas_pokaz_efekt', ['przenikanie' => 'Przenikanie', 'przesuniecie' => 'Przesunięcie', 'zoom' => 'Zoom z przenikaniem', 'brak' => 'Brak (natychmiastowa zmiana)'], $ef))
+            . $this->field('o_nas_pokaz_czas', 'Czas wyświetlania zdjęcia (sekundy)', '<input id="o_nas_pokaz_czas" name="o_nas_pokaz_czas" type="number" min="3" max="15" step="0.5" value="' . $fmt($cz) . '">', 'Od 3 do 15 s. Domyślnie 5,5 s.', 'fld-num')
+            . $this->field('o_nas_pokaz_przejscie', 'Czas przejścia (sekundy)', '<input id="o_nas_pokaz_przejscie" name="o_nas_pokaz_przejscie" type="number" min="0.3" max="3" step="0.1" value="' . $fmt($pz) . '">', 'Od 0,3 do 3 s. Domyślnie 1 s.', 'fld-num')
+            . $this->field('o_nas_pokaz_zoom', 'Powolny zoom (Ken Burns)', $this->selectOpts('o_nas_pokaz_zoom', ['brak' => 'Wyłączony', 'delikatny' => 'Delikatny', 'mocny' => 'Mocny'], $zm))
+            . '</div><p class="hint">Dotyczy sekcji z więcej niż jednym zdjęciem. Osoby z wyłączonymi animacjami w systemie widzą tylko pierwsze zdjęcie.</p>');
         return $o;
     }
 
@@ -2484,6 +2497,19 @@ class PanelPlugin extends Plugin
         $widziane = [];
         $lista = array_values(array_filter($lista, function ($z) use (&$widziane) { if (isset($widziane[$z['plik']])) return false; $widziane[$z['plik']] = true; return true; }));
         $O['zdjecia'] = array_map(fn($z) => $z['opis'] !== '' ? $z : ['plik' => $z['plik']], $lista);
+        // t335: ustawienia pokazu slajdów
+        if (isset($_POST['o_nas_pokaz_efekt']) || isset($_POST['o_nas_pokaz_czas'])) {
+            $ef = (string)($_POST['o_nas_pokaz_efekt'] ?? 'przenikanie');
+            $zm = (string)($_POST['o_nas_pokaz_zoom'] ?? 'brak');
+            $cz = str_replace(',', '.', (string)($_POST['o_nas_pokaz_czas'] ?? '5.5'));
+            $pz = str_replace(',', '.', (string)($_POST['o_nas_pokaz_przejscie'] ?? '1'));
+            $O['pokaz'] = [
+                'efekt' => in_array($ef, ['przenikanie', 'przesuniecie', 'zoom', 'brak'], true) ? $ef : 'przenikanie',
+                'czas' => round(max(3, min(15, is_numeric($cz) ? (float)$cz : 5.5)), 1),
+                'przejscie' => round(max(0.3, min(3, is_numeric($pz) ? (float)$pz : 1)), 1),
+                'zoom' => in_array($zm, ['brak', 'delikatny', 'mocny'], true) ? $zm : 'brak',
+            ];
+        }
         // zgodność wstecz: pojedyncze o_nas.zdjecie = pierwsze zdjęcie z listy
         if ($lista) {
             $O['zdjecie'] = $lista[0]['plik'];
