@@ -990,3 +990,19 @@ details.g-faq-x {}
   .feat-band.feat-right .feat-in { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
 }
 #aktualnosci.akt-bez-karuzeli .sec-head { align-items: center; }
+
+/* t329: blok aktualności z wyróżnieniem – mniejszy odstęp między nagłówkiem a wyróżnieniem i pod grafiką,
+   wyróżnienie w tej samej szerokości co nagłówek (lewa krawędź grafiki = lewa krawędź „Aktualności”), grafika ok. 63% */
+#aktualnosci.akt-bez-karuzeli:has(.feat-bands) > .wrap .sec-head { margin-bottom: 0; }
+#aktualnosci.akt-bez-karuzeli .feat-bands { margin-top: 0; }
+#aktualnosci .feat-band .feat-in { padding-top: 1.4rem; padding-bottom: 1.6rem; }
+@media (min-width: 860px) {
+  #aktualnosci .feat-band .feat-in { padding-inline: 0; }
+}
+@media (min-width: 900px) {
+  .feat-band .feat-in { grid-template-columns: minmax(0, 63%) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.75rem); }
+  .feat-band.feat-right .feat-in { grid-template-columns: minmax(0, 1fr) minmax(0, 63%); }
+}
+@media (max-width: 859px) {
+  #aktualnosci .feat-band .feat-in { padding-top: 1.1rem; padding-bottom: 1.4rem; }
+}
