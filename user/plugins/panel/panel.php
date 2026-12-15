@@ -203,6 +203,7 @@ class PanelPlugin extends Plugin
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
             if ($a === 'archiwum' && ($parts[1] ?? '') === 'aktualnosc' && !empty($parts[2])) { $this->toggleArchive($parts[2], $method); return; }
             if ($a === 'tagi' && isset(self::TYPES[$parts[1] ?? ''])) { $this->zbiorczeTagi($parts[1], $method); return; }
+            if ($a === 'zbiorczo' && ($parts[1] ?? '') === 'aktualnosc') { $this->zbiorczoAktualnosci($method); return; }
             if ($a === 'kosz' && ($parts[1] ?? '') === 'przywroc' && !empty($parts[2])) { $this->restoreTrash($parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
@@ -478,12 +479,12 @@ class PanelPlugin extends Plugin
             $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
             $o .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList('aktualnosc', $mine, true) : '<p class="hint">Nie masz jeszcze własnych aktualnych wpisów.</p>');
             if ($rest) $o .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList('aktualnosc', array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
-            $o .= $this->bulkTagBar('aktualnosc', $powrotAkt);
+            $o .= $this->bulkTagBar('aktualnosc', $powrotAkt, 'aktualne');
         } elseif ($tab === 'archiwum') {
             $o .= '<p class="hint">Wpisy w archiwum nie pokazują się nigdzie na stronie (ani na głównej, ani w Aktualnościach). Możesz je przywrócić.</p>';
             $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
             $o .= ($arch ? $this->itemList('aktualnosc', array_slice($arch, 0, 100), $me) : '<p class="hint">Archiwum jest puste.</p>');
-            if ($arch) $o .= $this->bulkTagBar('aktualnosc', $powrotAkt);
+            if ($arch) $o .= $this->bulkTagBar('aktualnosc', $powrotAkt, 'archiwum');
         } else {
             $o .= '<p class="hint">Usunięte aktualności. „Przywróć” odkłada wpis z powrotem (do archiwum, żeby nie pojawił się od razu na stronie).</p>';
             if (!$kosz) $o .= '<p class="hint">Kosz jest pusty.</p>';
@@ -2386,18 +2387,97 @@ class PanelPlugin extends Plugin
     }
 
     /** Pasek zbiorczego dodawania i usuwania tagów (pola wyboru są poza formularzem, powiązane atrybutem form=). */
-    private function bulkTagBar(string $type, string $powrot): string
+    private function bulkTagBar(string $type, string $powrot, string $aktTab = ''): string
     {
         $id = 'bulk-' . $type;
+        $akcje = '';
+        if ($type === 'aktualnosc' && $aktTab !== '') {
+            // Zbiorcze akcje aktualności: ten sam formularz (pola wyboru są z nim powiązane), inny adres przez formaction.
+            $fa = ' formaction="' . $this->h($this->base()) . '/zbiorczo/aktualnosc"';
+            $akcje = '<div class="bk-akt" data-bulk-akt>';
+            if ($aktTab === 'archiwum') {
+                $akcje .= '<button class="btn small" type="submit" name="akcja" value="przywroc"' . $fa . ' data-bulk-label="Przywróć zaznaczone z archiwum">Przywróć zaznaczone z archiwum</button>';
+            } else {
+                $akcje .= '<button class="btn small" type="submit" name="akcja" value="archiwum"' . $fa . ' data-bulk-label="Przenieś zaznaczone do archiwum">Przenieś zaznaczone do archiwum</button>';
+            }
+            $akcje .= '<button class="btn small danger" type="submit" name="akcja" value="usun"' . $fa . ' data-bulk-label="Usuń zaznaczone" data-bulk-usun>Usuń zaznaczone</button></div>';
+        }
         $o = '<form method="post" class="bulk-bar" id="' . $this->h($id) . '" data-bulk-bar hidden action="' . $this->h($this->base()) . '/tagi/' . $this->h($type) . '">'
             . $this->tok()
             . '<input type="hidden" name="powrot" value="' . $this->h($powrot) . '">'
             . '<span class="cnt" data-bulk-cnt>Zaznaczono: 0</span>'
             . '<div class="bk-tag"><input type="text" name="tagi" list="wpis-tags-' . $this->h($type) . '" maxlength="80" placeholder="Tag, np. adwent" aria-label="Tag dla zaznaczonych wpisów" autocomplete="off" enterkeyhint="done">'
             . '<button class="btn small" type="submit" name="akcja" value="dodaj_tag">Dodaj tag</button>'
-            . '<button class="btn small ghost" type="submit" name="akcja" value="usun_tag">Usuń tag</button></div></form>'
+            . '<button class="btn small ghost" type="submit" name="akcja" value="usun_tag">Usuń tag</button></div>' . $akcje . '</form>'
             . $this->tagDatalist($this->wszystkieTagiWpisow($type), 'wpis-tags-' . $type);
         return $o;
+    }
+
+    /**
+     * Zbiorcze akcje na aktualnościach: do archiwum, przywrócenie z archiwum, usunięcie (do kosza).
+     * Ten sam mechanizm co przy pojedynczym wpisie: archiwum = pole nagłówka `archiwum: true`,
+     * usunięcie = przeniesienie katalogu wpisu do user/data/panel-kosz/.
+     */
+    private function zbiorczoAktualnosci(string $method): void
+    {
+        $powrot = $this->bezpiecznyPowrot((string)($_POST['powrot'] ?? ''));
+        if ($method !== 'POST') { $this->redirect(ltrim($powrot, '/'), ''); return; }
+        if (!$this->checkCsrf()) { $this->redirect(ltrim($powrot, '/'), 'Formularz był otwarty zbyt długo. Spróbuj jeszcze raz.'); return; }
+        $akcja = (string)($_POST['akcja'] ?? '');
+        if (!in_array($akcja, ['archiwum', 'przywroc', 'usun'], true)) { $this->redirect(ltrim($powrot, '/'), 'Wybierz działanie dla zaznaczonych wpisów.'); return; }
+        $slugs = $_POST['wpisy'] ?? [];
+        if (!is_array($slugs)) $slugs = [];
+        $slugs = array_values(array_unique(array_filter(array_map(fn($s) => is_string($s) ? $s : '', $slugs), fn($s) => (bool)preg_match('/^[a-z0-9][a-z0-9-]{0,120}$/', $s))));
+        if (!$slugs) { $this->redirect(ltrim($powrot, '/'), 'Najpierw zaznacz wpisy.'); return; }
+        $ok = 0; $bez = 0;
+        $pomin = [];
+        $this->ciszaCache = true;
+        try {
+            foreach ($slugs as $slug) {
+                $file = $this->itemFile('aktualnosc', $slug);
+                if (!$file) { $pomin[] = $slug . ' (nie znaleziono)'; continue; }
+                [$h, $c] = $this->readMd($file);
+                $tytul = (string)($h['title'] ?? $slug);
+                if ($akcja === 'usun') {
+                    if (($h['autor'] ?? '') !== $this->user->username && !$this->user->authorize('admin.super')) { $pomin[] = $tytul . ' (usuwać można tylko swoje wpisy)'; continue; }
+                    try { Historia::zapisz($this->grav, $this->user, 'usuniecie', $file, [$h, $c], null); } catch (\Throwable $e) {}
+                    $kosz = $this->trashDir();
+                    if (!is_dir($kosz)) @mkdir($kosz, 0755, true);
+                    $dst = $kosz . '/' . date('Ymd-His') . '-aktualnosc-' . $slug;
+                    $n = 2;
+                    while (file_exists($dst)) { $dst = $kosz . '/' . date('Ymd-His') . '-aktualnosc-' . $slug . '-' . $n++; }
+                    Redakcja::usun($this->grav, dirname($file));
+                    if (!@rename(dirname($file), $dst)) { $pomin[] = $tytul . ' (nie udało się przenieść do kosza)'; continue; }
+                    @touch(dirname(dirname($file)));
+                    $ok++;
+                    continue;
+                }
+                $arch = !empty($h['archiwum']);
+                if ($akcja === 'archiwum') {
+                    if ($arch) { $bez++; continue; }
+                    $h['archiwum'] = true;
+                } else {
+                    if (!$arch) { $bez++; continue; }
+                    unset($h['archiwum']);
+                }
+                $this->writeMd($file, $h, $c);
+                $ok++;
+            }
+        } finally {
+            $this->ciszaCache = false;
+            try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+        }
+        $wpisow = fn(int $n) => $n . ' ' . ($n === 1 ? 'wpis' : ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14) ? 'wpisy' : 'wpisów'));
+        if ($akcja === 'archiwum') $msg = 'Przeniesiono do archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy nie pokazują się już na stronie.' : '');
+        elseif ($akcja === 'przywroc') $msg = 'Przywrócono z archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy znów są na stronie.' : '');
+        else $msg = 'Usunięto: ' . $ok . '.' . ($ok ? ' Wpisy są w koszu i można je przywrócić.' : '');
+        if ($bez) $msg .= ' Bez zmian: ' . $wpisow($bez) . ($akcja === 'archiwum' ? ' (już w archiwum).' : ' (nie były w archiwum).');
+        if ($pomin) $msg .= ' Pominięto ' . count($pomin) . ': ' . implode('; ', array_slice($pomin, 0, 8)) . (count($pomin) > 8 ? '…' : '') . '.';
+        $this->sset('panel_flash', $msg);
+        if ($akcja === 'przywroc') $powrot = '/?akt=archiwum#aktualnosci-lista';
+        elseif ($akcja === 'archiwum') $powrot = '/?akt=aktualne#aktualnosci-lista';
+        elseif ($powrot === '') $powrot = '/?akt=aktualne#aktualnosci-lista';
+        $this->redirect(ltrim($powrot, '/'), '');
     }
 
     /** Tagi ze wszystkich typów wpisów (albo jednego) – do podpowiedzi. */

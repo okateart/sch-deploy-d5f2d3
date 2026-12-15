@@ -447,3 +447,8 @@ body.edycja .savebar{background:var(--bg)}
 .klr-prev b{display:block;font-size:1.05rem}
 .klr-prev small{display:block;font-size:.85rem;margin-top:.15rem}
 .klr-prev.klr-off{background:#faf8f5;color:#5a534b}
+/* Zbiorcze akcje aktualności: do archiwum / przywróć / usuń zaznaczone */
+.bulk-bar .bk-akt{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.bulk-bar .bk-akt .btn{min-height:44px}
+.bulk-bar .bk-akt .btn[disabled]{opacity:.5;cursor:not-allowed}
+@media(max-width:480px){.bulk-bar .bk-akt{flex:1 1 100%}.bulk-bar .bk-akt .btn{flex:1 1 auto}}

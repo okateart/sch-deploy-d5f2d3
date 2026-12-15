@@ -1155,6 +1155,10 @@ document.addEventListener('change', function (e) {
       var checked = list.filter(function (c) { return c.checked; });
       if (cnt) cnt.textContent = 'Zaznaczono: ' + checked.length;
       if (bar) bar.hidden = checked.length === 0;
+      sec.querySelectorAll('[data-bulk-label]').forEach(function (btn) {
+        btn.textContent = btn.getAttribute('data-bulk-label') + (checked.length ? ' (' + checked.length + ')' : '');
+        btn.disabled = checked.length === 0;
+      });
       if (all) {
         var allOn = vis.length > 0 && vis.every(function (c) { return c.checked; });
         all.checked = allOn;
@@ -1167,6 +1171,14 @@ document.addEventListener('change', function (e) {
         visItems().forEach(function (c) { c.checked = on; });
       }
       upd();
+    });
+    if (bar) bar.addEventListener('submit', function (e) {
+      var btn = e.submitter;
+      if (!btn || !btn.hasAttribute('data-bulk-usun')) return;
+      var n = items().filter(function (c) { return c.checked; }).length;
+      if (!n) { e.preventDefault(); return; }
+      var ile = n === 1 ? '1 aktualność' : n + ' ' + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'aktualności' : 'aktualności');
+      if (!confirm('Czy na pewno usunąć ' + ile + '? Wpisy znikną ze strony. Trafią do kosza i będzie można je przywrócić.')) e.preventDefault();
     });
     sec.addEventListener('toggle', upd, true);
     upd();
