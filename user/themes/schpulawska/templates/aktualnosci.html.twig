@@ -57,25 +57,35 @@
         </header>
         {% if wid and not one %}{{ sch_status(404) }}<p class="notice">Nie znaleźliśmy tego wpisu. Może został usunięty — zobacz listę poniżej.</p>{% endif %}
         {% if akt|length %}
-        <div class="car car-news-all" id="car-akt-lista" data-carousel data-loop="1" data-auto="0" role="region" aria-roledescription="karuzela" aria-label="Aktualności">
-          <div class="car-viewport">
-            <ul class="car-track" id="car-akt-lista-track">
-              {% for a in akt %}
-              <li class="car-slide" role="group" aria-roledescription="slajd" aria-label="{{ loop.index }} z {{ akt|length }}">{% include 'partials/lok/news-card.html.twig' with {a: a|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}</li>
-              {% endfor %}
-            </ul>
-          </div>
-          <div class="car-ctl" hidden>
-            <button type="button" class="car-btn" data-car="prev" aria-controls="car-akt-lista-track" aria-label="Poprzednie aktualności">‹</button>
-            <div class="car-dots" role="group" aria-label="Wybierz aktualność"></div>
-            <button type="button" class="car-btn" data-car="next" aria-controls="car-akt-lista-track" aria-label="Następne aktualności">›</button>
-          </div>
+        {# Siatka kart w tej samej formie co „Najbliższe wydarzenia” w kalendarzu (klasy grid g3, card ev-card, dbadge). Najnowsze pierwsze.
+           Pierwsze 12 kart, kolejne po 12 odsłania „Pokaż więcej” (js/lok/aktualnosci-wiecej.js). Bez JS widoczne są wszystkie. #}
+        {% set MIES = ['STY','LUT','MAR','KWI','MAJ','CZE','LIP','SIE','WRZ','PAŹ','LIS','GRU'] %}
+        {% set AKT_KROK = 12 %}
+        <div class="grid g3 akt-grid" id="akt-siatka" data-krok="{{ AKT_KROK }}">
+          {% for a in akt %}
+          {% set href = base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+          {% set ts = a.data ? a.data|date('U') : null %}
+          <article class="card ev-card akt-card"{% if loop.index > AKT_KROK %} data-akt-ukryta{% endif %}>
+            <a class="ev-card-hit" href="{{ href }}">
+              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
+              <span class="cb"><b>{{ a.tytul }}</b>{% if a.wstep %}<span class="when">{{ a.wstep }}</span>{% endif %}{% if a.gdzie == 'razem' %}<span class="chips"><span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span></span>{% endif %}</span>
+            </a>
+            <div class="ev-card-actions"><a class="btn btn-line akt-czytaj" href="{{ href }}">Czytaj<span class="sr-only">: {{ a.tytul }}</span></a></div>
+          </article>
+          {% endfor %}
         </div>
-        <p class="swipe-hint">Przesuń palcem, żeby zobaczyć następną aktualność. Po ostatniej wrócisz do pierwszej. Na komputerze służą do tego też strzałki.</p>
+        {% if akt|length > AKT_KROK %}
+        <p class="more-wrap akt-more-wrap" id="akt-wiecej-wrap" hidden><button type="button" class="btn btn-line" id="akt-wiecej">Pokaż więcej</button> <span class="akt-licznik" id="akt-licznik" aria-live="polite"></span></p>
+        <noscript><style>.akt-card[data-akt-ukryta]{display:flex}</style></noscript>
+        {% endif %}
         {% else %}
         <p>Nie ma teraz żadnych aktualności.</p>
         {% endif %}
       </div>
     </section>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if not one %}<script src="{{ url('theme://js/lok/aktualnosci-wiecej.js') }}?v={{ asset_ver('theme://js/lok/aktualnosci-wiecej.js') }}" defer></script>{% endif %}
 {% endblock %}
