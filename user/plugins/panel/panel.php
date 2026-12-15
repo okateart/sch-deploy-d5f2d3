@@ -417,6 +417,7 @@ class PanelPlugin extends Plugin
             if ($type === 'aktualnosc') { $lists .= $this->newsSection($t, $items, $me, $mode); continue; }
             $lists .= '<section class="list" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
             if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Kolory niedziel i świąt w kalendarzu →</a></p>';
+            if ($type === 'wydarzenie') $lists .= $this->eventTrashHtml();
             $lists .= $this->bulkTagToolbar($type, '');
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
             if ($rest) $lists .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList($type, array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
@@ -597,6 +598,7 @@ class PanelPlugin extends Plugin
     private function restoreTrash(string $dir, string $method): void
     {
         if ($method !== 'POST' || !$this->checkCsrf()) $this->redirect('', 'Spróbuj jeszcze raz.');
+        if (preg_match('/^\d{8}-\d{6}-wydarzenie-[a-z0-9][a-z0-9-]{0,120}$/', $dir)) { $this->restoreEventTrash($dir, $method); return; }
         if (!preg_match('/^\d{8}-\d{6}-aktualnosc-[a-z0-9][a-z0-9-]{0,120}$/', $dir)) $this->redirect('', '');
         $src = $this->trashDir() . '/' . $dir;
         $f = $src . '/' . self::TYPES['aktualnosc']['template'] . '.md';
@@ -626,7 +628,7 @@ class PanelPlugin extends Plugin
             $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label>' . ($type === 'aktualnosc' ? $this->newsThumbHtml($i['obraz'] ?? '', $b . '/aktualnosc/mini/' . rawurlencode($i['slug'])) : '') . '<span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' . ((($i['rodzaj'] ?? '') === 'dzialanie') ? '<span class="st-chip rodz">Działanie</span>' : '') : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
                 . '<span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a>'
                 . ($type === 'aktualnosc' ? $this->archiveBtn($i) : '')
-                . ((is_string($own) ? ($i['autor'] ?? '') === $own : $own) ? ($type === 'aktualnosc'
+                . (($type === 'wydarzenie' ? $this->mozeUsunacWpis('wydarzenie', $i) : (is_string($own) ? ($i['autor'] ?? '') === $own : $own)) ? ($type === 'aktualnosc'
                     ? '<button type="button" class="btn small ghost" data-del-open data-del-url="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '" data-del-title="' . $this->h($i['tytul']) . '">Usuń</button>'
                     : '<a class="btn small ghost" href="' . $b . '/usun/' . $type . '/' . rawurlencode($i['slug']) . '">Usuń</a>') : '') . '</span></li>';
         }
@@ -940,6 +942,7 @@ class PanelPlugin extends Plugin
                 if ($until !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) $errors[] = 'Data „do kiedy” ma zły format.';
                 if ($until !== '' && $until < $d) $errors[] = 'Data „powtarzaj do” nie może być wcześniejsza niż pierwszy termin.';
                 if ($until !== '') $nh['powtarzaj_do'] = $until; else unset($nh['powtarzaj_do']);
+                if (!empty($_POST['wyjatki_form'])) $this->zapiszWyjatki($nh, $errors, (string)$d, $until);
                 $nh['opis'] = $this->inlineHtml((string)($_POST['opis'] ?? ''));
                 $nh['link'] = $in('link');
                 // „Wyróżnij kolorem”: tylko poprawny #rrggbb; „Domyślny / brak” usuwa pole
@@ -1082,7 +1085,7 @@ class PanelPlugin extends Plugin
             $term .= '<div data-dni-wrap' . ($rep === 'nie' ? ' hidden' : '') . '>';
             $term .= $this->chipsField('dni', 'Dni tygodnia', 'dni[]', $dniOpts, $dniSel, true, 'Zaznacz wszystkie dni, w które odbywa się to wydarzenie. Jeśli brakuje dnia, dopisz go w „Inne”.');
             $term .= '</div>';
-            $term .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze dni bez wydarzenia (np. święta) może dopisać opiekun strony.');
+            $term .= $this->field('powtarzaj_do', 'Powtarzaj do dnia (nieobowiązkowe)', '<input id="powtarzaj_do" name="powtarzaj_do" type="date" value="' . $v('powtarzaj_do') . '">', 'Puste = bez końca. Pojedyncze odwołane terminy i przerwy ustawisz niżej, w sekcji „Wyjątki w cyklu”.');
             $dkOpts = class_exists(Wybor::class) ? Wybor::opcje(Wybor::DLA_KOGO_WYDARZENIA, class_exists(Wybor::class) ? Wybor::dlaKogo($h['dla_kogo'] ?? []) : []) : [];
             $dkSel = class_exists(Wybor::class) ? Wybor::dlaKogo($h['dla_kogo'] ?? []) : [];
             $term .= $this->chipsField('dla_kogo', 'Dla kogo / typ wydarzenia', 'dla_kogo[]', $dkOpts, $dkSel, true, 'Możesz zaznaczyć kilka. Jeśli brakuje pozycji, dopisz ją w „Inne”.');
@@ -1092,6 +1095,7 @@ class PanelPlugin extends Plugin
             $opis .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
             $o .= $this->formCard('opis', 'Opis i zdjęcie', 'Szczegóły, które widać po kliknięciu w kalendarzu.', '#8a6d1f', $opis, '🖼');
             $o .= $this->formCard('kolor', 'Wyróżnij kolorem', 'Nieobowiązkowe. Kolor tła wydarzenia w kalendarzu; napisy dobiorą się same, żeby były czytelne.', '#2f6f4e', $this->kolorField('kolor', 'kolor_brak', (string)($h['kolor'] ?? '')), '🎨');
+            if ($edit && $rep !== 'nie') $o .= $this->wyjatkiCard($h, (string)($slug ?? ''));
         } else {
             $ser = $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');
             $ser .= $this->field('rok', 'Rok', '<input id="rok" name="rok" type="number" min="2000" max="2100" inputmode="numeric" value="' . $this->h((string)($h['rok'] ?? date('Y'))) . '">', '', 'fld-num');
@@ -1100,6 +1104,16 @@ class PanelPlugin extends Plugin
             $ser .= $this->field('kaznodzieja', 'Kaznodzieja (nieobowiązkowy)', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja_domyslny') . '">', 'YouTube nie podaje kaznodziei. Wpisz, jeśli w serii mówi głównie jedna osoba.');
             $ser .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
             $o .= $this->formCard('seria', 'Seria nauczań', 'Czy to aktualna seria, opis, kaznodzieja i okładka.', '#b2462e', $ser, '▶');
+        }
+        if ($type === 'wydarzenie' && $edit && $slug) {
+            $cykl = ($h['powtarzaj'] ?? 'nie') !== 'nie';
+            $o .= '<section class="fcard del-ev" id="karta-usun-wydarzenie"><h2 class="del-ev-h">Usuń ' . ($cykl ? 'całe wydarzenie cykliczne' : 'wydarzenie') . '</h2>'
+                . '<p class="hint">' . ($cykl ? 'Usuwa całe wydarzenie razem ze wszystkimi terminami cyklu.' : 'Usuwa to wydarzenie.') . ' Trafi do kosza wydarzeń na liście wpisów, skąd można je przywrócić. '
+                . ($cykl ? 'Jeśli chcesz odwołać tylko jeden termin albo zawiesić spotkania na jakiś czas, użyj sekcji „Wyjątki w cyklu” powyżej.' : '') . '</p>'
+                . ($this->mozeUsunacWpis('wydarzenie', $h)
+                    ? '<a class="btn danger" href="' . $this->h($this->base()) . '/usun/wydarzenie/' . rawurlencode((string)$slug) . '">' . ($cykl ? 'Usuń całe wydarzenie cykliczne' : 'Usuń wydarzenie') . '</a>'
+                    : '<p class="hint">To wydarzenie może usunąć tylko jego autor albo opiekun strony.</p>')
+                . '</section>';
         }
         $o .= $this->saveBar($edit ? 'Zapisz zmiany' : 'Zapisz i opublikuj', $this->base()) . '</form>';
         return $this->previewShell($o, $type, ['slug' => (string)($slug ?? '')]);
@@ -1332,7 +1346,7 @@ class PanelPlugin extends Plugin
         $file = $this->itemFile($type, $slug);
         if (!$file) $this->redirect('', '');
         [$h, $c] = $this->readMd($file);
-        if (($h['autor'] ?? '') !== $this->user->username && !$this->user->authorize('admin.super')) {
+        if (!$this->mozeUsunacWpis($type, $h)) {
             $this->redirect('', 'Możesz usuwać tylko swoje wpisy. Ten wpis może usunąć opiekun strony.');
         }
         if ($method === 'POST' && $this->checkCsrf()) {
@@ -1343,6 +1357,7 @@ class PanelPlugin extends Plugin
             Redakcja::usun($this->grav, dirname($file));
             if (!@rename(dirname($file), $dst)) throw new \RuntimeException('kosz');
             @touch(dirname(dirname($file)));
+            if ($type === 'wydarzenie') $this->redirect('', 'Usunięto „' . ($h['title'] ?? $slug) . '”. Gdyby to była pomyłka, wydarzenie można przywrócić z „Kosza wydarzeń” na liście wpisów.');
             $this->redirect('', 'Usunięto „' . ($h['title'] ?? $slug) . '”. Gdyby to była pomyłka, opiekun strony może go przywrócić.');
         }
         $b = $this->h($this->base());
@@ -2790,6 +2805,205 @@ class PanelPlugin extends Plugin
     }
 
     /** Redaktor może edytować każdy wpis (usuwać — tylko własne). */
+    /**
+     * Kto może usunąć wpis. Aktualności i serie: autor albo opiekun (admin.super).
+     * Wydarzenia: każdy redaktor panelu – stałe wydarzenia z importu nie mają pola „autor”,
+     * więc wcześniej nikt poza opiekunem nie mógł ich usunąć, a przycisk „Usuń” był ukryty.
+     */
+    private function mozeUsunacWpis(string $type, array $h): bool
+    {
+        if ($type === 'wydarzenie') return $this->canUse($this->user);
+        return (($h['autor'] ?? '') === $this->user->username) || (bool)$this->user->authorize('admin.super');
+    }
+
+    /** Terminy cyklu wydarzenia z nagłówka (bez uwzględniania pominięć i zawieszeń), od $od do $do – ta sama logika co na stronie. */
+    private function terminyCyklu(array $h, string $slug, int $od, int $do): array
+    {
+        $f = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
+        if (!class_exists('\Grav\Theme\Schpulawska\Wybor') && is_file($f)) require_once $f;
+        $start = strtotime((string)($h['poczatek'] ?? ''));
+        if (!$start) return [];
+        $rep = (string)($h['powtarzaj'] ?? 'nie');
+        $until = !empty($h['powtarzaj_do']) ? strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') : $do;
+        $until = min($until, $do);
+        $W = '\Grav\Theme\Schpulawska\Wybor';
+        $days = class_exists($W) ? array_values(array_filter(array_map(fn($d) => (int)(array_search($d, $W::DNI, true) + 1), $W::dni($h['dni'] ?? [])))) : [];
+        $days = array_values(array_unique($days));
+        $out = [];
+        if (in_array($rep, ['tydzien', '2tygodnie'], true) && count($days) > 0) {
+            $interval = $rep === '2tygodnie' ? 2 : 1;
+            $hm = date('H:i:s', $start);
+            $mon = strtotime(date('Y-m-d', strtotime('monday this week', $start)) . ' ' . $hm);
+            sort($days);
+            for ($w = 0, $guard = 0; $guard++ < 600; $w += $interval) {
+                $weekMon = strtotime("+$w weeks", $mon);
+                if ($weekMon > $until) break;
+                foreach ($days as $n) {
+                    $t = strtotime('+' . ($n - 1) . ' days', $weekMon);
+                    if ($t < $start || $t > $until || $t < $od) continue;
+                    $out[] = date('Y-m-d', $t);
+                }
+            }
+        } else {
+            $t = $start;
+            $step = ['tydzien' => '+1 week', '2tygodnie' => '+2 weeks', 'miesiac' => '+1 month'][$rep] ?? null;
+            for ($guard = 0; $t <= $until && $guard < 2000; $guard++) {
+                if ($t >= $od) $out[] = date('Y-m-d', $t);
+                if (!$step) break;
+                $t = strtotime($step, $t);
+            }
+        }
+        $out = array_values(array_unique($out)); sort($out);
+        return $out;
+    }
+
+    private static function dataPl(string $d): string
+    {
+        $dni = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+        $t = strtotime($d);
+        return $dni[(int)date('w', $t)] . ', ' . date('d.m.Y', $t);
+    }
+
+    private function listaDat($v): array
+    {
+        $out = [];
+        foreach ((array)$v as $d) { $d = is_array($d) ? ($d['data'] ?? '') : $d; if (is_string($d) && $d !== '' && ($t = strtotime($d))) $out[date('Y-m-d', $t)] = 1; }
+        $out = array_keys($out); sort($out);
+        return $out;
+    }
+
+    /** Sekcja „Wyjątki w cyklu” w formularzu wydarzenia cyklicznego. */
+    private function wyjatkiCard(array $h, string $slug): string
+    {
+        $pomin = $this->listaDat($h['pomin'] ?? []);
+        $pauzy = [];
+        foreach ((array)($h['zawieszone'] ?? []) as $z) {
+            if (!is_array($z) || empty($z['od'])) continue;
+            $od = date('Y-m-d', strtotime((string)$z['od']));
+            $doo = !empty($z['do']) ? date('Y-m-d', strtotime((string)$z['do'])) : $od;
+            $pauzy[] = [$od, max($od, $doo)];
+        }
+        $od = strtotime(date('Y-m-d 00:00:00', strtotime('-1 month')));
+        $term = $this->terminyCyklu($h, $slug, $od, strtotime('+18 months'));
+        $przyszle = array_values(array_filter($term, fn($d) => $d >= date('Y-m-d')));
+        $x = '<input type="hidden" name="wyjatki_form" value="1">';
+        // 1. odwołaj termin
+        $x .= '<div class="wyj-blok"><h3>Odwołaj ten termin</h3><p class="hint">Wybierz termin, który jednorazowo się nie odbędzie, np. gdy zastępuje go inne spotkanie. Pozostałe terminy zostają bez zmian.</p>';
+        $opts = '';
+        foreach ($przyszle as $d) if (!in_array($d, $pomin, true)) $opts .= '<option value="' . $d . '">' . $this->h(self::dataPl($d)) . '</option>';
+        $x .= '<div class="wyj-row"><label class="vh" for="pomin_dodaj">Termin do odwołania</label><select id="pomin_dodaj" name="pomin_dodaj"><option value="">– wybierz termin –</option>' . $opts . '</select>'
+            . '<span class="hint">albo inna data:</span><input type="date" name="pomin_inna" aria-label="Inna data do odwołania"></div>';
+        $x .= '<p class="wyj-lbl">Odwołane terminy:</p>';
+        if (!$pomin) $x .= '<p class="hint">Brak odwołanych terminów.</p>';
+        else {
+            $x .= '<ul class="wyj-lista">';
+            foreach ($pomin as $d) $x .= '<li><input type="hidden" name="pomin[]" value="' . $d . '"><span>' . $this->h(self::dataPl($d)) . '</span>'
+                . '<button type="button" class="wyj-x" data-wyj-usun aria-label="Przywróć termin ' . $this->h(self::dataPl($d)) . '" title="Przywróć ten termin">×</button></li>';
+            $x .= '</ul>';
+        }
+        $x .= '</div>';
+        // 2. zawieś
+        $x .= '<div class="wyj-blok"><h3>Zawieś od–do</h3><p class="hint">Spotkania w tym okresie (włącznie z obiema datami) nie będą pokazywane. Po końcu przerwy cykl wraca sam.</p>'
+            . '<div class="wyj-row"><label for="zawies_od">Od</label><input id="zawies_od" type="date" name="zawies_od"><label for="zawies_do">Do</label><input id="zawies_do" type="date" name="zawies_do"></div>';
+        $x .= '<p class="wyj-lbl">Zawieszenia:</p>';
+        if (!$pauzy) $x .= '<p class="hint">Brak zawieszeń.</p>';
+        else {
+            $x .= '<ul class="wyj-lista">';
+            foreach ($pauzy as [$a, $b]) $x .= '<li><input type="hidden" name="zaw_od[]" value="' . $a . '"><input type="hidden" name="zaw_do[]" value="' . $b . '"><span>' . date('d.m.Y', strtotime($a)) . ' – ' . date('d.m.Y', strtotime($b)) . '</span>'
+                . '<button type="button" class="wyj-x" data-wyj-usun aria-label="Usuń zawieszenie ' . date('d.m.Y', strtotime($a)) . ' – ' . date('d.m.Y', strtotime($b)) . '" title="Usuń to zawieszenie">×</button></li>';
+            $x .= '</ul>';
+        }
+        $x .= '</div>';
+        // 3. zakończ cykl
+        $koniec = !empty($h['powtarzaj_do']) ? date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) : '';
+        $x .= '<div class="wyj-blok"><h3>Zakończ cykl od daty</h3><p class="hint">Od wybranej daty wydarzenie przestanie się pojawiać. Obecnie: ' . ($koniec !== '' ? 'ostatni dzień cyklu to ' . date('d.m.Y', strtotime($koniec)) : 'cykl bez końca') . '.</p>'
+            . '<div class="wyj-row"><label class="vh" for="zakoncz_od">Data zakończenia cyklu</label><input id="zakoncz_od" type="date" name="zakoncz_od">';
+        $x .= '</div></div>';
+        $x .= '<p class="hint wyj-zapisz"><b>Zmiany w tej sekcji zapisują się razem z formularzem</b> – kliknij „Zapisz zmiany” na dole.</p>';
+        return $this->formCard('wyjatki', 'Wyjątki w cyklu', 'Odwołaj jeden termin, zawieś spotkania na jakiś czas albo zakończ cykl od wybranej daty.', '#b2462e', $x, '✋');
+    }
+
+    /** Zapis wyjątków z formularza (tylko gdy formularz zawierał sekcję wyjątków). */
+    private function zapiszWyjatki(array &$nh, array &$errors, string $start, string $until): void
+    {
+        $ok = fn($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && checkdate((int)substr($d, 5, 2), (int)substr($d, 8, 2), (int)substr($d, 0, 4));
+        $pomin = $this->listaDat($_POST['pomin'] ?? []);
+        $nowy = trim((string)($_POST['pomin_dodaj'] ?? ''));
+        $inna = trim((string)($_POST['pomin_inna'] ?? ''));
+        if ($inna !== '') $nowy = $inna;
+        if ($nowy !== '') {
+            if (!$ok($nowy)) $errors[] = 'Data odwołanego terminu ma zły format.';
+            else $pomin = $this->listaDat(array_merge($pomin, [$nowy]));
+        }
+        if (($nh['powtarzaj'] ?? 'nie') === 'nie') return;
+        if ($pomin) $nh['pomin'] = array_map(fn($d) => ['data' => $d], $pomin); else unset($nh['pomin']);
+        $zo = (array)($_POST['zaw_od'] ?? []); $zd = (array)($_POST['zaw_do'] ?? []);
+        $pauzy = [];
+        foreach ($zo as $i => $a) {
+            $b = $zd[$i] ?? $a;
+            if ($ok($a) && $ok($b)) $pauzy[] = ['od' => min($a, $b), 'do' => max($a, $b)];
+        }
+        $a = trim((string)($_POST['zawies_od'] ?? '')); $b = trim((string)($_POST['zawies_do'] ?? ''));
+        if ($a !== '' || $b !== '') {
+            if ($a === '') $a = $b;
+            if ($b === '') $b = $a;
+            if (!$ok($a) || !$ok($b)) $errors[] = 'Daty zawieszenia mają zły format.';
+            else $pauzy[] = ['od' => min($a, $b), 'do' => max($a, $b)];
+        }
+        usort($pauzy, fn($p, $q) => strcmp($p['od'], $q['od']));
+        if ($pauzy) $nh['zawieszone'] = $pauzy; else unset($nh['zawieszone']);
+        $k = trim((string)($_POST['zakoncz_od'] ?? ''));
+        if ($k !== '') {
+            if (!$ok($k)) $errors[] = 'Data zakończenia cyklu ma zły format.';
+            elseif ($k <= $start) $errors[] = 'Data „zakończ cykl od” musi być późniejsza niż pierwszy termin wydarzenia.';
+            else $nh['powtarzaj_do'] = date('Y-m-d', strtotime($k . ' -1 day'));
+        }
+    }
+
+    private function eventTrashItems(): array
+    {
+        $out = [];
+        foreach (glob($this->trashDir() . '/*-wydarzenie-*', GLOB_ONLYDIR) ?: [] as $d) {
+            $f = $d . '/' . self::TYPES['wydarzenie']['template'] . '.md';
+            if (!is_file($f)) continue;
+            [$h] = $this->readMd($f);
+            $name = basename($d);
+            $kiedy = \DateTime::createFromFormat('Ymd-His', substr($name, 0, 15), new \DateTimeZone('Europe/Warsaw'));
+            $out[] = ['dir' => $name, 'tytul' => (string)($h['title'] ?? $name), 'kiedy' => $kiedy ? $kiedy->getTimestamp() : (int)filemtime($d)];
+        }
+        usort($out, fn($a, $b) => $b['kiedy'] <=> $a['kiedy']);
+        return $out;
+    }
+
+    private function eventTrashHtml(): string
+    {
+        $k = $this->eventTrashItems();
+        if (!$k) return '';
+        $b = $this->h($this->base());
+        $o = '<details class="kosz-wyd"><summary>Kosz wydarzeń (' . count($k) . ')</summary><ul class="items">';
+        foreach ($k as $i) {
+            $o .= '<li><span class="it"><b class="ttl">' . $this->h($i['tytul']) . '</b><small>usunięto ' . date('d.m.Y H:i', $i['kiedy']) . '</small></span>'
+                . '<span class="acts"><form method="post" class="inl" action="' . $b . '/kosz/przywroc/' . rawurlencode($i['dir']) . '">' . $this->tok() . '<button class="btn small">Przywróć</button></form></span></li>';
+        }
+        return $o . '</ul></details>';
+    }
+
+    private function restoreEventTrash(string $dir, string $method): void
+    {
+        if ($method !== 'POST' || !$this->checkCsrf() || !$this->canUse($this->user)) $this->redirect('', 'Spróbuj jeszcze raz.');
+        $src = $this->trashDir() . '/' . $dir;
+        if (!is_dir($src) || !is_file($src . '/' . self::TYPES['wydarzenie']['template'] . '.md')) $this->redirect('', 'Tego wydarzenia nie ma już w koszu.');
+        $slug = preg_replace('/^\d{8}-\d{6}-wydarzenie-/', '', $dir);
+        $base = $this->typeDir('wydarzenie');
+        $dst = $base . '/' . $slug; $n = 2;
+        while (file_exists($dst)) { $dst = $base . '/' . $slug . '-' . $n++; }
+        if (!@rename($src, $dst)) $this->redirect('', 'Nie udało się przywrócić wydarzenia.');
+        [$h] = $this->readMd($dst . '/' . self::TYPES['wydarzenie']['template'] . '.md');
+        @touch($base);
+        $this->sset('panel_flash', 'Przywrócono wydarzenie „' . ($h['title'] ?? $slug) . '” z kosza.');
+        $this->redirect('', '');
+    }
+
     private function mozeEdytowacWpis(array $h): bool
     {
         return $this->canUse($this->user);

@@ -476,3 +476,24 @@ body.edycja .savebar{background:var(--bg)}
 .wyr-fld [hidden]{display:none!important}
 .wyr-fld input[type=range]{width:100%;max-width:28rem;accent-color:var(--acc);min-height:44px}
 .wyr-fld .preview img{display:block;max-width:20rem;width:100%;height:auto}
+
+/* t320: wyjątki w cyklu wydarzenia + usuwanie wydarzenia */
+.wyj-blok{border-top:1px solid #e6e0d4;padding:14px 0 6px}
+.wyj-blok:first-of-type{border-top:0;padding-top:0}
+.wyj-blok h3{font-size:1.02rem;margin:0 0 4px}
+.wyj-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:8px 0}
+.wyj-row select,.wyj-row input[type=date]{max-width:100%;min-height:40px}
+.wyj-lbl{font-weight:600;margin:10px 0 4px}
+.wyj-lista{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.wyj-lista li{display:inline-flex;align-items:center;gap:6px;background:#f4efe5;border:1px solid #e0d6c4;border-radius:999px;padding:4px 6px 4px 12px}
+.wyj-x{border:0;background:#fff;color:#a12b1e;border-radius:50%;width:28px;height:28px;font-size:20px;line-height:1;cursor:pointer}
+.wyj-x:hover,.wyj-x:focus-visible{background:#a12b1e;color:#fff}
+.wyj-lista li.is-off{opacity:.5;text-decoration:line-through}
+.wyj-chk{display:inline-flex;align-items:center;gap:6px}
+.wyj-zapisz{margin-top:10px}
+.del-ev{border:1px solid #e2b4ac;border-left:5px solid #a12b1e;border-radius:12px;padding:16px 18px;margin:18px 0;background:#fdf6f4}
+.del-ev-h{font-size:1.1rem;margin:0 0 6px;color:#8a2419}
+.btn.danger{background:#a12b1e;color:#fff;border-color:#a12b1e}
+.btn.danger:hover{background:#861f15}
+.kosz-wyd{margin:8px 0 14px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

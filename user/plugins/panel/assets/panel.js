@@ -1281,3 +1281,18 @@ document.addEventListener('change', function (e) {
     upd();
   }
 })();
+
+/* t320: × przy odwołanych terminach i zawieszeniach – usuwa wpis z listy; zapis razem z formularzem */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-wyj-usun]');
+  if (!b) return;
+  e.preventDefault();
+  var li = b.closest('li');
+  if (!li) return;
+  li.querySelectorAll('input[type=hidden]').forEach(function (i) { i.disabled = true; });
+  li.classList.add('is-off');
+  b.remove();
+  var n = document.createElement('small');
+  n.textContent = 'przywrócone po zapisaniu';
+  li.appendChild(n);
+});

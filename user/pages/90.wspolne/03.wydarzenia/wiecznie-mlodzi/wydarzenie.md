@@ -10,6 +10,8 @@ dni:
 dla_kogo:
   - Seniorzy
 powtarzaj_do: '2027-02-25'
+pomin:
+- data: '2026-12-17'
 opis: Spotkania dla seniorów, którzy chcą razem czytać Słowo Boże, śpiewać, modlić się i słuchać ciekawych opowieści.
 przyklad: false
 obraz: event-wiecznie-mlodzi.jpg

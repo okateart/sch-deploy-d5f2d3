@@ -88,6 +88,15 @@ class Ics
             if ($t && $t >= $start && (!$until || $t <= $until)) $ex[] = $t;
         }
         $series = in_array($repeat, ['tydzien', '2tygodnie', 'miesiac'], true);
+        // zawieszenia cyklu (zawieszone: [{od, do}]) → EXDATE dla terminów w tych zakresach
+        if ($series && !empty($p['pauzy'])) {
+            $defP = ['start' => $start0 = (int)($p['start0'] ?? $start), 'dur' => $end - $start, 'repeat' => $repeat, 'days' => $p['days'] ?? [], 'until' => $until, 'skip' => [], 'pauzy' => []];
+            foreach ((array)$p['pauzy'] as $z) {
+                if (!is_array($z) || count($z) < 2) continue;
+                foreach (Tresci::wystapienia([$defP], strtotime($z[0] . ' 00:00:00'), strtotime($z[1] . ' 23:59:59')) as $o) $ex[] = $o[1];
+            }
+            $ex = array_values(array_unique($ex));
+        }
         $uid = 'sch-' . ($p['typ'] ?? 'wydarzenie') . '-' . $id . ($series ? '' : '-' . str_replace('-', '', $day)) . '@' . self::UID_HOST;
         $rrule = null;
         if ($series) {
@@ -292,6 +301,8 @@ class Ics
             'until' => $def['until'],
             'days' => $def['days'] ?? [],
             'skip' => $def['skip'],
+            'pauzy' => $def['pauzy'] ?? [],
+            'start0' => $start0,
         ]);
     }
 }

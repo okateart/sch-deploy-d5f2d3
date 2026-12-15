@@ -1255,6 +1255,14 @@ class Tresci
             if ($end <= $start) $end += 86400; // np. 22:00–00:00
             $skip = [];
             foreach ((array)($h['pomin'] ?? []) as $d) { $d = is_array($d) ? ($d['data'] ?? '') : $d; if ($d) $skip[date('Y-m-d', strtotime((string)$d))] = 1; }
+            // zawieszenia cyklu: lista [{od: RRRR-MM-DD, do: RRRR-MM-DD}] – terminy w tych zakresach (włącznie) się nie odbywają
+            $pauzy = [];
+            foreach ((array)($h['zawieszone'] ?? []) as $z) {
+                if (!is_array($z)) continue;
+                $od = !empty($z['od']) ? date('Y-m-d', strtotime((string)$z['od'])) : '';
+                $doo = !empty($z['do']) ? date('Y-m-d', strtotime((string)$z['do'])) : $od;
+                if ($od !== '') $pauzy[] = [$od, max($od, $doo)];
+            }
             $out[] = [
                 'id' => $p->slug(),
                 'title' => (string)$p->title(),
@@ -1272,6 +1280,7 @@ class Tresci
                 'rytm' => Wybor::rytm((string)($h['powtarzaj'] ?? 'nie'), $h['dni'] ?? []),
                 'until' => !empty($h['powtarzaj_do']) ? strtotime(date('Y-m-d', strtotime((string)$h['powtarzaj_do'])) . ' 23:59:59') : null,
                 'skip' => $skip,
+                'pauzy' => $pauzy,
                 'link' => (string)($h['link'] ?? ''),
                 'kol' => KolorKal::paleta(KolorKal::norm($h['kolor'] ?? '')),
             ];
@@ -1287,7 +1296,12 @@ class Tresci
             $start = $d['start'];
             $rep = $d['repeat'];
             $days = array_values(array_unique(array_map('intval', $d['days'] ?? [])));
-            $okSkip = fn($t) => empty($d['skip'][date('Y-m-d', $t)]);
+            $okSkip = function ($t) use ($d) {
+                $day = date('Y-m-d', $t);
+                if (!empty($d['skip'][$day])) return false;
+                foreach ((array)($d['pauzy'] ?? []) as [$od, $doo]) if ($day >= $od && $day <= $doo) return false;
+                return true;
+            };
             if (in_array($rep, ['tydzien', '2tygodnie'], true) && count($days) > 0) {
                 // kilka dni w tygodniu: tydzień (lub co drugi) od poniedziałku tygodnia pierwszego terminu
                 $interval = $rep === '2tygodnie' ? 2 : 1;
