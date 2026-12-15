@@ -207,6 +207,7 @@ class PanelPlugin extends Plugin
             if ($a === 'kosz' && ($parts[1] ?? '') === 'przywroc' && !empty($parts[2])) { $this->restoreTrash($parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
+            if ($a === 'strona-tytulowa') { $this->editPortal($method); return; }
             if ($a === 'kalendarz') { $this->calendarColors($method); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->newsThumb('wpis', rawurldecode((string)$parts[2])); return; }
@@ -401,6 +402,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Domyślne zielenie niedziel i świąt; wyróżnienie pojedynczego wydarzenia ustawisz w jego edycji</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, nauczania, paleta kolorów</small></a>'
+            . '<a class="tile t3" href="' . $b . '/strona-tytulowa"><span class="ic">⌂</span><b>Strona tytułowa</b><small>Wybór lokalizacji na stronie /, połówki Mokotów i Ursynów</small></a>'
             . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
             . ($this->mozeHistorie() ? '<a class="tile t6" href="' . $b . '/historia"><span class="ic">◷</span><b>Historia zmian</b><small>Kto, co i kiedy zmieniał; możesz przywrócić poprzednią wersję</small></a>' : '')
             . '</div>';
@@ -3245,4 +3247,170 @@ class PanelPlugin extends Plugin
         $this->render('Galeria', $o);
     }
 
+
+    /* ---------------------------- t322: strona tytułowa (/) ---------------------------- */
+
+    private const PORTAL_LOK = ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'];
+    private const PORTAL_POLA = [
+        'badge' => ['Etykieta (plakietka)', 40], 'title' => ['Nagłówek', 80], 'day' => ['Dzień nabożeństwa', 40], 'hour' => ['Godzina', 20],
+        'address' => ['Adres', 120], 'address_note' => ['Dopisek pod adresem (nieobowiązkowy)', 120],
+        'link1_label' => ['Pierwszy link – tekst', 120], 'link1_url' => ['Pierwszy link – adres URL', 500],
+        'link2_label' => ['Drugi link – tekst', 120], 'link2_url' => ['Drugi link – adres URL', 500],
+        'button_label' => ['Przycisk – tekst', 60], 'button_url' => ['Przycisk – dokąd prowadzi', 500],
+        'photo_label' => ['Opis zdjęcia w tle (dla czytników ekranu)', 160],
+    ];
+    private const PORTAL_URL = ['link1_url', 'link2_url', 'button_url'];
+
+    private function portalFile(): string { return $this->pagesRoot() . '/01.home/default.md'; }
+
+    private function portalUrlOk(string $u): bool
+    {
+        if ($u === '') return true;
+        if (preg_match('~^(https?://[^\s]+|mailto:[^\s]+|tel:[^\s+0-9+()\s-]+|/[^/][^\s]*|/[^\s]*|#[^\s]*)$~i', $u)) {
+            if (preg_match('~^\s*(javascript|data|vbscript):~i', $u)) return false;
+            return true;
+        }
+        return false;
+    }
+
+    /** Wartości z formularza dla jednej lokalizacji (bez zdjęcia). */
+    private function portalZPost(string $k, array $cur, array &$errors): array
+    {
+        $nazwa = self::PORTAL_LOK[$k];
+        $out = $cur;
+        foreach (self::PORTAL_POLA as $f => [$lbl, $max]) {
+            if (!array_key_exists($k . '_' . $f, $_POST)) continue;
+            $v = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$_POST[$k . '_' . $f])));
+            if (mb_strlen($v) > $max) $errors[] = $nazwa . ': „' . $lbl . '” jest za długie (najwyżej ' . $max . ' znaków).';
+            if (in_array($f, self::PORTAL_URL, true) && !$this->portalUrlOk($v)) $errors[] = $nazwa . ': „' . $lbl . '” – wpisz pełny adres zaczynający się od https:// (albo adres wewnętrzny zaczynający się od /).';
+            $out[$f] = mb_substr($v, 0, $max);
+        }
+        if (array_key_exists($k . '_kolor', $_POST)) {
+            $c = trim((string)$_POST[$k . '_kolor']);
+            if (!empty($_POST[$k . '_kolor_domyslny'])) $c = '';
+            if ($c !== '' && !preg_match('/^#[0-9a-fA-F]{6}$/', $c)) { $errors[] = $nazwa . ': kolor zabarwienia ma zły format (#rrggbb).'; $c = (string)($cur['kolor'] ?? ''); }
+            $dom = ['mokotow' => '#e31b1b', 'ursynow' => '#0096f8'][$k];
+            if ($c !== '' && (strtolower($c) !== $dom || !empty($cur['kolor']))) $out['kolor'] = strtolower($c); else unset($out['kolor']);
+        }
+        if (isset($_POST[$k . '_poz_x']) || isset($_POST[$k . '_poz_y'])) {
+            $x = max(0, min(100, (int)($_POST[$k . '_poz_x'] ?? 50)));
+            $y = max(0, min(100, (int)($_POST[$k . '_poz_y'] ?? 50)));
+            $dpos = ['mokotow' => '45% 40%', 'ursynow' => '55% 50%'][$k];
+            if (!empty($_POST[$k . '_poz_domyslne'])) unset($out['photo_pos']);
+            elseif ($x . '% ' . $y . '%' !== $dpos || !empty($cur['photo_pos'])) $out['photo_pos'] = $x . '% ' . $y . '%';
+        }
+        return $out;
+    }
+
+    private function editPortal(string $method): void
+    {
+        $file = $this->portalFile();
+        if (!is_file($file)) $this->redirect('', 'Nie znaleziono strony tytułowej.');
+        [$h, $c] = $this->readMd($file);
+        $P = (array)($h['portal'] ?? []);
+        $errors = [];
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $this->redirect('strona-tytulowa', 'Formularz był otwarty zbyt długo. Odśwież stronę i spróbuj jeszcze raz.');
+            $nh = $h;
+            $tyt = trim(preg_replace('/\s+/u', ' ', strip_tags((string)($_POST['tytul'] ?? ''))));
+            if ($tyt === '') $errors[] = 'Tytuł strony (SEO) nie może być pusty.';
+            elseif (mb_strlen($tyt) > 120) $errors[] = 'Tytuł strony (SEO) jest za długi (najwyżej 120 znaków).';
+            else $nh['title'] = $tyt;
+            $md = (array)($nh['metadata'] ?? []);
+            $md['description'] = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($_POST['opis_seo'] ?? '')))), 0, 300);
+            if ($md['description'] === '') unset($md['description']);
+            $nh['metadata'] = $md;
+            $W = (array)($P['welcome'] ?? []);
+            foreach (['eyebrow' => 80, 'hello' => 40, 'line_a' => 60, 'line_b' => 60, 'lead' => 400] as $f => $max) {
+                if (array_key_exists('welcome_' . $f, $_POST)) $W[$f] = mb_substr(trim(preg_replace('/[ \t]+/u', ' ', strip_tags((string)$_POST['welcome_' . $f]))), 0, $max);
+            }
+            $P['welcome'] = $W;
+            if (array_key_exists('hint', $_POST)) $P['hint'] = mb_substr(trim(strip_tags((string)$_POST['hint'])), 0, 300);
+            $dir = dirname($file);
+            foreach (self::PORTAL_LOK as $k => $nazwa) {
+                $cur = (array)($P[$k] ?? []);
+                $L = $this->portalZPost($k, $cur, $errors);
+                try {
+                    $img = $this->uploadOne($_FILES[$k . '_zdjecie'] ?? null, $dir);
+                    if ($img !== '') $L['photo'] = $img;
+                    elseif ($gal = $this->copyFromGallery((string)($_POST[$k . '_galeria'] ?? ''), $dir)) $L['photo'] = $gal;
+                    elseif (!empty($_POST[$k . '_usun_zdjecie'])) $L['photo'] = '';
+                } catch (\DomainException $e) { $errors[] = $nazwa . ': ' . $e->getMessage(); }
+                $P[$k] = $L;
+            }
+            if (!$errors) {
+                $nh['portal'] = $P;
+                $this->historiaAkcja = 'edycja';
+                $this->writeMd($file, $nh, $c);
+                try { $this->grav['cache']->clearCache('all'); } catch (\Throwable $e) {}
+                $this->poZapisie('strona-tytulowa', '', 'Zapisano stronę tytułową.');
+            }
+            if ($this->chceAjax()) $this->bladJson($errors);
+            $h = $nh;
+        }
+        $this->render('Strona tytułowa', $this->portalForm($h, $errors));
+    }
+
+    private function portalGaleria(string $k): string
+    {
+        $G = $this->galeria();
+        $idx = $G->indeks();
+        $o = '<details class="gal-pick"><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
+        if (!$idx) return $o . '<p class="hint">Galeria jest na razie pusta.</p></details>';
+        $o .= '<p class="hint">Zaznacz miniaturę i zapisz formularz.</p><div class="gal-grid">';
+        foreach ($idx as $z) {
+            $o .= '<label class="gal-item"><input type="radio" name="' . $k . '_galeria" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span></label>';
+        }
+        return $o . '</div></details>';
+    }
+
+    private function portalForm(array $h, array $errors): string
+    {
+        $P = (array)($h['portal'] ?? []);
+        $e = fn($v) => $this->h(is_scalar($v) ? (string)$v : '');
+        $root = rtrim($this->grav['uri']->rootUrl(false), '/');
+        $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok() . '<input type="hidden" name="typ" value="portal">';
+        $o .= '<p class="lead">Strona wyboru lokalizacji pod adresem <a href="' . $this->h($root ?: '/') . '" target="_blank" rel="noopener">/</a>. Puste pole tekstowe oznacza wartość domyślną.</p>';
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $W = (array)($P['welcome'] ?? []);
+        $g = $this->field('tytul', 'Tytuł strony (SEO, w karcie przeglądarki)', '<input id="tytul" name="tytul" value="' . $e($h['title'] ?? '') . '">');
+        $g .= $this->field('opis_seo', 'Opis strony (SEO)', '<textarea id="opis_seo" name="opis_seo" rows="2">' . $e(((array)($h['metadata'] ?? []))['description'] ?? '') . '</textarea>');
+        foreach (['eyebrow' => 'Napis nad nagłówkiem', 'hello' => 'Powitanie', 'line_a' => 'Nagłówek – pierwsza część', 'line_b' => 'Nagłówek – druga część (kolorowa)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
+            $g .= $this->field('welcome_' . $f, $lbl, '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($W[$f] ?? '') . '">');
+        }
+        $g .= $this->field('hint', 'Tekst pod wyborem lokalizacji', '<input id="hint" name="hint" value="' . $e($P['hint'] ?? '') . '">');
+        $o .= $this->formCard('strona', 'Strona i powitanie', 'Tytuł i opis dla wyszukiwarek oraz powitanie nad wyborem lokalizacji.', '#4A433D', $g, '⌂');
+        $dir = dirname($this->portalFile());
+        $defs = ['mokotow' => ['#E31B1B', '45', '40'], 'ursynow' => ['#0096F8', '55', '50']];
+        foreach (self::PORTAL_LOK as $k => $nazwa) {
+            $L = (array)($P[$k] ?? []);
+            $x = '';
+            foreach (self::PORTAL_POLA as $f => [$lbl, $max]) {
+                $type = in_array($f, self::PORTAL_URL, true) ? 'url' : 'text';
+                $x .= $this->field($k . '_' . $f, $lbl, '<input id="' . $k . '_' . $f . '" name="' . $k . '_' . $f . '" type="' . ($type === 'url' ? 'text' : $type) . '" maxlength="' . $max . '" value="' . $e($L[$f] ?? '') . '">',
+                    in_array($f, self::PORTAL_URL, true) ? 'Pełny adres, np. https://… albo adres wewnętrzny zaczynający się od /.' : '');
+            }
+            $ph = $L['photo'] ?? ''; $ph = is_array($ph) ? (string)reset($ph) : (string)$ph;
+            $x .= '<div class="fld img"><label for="' . $k . '_zdjecie">Zdjęcie w tle</label>';
+            if ($ph !== '' && is_file($dir . '/' . $ph)) $x .= '<div class="preview"><img src="' . $this->h($root . '/user/pages/01.home/' . rawurlencode($ph)) . '" alt="Obecne zdjęcie"></div><p class="hint">Obecne zdjęcie: <b>' . $this->h($ph) . '</b></p>';
+            else $x .= '<p class="hint">Domyślne zdjęcie z motywu.</p>';
+            $x .= '<input id="' . $k . '_zdjecie" name="' . $k . '_zdjecie" type="file" accept="image/jpeg,image/png,image/webp" data-portal-foto="' . $k . '">';
+            if ($ph !== '') $x .= '<label class="inline"><input type="checkbox" name="' . $k . '_usun_zdjecie" value="1"> Przywróć domyślne zdjęcie</label>';
+            $x .= $this->portalGaleria($k) . '</div>';
+            $pos = (string)($L['photo_pos'] ?? '');
+            [$dx, $dy] = $defs[$k][1] !== '' ? [$defs[$k][1], $defs[$k][2]] : ['50', '50'];
+            $px = $dx; $py = $dy;
+            if (preg_match('/^(\d{1,3})% (\d{1,3})%$/', $pos, $m)) { $px = $m[1]; $py = $m[2]; }
+            $x .= '<div class="fld"><label for="' . $k . '_poz_x">Położenie zdjęcia – w poziomie (<output data-poz-out="' . $k . '_poz_x">' . (int)$px . '</output>%)</label><input id="' . $k . '_poz_x" name="' . $k . '_poz_x" type="range" min="0" max="100" value="' . (int)$px . '"></div>';
+            $x .= '<div class="fld"><label for="' . $k . '_poz_y">Położenie zdjęcia – w pionie (<output data-poz-out="' . $k . '_poz_y">' . (int)$py . '</output>%)</label><input id="' . $k . '_poz_y" name="' . $k . '_poz_y" type="range" min="0" max="100" value="' . (int)$py . '"></div>';
+            if ($pos !== '') $x .= '<label class="inline"><input type="checkbox" name="' . $k . '_poz_domyslne" value="1"> Przywróć domyślne położenie zdjęcia</label>';
+            $kol = (string)($L['kolor'] ?? '');
+            $x .= '<div class="fld"><label for="' . $k . '_kolor">Kolor zabarwienia</label><input id="' . $k . '_kolor" name="' . $k . '_kolor" type="color" value="' . $this->h($kol !== '' ? $kol : $defs[$k][0]) . '"> <span class="hint">Domyślnie ' . $defs[$k][0] . '.</span>';
+            if ($kol !== '') $x .= '<label class="inline"><input type="checkbox" name="' . $k . '_kolor_domyslny" value="1"> Przywróć domyślny kolor</label>';
+            $x .= '</div>';
+            $o .= $this->formCard($k, $nazwa, 'Połówka „' . $nazwa . '” na stronie tytułowej.', $k === 'mokotow' ? '#B10E0E' : '#0A5CA3', $x, $k === 'mokotow' ? '🔴' : '🔵');
+        }
+        $o .= $this->saveBar('Zapisz zmiany', $this->base()) . '</form>';
+        return $this->previewShell($o, 'portal');
+    }
 }

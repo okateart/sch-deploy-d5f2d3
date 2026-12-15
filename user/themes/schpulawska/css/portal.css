@@ -221,3 +221,18 @@ a { color: inherit; text-underline-offset: .15em; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* t323: grafika dwóch połówek na całą szerokość ekranu – bez bocznych marginesów i zaokrągleń; podział po skosie zostaje.
+   Treść w każdej połówce wyrównana do zwykłego kontenera (max 90rem, dotychczasowe boczne odstępy). */
+.stage { max-width: none; padding-inline: 0; }
+.loc-a, .loc-b { border-radius: 0; }
+@media (min-width: 900px) {
+  .loc-a .loc-body { padding-left: max(clamp(.6rem, 3vw, 2.5rem), calc((100vw - 90rem) / 2 + clamp(.6rem, 3vw, 2.5rem))); }
+  .loc-b .loc-body { padding-right: max(clamp(.6rem, 3vw, 2.5rem), calc((100vw - 90rem) / 2 + clamp(.6rem, 3vw, 2.5rem))); }
+}
+@media (max-width: 899px) {
+  .stage { gap: 0; padding-inline: 0; }
+  .loc-a, .loc-b { border-radius: 0; }
+}
+/* stopka wspólna z resztą strony */
+.portal-foot .foot { margin: 0; }

@@ -29,6 +29,7 @@ class Podglad
                 'seria' => $this->twig('podglad.html.twig', ['typ' => 'seria', 'seria' => $this->seria($post)]),
                 'strona' => $this->strona($post),
                 'glowna' => $this->glowna($post),
+                'portal' => $this->portal($post),
                 default => $this->blad('Nie wiem, którego wpisu dotyczy podgląd.'),
             };
         } catch (\Throwable $e) {
@@ -395,6 +396,79 @@ class Podglad
             'podglad' => true,
         ];
         return (string)$this->grav['twig']->processTemplate($tpl, $vars);
+    }
+
+    /** t322: podgląd strony tytułowej (/) z niezapisanych pól formularza „Strona tytułowa”. */
+    private function portal(array $p): string
+    {
+        $file = $this->ctx['pagesRoot'] . '/01.home/default.md';
+        if (!is_file($file)) return $this->blad('Nie znaleziono strony tytułowej.');
+        [$h] = ($this->ctx['readMd'])($file);
+        $page = $this->grav['pages']->get(dirname($file));
+        if (!$page) return $this->blad('Nie znaleziono strony tytułowej.');
+        $in = fn($k, int $max = 500) => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($p[$k] ?? '')))), 0, $max);
+        if (isset($p['tytul']) && $in('tytul') !== '') $h['title'] = $in('tytul', 120);
+        $md = (array)($h['metadata'] ?? []);
+        if (isset($p['opis_seo'])) $md['description'] = $in('opis_seo', 300);
+        $h['metadata'] = $md;
+        $P = (array)($h['portal'] ?? []);
+        $W = (array)($P['welcome'] ?? []);
+        foreach (['eyebrow', 'hello', 'line_a', 'line_b', 'lead'] as $f) if (isset($p['welcome_' . $f])) $W[$f] = $in('welcome_' . $f, 400);
+        $P['welcome'] = $W;
+        if (isset($p['hint'])) $P['hint'] = $in('hint', 300);
+        $root = rtrim($this->grav['uri']->rootUrl(false), '/');
+        $foto = [];
+        $dir = dirname($file);
+        foreach (['mokotow', 'ursynow'] as $k) {
+            $L = (array)($P[$k] ?? []);
+            foreach (['badge', 'title', 'day', 'hour', 'address', 'address_note', 'link1_label', 'link1_url', 'link2_label', 'link2_url', 'button_label', 'button_url', 'photo_label'] as $f) {
+                if (isset($p[$k . '_' . $f])) $L[$f] = $in($k . '_' . $f);
+            }
+            if (isset($p[$k . '_kolor'])) {
+                $c = trim((string)$p[$k . '_kolor']);
+                if (!empty($p[$k . '_kolor_domyslny'])) unset($L['kolor']);
+                elseif (preg_match('/^#[0-9a-fA-F]{6}$/', $c)) $L['kolor'] = $c;
+            }
+            if (isset($p[$k . '_poz_x']) || isset($p[$k . '_poz_y'])) {
+                if (!empty($p[$k . '_poz_domyslne'])) unset($L['photo_pos']);
+                else $L['photo_pos'] = max(0, min(100, (int)($p[$k . '_poz_x'] ?? 50))) . '% ' . max(0, min(100, (int)($p[$k . '_poz_y'] ?? 50))) . '%';
+            }
+            $ph = $L['photo'] ?? ''; $ph = is_array($ph) ? (string)reset($ph) : (string)$ph;
+            if (!empty($p[$k . '_usun_zdjecie'])) { $L['photo'] = ''; $foto[$k] = ''; }
+            $gid = trim((string)($p[$k . '_galeria'] ?? ''));
+            if ($gid !== '' && !empty($this->ctx['galeria'])) {
+                $G = $this->ctx['galeria'];
+                $z = $G->znajdz($gid);
+                if ($z) {
+                    $rel = (string)$z['rel'];
+                    $foto[$k] = $root . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel)));
+                }
+            }
+            if (empty($foto[$k]) && empty($p[$k . '_usun_zdjecie']) && $ph !== '' && is_file($dir . '/' . $ph)) $foto[$k] = $root . '/user/pages/01.home/' . rawurlencode($ph);
+            $P[$k] = $L;
+        }
+        $h['portal'] = $P;
+        $page->header((object)$h);
+        $this->grav['page'] = $page;
+        $this->grav['twig']->init();
+        $html = (string)$this->grav['twig']->processTemplate('portal.html.twig', ['page' => $page, 'podglad' => true]);
+        // zdjęcia z galerii (jeszcze nie skopiowane) – podmieniamy tło w podglądzie
+        foreach ($foto as $k => $u) {
+            if ($u === '') continue;
+            $html = preg_replace_callback('~(<article class="loc loc-[ab]"[^>]*data-portal-loc="' . $k . '">\s*<div class="loc-photo"[^>]*?)( style="([^"]*)")?>~', function ($m) use ($u) {
+                $st = isset($m[3]) ? preg_replace('~background-image:[^;]*;?~', '', $m[3]) : '';
+                return $m[1] . ' style="background-image: url(\'' . htmlspecialchars($u, ENT_QUOTES) . '\');' . ($st !== '' ? ' ' . ltrim($st, '; ') : '') . '">';
+            }, $html, 1);
+        }
+        foreach (['mokotow', 'ursynow'] as $k) {
+            if (array_key_exists($k, $foto) && $foto[$k] === '') {
+                $html = preg_replace_callback('~(<article class="loc loc-[ab]"[^>]*data-portal-loc="' . $k . '">\s*<div class="loc-photo"[^>]*?) style="([^"]*)"~', function ($m) {
+                    $st = trim(preg_replace('~background-image:[^;]*;?~', '', $m[2]), '; ');
+                    return $m[1] . ($st !== '' ? ' style="' . $st . '"' : '');
+                }, $html, 1);
+            }
+        }
+        return $html;
     }
 
     private function blad(string $msg): string

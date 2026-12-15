@@ -1296,3 +1296,39 @@ document.addEventListener('click', function (e) {
   n.textContent = 'przywrócone po zapisaniu';
   li.appendChild(n);
 });
+
+/* t322: podgląd strony tytułowej – niewgrane jeszcze zdjęcia tła i suwaki położenia */
+(function () {
+  var box = document.querySelector('[data-podglad][data-pv-typ="portal"]');
+  if (!box) return;
+  var form = box.querySelector('form.form');
+  var frame = box.querySelector('.ed-prev-frame');
+  var urls = {};
+  function apply() {
+    var doc = frame && frame.contentDocument;
+    if (!doc) return;
+    ['mokotow', 'ursynow'].forEach(function (k) {
+      var ph = doc.querySelector('[data-portal-loc="' + k + '"] .loc-photo');
+      if (!ph) return;
+      var inp = form.querySelector('input[data-portal-foto="' + k + '"]');
+      if (inp && inp.files && inp.files[0]) {
+        if (urls[k]) try { URL.revokeObjectURL(urls[k].u); } catch (e) {}
+        if (!urls[k] || urls[k].f !== inp.files[0]) urls[k] = { f: inp.files[0], u: URL.createObjectURL(inp.files[0]) };
+        ph.style.backgroundImage = 'url(' + urls[k].u + ')';
+      }
+      var x = form.querySelector('[name="' + k + '_poz_x"]'), y = form.querySelector('[name="' + k + '_poz_y"]');
+      var d = form.querySelector('[name="' + k + '_poz_domyslne"]');
+      if (x && y && !(d && d.checked) && (x.dataset.zmienione || y.dataset.zmienione)) ph.style.backgroundPosition = x.value + '% ' + y.value + '%';
+    });
+  }
+  form.addEventListener('input', function (e) {
+    if (e.target.type === 'range') {
+      e.target.dataset.zmienione = '1';
+      var o = form.querySelector('[data-poz-out="' + e.target.name + '"]');
+      if (o) o.textContent = e.target.value;
+    }
+    setTimeout(apply, 700);
+  });
+  form.addEventListener('change', function () { setTimeout(apply, 700); });
+  if (frame) frame.addEventListener('load', function () { setTimeout(apply, 50); });
+})();

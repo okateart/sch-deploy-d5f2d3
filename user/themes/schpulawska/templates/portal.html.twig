@@ -85,6 +85,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url('theme://css/portal.css') }}?v={{ asset_ver('theme://css/portal.css') }}">
+  <link rel="stylesheet" href="{{ url('theme://css/lok.css') }}?v={{ asset_ver('theme://css/lok.css') }}">
 </head>
 <body>
   <a class="skip" href="#wybor">Przejdź do wyboru lokalizacji</a>
@@ -112,8 +113,16 @@
       {% set loc = item.cfg %}
       {% set ph = loc.photo is iterable ? (loc.photo|first) : loc.photo %}
       {% set ph_url = (ph and page.media[ph]) ? page.media[ph].url : '' %}
-      <article class="loc loc-{{ loc.key }}" aria-labelledby="h-loc-{{ loop.index }}">
-        <div class="loc-photo" role="img" aria-label="{{ loc.photo_label|e('html') }}"{% if ph_url %} style="background-image: url('{{ ph_url|e('html') }}')"{% endif %}></div>
+      {# t322: zdjęcie w tle, jego położenie (ognisko) i kolor zabarwienia – tylko gdy ustawione w panelu „Strona tytułowa” #}
+      {% set st = [] %}
+      {% if ph_url %}{% set st = st|merge(["background-image: url('" ~ ph_url|e('html') ~ "')"]) %}{% endif %}
+      {% set pos = loc.photo_pos|default('')|trim %}
+      {% if pos matches '/^\\d{1,3}% \\d{1,3}%$/' %}{% set st = st|merge(['background-position: ' ~ pos]) %}{% endif %}
+      {% set kol = loc.kolor|default('')|trim %}
+      {% set ast = '' %}
+      {% if kol matches '/^#[0-9a-fA-F]{6}$/' %}{% set ast = ' style="--c: ' ~ kol ~ '; --c-dark: color-mix(in srgb, ' ~ kol ~ ' 78%, #000);"' %}{% endif %}
+      <article class="loc loc-{{ loc.key }}" aria-labelledby="h-loc-{{ loop.index }}"{{ ast|raw }} data-portal-loc="{{ loc.key == 'a' ? 'mokotow' : 'ursynow' }}">
+        <div class="loc-photo" role="img" aria-label="{{ loc.photo_label|e('html') }}"{% if st %} style="{{ st|join('; ')|raw }}"{% endif %}></div>
         <div class="loc-body">
           <span class="badge">{{ loc.badge }}</span>
           <h2 id="h-loc-{{ loop.index }}">{{ loc.title }}</h2>
@@ -198,21 +207,21 @@
     </section>
   </main>
 
-  <footer id="kontakt" class="foot">
-    <div class="foot-in">
-      <div>
-        <h2>{{ f.office_title }}</h2>
-        <p>{{ f.office_address }}<br>
-        {{ f.office_hours }}<br>
-        <a href="tel:{{ f.phone|replace({' ': ''})|e('html') }}">{{ f.phone }}</a> · <a href="mailto:{{ f.email|e('html') }}">{{ f.email }}</a></p>
-      </div>
-      <div>
-        <h2>{{ f.places_title }}</h2>
-        <p>{{ f.places_text|e|nl2br }}</p>
-      </div>
-    </div>
-    <p class="copy"><span>{{ f.copyright }} · <a href="{{ f.privacy_url|e('html') }}">{{ f.privacy_label }}</a></span> <span class="credit">Website: <a href="https://okate.art" rel="noopener">okate.art</a></span></p>
-  </footer>
+  {# t323: ta sama stopka co na pozostałych stronach (wspólny partial). Dane z nagłówka strony Mokotowa;
+     logo prowadzi na stronę tytułową, a „Polityka prywatności” na podstronę Mokotowa. #}
+  {% import 'partials/lok/macros.html.twig' as m %}
+  {% set loc_m = sch_find('/mokotow') %}
+  {% set L = loc_m ? loc_m.header : {} %}
+  {% set LOK = L.lokalizacja ?? {} %}
+  {% set key = 'mokotow' %}
+  {% set logo_alt = 'Puławska Mokotów' %}
+  {% set base = base_url == '' ? '/' : base_url %}
+  {% set st_m = attribute(L, 'stopka') ?? {} %}
+  {% set stopka_priv = (loc_m ? loc_m.url : base ~ '/mokotow') ~ '/' ~ (attribute(st_m, 'prywatnosc_link') ?? 'polityka-prywatnosci') %}
+  {% set L = { stopka: { prywatnosc_link: stopka_priv } } %}
+  <div id="kontakt" class="portal-foot">
+  {% include 'partials/lok/stopka.html.twig' %}
+  </div>
 
   <script src="{{ url('theme://js/portal.js') }}?v={{ asset_ver('theme://js/portal.js') }}"></script>
 </body>
