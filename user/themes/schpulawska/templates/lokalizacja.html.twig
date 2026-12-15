@@ -202,8 +202,11 @@
       {% if S.cytat ?? false %}</div>{% endif %}
     </section>
 {% endif %}
+{# Gdy zaraz pod pasem „Małe grupy” jest sekcja z kafelkami „Dla rodzin i wsparcie”, zdjęcie pasa jest jednym ciągłym tłem pod obiema sekcjami (.px-grupy-rodzina). #}
+{% set gr_joined = (bloki[loop.index0 + 1] ?? '') == 'rodzina' %}
 {% if bid == 'grupy' %}
-    <section class="pxband" id="grupy" aria-labelledby="h-grp">
+    {% if gr_joined %}<div class="px-grupy-rodzina">{% endif %}
+    <section class="pxband{{ gr_joined ? ' pxband-joined' : '' }}" id="grupy" aria-labelledby="h-grp">
       <div class="px-bg"><div class="px-img" role="img" aria-label="{{ G.zdjecie_opis ?? '' }}"{% if gimg %} style="--px-img:url('{{ gimg }}')"{% endif %}></div></div>
       <div class="pxband-in">
         <p class="eyebrow">{{ G.nadtytul ?? 'Małe grupy' }}</p>
@@ -219,7 +222,8 @@
 
 {% endif %}
 {% if bid == 'rodzina' %}
-    <section class="sec sec-rodzina" id="rodzina" aria-label="Dla rodzin i wsparcie">
+    {% set rodz_joined = (bloki[loop.index0 - 1] ?? '') == 'grupy' %}
+    <section class="sec sec-rodzina{{ rodz_joined ? ' sec-rodzina-joined' : '' }}" id="rodzina" aria-label="Dla rodzin i wsparcie">
       <div class="wrap duo">
         <div class="duo-card">
           <p class="eyebrow">Dla najmłodszych</p>
@@ -235,6 +239,7 @@
         </div>
       </div>
     </section>
+    {% if rodz_joined %}</div>{% endif %}
 
 {% endif %}
 {% if bid == 'kontakt' %}

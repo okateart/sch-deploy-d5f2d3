@@ -638,6 +638,13 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .sec-px { position: relative; isolation: isolate; overflow: hidden; background: var(--c-night); }
 .sec-px::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(var(--c-grad-rgb) / .62), rgb(var(--c-grad-rgb) / .72)); }
 .sec-px .duo-card { box-shadow: 0 1rem 2.4rem -.8rem rgba(0,0,0,.5); }
+
+/* jedno ciągłe zdjęcie pod pasem „Małe grupy” i kafelkami „Kościół może być miejscem dla całej rodziny” / „Wesprzyj nas” */
+.px-grupy-rodzina { position: relative; isolation: isolate; overflow: hidden; background: var(--c-night); }
+.px-grupy-rodzina .pxband-joined { position: static; background: transparent; isolation: auto; } /* .px-bg liczy się względem wspólnego kontenera, więc obejmuje też kafelki */
+#grupy.pxband-joined::after { display: none; }
+.px-grupy-rodzina .sec-rodzina-joined { background: transparent; position: relative; }
+.px-grupy-rodzina .sec-rodzina-joined .duo-card { box-shadow: 0 1rem 2.4rem -.8rem rgba(0,0,0,.5); }
 @media (prefers-reduced-motion: reduce) { .px-bg { transform: none !important; } }
 
 /* Dodaj do kalendarza (.ics / Google) */
