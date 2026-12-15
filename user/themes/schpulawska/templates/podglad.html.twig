@@ -53,7 +53,7 @@
         </div>
         <p class="eyebrow" style="margin-top:2rem">Okno ze szczegółami</p>
         <div class="evd evd-static" style="position:relative;display:grid;max-width:36rem;background:#fff;border-radius:1rem;overflow:hidden;box-shadow:0 1rem 2.4rem rgba(0,0,0,.12)">
-          {% if ev.img %}<img src="{{ ev.img }}" alt="" data-pv-slot="zdjecie" style="width:100%;aspect-ratio:16/9;object-fit:cover">{% else %}<img src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+          {% if ev.img %}<img src="{{ ev.img }}" alt="" data-pv-slot="zdjecie" style="width:100%;aspect-ratio:16/9;object-fit:contain">{% else %}<img src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
           <div class="evd-b" style="padding:1.1rem 1.2rem 1.3rem">
             <p class="chips">{% if ev.scope == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ ev.etykieta }}</span>{% endif %}</p>
             <h3>{{ ev.title }}</h3>

@@ -920,3 +920,13 @@ details.g-faq-x {}
 .akt-more-wrap { text-align: center; margin: 2rem 0 0; }
 .akt-more-wrap[hidden] { display: none; }
 .akt-licznik { display: block; margin-top: .6rem; color: var(--muted); font-size: .88rem; }
+
+/* Grafiki wydarzeń i aktualności zawsze w całości: pole 16:9, obraz dopasowany bez przycinania (object-fit: contain) na neutralnym tle.
+   Dotyczy: okna dnia w kalendarzu (dymek .cal-pop i panel pod kalendarzem .cal-day-panel, także miniatura na telefonie),
+   okna szczegółów (.evd), kart „Najbliższe wydarzenia” i siatki aktualności (.akt-card). */
+.pv-ev img, .evd img { object-fit: contain; background: var(--bg-2, #eee); }
+.ev-card .im { background: var(--bg-2, #eee); }
+.ev-card .im img { object-fit: contain; }
+@media (max-width: 719px) {
+  .pv-ev img { aspect-ratio: 16 / 9; }
+}

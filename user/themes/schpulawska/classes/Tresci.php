@@ -175,6 +175,16 @@ class Tresci
         return $out;
     }
 
+    /** Maks. szerokość obrazka bez kadrowania (0 = oryginał); ustawiane tylko na czas jednego wywołania img(). */
+    private static int $imgMaxW = 0;
+
+    /** Obrazek bez kadrowania, zmniejszony proporcjonalnie do szerokości $maxW, jeśli jest szerszy. */
+    public static function imgFit(PageInterface $p, $file, int $maxW, bool $abs = false): string
+    {
+        self::$imgMaxW = $maxW;
+        try { return self::img($p, $file, null, $abs); } finally { self::$imgMaxW = 0; }
+    }
+
     /** Adres obrazu z mediów strony (opcjonalnie przycięty cropZoom: [szer, wys] – zachowuje proporcje, nie rozciąga). */
     public static function img(PageInterface $p, $file, ?array $crop = null, bool $abs = false): string
     {
@@ -191,6 +201,15 @@ class Tresci
             if ($src !== '' && is_file($src)) $ver = (int)filemtime($src);
         } catch (\Throwable $e) {}
         try {
+            $srcW = 0;
+            if (!$crop && self::$imgMaxW > 0 && $src !== '' && is_file($src)) {
+                $sz = @getimagesize($src);
+                $srcW = $sz ? (int)$sz[0] : 0;
+            }
+            if ($srcW > self::$imgMaxW && self::$imgMaxW > 0 && is_callable([$m, 'cropResize'])) {
+                // proporcjonalne zmniejszenie bez kadrowania (cropResize z samą szerokością zachowuje proporcje)
+                $m = $m->cropResize(self::$imgMaxW);
+            }
             if ($crop && method_exists($m, 'cropZoom')) {
                 $m = $m->cropZoom($crop[0], $crop[1]);
                 if (method_exists($m, 'quality')) $m = $m->quality(82);
@@ -1174,7 +1193,8 @@ class Tresci
                 'place' => (string)($h['miejsce'] ?? ''),
                 'desc' => self::plainText((string)($h['opis'] ?? '')),
                 'descHtml' => self::richHtml((string)($h['opis'] ?? '')),
-                'img' => self::img($p, $h['obraz'] ?? '', [600, 400], $abs),
+                // Bez kadrowania cropZoom do 600×400 (3:2): grafiki wydarzeń 16:9 traciły boki, a w polu 16:9 górę i dół.
+                'img' => self::imgFit($p, $h['obraz'] ?? '', 1200, $abs),
                 'scope' => $g ?: 'razem',
                 'sample' => !empty($h['przyklad']),
                 'start' => $start, 'dur' => $end - $start,
