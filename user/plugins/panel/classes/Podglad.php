@@ -260,6 +260,20 @@ class Podglad
             if (isset($p['o_nas_' . $k])) $O[$k] = $k === 'tekst' ? $ml('o_nas_' . $k, $max) : $in('o_nas_' . $k, $max);
         }
         $h['o_nas'] = $O;
+        // t330: podgląd kolejności/usunięć zdjęć sekcji „O nas i kontakt” (nowe pliki widać dopiero po zapisaniu)
+        if (!empty($p['o_nas_zdjecia_edytowane'])) {
+            $lst = [];
+            $op = $p['o_nas_opis_zdj'] ?? [];
+            foreach ($p['o_nas_plik'] as $i => $plik) {
+                $plik = basename(trim((string)$plik));
+                if ($plik === '') continue;
+                $opis = mb_substr(trim(strip_tags((string)(is_array($op) ? ($op[$i] ?? '') : ''))), 0, 160);
+                $lst[] = $opis !== '' ? ['plik' => $plik, 'opis' => $opis] : ['plik' => $plik];
+            }
+            $O['zdjecia'] = $lst;
+            if ($lst) $O['zdjecie'] = $lst[0]['plik']; else unset($O['zdjecie']);
+            $h['o_nas'] = $O;
+        }
         $Wg = (array)($h['wyglad'] ?? []);
         if (isset($p['wyglad_paleta']) && in_array($p['wyglad_paleta'], ['a', 'b', 'c', 'czerwona'], true)) $Wg['paleta'] = $p['wyglad_paleta'];
         if (array_key_exists('wyglad_paralaksa', $p)) $Wg['paralaksa'] = !empty($p['wyglad_paralaksa']);

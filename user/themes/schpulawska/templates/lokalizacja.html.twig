@@ -58,6 +58,10 @@
 {# ---------------- O NAS / KONTAKT ---------------- #}
 {% set O = L.o_nas ?? {} %}
 {% set aboutimg = sch_img(loc, O.zdjecie ?? '', 900, 720) %}
+{# t330: zdjęcia sekcji „O nas i kontakt” – lista o_nas.zdjecia (panel), a gdy jej nie ma, dotychczasowe pojedyncze o_nas.zdjecie #}
+{% set about_list = [] %}
+{% for z in O.zdjecia ?? [] %}{% set pl = z is iterable ? (z.plik ?? '') : z %}{% if pl and sch_img(loc, pl) %}{% set about_list = about_list|merge([{src: sch_img(loc, pl), opis: (z is iterable ? (z.opis ?? '') : '')}]) %}{% endif %}{% endfor %}
+{% if not about_list and aboutimg %}{% set about_list = [{src: aboutimg, opis: O.zdjecie_opis ?? ''}] %}{% endif %}
 {% set bloki = sch_bloki_glownej(L)|values %}
 {% for bid in bloki %}
 {% if bid == 'hero' %}
@@ -251,10 +255,18 @@
 
 {% endif %}
 {% if bid == 'kontakt' %}
-    <section class="sec{{ R.pokaz ?? false ? '' : '' }}" id="kontakt" aria-labelledby="h-kon">
-      <div class="wrap about">
-        <div class="about-photo" role="img" aria-label="{{ O.zdjecie_opis }}"{% if aboutimg %} style="--about-img:url('{{ aboutimg }}')"{% endif %}></div>
-        <div class="about-txt">
+    {# t330: dwie połowy na całą szerokość ekranu – po lewej zdjęcia (pokaz slajdów), po prawej dotychczasowy tekst #}
+    <section class="sec about-split{{ R.pokaz ?? false ? '' : '' }}" id="kontakt" aria-labelledby="h-kon">
+      <div class="about about-grid">
+        <div class="about-media" data-about-slides role="group" aria-roledescription="pokaz slajdów" aria-label="{{ O.zdjecie_opis ?: 'Zdjęcia' }}">
+          {% for z in about_list %}
+          <div class="about-slide{{ loop.first ? ' on' : '' }}"><img {% if loop.first %}src="{{ z.src|e }}"{% else %}data-src="{{ z.src|e }}"{% endif %} alt="{{ (z.opis ?: (loop.first ? O.zdjecie_opis : ''))|e }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async"></div>
+          {% endfor %}
+          {% if about_list|length > 1 %}
+          <div class="about-dots" role="tablist" aria-label="Wybór zdjęcia">{% for z in about_list %}<button type="button" class="about-dot{{ loop.first ? ' on' : '' }}" role="tab" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-label="Zdjęcie {{ loop.index }} z {{ about_list|length }}" data-about-dot="{{ loop.index0 }}"></button>{% endfor %}</div>
+          {% endif %}
+        </div>
+        <div class="about-txt-col"><div class="about-txt">
           <p class="eyebrow">{{ O.nadtytul }}</p>
           <h2 id="h-kon">{{ O.tytul }}</h2>
           <p>{{ O.tekst|nl2br }}</p>
@@ -271,7 +283,7 @@
             {% endfor %}
           </ul>
           {% endif %}
-        </div>
+        </div></div>
       </div>
     </section>
 
@@ -290,6 +302,7 @@
 
 {% block scripts %}
   <script src="{{ url('theme://js/lok/hero-slides.js') }}?v={{ asset_ver('theme://js/lok/hero-slides.js') }}"></script>
+  <script src="{{ url('theme://js/lok/about-slides.js') }}?v={{ asset_ver('theme://js/lok/about-slides.js') }}" defer></script>
   <script src="{{ url('theme://js/lok/stream.js') }}?v={{ asset_ver('theme://js/lok/stream.js') }}"></script>
   <script src="{{ url('theme://js/lok/parallax.js') }}?v={{ asset_ver('theme://js/lok/parallax.js') }}"></script>
   <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>

@@ -1487,6 +1487,7 @@ class PanelPlugin extends Plugin
                     $this->zapiszKolejnoscBlokow($h);
                     $this->zapiszTransmisje($h, $in, $flag, $ml);
                     $this->zapiszTloHero($h, dirname($file));
+                    $this->zapiszZdjeciaONas($h, dirname($file));
                     $img = $this->upload('zdjecie', dirname($file));
                     if ($img !== '') {
                         if (!isset($h['hero']['tla']) || !is_array($h['hero']['tla']) || !$h['hero']['tla']) {
@@ -1631,7 +1632,8 @@ class PanelPlugin extends Plugin
         $o .= $this->formCard('kontakt', 'O nas i kontakt', 'Tekst obok zdjęcia i danych kontaktowych.', '#2f5d62',
             $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60, 'fld-short')
             . $txt('o_nas_tytul', 'Nagłówek', $g($O, 'tytul'), '', 140)
-            . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"'));
+            . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"')
+            . $this->oNasZdjeciaEdytor($O, $dir));
 
         $o .= $this->saveBar('Zapisz zmiany', $this->base()) . '</form>';
         $this->render('Strona główna: ' . $label, $this->previewShell($o, 'glowna', ['loc' => $name]));
@@ -2403,6 +2405,95 @@ class PanelPlugin extends Plugin
         $TR['styl'] = in_array($st, ['klapkowy', 'cyfrowy', 'minimalny', 'kafelki'], true) ? $st : 'minimalny';
         $h['transmisja'] = $TR;
     }
+    /** t330: lista zdjęć sekcji „O nas i kontakt” – o_nas.zdjecia, a gdy jej nie ma, dotychczasowe pojedyncze o_nas.zdjecie. */
+    private function oNasZdjecia(array $O): array
+    {
+        $out = [];
+        if (isset($O['zdjecia']) && is_array($O['zdjecia'])) {
+            foreach ($O['zdjecia'] as $z) {
+                $plik = basename(trim((string)(is_array($z) ? ($z['plik'] ?? '') : $z)));
+                if ($plik === '') continue;
+                $out[] = ['plik' => $plik, 'opis' => is_array($z) ? (string)($z['opis'] ?? '') : ''];
+            }
+            return $out;
+        }
+        $z = basename(trim((string)($O['zdjecie'] ?? '')));
+        if ($z !== '') $out[] = ['plik' => $z, 'opis' => (string)($O['zdjecie_opis'] ?? '')];
+        return $out;
+    }
+
+    private function oNasZdjeciaEdytor(array $O, string $dir): string
+    {
+        $lista = $this->oNasZdjecia($O);
+        $base = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/';
+        $o = '<div class="fld"><span class="lbl">Zdjęcia po lewej stronie sekcji</span><p class="hint">Jedno lub kilka zdjęć. Kilka zdjęć zmienia się na stronie płynnie co ok. 5 sekund. Zdjęcia wypełniają całą lewą połowę sekcji (są przycinane do jej kształtu). Kolejność zmienisz strzałkami.</p>';
+        $o .= '<div class="hero-slides-ed" data-hero-ed data-onas-ed>';
+        foreach ($lista as $i => $z) {
+            $plik = $z['plik'];
+            $url = is_file($dir . '/' . $plik) ? $base . rawurlencode($plik) : '';
+            $o .= '<div class="hero-slide-ed" data-hero-slide><input type="hidden" name="o_nas_plik[]" value="' . $this->h($plik) . '">'
+                . '<div class="focal" style="--pos:50% 50%;cursor:default;' . ($url ? 'background-image:url(\'' . $this->h($url) . '\')' : '') . '"></div>'
+                . '<div>' . $this->field('o_nas_opis_' . $i, 'Co jest na zdjęciu', '<input name="o_nas_opis_zdj[]" maxlength="160" value="' . $this->h($z['opis']) . '">', 'Dla osób niewidomych.') . '</div>'
+                . '<div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
+        }
+        $o .= '</div><input type="hidden" name="o_nas_zdjecia_edytowane" value="1">'
+            . '<label for="o_nas_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label><input id="o_nas_zdjecia" name="o_nas_zdjecia[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo zaznacz zdjęcia z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
+            . $this->galleryPickerWiele('o_nas_galeria[]');
+        return $o;
+    }
+
+    /** t330: wybór kilku zdjęć z galerii (pola wyboru zamiast jednego przycisku). */
+    private function galleryPickerWiele(string $name): string
+    {
+        $G = $this->galeria();
+        $idx = $G->indeks();
+        $o = '<details class="gal-pick" data-galfilter><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
+        if (!$idx) return $o . '<p class="hint">Galeria jest na razie pusta. Zdjęcia wgrywa się w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p></details>';
+        $all = $G->wszystkieTagi();
+        $o .= '<p class="hint">Zaznacz jedno lub kilka zdjęć i zapisz formularz – zostaną dodane na końcu listy (kopia, oryginał zostaje).</p>';
+        $o .= $this->galleryFilterBar($all, true);
+        $o .= '<div class="gal-grid">';
+        foreach ($idx as $z) {
+            $o .= '<label class="gal-item" data-gi data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="checkbox" name="' . $this->h($name) . '" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
+        }
+        $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>' . $this->tagDatalist($all) . '</details>';
+        return $o;
+    }
+
+    /** t330: zapis listy zdjęć sekcji „O nas i kontakt” (kolejność, usuwanie, nowe pliki, galeria). */
+    private function zapiszZdjeciaONas(array &$h, string $dir): void
+    {
+        if (empty($_POST['o_nas_zdjecia_edytowane'])) return;
+        $O = (array)($h['o_nas'] ?? []);
+        $pliki = $_POST['o_nas_plik'] ?? [];
+        $opisy = $_POST['o_nas_opis_zdj'] ?? [];
+        $lista = [];
+        if (is_array($pliki)) {
+            foreach ($pliki as $i => $plik) {
+                $plik = basename(trim((string)$plik));
+                if ($plik === '' || !preg_match('/\.(jpe?g|png|webp|gif)$/i', $plik)) continue;
+                $lista[] = ['plik' => $plik, 'opis' => mb_substr(trim(strip_tags((string)(is_array($opisy) ? ($opisy[$i] ?? '') : ''))), 0, 160)];
+            }
+        }
+        foreach ($this->filesList('o_nas_zdjecia') as $f) {
+            $saved = $this->uploadOne($f, $dir);
+            if ($saved !== '') $lista[] = ['plik' => $saved, 'opis' => ''];
+        }
+        $gal = $_POST['o_nas_galeria'] ?? [];
+        if (is_array($gal)) foreach ($gal as $g) { $c = $this->copyFromGallery((string)$g, $dir); if ($c !== '') $lista[] = ['plik' => $c, 'opis' => '']; }
+        $widziane = [];
+        $lista = array_values(array_filter($lista, function ($z) use (&$widziane) { if (isset($widziane[$z['plik']])) return false; $widziane[$z['plik']] = true; return true; }));
+        $O['zdjecia'] = array_map(fn($z) => $z['opis'] !== '' ? $z : ['plik' => $z['plik']], $lista);
+        // zgodność wstecz: pojedyncze o_nas.zdjecie = pierwsze zdjęcie z listy
+        if ($lista) {
+            $O['zdjecie'] = $lista[0]['plik'];
+            if ($lista[0]['opis'] !== '') $O['zdjecie_opis'] = $lista[0]['opis'];
+        } else {
+            unset($O['zdjecie']);
+        }
+        $h['o_nas'] = $O;
+    }
+
     private function zapiszTloHero(array &$h, string $dir): void
     {
         $H = (array)($h['hero'] ?? []);

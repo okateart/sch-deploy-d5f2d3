@@ -1006,3 +1006,24 @@ details.g-faq-x {}
 @media (max-width: 859px) {
   #aktualnosci .feat-band .feat-in { padding-top: 1.1rem; padding-bottom: 1.4rem; }
 }
+
+/* t330: „O nas i kontakt” – dwie połowy na całą szerokość ekranu: po lewej zdjęcia (pokaz slajdów), po prawej tekst */
+#kontakt.about-split { padding: 0; }
+#kontakt.about-split .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: stretch; width: 100%; max-width: none; margin: 0; }
+#kontakt.about-split .about-media { position: relative; overflow: hidden; min-height: clamp(26rem, 42vw, 40rem); background: #2a2622; border-radius: 0; }
+#kontakt.about-split .about-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease-in-out; }
+#kontakt.about-split .about-slide.on { opacity: 1; }
+#kontakt.about-split .about-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+#kontakt.about-split .about-dots { position: absolute; left: 0; right: 0; bottom: 1.1rem; z-index: 2; display: flex; justify-content: center; gap: .55rem; }
+#kontakt.about-split .about-dot { width: .7rem; height: .7rem; padding: 0; border-radius: 50%; border: 2px solid #fff; background: rgba(255,255,255,.35); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+#kontakt.about-split .about-dot.on { background: #fff; }
+#kontakt.about-split .about-dot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#kontakt.about-split .about-txt-col { display: flex; align-items: center; padding: clamp(2.4rem, 5vw, 4.5rem) max(var(--pad), calc((100vw - 74rem) / 2)) clamp(2.4rem, 5vw, 4.5rem) clamp(1.6rem, 4vw, 3.5rem); }
+#kontakt.about-split .about-txt { width: 100%; max-width: 37rem; }
+@media (max-width: 859px) {
+  #kontakt.about-split .about-grid { grid-template-columns: minmax(0, 1fr); }
+  #kontakt.about-split .about-media { min-height: 0; aspect-ratio: 16 / 10; }
+  #kontakt.about-split .about-txt-col { padding: 2rem var(--pad) 2.6rem; }
+  #kontakt.about-split .about-txt { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { #kontakt.about-split .about-slide { transition: none; } }

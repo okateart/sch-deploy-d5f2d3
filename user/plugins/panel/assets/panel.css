@@ -497,3 +497,10 @@ body.edycja .savebar{background:var(--bg)}
 .btn.danger:hover{background:#861f15}
 .kosz-wyd{margin:8px 0 14px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* t330: lista zdjęć „O nas i kontakt” – na wąskim ekranie przyciski pod opisem, bez wychodzenia poza kartę */
+[data-onas-ed] .hero-slide-ed{grid-template-columns:72px minmax(0,1fr) auto}
+[data-onas-ed] .focal{width:72px;height:54px}
+@media (max-width:560px){
+  [data-onas-ed] .hero-slide-ed{grid-template-columns:72px minmax(0,1fr)}
+  [data-onas-ed] .hero-slide-ed .blok-acts{grid-column:1 / -1;justify-content:flex-end}
+}
