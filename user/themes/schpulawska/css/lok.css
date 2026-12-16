@@ -1113,7 +1113,7 @@ details.g-faq-x {}
 .nadch-lista { list-style: none; margin: 0; padding: 0; }
 .nadch-lista li { border-top: 1px solid color-mix(in srgb, var(--fb-fg, #fff) 16%, transparent); }
 .nadch-lista li:first-child { border-top: 0; }
-.nadch-item { position: relative; z-index: 3; display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .85rem; align-items: center; padding: .62rem .2rem; text-decoration: none; color: inherit; border-radius: .6rem; transition: background .2s; }
+.nadch-item { position: relative; z-index: 3; display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .85rem; align-items: center; padding: .5rem .2rem; text-decoration: none; color: inherit; border-radius: .6rem; transition: background .2s; }
 .nadch-item:hover, .nadch-item:focus-visible { background: color-mix(in srgb, var(--fb-fg, #fff) 8%, transparent); }
 .nadch-data { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 3.1rem; height: 3.1rem; border-radius: .7rem .7rem .7rem .15rem;
   background: color-mix(in srgb, var(--fb-fg, #fff) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fb-fg, #fff) 22%, transparent); line-height: 1; }
@@ -1141,3 +1141,10 @@ details.g-faq-x {}
   #aktualnosci .akt-split .feat-band.feat-right .news-im { order: 0; }
   #aktualnosci .akt-split .feat-band .news-im { max-width: 34rem; }
 }
+
+/* t341u: lista „Nadchodzące wydarzenia” na wysokość ogłoszenia – bez JS i na telefonie 4 wydarzenia;
+   z JS na komputerze/tablecie liczbę ustala js/lok/nadchodzace-wysokosc.js (min. 3, maks. 7) */
+html:not(.js) .nadch-lista > li:nth-child(n+5) { display: none; }
+html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none; }
+@media (max-width: 899px) { .nadch-lista > li:nth-child(n+5) { display: none; } }
+.nadch-lista > li[hidden] { display: none; }
