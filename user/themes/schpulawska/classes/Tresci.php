@@ -1415,6 +1415,47 @@ class Tresci
         return $occ;
     }
 
+    /**
+     * t339u: najbliższe wydarzenia z kalendarza (te same definicje i wystąpienia co strona Kalendarz: wydarzeniaDef + wystapienia).
+     * Tylko terminy od początku dzisiejszego dnia (strefa Europe/Warsaw), niezależnie od ustawienia „pokaż minione”.
+     * Zwraca listę ['dzien','miesiac','data_iso','godz','zakres','tytul','gdzie','miejsce','trwa'].
+     */
+    public static function najblizszeWydarzenia(string $key, array $extra = [], int $n = 7): array
+    {
+        $tz = new \DateTimeZone('Europe/Warsaw');
+        $now = new \DateTimeImmutable('now', $tz);
+        $dzis = $now->setTime(0, 0)->getTimestamp();
+        $defs = self::wydarzeniaDef($key, $extra);
+        $occ = self::wystapienia($defs, $dzis, $now->modify('+12 months')->getTimestamp());
+        $mies = [1 => 'sty', 2 => 'lut', 3 => 'mar', 4 => 'kwi', 5 => 'maj', 6 => 'cze', 7 => 'lip', 8 => 'sie', 9 => 'wrz', 10 => 'paź', 11 => 'lis', 12 => 'gru'];
+        $dni = [1 => 'pon.', 2 => 'wt.', 3 => 'śr.', 4 => 'czw.', 5 => 'pt.', 6 => 'sob.', 7 => 'niedz.'];
+        $out = [];
+        foreach ($occ as [$i, $s, $e]) {
+            if ($e < $dzis) continue;
+            $d = $defs[$i];
+            $ds = (new \DateTimeImmutable('@' . $s))->setTimezone($tz);
+            $de = (new \DateTimeImmutable('@' . $e))->setTimezone($tz);
+            $calyDzien = $ds->format('H:i') === '00:00' && in_array($de->format('H:i'), ['23:59', '00:00'], true);
+            $godz = $calyDzien ? '' : $ds->format('H:i');
+            $zakres = $ds->format('Y-m-d') !== $de->format('Y-m-d') && $e - $s > 0 ? $ds->format('j') . '–' . $de->format('j.m') : '';
+            $scope = (string)($d['scope'] ?? 'razem');
+            $out[] = [
+                'dzien' => $ds->format('j'),
+                'miesiac' => $mies[(int)$ds->format('n')],
+                'dzien_tyg' => $dni[(int)$ds->format('N')],
+                'data_iso' => $ds->format('Y-m-d'),
+                'godz' => $godz,
+                'zakres' => $zakres,
+                'tytul' => (string)$d['title'],
+                'gdzie' => $scope === 'razem' ? 'Mokotów + Ursynów' : (self::NAZWY[$scope] ?? ''),
+                'miejsce' => (string)($d['place'] ?? ''),
+                'trwa' => $s <= $now->getTimestamp() && $e >= $now->getTimestamp() && $s < $dzis + 86400,
+            ];
+            if (count($out) >= $n) break;
+        }
+        return $out;
+    }
+
     /** Czy lokalizacja pokazuje też minione wydarzenia (ustawienie „Pokaż minione wydarzenia w kalendarzu”, domyślnie NIE). */
     public static function pokazMinione(?PageInterface $loc): bool
     {

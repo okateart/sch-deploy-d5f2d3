@@ -146,19 +146,24 @@
 {% if bid == 'aktualnosci' and (akt_karuzela or (akt_wyroznione and feats|length)) %}
     {# t325u: gdy jest wyróżniona aktualność, nagłówek sekcji dostaje to samo tło co pierwszy pas wyróżnienia (kolor / rozmyta grafika / własna grafika) #}
     {% set akt_blok = (not akt_karuzela and feats|length) ? (feats|first).wyr|default(null) : null %}
-    <section class="sec sec-alt{{ akt_karuzela ? '' : ' akt-bez-karuzeli' }}{{ akt_blok ? ' akt-blok-tlo akt-blok-' ~ akt_blok.tryb : '' }}" id="aktualnosci" aria-labelledby="h-akt"{{ akt_blok ? (' style="' ~ akt_blok.style ~ '"')|raw : '' }}>
+    <section class="sec sec-alt{{ akt_karuzela ? '' : ' akt-bez-karuzeli' }}{{ akt_blok ? ' akt-blok-tlo akt-blok-' ~ akt_blok.tryb : '' }}{{ akt_blok and not (akt_blok.jasny_tekst ?? true) ? ' akt-jasne-tlo' : '' }}" id="aktualnosci" aria-labelledby="h-akt"{{ akt_blok ? (' style="' ~ akt_blok.style ~ '"')|raw : '' }}>
       {% if akt_blok and akt_blok.tryb != 'kolor' %}<span class="feat-bg" aria-hidden="true"></span><span class="feat-ov" aria-hidden="true"></span>{% endif %}
       <div class="wrap">
         <header class="sec-head">
           {# t327u: w nagłówku sekcji tylko tytuł „Aktualności” (bez etykiety „Ogłoszenia” i podtytułu) #}
           <div><h2 id="h-akt">{{ S.aktualnosci_tytul ?? 'Aktualności' }}</h2></div>
-          <a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>
+          {# t339u: odnośnik „Wszystkie aktualności” przeniesiony pod tekst wyróżnionej aktualności (obok „Czytaj więcej”) #}
+          {% if akt_karuzela or not feats|length %}<a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>{% endif %}
         </header>
       </div>
+      {# t339u: sekcja podzielona 2/3 (aktualność) + 1/3 (lista nadchodzących wydarzeń z kalendarza) #}
+      {% set akt_podzial = not akt_karuzela and feats|length > 0 %}
+      {% if akt_podzial %}<div class="akt-split">{% endif %}
+      <div class="akt-main">
         {% if feats|length %}
         {# Wyróżnione aktualności: każda jako pas na całą szerokość ekranu, jedna pod drugą; grafika naprzemiennie po lewej i po prawej. #}
         <div class="feat-bands feat-bands-{{ feats|length }}">
-          {% for f in feats %}{% include 'partials/lok/news-card.html.twig' with {a: f, feat: true, strona: loop.index is odd ? 'left' : 'right'} %}{% endfor %}
+          {% for f in feats %}{% include 'partials/lok/news-card.html.twig' with {a: f, feat: true, strona: loop.index is odd ? 'left' : 'right', strona_glowna: true} %}{% endfor %}
         </div>
         {% endif %}
         {% if akt_karuzela and lista|length %}
@@ -179,6 +184,30 @@
           </div>
         </div>
         {% endif %}
+      </div>
+      {% if akt_podzial %}
+        {% set nadch = sch_nadchodzace(loc, 7) %}
+        <aside class="akt-nadch" aria-labelledby="h-nadch">
+          <p class="eyebrow akt-nadch-h" id="h-nadch">Nadchodzące wydarzenia</p>
+          {% if nadch|length %}
+          <ol class="nadch-lista">
+            {% for w in nadch %}
+            <li><a class="nadch-item" href="{{ base }}/kalendarz">
+              <time class="nadch-data" datetime="{{ w.data_iso }}"><b>{{ w.dzien }}</b><span>{{ w.miesiac }}</span></time>
+              <span class="nadch-txt">
+                <b class="nadch-tytul">{{ w.tytul }}</b>
+                <small class="nadch-meta">{{ w.dzien_tyg }}{% if w.godz %} · {{ w.godz }}{% endif %}{% if w.gdzie %} · {{ w.gdzie }}{% endif %}{% if w.miejsce %} · {{ w.miejsce }}{% endif %}</small>
+              </span>
+            </a></li>
+            {% endfor %}
+          </ol>
+          {% else %}
+          <p class="nadch-pusto">Brak zaplanowanych wydarzeń w najbliższym czasie.</p>
+          {% endif %}
+          <a class="akt-link akt-nadch-all" href="{{ base }}/kalendarz">Cały kalendarz <span aria-hidden="true">→</span></a>
+        </aside>
+      {% endif %}
+      {% if akt_podzial %}</div>{% endif %}
     </section>
 
 {% endif %}

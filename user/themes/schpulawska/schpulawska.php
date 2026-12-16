@@ -144,6 +144,7 @@ class Schpulawska extends Theme
         $f('sch_dla_kogo', fn($v) => \Grav\Theme\Schpulawska\Wybor::dlaKogo($v));
 
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
+        $f('sch_nadchodzace', fn($loc, $n = 7) => Tresci::najblizszeWydarzenia(Tresci::locKey($loc), Tresci::extraFor($loc), (int)$n));
         $f('sch_paleta', [$this, 'paleta']);
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));
