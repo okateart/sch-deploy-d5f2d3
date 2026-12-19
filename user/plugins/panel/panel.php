@@ -2810,6 +2810,22 @@ class PanelPlugin extends Plugin
             . '</div></nav>';
     }
 
+    /** t361u: adres linku „← Wróć” – z edycji do listy nadrzędnej, z głównych zakładek do pulpitu. */
+    private function wrocUrl(): string
+    {
+        $base = rtrim($this->base(), '/');
+        $path = rtrim((string)$this->grav['uri']->path(), '/');
+        if (!str_starts_with($path, $base)) return $base ?: '/panel';
+        $rel = substr($path, strlen($base)); // np. /strona/10.mokotow/…
+        if ($rel === '' || $rel === '/') return $base ?: '/panel';
+        if (str_starts_with($rel, '/strona/') || $rel === '/strony') return ($rel === '/strony' ? $base : $base . '/strony');
+        if (preg_match('~^/(dodaj|edytuj|usun|tagi)/(aktualnosc)(/|$)~', $rel)) return $base . '/#sekcja-aktualnosci';
+        if (preg_match('~^/(dodaj|edytuj|usun|tagi)/(wydarzenie)(/|$)~', $rel)) return $base . '/#sekcja-wydarzenie';
+        if (preg_match('~^/(dodaj|edytuj|usun)/(seria)(/|$)~', $rel) || str_starts_with($rel, '/kazanie')) return $base . '/kazania';
+        if ($rel === '/kazania') return $base;
+        return $base;
+    }
+
     private function render(string $title, string $body, bool $logged = true): void
     {
         $base = $this->h($this->base());
@@ -2820,7 +2836,7 @@ class PanelPlugin extends Plugin
         $toast = $this->sget('panel_toast'); if ($toast) { $this->sset('panel_toast', null); $msgs .= '<div class="toast" data-toast role="status">' . $this->h((string)$toast) . '</div>'; }
         $hist = ($logged && $this->user && $this->mozeHistorie()) ? '<a class="hist-nav" href="' . $base . '/historia">Historia zmian</a>' : '';
         $who = $logged && $this->user ? '<div class="who">' . $hist . '<span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
-        $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $base . '">← Początek</a>' : '';
+        $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $this->h($this->wrocUrl()) . '">← Wróć</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '">'
