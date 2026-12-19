@@ -499,3 +499,5 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .pn-dark .sn-lead { color: var(--foot-ink); }
 .pn-standardy-ochrony-dzieci .pn-det .pn-prose ol, .pn-standardy-ochrony-dzieci .pn-det .pn-prose ul { padding-left: 1.35rem; margin: .5rem 0 .8rem; }
 .pn-standardy-ochrony-dzieci .pn-det .pn-prose li { margin-bottom: .45rem; }
+.pn-szabat .pn-prose img, .pn-coffee-house .pn-prose img { border-radius: var(--tile-r); box-shadow: var(--sh); max-width: min(100%, 30rem); height: auto; }
+.pn-dark.pn-szabat .pn-prose img { background: #fff; padding: .8rem 1.2rem; }

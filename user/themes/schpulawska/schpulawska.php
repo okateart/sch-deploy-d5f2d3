@@ -151,12 +151,12 @@ class Schpulawska extends Theme
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {
             $a = trim((string)$adres);
             $sl = trim($a, '/');
-            if ($sl !== '' && isset(\Grav\Theme\Schpulawska\Poznaj::ZBIORCZE[$sl])) {
-                [$doc, $kot] = \Grav\Theme\Schpulawska\Poznaj::ZBIORCZE[$sl];
-                if ($this->grav['pages']->find('/' . trim((string)$key, '/') . '/' . $doc)) return $doc . '#' . $kot;
-            }
+            $m = \Grav\Theme\Schpulawska\Poznaj::mapa(trim((string)$key, '/'));
+            if ($sl !== '' && isset($m[$sl])) return $m[$sl][0] . '#' . $m[$sl][1];
             return $a;
         });
+        $f('sch_zwin_menu', fn($sub, $key = 'mokotow') => \Grav\Theme\Schpulawska\Poznaj::zwinMenu((array)$sub, trim((string)$key, '/')));
+        $f('sch_sekcje_zbiorcze', fn($key, $doc, $kol = []) => \Grav\Theme\Schpulawska\Poznaj::sekcjeStrony(trim((string)$key, '/'), (string)$doc, (array)$kol));
         $f('sch_bloki_glownej', fn($h = null) => Tresci::blokiGlownej($h ?? [], true));
         $twig->addFunction(new \Twig\TwigFunction('sch_fakt_ikona', fn($id, $class = '') => Ikony::svg((string)$id, (string)$class), ['is_safe' => ['html']]));
         $f('sch_status', function ($code) {
@@ -267,10 +267,11 @@ class Schpulawska extends Theme
         }
         // Dawne podstrony działów „Poznaj nas”, „Dzieci i młodzież” i „Dorośli i seniorzy” są sekcjami wspólnych stron: stare adresy kierują na kotwice.
         if (preg_match('~^/(mokotow|ursynow)/([a-z0-9-]+)$~', $path, $m)
-            && isset(\Grav\Theme\Schpulawska\Poznaj::ZBIORCZE[$m[2]])
             && !isset($_GET['podglad']) && ($uri->query('podglad') === null || $uri->query('podglad') === '')) {
-            [$docelowa, $kotwica] = \Grav\Theme\Schpulawska\Poznaj::ZBIORCZE[$m[2]];
-            if ($this->grav['pages']->find('/' . $m[1] . '/' . $docelowa)) {
+            // t345u: przypisanie z panelu (sekcja_zbiorcza) albo domyślne; „brak” = strona działa osobno, bez przekierowania
+            $mapa = \Grav\Theme\Schpulawska\Poznaj::mapa($m[1]);
+            if (isset($mapa[$m[2]])) {
+                [$docelowa, $kotwica] = $mapa[$m[2]];
                 $this->grav->redirect('/' . $m[1] . '/' . $docelowa . '#' . $kotwica, 301);
                 return;
             }

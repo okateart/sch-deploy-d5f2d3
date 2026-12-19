@@ -1148,3 +1148,9 @@ html:not(.js) .nadch-lista > li:nth-child(n+5) { display: none; }
 html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none; }
 @media (max-width: 899px) { .nadch-lista > li:nth-child(n+5) { display: none; } }
 .nadch-lista > li[hidden] { display: none; }
+
+/* t344u: zwinięte podmenu „Co robimy” – dwie krótkie kolumny klikalnych pozycji */
+@media (min-width: 1200px) {
+  #mega-rozwijane2 .mega-in-2 { max-width: 34rem; margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 15rem)); }
+}
+#mega-rozwijane2 .mega-col a[aria-current="page"] { color: var(--c2); text-decoration: underline; text-underline-offset: .25em; }

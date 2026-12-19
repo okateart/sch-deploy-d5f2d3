@@ -9,10 +9,11 @@
 {% set tlo_punkt = ((H.tla ?? false) ? ((H.tla|first).punkt ?? '') : '') ?: (H.tlo_punkt ?? '45% 40%') %}
 {% set kotwice = {'o-nas': 'o-nas', 'misja-i-cele': 'misja', 'wyznanie-wiary': 'wyznanie', 'wartosci': 'wartosci', 'rada-starszych': 'rada', 'nabozenstwa': 'nabozenstwa', 'zespol': 'zespol', 'dojazd': 'dojazd'} %}
 {% set slugi = page.header.sekcje ?? (kotwice|keys) %}
+{# t345u: sekcje wg przypisania z panelu („Strona zbiorcza”) – kolejność z nagłówka `sekcje`, dopięte strony na końcu #}
 {% set sekcje = [] %}
-{% for sl in slugi %}
-  {% set sp = sch_find('/' ~ key ~ '/' ~ sl) %}
-  {% if sp %}{% set sekcje = sekcje|merge([{slug: sl, id: kotwice[sl] ?? sl, strona: sp}]) %}{% endif %}
+{% for s0 in sch_sekcje_zbiorcze(key, page.slug, slugi) %}
+  {% set sp = sch_find('/' ~ key ~ '/' ~ s0.slug) %}
+  {% if sp %}{% set sekcje = sekcje|merge([{slug: s0.slug, id: s0.id, strona: sp}]) %}{% endif %}
 {% endfor %}
 {% set motywy = ['cream', 'dark', 'white'] %}
 <article class="pn">

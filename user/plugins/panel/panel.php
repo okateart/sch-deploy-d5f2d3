@@ -1664,7 +1664,10 @@ class PanelPlugin extends Plugin
                     $rel = substr(dirname($f->getPathname()), strlen($root) + 1);
                     [$h] = $this->readMd($f->getPathname());
                     $routeP = '/' . implode('/', array_map(fn($p) => preg_replace('/^\d+\./', '', $p), explode('/', $rel)));
-                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$name] ?? ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? ''), 'mtime' => (int)filemtime($f->getPathname())];
+                    $zb = $this->zbiorczeStrony($d);
+                    $sl = preg_replace('/^\d+\./', '', basename($rel));
+                    $wyb = $this->sekcjaZbiorcza($sl, $h);
+                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$name] ?? ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? ''), 'mtime' => (int)filemtime($f->getPathname()), 'zbiorcza' => isset($zb[$wyb]) ? $zb[$wyb] : '', 'ukryta' => array_key_exists('published', $h) && !$h['published']];
                 }
             }
         }
@@ -1672,6 +1675,37 @@ class PanelPlugin extends Plugin
         return $out;
     }
 
+
+    /** t345u: strony zbiorcze lokalizacji (foldery z poznaj.md): slug => tytuł */
+    private function zbiorczeStrony(string $locDir): array
+    {
+        $out = [];
+        foreach (glob($locDir . '/*/poznaj.md') ?: [] as $f) {
+            [$h] = $this->readMd($f);
+            $out[preg_replace('/^\d+\./', '', basename(dirname($f)))] = (string)($h['title'] ?? basename(dirname($f)));
+        }
+        return $out;
+    }
+
+    /** t345u: wybrana strona zbiorcza podstrony: pole sekcja_zbiorcza albo domyślne przypisanie (Poznaj::ZBIORCZE), inaczej 'brak'. */
+    private function sekcjaZbiorcza(string $slug, array $h): string
+    {
+        $v = trim((string)($h['sekcja_zbiorcza'] ?? ''));
+        if ($v !== '') return $v;
+        return class_exists(\Grav\Theme\Schpulawska\Poznaj::class) ? \Grav\Theme\Schpulawska\Poznaj::domyslna($slug) : 'brak';
+    }
+
+    /** t345u: pole „Strona zbiorcza (sekcja)” w edycji podstrony */
+    private function zbiorczaPole(string $rel, array $h): string
+    {
+        $opc = $this->zbiorczeStrony($this->pagesRoot() . '/' . explode('/', $rel)[0]);
+        if (!$opc) return '';
+        $wyb = $this->sekcjaZbiorcza(preg_replace('/^\d+\./', '', basename($rel)), $h);
+        $sel = '<select id="sekcja_zbiorcza" name="sekcja_zbiorcza"><option value="brak"' . ($wyb === 'brak' || !isset($opc[$wyb]) ? ' selected' : '') . '>Osobna strona (bez grupowania)</option>';
+        foreach ($opc as $sl => $t) $sel .= '<option value="' . $this->h($sl) . '"' . ($wyb === $sl ? ' selected' : '') . '>' . $this->h($t) . '</option>';
+        $sel .= '</select>';
+        return $this->field('sekcja_zbiorcza', 'Strona zbiorcza (sekcja)', $sel, 'Na której wspólnej stronie ta strona ma się pokazać jako sekcja. „Osobna strona” – działa pod własnym adresem. Zmiana widoczna po zapisaniu.', 'fld-short');
+    }
 
     private function isGrupyPage(string $rel, array $h = []): bool
     {
@@ -2030,7 +2064,7 @@ class PanelPlugin extends Plugin
             $o .= '<section class="list"><h2>' . $this->h($g) . '</h2><ul class="items">';
             foreach ($list as $p) {
                 $href = $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel']))));
-                $o .= '<li><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($p['tytul']) . '</a><small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
+                $o .= '<li><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($p['tytul']) . '</a>' . (($p['zbiorcza'] ?? '') !== '' ? ' <span class="chip-zb" style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;background:#eef3ee;border:1px solid #c6d6c9;font-size:.78rem;font-weight:600;color:#3d5a45;white-space:nowrap">→ ' . $this->h($p['zbiorcza']) . '</span>' : '') . (!empty($p['ukryta']) ? ' <span class="chip-ukr" style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;background:#f6e3df;border:1px solid #d9a99d;font-size:.78rem;font-weight:700;color:#8a2f1d">Ukryta</span>' : '') . '<small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
             }
             $o .= '</ul></section>';
         }
@@ -2055,6 +2089,19 @@ class PanelPlugin extends Plugin
             $h['nadtytul'] = trim((string)($_POST['nadtytul'] ?? ''));
             $h['wstep'] = trim((string)($_POST['wstep'] ?? ''));
             if ($h['wstep'] === '') unset($h['wstep']);
+            // t348u: widoczność strony (standardowe pole Grav `published`; brak pola = widoczna)
+            if (isset($_POST['widocznosc_pole'])) {
+                if (!empty($_POST['widoczna'])) unset($h['published']); else $h['published'] = false;
+            }
+            // t345u: przypisanie do strony zbiorczej; zapis tylko, gdy różni się od domyślnego
+            if (isset($_POST['sekcja_zbiorcza'])) {
+                $zbOpc = $this->zbiorczeStrony($this->pagesRoot() . '/' . explode('/', $rel)[0]);
+                $zbV = trim((string)$_POST['sekcja_zbiorcza']);
+                $zbSl = preg_replace('/^\d+\./', '', basename($rel));
+                $zbDom = class_exists(\Grav\Theme\Schpulawska\Poznaj::class) ? \Grav\Theme\Schpulawska\Poznaj::domyslna($zbSl) : 'brak';
+                if ($zbV !== 'brak' && !isset($zbOpc[$zbV])) $zbV = $zbDom;
+                if ($zbV === $zbDom) unset($h['sekcja_zbiorcza']); else $h['sekcja_zbiorcza'] = $zbV;
+            }
             $content = $this->saveHtml((string)($_POST['tresc'] ?? ''), dirname($file));
             if (!$errors) {
                 try {
@@ -2080,7 +2127,10 @@ class PanelPlugin extends Plugin
         $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
             $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">')
             . $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.', 'fld-short')
-            . $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2), '✎');
+            . $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2)
+            . $this->zbiorczaPole($rel, $h)
+            . '<input type="hidden" name="widocznosc_pole" value="1">'
+            . $this->switchField('widoczna', 'Widoczna na stronie', !array_key_exists('published', $h) || !empty($h['published']), 'Wyłącz, żeby ukryć stronę: zniknie spod swojego adresu i ze strony zbiorczej (pozostałe sekcje przenumerują się same). Na tej liście w panelu zostaje z etykietą „Ukryta”.'), '✎');
         if ($grupyPage) $o .= $this->formCard('grupy', 'Lista grup', 'Poszczególne grupy: nazwa, opis i dane kontaktowe.', '#6b4f9a', $this->grupyFormFields($h), '◎');
         $h['_dir'] = dirname($file);
         $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Główny tekst strony i zdjęcie pod tytułem.', '#8a6d1f',

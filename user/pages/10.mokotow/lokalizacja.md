@@ -227,71 +227,23 @@ menu_rozwijane2:
 - nazwa: Kurs Alpha
   adres: kurs-alpha
   kolumna: '1'
-  wyglad: zwykly
-- nazwa: Dla dzieci
-  adres: ''
-  kolumna: '2'
-  wyglad: naglowek
-- nazwa: Standardy Ochrony Dzieci
-  adres: dzieci-i-mlodziez#standardy-ochrony-dzieci
-  kolumna: '2'
-  wyglad: zwykly
-- nazwa: Szkoła niedzielna
-  adres: dzieci-i-mlodziez#szkola-niedzielna
-  kolumna: '2'
-  wyglad: zwykly
-- nazwa: Nabożeństwa rodzinne
-  adres: dzieci-i-mlodziez#nabozenstwa-rodzinne
-  kolumna: '2'
-  wyglad: zwykly
-- nazwa: Dla młodzieży
-  adres: dzieci-i-mlodziez#dla-mlodziezy
-  kolumna: '2'
-  wyglad: pogrubiony_odstep
-- nazwa: Dla rodzin
-  adres: dorosli-i-seniorzy#dla-rodzin
+  wyglad: pogrubiony
+- nazwa: Poradnia
+  adres: poradnia
+  kolumna: '1'
+  wyglad: pogrubiony
+- nazwa: Dzieci i młodzież
+  adres: dzieci-i-mlodziez
   kolumna: '2'
   wyglad: pogrubiony
-- nazwa: Dla kobiet
-  adres: ''
-  kolumna: '3'
-  wyglad: naglowek
-- nazwa: Wokół kobiety
-  adres: dorosli-i-seniorzy#wokol-kobiety
-  kolumna: '3'
-  wyglad: zwykly
-- nazwa: Śniadanie z przesłaniem
-  adres: dorosli-i-seniorzy#sniadanie-z-przeslaniem
-  kolumna: '3'
-  wyglad: zwykly
-- nazwa: Dla mężczyzn
-  adres: dorosli-i-seniorzy#dla-mezczyzn
-  kolumna: '3'
-  wyglad: pogrubiony_odstep
-- nazwa: Dla seniorów
-  adres: dorosli-i-seniorzy#dla-seniorow
-  kolumna: '3'
+- nazwa: Dorośli i seniorzy
+  adres: dorosli-i-seniorzy
+  kolumna: '2'
   wyglad: pogrubiony
 - nazwa: Modlitwa i pozostałe
-  adres: ''
-  kolumna: '4'
-  wyglad: naglowek
-- nazwa: Szabat w SCh Puławska
-  adres: szabat
-  kolumna: '4'
-  wyglad: zwykly
-- nazwa: Modlitwa
-  adres: modlitwa
-  kolumna: '4'
-  wyglad: zwykly
-- nazwa: Coffee House
-  adres: coffee-house
-  kolumna: '4'
-  wyglad: zwykly
-- nazwa: Służba międzynarodowa
-  adres: sluzba-miedzynarodowa
-  kolumna: '4'
-  wyglad: zwykly
+  adres: modlitwa-i-pozostale
+  kolumna: '2'
+  wyglad: pogrubiony
 stopka:
   prywatnosc_link: polityka-prywatnosci
 ---

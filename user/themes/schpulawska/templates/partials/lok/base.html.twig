@@ -71,6 +71,8 @@
       {% set ma_male_grupy = false %}{% for s2 in sub2 %}{% if (s2.adres|default('')|trim('/')|lower) == 'male-grupy' %}{% set ma_male_grupy = true %}{% endif %}{% endfor %}
       {% if not ma_male_grupy %}{% set sub2 = [{'nazwa': 'Małe grupy', 'adres': 'male-grupy', 'kolumna': '1', 'wyglad': 'pogrubiony'}]|merge(sub2) %}{% endif %}
       {# t342u: podstrony zgrupowane w „Dzieci i młodzież” i „Dorośli i seniorzy” kierują z podmenu na swoje kotwice (także gdy kopia redakcyjna ma stare adresy) #}
+      {# t344u: podmenu zwinięte do stron zbiorczych (Dzieci i młodzież, Dorośli i seniorzy, Modlitwa i pozostałe) – także dla starej kopii menu #}
+      {% set sub2 = sch_zwin_menu(sub2, key) %}
       {% set sub2_norm = [] %}
       {% for s2 in sub2 %}
         {% set sub2_norm = sub2_norm|merge([s2|merge({'adres': sch_zbiorczy_adres(s2.adres|default(''), key)})]) %}
@@ -96,7 +98,7 @@
                 <div class="mega-col">
                   {% for s in sub|filter(s => (s.kolumna|default('1')) == c) %}
                     {% if s.wyglad == 'naglowek' %}<p class="mega-h">{{ s.nazwa }}</p>
-                    {% else %}<a class="{{ s.wyglad in ['pogrubiony', 'pogrubiony_odstep'] ? 'mega-lead' : '' }}{{ s.wyglad == 'pogrubiony_odstep' ? ' later' : '' }}" href="{{ m.href(s.adres, base) }}"{{ m.ext(s.adres) }}>{{ s.nazwa }}</a>{% endif %}
+                    {% else %}<a class="{{ s.wyglad in ['pogrubiony', 'pogrubiony_odstep'] ? 'mega-lead' : '' }}{{ s.wyglad == 'pogrubiony_odstep' ? ' later' : '' }}" href="{{ m.href(s.adres, base) }}"{{ m.ext(s.adres) }}{% if (m.href(s.adres, base)|trim) == page.url %} aria-current="page"{% endif %}>{{ s.nazwa }}</a>{% endif %}
                   {% endfor %}
                 </div>
                 {% endfor %}

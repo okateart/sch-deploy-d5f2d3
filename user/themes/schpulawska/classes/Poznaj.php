@@ -34,7 +34,112 @@ class Poznaj
         'sniadanie-z-przeslaniem' => ['dorosli-i-seniorzy', 'sniadanie-z-przeslaniem'],
         'dla-mezczyzn' => ['dorosli-i-seniorzy', 'dla-mezczyzn'],
         'dla-seniorow' => ['dorosli-i-seniorzy', 'dla-seniorow'],
+        'szabat' => ['modlitwa-i-pozostale', 'szabat'],
+        'modlitwa' => ['modlitwa-i-pozostale', 'modlitwa'],
+        'coffee-house' => ['modlitwa-i-pozostale', 'coffee-house'],
+        'sluzba-miedzynarodowa' => ['modlitwa-i-pozostale', 'sluzba-miedzynarodowa'],
     ];
+
+    /** t345u: strony zbiorcze (slug => nazwa); faktycznie dostępne są te, które mają w lokalizacji stronę poznaj.md */
+    public const STRONY_ZBIORCZE = [
+        'poznaj-nas' => 'Poznaj nas', 'dzieci-i-mlodziez' => 'Dzieci i młodzież',
+        'dorosli-i-seniorzy' => 'Dorośli i seniorzy', 'modlitwa-i-pozostale' => 'Modlitwa i pozostałe',
+    ];
+
+    /**
+     * t345u: przypisanie podstrony do strony zbiorczej. Pole `sekcja_zbiorcza` z panelu ma pierwszeństwo
+     * („brak” = osobna strona, slug = wybrana strona zbiorcza); bez pola obowiązuje domyślne ZBIORCZE.
+     * Zwraca [slug strony zbiorczej, kotwica] albo null.
+     */
+    public static function przypisanie(string $slug, array $h): ?array
+    {
+        $v = isset($h['sekcja_zbiorcza']) ? trim((string)$h['sekcja_zbiorcza']) : '';
+        if ($v === 'brak') return null;
+        if ($v !== '' && isset(self::STRONY_ZBIORCZE[$v])) {
+            $dom = self::ZBIORCZE[$slug] ?? null;
+            return [$v, ($dom && $dom[0] === $v) ? $dom[1] : $slug];
+        }
+        return self::ZBIORCZE[$slug] ?? null;
+    }
+
+    /** Domyślna strona zbiorcza podstrony (bez ustawienia z panelu) albo 'brak'. */
+    public static function domyslna(string $slug): string
+    {
+        return self::ZBIORCZE[$slug][0] ?? 'brak';
+    }
+
+    private static array $mapy = [];
+
+    /** slug podstrony => [strona zbiorcza, kotwica] dla lokalizacji; tylko gdy strona zbiorcza istnieje. Kolejność: jak foldery. */
+    public static function mapa(string $key): array
+    {
+        if (isset(self::$mapy[$key])) return self::$mapy[$key];
+        $out = [];
+        try {
+            $pages = \Grav\Common\Grav::instance()['pages'];
+            $loc = $pages->find('/' . $key, true);
+            if ($loc) {
+                $istnieje = [];
+                foreach (array_keys(self::STRONY_ZBIORCZE) as $z) $istnieje[$z] = (bool)$pages->find('/' . $key . '/' . $z, true);
+                foreach ($loc->children() as $c) {
+                    $sl = (string)$c->slug();
+                    if (isset(self::STRONY_ZBIORCZE[$sl])) continue;
+                    $hd = (array)$c->header();
+                    // t348u: ukryta w panelu (published: false) – nie ma jej na stronie zbiorczej ani w przekierowaniach
+                    if (array_key_exists('published', $hd) && !$hd['published']) continue;
+                    if (method_exists($c, 'published') && !$c->published()) continue;
+                    $p = self::przypisanie($sl, $hd);
+                    if ($p && !empty($istnieje[$p[0]])) $out[$sl] = $p;
+                }
+            }
+        } catch (\Throwable $e) {}
+        return self::$mapy[$key] = $out;
+    }
+
+    /** Lista slugów sekcji strony zbiorczej: najpierw kolejność z nagłówka `sekcje`, potem strony dopięte w panelu. */
+    public static function sekcjeStrony(string $key, string $doc, array $kolejnosc): array
+    {
+        $m = self::mapa($key);
+        $out = [];
+        foreach ($kolejnosc as $sl) { $sl = (string)$sl; if (isset($m[$sl]) && $m[$sl][0] === $doc) $out[$sl] = ['slug' => $sl, 'id' => $m[$sl][1]]; }
+        foreach ($m as $sl => $p) if ($p[0] === $doc && !isset($out[$sl])) $out[$sl] = ['slug' => $sl, 'id' => $p[1]];
+        return array_values($out);
+    }
+
+    /**
+     * t344u: zwija podmenu „Co robimy”: pozycje należące do stron zbiorczych (poza „Poznaj nas”) i nagłówki grup
+     * zastępuje klikalnymi pozycjami stron zbiorczych (druga kolumna). Działa też na starej kopii menu z user/data/redakcja.
+     */
+    public static function zwinMenu(array $sub, string $key): array
+    {
+        $pages = \Grav\Common\Grav::instance()['pages'];
+        $docs = [];
+        foreach (self::STRONY_ZBIORCZE as $z => $n) {
+            if ($z === 'poznaj-nas') continue;
+            $p = $pages->find('/' . $key . '/' . $z, true);
+            if ($p) $docs[$z] = (string)$p->title();
+        }
+        if (!$docs) return $sub;
+        $m = self::mapa($key);
+        $zwykle = []; $grupy = [];
+        foreach ($sub as $s) {
+            $s = (array)$s;
+            $a = trim((string)($s['adres'] ?? ''));
+            $base = trim((string)strtok($a, '#'), '/');
+            if (($s['wyglad'] ?? '') === 'naglowek' || $a === '') continue;
+            $g = isset($docs[$base]) ? $base : ((isset($m[$base]) && isset($docs[$m[$base][0]])) ? $m[$base][0] : '');
+            if ($g !== '') { $grupy[$g] = true; continue; }
+            // t348u: strona ukryta w panelu (published: false) nie pokazuje się w podmenu
+            if ($base !== '' && !preg_match('~^(https?:|mailto:|tel:|/)~', $a)) {
+                $sp = $pages->find('/' . $key . '/' . $base, true);
+                if ($sp) { $hd = (array)$sp->header(); if (array_key_exists('published', $hd) && !$hd['published']) continue; }
+            }
+            $zwykle[] = array_merge($s, ['kolumna' => '1', 'wyglad' => 'pogrubiony']);
+        }
+        foreach (array_keys($docs) as $z) $grupy[$z] = true;
+        foreach (array_keys($grupy) as $z) $zwykle[] = ['nazwa' => $docs[$z], 'adres' => $z, 'kolumna' => '2', 'wyglad' => 'pogrubiony'];
+        return $zwykle;
+    }
 
     /**
      * Dzieli HTML na wstęp i elementy. Tryby:
