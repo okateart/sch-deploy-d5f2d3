@@ -2119,6 +2119,8 @@ class PanelPlugin extends Plugin
             if (isset($_POST['widocznosc_pole'])) {
                 if (!empty($_POST['widoczna'])) unset($h['published']); else $h['published'] = false;
             }
+            // t362u: tło sekcji na stronie zbiorczej (puste = automatycznie)
+            if (isset($_POST['sekcja_tlo'])) { $tl = (string)$_POST['sekcja_tlo']; if (in_array($tl, ['cream', 'white', 'dark'], true)) $h['sekcja_tlo'] = $tl; else unset($h['sekcja_tlo']); }
             // t345u: przypisanie do strony zbiorczej; zapis tylko, gdy różni się od domyślnego
             if (isset($_POST['sekcja_zbiorcza'])) {
                 $zbOpc = $this->zbiorczeStrony($this->pagesRoot() . '/' . explode('/', $rel)[0]);
@@ -2161,6 +2163,7 @@ class PanelPlugin extends Plugin
             . $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.', 'fld-short')
             . $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2)
             . $this->zbiorczaPole($rel, $h)
+            . $this->field('sekcja_tlo', 'Tło sekcji na stronie zbiorczej', $this->selectOpts('sekcja_tlo', ['' => 'Automatycznie (naprzemiennie)', 'cream' => 'Jasnokremowe', 'white' => 'Białe', 'dark' => 'Ciemne'], in_array((string)($h['sekcja_tlo'] ?? ''), ['cream', 'white', 'dark'], true) ? (string)$h['sekcja_tlo'] : ''), 'Np. „Białe”, gdy logo z ciemnym napisem ginie na ciemnym tle.', 'fld-short')
             . '<input type="hidden" name="widocznosc_pole" value="1">'
             . $this->switchField('widoczna', 'Widoczna na stronie', !array_key_exists('published', $h) || !empty($h['published']), 'Wyłącz, żeby ukryć stronę: zniknie spod swojego adresu i ze strony zbiorczej (pozostałe sekcje przenumerują się same). Na tej liście w panelu zostaje z etykietą „Ukryta”.'), '✎');
         if ($grupyPage) $o .= $this->formCard('grupy', 'Lista grup', 'Poszczególne grupy: nazwa, opis i dane kontaktowe.', '#6b4f9a', $this->grupyFormFields($h), '◎');
