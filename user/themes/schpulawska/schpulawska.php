@@ -157,6 +157,23 @@ class Schpulawska extends Theme
         });
         $f('sch_zwin_menu', fn($sub, $key = 'mokotow') => \Grav\Theme\Schpulawska\Poznaj::zwinMenu((array)$sub, trim((string)$key, '/')));
         $f('sch_sekcje_zbiorcze', fn($key, $doc, $kol = []) => \Grav\Theme\Schpulawska\Poznaj::sekcjeStrony(trim((string)$key, '/'), (string)$doc, (array)$kol));
+        // t353u: tryb podglądu z panelu (wyłącznie gdy ?podglad jest w URL i użytkownik jest zalogowany w panelu)
+        $f('sch_podglad_panel', function () {
+            $u = $this->grav['uri'];
+            if (!isset($_GET['podglad']) && ($u->query('podglad') === null || $u->query('podglad') === '')) return false;
+            try {
+                $sess = $this->grav['session'];
+                if (!$sess->isStarted() && !empty($_COOKIE)) $sess->start();
+                return !empty($sess->panel_user);
+            } catch (\Throwable $e) { return false; }
+        });
+        $f('sch_panel_rel', function ($pg) {
+            if (!$pg || !method_exists($pg, 'path')) return '';
+            $root = rtrim((string)realpath((string)$this->grav['locator']->findResource('page://', true)), '/');
+            $path = rtrim((string)realpath((string)$pg->path()), '/');
+            if ($root !== '' && $path !== '' && str_starts_with($path, $root . '/')) return substr($path, strlen($root) + 1);
+            return '';
+        });
         $f('sch_bloki_glownej', fn($h = null) => Tresci::blokiGlownej($h ?? [], true));
         $twig->addFunction(new \Twig\TwigFunction('sch_fakt_ikona', fn($id, $class = '') => Ikony::svg((string)$id, (string)$class), ['is_safe' => ['html']]));
         $f('sch_status', function ($code) {

@@ -171,6 +171,17 @@ class Podglad
         $w = trim((string)($p['wstep'] ?? ''));
         if ($w === '') unset($h['wstep']); else $h['wstep'] = $w;
         if (!empty($p['usun_zdjecie'])) unset($h['zdjecie']);
+        // t353u: podgląd całej strony zbiorczej w ramce edytora podstrony
+        if (($p['widok'] ?? '') === 'zbiorcza' && class_exists(\Grav\Theme\Schpulawska\Poznaj::class)) {
+            $sl = preg_replace('/^\d+\./', '', basename($rel));
+            $locSlug = preg_replace('/^\d+\./', '', explode('/', $rel)[0]);
+            $zb = trim((string)($p['sekcja_zbiorcza'] ?? ''));
+            if ($zb === '') $zb = \Grav\Theme\Schpulawska\Poznaj::domyslna($sl);
+            if ($zb !== '' && $zb !== 'brak') {
+                $zbPage = $this->grav['pages']->find('/' . $locSlug . '/' . $zb, true);
+                if ($zbPage) return $this->twig('poznaj.html.twig', ['page' => $zbPage], $zbPage);
+            }
+        }
         $real = $this->grav['pages']->get(dirname($file));
         if (!$real) {
             // spróbuj po trasie z listy

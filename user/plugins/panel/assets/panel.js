@@ -1332,3 +1332,85 @@ document.addEventListener('click', function (e) {
   form.addEventListener('change', function () { setTimeout(apply, 700); });
   if (frame) frame.addEventListener('load', function () { setTimeout(apply, 50); });
 })();
+
+
+/* t353u: kliknięcie w sekcję na podglądzie przenosi edytor do tej sekcji / strony / fragmentu treści */
+(function () {
+  function openAndFocusCard(cardId) {
+    var card = document.getElementById('karta-' + cardId) || document.querySelector('[data-fcard="' + cardId + '"]');
+    if (!card) return null;
+    var box = document.querySelector('[data-podglad]');
+    if (box && box.classList.contains('tab-prev')) {
+      var tabBtn = box.querySelector('[data-pv-tab="form"]');
+      if (tabBtn) tabBtn.click();
+    }
+    var toggle = card.querySelector('[data-fcard-toggle]');
+    if (toggle && toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+    card.classList.remove('fcard-flash');
+    void card.offsetWidth;
+    card.classList.add('fcard-flash');
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return card;
+  }
+
+  function jumpToEditorText(tag, text) {
+    var card = openAndFocusCard('tresc');
+    var norm = function (s) { return (s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    var needle = norm(text);
+    if (!needle) return;
+    var ed = window.tinymce && (window.tinymce.get('tresc') || (window.tinymce.editors && window.tinymce.editors[0]));
+    if (ed && ed.getBody) {
+      var body = ed.getBody();
+      var q = tag && /^(h[1-6]|p|li|blockquote|div)$/.test(tag) ? tag + ',h2,h3,h4,p,li,blockquote,div' : 'h2,h3,h4,p,li,blockquote,div';
+      var els = body.querySelectorAll(q);
+      var hit = null;
+      for (var i = 0; i < els.length; i++) {
+        var t = norm(els[i].textContent);
+        if (t && (t === needle || t.indexOf(needle.slice(0, 36)) !== -1 || needle.indexOf(t.slice(0, 36)) !== -1)) { hit = els[i]; break; }
+      }
+      if (hit) {
+        try {
+          ed.focus();
+          ed.selection.select(hit, true);
+          ed.selection.collapse(true);
+          hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var prevOut = hit.style.outline;
+          hit.style.outline = '3px solid #b2462e';
+          setTimeout(function () { hit.style.outline = prevOut; }, 1600);
+        } catch (e) {}
+        return;
+      }
+    }
+    var ta = document.getElementById('tresc');
+    if (ta && ta.value) {
+      var idx = ta.value.toLowerCase().indexOf(needle.slice(0, 28));
+      if (idx !== -1) { ta.focus(); ta.setSelectionRange(idx, idx + Math.min(needle.length, 40)); }
+    } else if (card) {
+      var inp = card.querySelector('input:not([type=hidden]),textarea,select');
+      if (inp) inp.focus();
+    }
+  }
+
+  window.addEventListener('message', function (e) {
+    var pvFr = document.querySelector('.ed-prev-frame');
+    if (e.origin !== window.location.origin && !(pvFr && e.source === pvFr.contentWindow)) return;
+    var d = e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'sch-pv-nav' && typeof d.url === 'string' && (d.url.indexOf('/') === 0 || d.url.indexOf(window.location.origin + '/') === 0)) {
+      window.location.href = d.url;
+    } else if (d.type === 'sch-pv-card' && typeof d.card === 'string') {
+      var c = openAndFocusCard(d.card);
+      if (c) {
+        var inp = c.querySelector('input:not([type=hidden]),textarea,select');
+        if (inp) try { inp.focus({ preventScroll: true }); } catch (err) {}
+      }
+    } else if (d.type === 'sch-pv-text') {
+      jumpToEditorText(d.tag || '', d.text || '');
+    }
+  });
+
+  if (window.location.hash && window.location.hash.indexOf('#karta-') === 0) {
+    var id = window.location.hash.slice(7);
+    window.addEventListener('load', function () { setTimeout(function () { openAndFocusCard(id); }, 150); });
+  }
+})();

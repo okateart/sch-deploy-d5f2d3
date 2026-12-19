@@ -16,6 +16,7 @@
   {% if sp %}{% set sekcje = sekcje|merge([{slug: s0.slug, id: s0.id, strona: sp}]) %}{% endif %}
 {% endfor %}
 {% set motywy = ['cream', 'dark', 'white'] %}
+{% set pv_panel = (podglad is defined) or sch_podglad_panel() %}
 <article class="pn">
   <header class="pn-hero">
     {% if tlo_src %}<img class="pn-hero-img" src="{{ tlo_src }}" alt="" style="object-position:{{ tlo_punkt }}" fetchpriority="high">{% endif %}
@@ -36,7 +37,8 @@
   {% set sp = s.strona %}
   {% set tresc = sp.content|replace({'<h2': '<h3', '</h2>': '</h3>'}) %}
   {% set motyw = motywy[loop.index0 % 3] %}
-  <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec>
+  {% set pv_rel = pv_panel ? sch_panel_rel(sp) : '' %}
+  <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec{% if pv_rel %} data-pv-edit-url="{{ base_url }}/panel/strona/{{ pv_rel }}" data-pv-label="{{ sp.title|e }}"{% endif %}>
     <div class="wrap">
       <header class="pn-sec-head">
         <span class="pn-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>

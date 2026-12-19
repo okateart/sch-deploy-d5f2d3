@@ -395,16 +395,25 @@ class PanelPlugin extends Plugin
     private function dashboard(): void
     {
         $b = $this->h($this->base());
-        $tiles = '<div class="tiles">'
-            . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Dodaj nauczanie lub serię</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
+        // t353u: czytelne rozdzielenie sekcji: Kalendarz i aktualności, Kazania, Strony, Narzędzia
+        $tiles = '<div class="dash-sections">'
+            . '<section class="dash-group" aria-labelledby="dg-kal"><h2 id="dg-kal">Kalendarz i aktualności</h2><div class="tiles tiles-3">'
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
-            . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Domyślne zielenie niedziel i świąt; wyróżnienie pojedynczego wydarzenia ustawisz w jego edycji</small></a>'
-            . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Np. Poradnia, Małe grupy, Kontakt</small></a>'
-            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, nagłówki sekcji, aktualności, nauczania, paleta kolorów</small></a>'
+            . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Domyślne zielenie niedziel i świąt; wyróżnienie wydarzenia w jego edycji</small></a>'
+            . '</div></section>'
+            . '<section class="dash-group" aria-labelledby="dg-kaz"><h2 id="dg-kaz">Kazania</h2><div class="tiles tiles-1">'
+            . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Kazania i serie nauczań</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
+            . '</div></section>'
+            . '<section class="dash-group" aria-labelledby="dg-str"><h2 id="dg-str">Strony</h2><div class="tiles tiles-3">'
+            . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Sekcje Poznaj nas, Dzieci i młodzież, Dorośli i seniorzy, Modlitwa i osobne podstrony</small></a>'
+            . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, sekcje, pokaz slajdów, paleta kolorów</small></a>'
             . '<a class="tile t3" href="' . $b . '/strona-tytulowa"><span class="ic">⌂</span><b>Strona tytułowa</b><small>Wybór lokalizacji na stronie /, połówki Mokotów i Ursynów</small></a>'
+            . '</div></section>'
+            . '<section class="dash-group dash-admin" aria-labelledby="dg-narz"><h2 id="dg-narz">Narzędzia i historia</h2><div class="tiles tiles-2">'
             . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
             . ($this->mozeHistorie() ? '<a class="tile t6" href="' . $b . '/historia"><span class="ic">◷</span><b>Historia zmian</b><small>Kto, co i kiedy zmieniał; możesz przywrócić poprzednią wersję</small></a>' : '')
+            . '</div></section>'
             . '</div>';
         $me = $this->user->username;
         $mode = $this->sortMode();
@@ -416,8 +425,8 @@ class PanelPlugin extends Plugin
             $items = array_values(array_filter($items, fn($i) => empty($i['minione'])));
             $mine = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') === $me));
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
-            if ($type === 'aktualnosc') { $lists .= $this->newsSection($t, $items, $me, $mode); continue; }
-            $lists .= '<section class="list" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
+            if ($type === 'aktualnosc') { $lists .= '<div id="sekcja-aktualnosci">' . $this->newsSection($t, $items, $me, $mode) . '</div>'; continue; }
+            $lists .= '<section class="list" id="sekcja-' . $this->h($type) . '" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
             if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Kolory niedziel i świąt w kalendarzu →</a></p>';
             if ($type === 'wydarzenie') $lists .= $this->eventTrashHtml();
             $lists .= $this->bulkTagToolbar($type, '');
@@ -1667,7 +1676,7 @@ class PanelPlugin extends Plugin
                     $zb = $this->zbiorczeStrony($d);
                     $sl = preg_replace('/^\d+\./', '', basename($rel));
                     $wyb = $this->sekcjaZbiorcza($sl, $h);
-                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$name] ?? ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? ''), 'mtime' => (int)filemtime($f->getPathname()), 'zbiorcza' => isset($zb[$wyb]) ? $zb[$wyb] : '', 'ukryta' => array_key_exists('published', $h) && !$h['published']];
+                    $out[$rel] = ['rel' => $rel, 'route' => $routeP, 'tytul' => (string)($h['title'] ?? basename($rel)), 'grupa' => ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'][$name] ?? ucfirst($name), 'nad' => (string)($h['nadtytul'] ?? ''), 'mtime' => (int)filemtime($f->getPathname()), 'zbiorcza' => isset($zb[$wyb]) ? $zb[$wyb] : '', 'zbiorcza_slug' => isset($zb[$wyb]) ? $wyb : '', 'lok' => $name, 'ukryta' => array_key_exists('published', $h) && !$h['published']];
                 }
             }
         }
@@ -2058,13 +2067,28 @@ class PanelPlugin extends Plugin
         $mode = $this->sortMode();
         $this->sortPath = '/strony';
         $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p><div class="lists-toolbar">' . $this->sortBox($mode, 'Domyślnie (jak w menu strony)') . '</div><div class="lists">';
+        // t353u: przejrzyste pogrupowanie stron według stron zbiorczych + osobne strony
+        $rootUrl = rtrim($this->grav['uri']->rootUrl(false), '/');
+        $order = ['poznaj-nas' => 'Poznaj nas', 'dzieci-i-mlodziez' => 'Dzieci i młodzież', 'dorosli-i-seniorzy' => 'Dorośli i seniorzy', 'modlitwa-i-pozostale' => 'Modlitwa i pozostałe', '_osobne' => 'Osobne strony'];
         $groups = [];
-        foreach ($this->sortRows($this->editablePages(), $mode) as $p) $groups[$p['grupa']][] = $p;
-        foreach ($groups as $g => $list) {
-            $o .= '<section class="list"><h2>' . $this->h($g) . '</h2><ul class="items">';
+        foreach ($this->sortRows($this->editablePages(), $mode) as $p) {
+            $gk = ($p['zbiorcza_slug'] ?? '') !== '' ? $p['zbiorcza_slug'] : '_osobne';
+            if (!isset($order[$gk])) $order[$gk] = (string)($p['zbiorcza'] ?: 'Osobne strony');
+            $groups[$gk][] = $p;
+        }
+        foreach ($order as $gk => $gTitle) {
+            if (empty($groups[$gk])) continue;
+            $list = $groups[$gk];
+            $lok = (string)($list[0]['lok'] ?? 'mokotow');
+            $pvBtn = $gk !== '_osobne' ? '<a class="btn small ghost" href="' . $this->h($rootUrl . '/' . $lok . '/' . $gk . '?podglad=panel') . '">Podgląd z klikalnymi sekcjami</a>' : '';
+            $o .= '<section class="list pages-group"><div class="pg-head"><h2>' . $this->h($gTitle) . ' <span class="pg-cnt">(' . count($list) . ')</span></h2>' . $pvBtn . '</div><ul class="items">';
             foreach ($list as $p) {
                 $href = $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel']))));
-                $o .= '<li><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($p['tytul']) . '</a>' . (($p['zbiorcza'] ?? '') !== '' ? ' <span class="chip-zb" style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;background:#eef3ee;border:1px solid #c6d6c9;font-size:.78rem;font-weight:600;color:#3d5a45;white-space:nowrap">→ ' . $this->h($p['zbiorcza']) . '</span>' : '') . (!empty($p['ukryta']) ? ' <span class="chip-ukr" style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;background:#f6e3df;border:1px solid #d9a99d;font-size:.78rem;font-weight:700;color:#8a2f1d">Ukryta</span>' : '') . '<small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span><span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a><a class="btn small ghost" href="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
+                $o .= '<li><span class="it"><a class="ttl" href="' . $href . '">' . $this->h($p['tytul']) . '</a>'
+                    . (($p['zbiorcza'] ?? '') !== '' ? ' <span class="chip-zb">→ ' . $this->h($p['zbiorcza']) . '</span>' : '')
+                    . (!empty($p['ukryta']) ? ' <span class="chip-ukr">Ukryta</span>' : '')
+                    . '<small>' . $this->h(trim($p['nad'] . ' · edytowano ' . $this->plDate(date('Y-m-d H:i', $p['mtime'])), ' ·')) . '</small></span>'
+                    . '<span class="acts"><a class="btn small" href="' . $href . '">Edytuj</a><a class="btn small ghost" href="' . $this->h($rootUrl . $p['route']) . '" target="_blank" rel="noopener">Zobacz</a></span></li>';
             }
             $o .= '</ul></section>';
         }
@@ -2137,7 +2161,8 @@ class PanelPlugin extends Plugin
             $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
             . $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)'), '🖼');
         $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/strony') . '</form>';
-        $this->render('Edycja strony: ' . ($h['title'] ?? ''), $this->previewShell($o, 'strona', ['rel' => $rel]));
+        $zbSl = $this->sekcjaZbiorcza(preg_replace('/^\d+\./', '', basename($rel)), $h);
+        $this->render('Edycja strony: ' . ($h['title'] ?? ''), $this->previewShell($o, 'strona', ['rel' => $rel, 'zbiorcza' => ($zbSl !== '' && $zbSl !== 'brak') ? $zbSl : '']));
     }
 
     /* ---------------------------- podgląd na żywo i wskazówka na telefon ---------------------------- */
@@ -2161,6 +2186,11 @@ class PanelPlugin extends Plugin
                 . '<button type="button" class="chip-btn" data-pv-widok="artykul" aria-pressed="true">Wpis</button>'
                 . '<button type="button" class="chip-btn" data-pv-widok="karta" aria-pressed="false">Karta na stronie głównej</button>'
                 . '</div>';
+        } elseif ($typ === 'strona' && !empty($meta['zbiorcza'])) {
+            $views = '<div class="ed-prev-views" role="tablist" aria-label="Rodzaj podglądu">'
+                . '<button type="button" class="chip-btn" data-pv-widok="strona" aria-pressed="true">Ta strona</button>'
+                . '<button type="button" class="chip-btn" data-pv-widok="zbiorcza" aria-pressed="false">Strona zbiorcza</button>'
+                . '</div>';
         }
         $this->pageKind = 'edycja';
         return '<div class="ed-split tab-form" data-podglad data-pv-typ="' . $this->h($typ) . '"' . $data . '>'
@@ -2171,7 +2201,7 @@ class PanelPlugin extends Plugin
             . $form
             . '<div class="ed-gutter" role="separator" aria-orientation="vertical" aria-label="Szerokość formularza i podglądu. Strzałki w lewo i w prawo zmieniają szerokość, Enter przywraca domyślną." tabindex="0" title="Przeciągnij, aby zmienić szerokość. Dwuklik przywraca domyślną." data-pv-gutter></div>'
             . '<aside class="ed-prev" data-pv-pane>'
-            . '<div class="ed-prev-bar"><div><p class="ed-prev-h">Podgląd</p><p class="hint">Tak będzie wyglądać po zapisaniu. Na stronie prawdziwej zmiana pojawi się dopiero po „Zapisz zmiany”.</p></div>'
+            . '<div class="ed-prev-bar"><div><p class="ed-prev-h">Podgląd</p><p class="hint">Kliknij w sekcję na podglądzie, żeby przejść do jej edycji. Zmiany na stronie pojawią się po „Zapisz zmiany”.</p></div>'
             . $views
             . '<div class="ed-prev-dev" role="group" aria-label="Urządzenie w podglądzie">'
             . '<button type="button" class="chip-btn" data-pv-dev="390" aria-pressed="false" title="Telefon (390 px)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Telefon</span></button>'
@@ -2684,6 +2714,39 @@ class PanelPlugin extends Plugin
         $this->redirect($zostan, '');
     }
 
+    /** t353u: górna nawigacja panelu z podziałem na Kalendarz i aktualności / Kazania / Strony / Narzędzia */
+    private function panelNav(): string
+    {
+        $b = $this->base();
+        $path = rtrim((string)$this->grav['uri']->path(), '/');
+        $cur = function (array $prefixes) use ($b, $path): string {
+            foreach ($prefixes as $px) {
+                $full = rtrim($b . $px, '/');
+                if ($path === $full || ($px !== '' && str_starts_with($path, $full . '/'))) return ' aria-current="page"';
+            }
+            return '';
+        };
+        $lnk = fn(string $href, string $lbl, array $px) => '<a class="pnav-a" href="' . $this->h($b . $href) . '"' . $cur($px) . '>' . $this->h($lbl) . '</a>';
+        $narz = $lnk('/galeria', 'Galeria', ['/galeria']);
+        if ($this->mozeHistorie()) $narz .= $lnk('/historia', 'Historia', ['/historia']);
+        return '<nav class="panel-nav" aria-label="Sekcje panelu"><div class="panel-nav-in">'
+            . '<div class="pnav-grp"><span class="pnav-lbl">Kalendarz i aktualności</span><div class="pnav-btns">'
+            . $lnk('/#sekcja-aktualnosci', 'Aktualności', ['/dodaj/aktualnosc', '/edytuj/aktualnosc'])
+            . $lnk('/#sekcja-wydarzenie', 'Kalendarz', ['/dodaj/wydarzenie', '/edytuj/wydarzenie'])
+            . $lnk('/kalendarz', 'Kolory', ['/kalendarz'])
+            . '</div></div>'
+            . '<div class="pnav-grp"><span class="pnav-lbl">Kazania</span><div class="pnav-btns">'
+            . $lnk('/kazania', 'Kazania i serie', ['/kazania', '/dodaj/seria', '/edytuj/seria'])
+            . '</div></div>'
+            . '<div class="pnav-grp"><span class="pnav-lbl">Strony</span><div class="pnav-btns">'
+            . $lnk('/strona-glowna', 'Strona główna', ['/strona-glowna'])
+            . $lnk('/strony', 'Strony', ['/strony', '/strona'])
+            . $lnk('/strona-tytulowa', 'Tytułowa', ['/strona-tytulowa'])
+            . '</div></div>'
+            . '<div class="pnav-grp pnav-admin"><span class="pnav-lbl">Narzędzia</span><div class="pnav-btns">' . $narz . '</div></div>'
+            . '</div></nav>';
+    }
+
     private function render(string $title, string $body, bool $logged = true): void
     {
         $base = $this->h($this->base());
@@ -2699,6 +2762,7 @@ class PanelPlugin extends Plugin
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '">'
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . ($logged && $this->user ? $this->clockHtml() : '') . $who . '</header>'
+            . ($logged && $this->user ? $this->panelNav() : '')
             . '<main class="wrap">' . $home . $this->phoneHint() . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
             . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a><span class="foot-sep" aria-hidden="true">·</span><span class="foot-okate">Projekt i wykonanie: <a href="https://okate.art" rel="noopener">OKATE.ART</a></span></footer>'
             . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
