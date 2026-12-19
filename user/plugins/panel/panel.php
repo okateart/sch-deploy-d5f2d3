@@ -2111,6 +2111,8 @@ class PanelPlugin extends Plugin
             if ($t === '') $errors[] = 'Wpisz tytuł strony.';
             $h['title'] = $t;
             $h['nadtytul'] = trim((string)($_POST['nadtytul'] ?? ''));
+            // t358u: ukrycie dużego tytułu na samej stronie (nazwa zostaje w menu, pasku sekcji i panelu)
+            if (isset($_POST['ukryj_tytul_pole'])) { if (!empty($_POST['ukryj_tytul'])) $h['ukryj_tytul'] = true; else unset($h['ukryj_tytul']); }
             $h['wstep'] = trim((string)($_POST['wstep'] ?? ''));
             if ($h['wstep'] === '') unset($h['wstep']);
             // t348u: widoczność strony (standardowe pole Grav `published`; brak pola = widoczna)
@@ -2134,6 +2136,9 @@ class PanelPlugin extends Plugin
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
             }
             if (!$errors) {
+                try { $this->zapiszGalerieStrony($h, dirname($file)); } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+            }
+            if (!$errors) {
                 if ($this->isGrupyPage($rel, $h)) $h = $this->saveGrupyFields($h);
                 $h['zmienione_przez'] = $this->user->username;
                 $this->writeMd($file, $h, $content);
@@ -2147,9 +2152,12 @@ class PanelPlugin extends Plugin
         $toc = [['naglowek', 'Nagłówek']];
         if ($grupyPage) $toc[] = ['grupy', 'Lista grup'];
         $toc[] = ['tresc', 'Treść i zdjęcie'];
+        $toc[] = ['galeria-strony', 'Galeria zdjęć'];
         $o .= $this->formToc($toc);
         $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
             $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">')
+            . '<input type="hidden" name="ukryj_tytul_pole" value="1">'
+            . $this->switchField('ukryj_tytul', 'Ukryj tytuł na stronie', !empty($h['ukryj_tytul']), 'Nazwa nadal będzie widoczna w menu, pasku sekcji i panelu — zniknie tylko duży nagłówek na samej stronie, np. gdy wystarczy logo.')
             . $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.', 'fld-short')
             . $this->emojiField('wstep', 'Wstęp (nieobowiązkowy)', (string)($h['wstep'] ?? ''), 'Krótki tekst pod tytułem (zwykły tekst, można dodać emoji).', 2)
             . $this->zbiorczaPole($rel, $h)
@@ -2160,6 +2168,7 @@ class PanelPlugin extends Plugin
         $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Główny tekst strony i zdjęcie pod tytułem.', '#8a6d1f',
             $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
             . $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)'), '🖼');
+        $o .= $this->formCard('galeria-strony', 'Galeria zdjęć', 'Kilka zdjęć na stronie: pokaz slajdów z przejściami albo siatka zdjęć obok siebie.', '#3f6f5a', $this->galeriaStronyEdytor($h, dirname($file)), '▦');
         $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/strony') . '</form>';
         $zbSl = $this->sekcjaZbiorcza(preg_replace('/^\d+\./', '', basename($rel)), $h);
         $this->render('Edycja strony: ' . ($h['title'] ?? ''), $this->previewShell($o, 'strona', ['rel' => $rel, 'zbiorcza' => ($zbSl !== '' && $zbSl !== 'brak') ? $zbSl : '']));
@@ -2500,6 +2509,60 @@ class PanelPlugin extends Plugin
         $z = basename(trim((string)($O['zdjecie'] ?? '')));
         if ($z !== '') $out[] = ['plik' => $z, 'opis' => (string)($O['zdjecie_opis'] ?? '')];
         return $out;
+    }
+
+    /** t359u/t360u: galeria zdjęć na podstronie – lista zdjęć (kolejność, podpisy) i ustawienia układu/przejść. */
+    private function galeriaStronyEdytor(array $h, string $dir): string
+    {
+        $base = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/';
+        $o = '<input type="hidden" name="galeria_edytowana" value="1"><div class="fld"><span class="lbl">Zdjęcia galerii</span><p class="hint">Kolejność zmienisz strzałkami. Podpis pojawi się pod zdjęciem w siatce i posłuży jako opis dla osób niewidomych.</p></div>';
+        $o .= '<div class="hero-slides-ed" data-hero-ed data-galeria-ed>';
+        foreach ((array)($h['galeria'] ?? []) as $i => $z) {
+            $plik = (string)(is_array($z) ? ($z['plik'] ?? '') : $z);
+            if ($plik === '') continue;
+            $url = is_file($dir . '/' . $plik) ? $base . rawurlencode($plik) : '';
+            $o .= '<div class="hero-slide-ed" data-hero-slide><input type="hidden" name="gs_plik[]" value="' . $this->h($plik) . '">'
+                . '<div class="focal" style="--pos:50% 50%;cursor:default;' . ($url ? 'background-image:url(\'' . $this->h($url) . '\')' : '') . '"></div>'
+                . '<div>' . $this->field('gs_opis_' . $i, 'Podpis / co jest na zdjęciu', '<input name="gs_opis[]" maxlength="160" value="' . $this->h((string)(is_array($z) ? ($z['opis'] ?? '') : '')) . '">') . '</div>'
+                . '<div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
+        }
+        $o .= '</div><div class="fld"><label for="gs_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label><input id="gs_zdjecia" name="gs_zdjecia[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo zaznacz zdjęcia z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
+            . $this->galleryPickerWiele('gs_galeria[]');
+        $uk = in_array((string)($h['galeria_uklad'] ?? ''), ['slajdy', 'siatka'], true) ? (string)$h['galeria_uklad'] : 'slajdy';
+        $ef = in_array((string)($h['galeria_efekt'] ?? ''), ['crossfade', 'zoom', 'slide', 'none'], true) ? (string)$h['galeria_efekt'] : 'crossfade';
+        $po = (string)($h['galeria_polozenie'] ?? '') === 'nad' ? 'nad' : 'pod';
+        $o .= $this->formSub('Układ i położenie',
+            $this->field('galeria_uklad', 'Układ galerii', $this->selectOpts('galeria_uklad', ['slajdy' => 'Pokaz slajdów (z przejściami)', 'siatka' => 'Siatka zdjęć (obok siebie)'], $uk), 'Siatka: 2 zdjęcia obok siebie na komputerze, jedno pod drugim na telefonie.', 'fld-short')
+            . $this->field('galeria_polozenie', 'Położenie galerii na stronie', $this->selectOpts('galeria_polozenie', ['pod' => 'Pod treścią', 'nad' => 'Nad treścią'], $po), '', 'fld-short'))
+            . '<div data-gs-slajdy' . ($uk === 'siatka' ? ' hidden' : '') . '>' . $this->formSub('Ustawienia pokazu slajdów',
+            $this->field('galeria_efekt', 'Efekt przejścia', $this->selectOpts('galeria_efekt', ['crossfade' => 'Płynne przenikanie', 'zoom' => 'Powolne przybliżanie', 'slide' => 'Przesuwanie', 'none' => 'Bez efektu'], $ef), '', 'fld-short')
+            . $this->field('galeria_czas', 'Czas wyświetlania zdjęcia (sekundy)', '<input id="galeria_czas" name="galeria_czas" type="number" min="2" max="30" step="0.5" value="' . $this->h((string)($h['galeria_czas'] ?? '6')) . '">', '', 'fld-num')
+            . $this->field('galeria_przejscie', 'Czas przejścia (sekundy)', '<input id="galeria_przejscie" name="galeria_przejscie" type="number" min="0.2" max="5" step="0.1" value="' . $this->h((string)($h['galeria_przejscie'] ?? '1')) . '">', '', 'fld-num')) . '</div>';
+        return $o;
+    }
+
+    private function zapiszGalerieStrony(array &$h, string $dir): void
+    {
+        if (empty($_POST['galeria_edytowana'])) return;
+        $pliki = $_POST['gs_plik'] ?? []; $opisy = $_POST['gs_opis'] ?? [];
+        $lista = [];
+        if (is_array($pliki)) foreach ($pliki as $i => $plik) {
+            $plik = basename(trim((string)$plik));
+            if ($plik === '' || !preg_match('/\.(jpe?g|png|webp|gif)$/i', $plik)) continue;
+            $lista[] = ['plik' => $plik, 'opis' => mb_substr(trim(strip_tags((string)(is_array($opisy) ? ($opisy[$i] ?? '') : ''))), 0, 160)];
+        }
+        foreach ($this->filesList('gs_zdjecia') as $f) { $s = $this->uploadOne($f, $dir); if ($s !== '') $lista[] = ['plik' => $s, 'opis' => '']; }
+        $gal = $_POST['gs_galeria'] ?? [];
+        if (is_array($gal)) foreach ($gal as $g) { $c = $this->copyFromGallery((string)$g, $dir); if ($c !== '') $lista[] = ['plik' => $c, 'opis' => '']; }
+        $w = []; $lista = array_values(array_filter($lista, function ($z) use (&$w) { if (isset($w[$z['plik']])) return false; return $w[$z['plik']] = true; }));
+        foreach (['galeria', 'galeria_uklad', 'galeria_efekt', 'galeria_czas', 'galeria_przejscie', 'galeria_polozenie'] as $k) unset($h[$k]);
+        if (!$lista) return;
+        $h['galeria'] = array_map(fn($z) => $z['opis'] !== '' ? $z : ['plik' => $z['plik']], $lista);
+        $uk = (string)($_POST['galeria_uklad'] ?? 'slajdy'); $h['galeria_uklad'] = $uk === 'siatka' ? 'siatka' : 'slajdy';
+        $ef = (string)($_POST['galeria_efekt'] ?? 'crossfade'); $h['galeria_efekt'] = in_array($ef, ['crossfade', 'zoom', 'slide', 'none'], true) ? $ef : 'crossfade';
+        $h['galeria_czas'] = round(max(2, min(30, (float)str_replace(',', '.', (string)($_POST['galeria_czas'] ?? 6)))), 1);
+        $h['galeria_przejscie'] = round(max(0.2, min(5, (float)str_replace(',', '.', (string)($_POST['galeria_przejscie'] ?? 1)))), 1);
+        $h['galeria_polozenie'] = ($_POST['galeria_polozenie'] ?? '') === 'nad' ? 'nad' : 'pod';
     }
 
     private function oNasZdjeciaEdytor(array $O, string $dir): string

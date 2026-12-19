@@ -17,6 +17,16 @@ final class Sanitizer
     private const MAP = ['b' => 'strong', 'i' => 'em', 'strike' => 's', 'del' => 's', 'h1' => 'h2', 'h5' => 'h4', 'h6' => 'h4'];
     private const KEEP = ['p','h2','h3','h4','br','hr','strong','em','u','s','sub','sup','ul','ol','li','blockquote','pre','code','table','thead','tbody','tfoot','tr','th','td','a','img','span','div'];
     private const BTN = ['btn btn-primary', 'btn btn-line', 'btn'];
+    /** t357u: klasy bloków motywu w treści stron (karty kontaktu kk-*, wesprzyj ws-*, fakty sn-*, kontakt kt-*). */
+    private const THEME_CLS = '/^(kk|ws|sn|kt)(-[a-z0-9]+)*$/';
+
+    /** Zwraca tylko dozwolone klasy motywu (np. „kk-btn kk-btn-tel”). */
+    private static function themeClasses(string $cls): string
+    {
+        $ok = [];
+        foreach (preg_split('/\s+/', trim($cls)) ?: [] as $c) if ($c !== '' && preg_match(self::THEME_CLS, $c)) $ok[] = $c;
+        return implode(' ', array_unique($ok));
+    }
     private const EMBED_HOSTS = '~^https://(www\.google\.com/maps/embed|maps\.google\.com/maps|www\.google\.com/maps|www\.youtube\.com/embed/|www\.youtube-nocookie\.com/embed/|player\.vimeo\.com/video/)~i';
 
     public static function clean(string $html): string
@@ -79,6 +89,13 @@ final class Sanitizer
                 if (!$inEmbed || !self::cleanIframe($c)) { $node->removeChild($c); }
                 continue;
             }
+            if ($tag === 'button' && $c instanceof \DOMElement && preg_match('/(^|\s)ws-kopiuj(\s|$)/', (string)$c->getAttribute('class'))) {
+                $txt = trim($c->textContent) !== '' ? trim($c->textContent) : 'Kopiuj';
+                while ($c->firstChild) $c->removeChild($c->firstChild);
+                $c->appendChild($doc->createTextNode($txt));
+                self::attrs($c, ['type' => 'button', 'class' => 'ws-kopiuj', 'data-kopiuj' => 'data-kopiuj']);
+                continue;
+            }
             if (in_array($tag, self::DROP, true)) { $node->removeChild($c); continue; }
             if (!in_array($tag, self::KEEP, true)) { // nieznany znacznik: zostaw zawartość
                 self::walk($doc, $c, $inEmbed);
@@ -88,6 +105,13 @@ final class Sanitizer
             }
             if ($tag === 'div') {
                 $cls = trim((string)$c->getAttribute('class'));
+                $tcls = self::themeClasses($cls);
+                if ($tcls !== '' && $cls !== 'embed') { // blok motywu (np. karta kontaktu) → zostaje z klasami
+                    self::attrs($c, ['class' => $tcls]);
+                    self::walk($doc, $c, $inEmbed);
+                    if (!$c->hasChildNodes()) $node->removeChild($c);
+                    continue;
+                }
                 if ($cls !== 'embed') { // zwykły div → zawartość (akapity)
                     self::walk($doc, $c, $inEmbed);
                     while ($c->firstChild) $node->insertBefore($c->firstChild, $c);
@@ -143,6 +167,7 @@ final class Sanitizer
                 if (!empty($old['title'])) $set['title'] = $old['title'];
                 $cls = trim(preg_replace('/\s+/', ' ', $old['class'] ?? ''));
                 if (in_array($cls, self::BTN, true)) $set['class'] = $cls;
+                elseif (($tc = self::themeClasses($cls)) !== '') $set['class'] = $tc;
                 if (($old['target'] ?? '') === '_blank') { $set['target'] = '_blank'; $set['rel'] = 'noopener noreferrer'; }
                 break;
             case 'img':
@@ -164,11 +189,16 @@ final class Sanitizer
             case 'span':
                 $st = self::style($old['style'] ?? '', ['color', 'background-color', 'text-decoration']);
                 if ($st !== '') $set['style'] = $st;
+                if (($tc = self::themeClasses($old['class'] ?? '')) !== '') $set['class'] = $tc;
                 break;
             case 'p': case 'h2': case 'h3': case 'h4': case 'li': case 'td': case 'th':
                 $st = self::style($old['style'] ?? '', ['text-align']);
                 if ($st !== '') $set['style'] = $st;
+                if (($tc = self::themeClasses($old['class'] ?? '')) !== '') $set['class'] = $tc;
                 if (in_array($tag, ['td', 'th'], true)) foreach (['colspan', 'rowspan'] as $d) if (isset($old[$d]) && preg_match('/^\d{1,2}$/', $old[$d])) $set[$d] = $old[$d];
+                break;
+            case 'ul':
+                if (($tc = self::themeClasses($old['class'] ?? '')) !== '') $set['class'] = $tc;
                 break;
             case 'ol':
                 if (isset($old['start']) && preg_match('/^\d{1,3}$/', $old['start'])) $set['start'] = $old['start']; // numeracja zaczynająca się od 2, 3…
@@ -178,7 +208,7 @@ final class Sanitizer
                 break;
         }
         foreach ($set as $k => $v) $e->setAttribute($k, $v);
-        if ($tag === 'span' && !$e->hasAttribute('style')) { // pusty span → zawartość
+        if ($tag === 'span' && !$e->hasAttribute('style') && !$e->hasAttribute('class')) { // pusty span → zawartość
             $p = $e->parentNode;
             if ($p) { while ($e->firstChild) $p->insertBefore($e->firstChild, $e); $p->removeChild($e); }
         }

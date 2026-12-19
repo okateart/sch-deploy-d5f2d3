@@ -1,0 +1,21 @@
+{# t359u/t360u: galeria zdjęć podstrony (panel → Strony → Galeria zdjęć). Wywołanie: include z gs_page. #}
+{% set gs_lista = gs_page.header.galeria ?? [] %}
+{% if gs_lista|length %}
+{% set gs_uklad = gs_page.header.galeria_uklad == 'siatka' or gs_lista|length < 2 ? 'siatka' : 'slajdy' %}
+{% if gs_uklad == 'siatka' %}
+<div class="gs-siatka{% if gs_lista|length == 1 %} gs-jedno{% endif %}">
+  {% for z in gs_lista %}{% set plik = z.plik ?? z %}{% set u = sch_img(gs_page, plik, 1200, 900) %}
+  {% if u %}<figure class="gs-el"><img src="{{ u }}" alt="{{ z.opis ?? '' }}" loading="lazy">{% if z.opis ?? '' %}<figcaption>{{ z.opis }}</figcaption>{% endif %}</figure>{% endif %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="gs-pokaz gs-fx-{{ gs_page.header.galeria_efekt ?? 'crossfade' }}" data-gs-pokaz data-czas="{{ gs_page.header.galeria_czas ?? 6 }}" data-przejscie="{{ gs_page.header.galeria_przejscie ?? 1 }}" aria-roledescription="pokaz slajdów" role="region" aria-label="Galeria zdjęć">
+  {% for z in gs_lista %}{% set plik = z.plik ?? z %}{% set u = sch_img(gs_page, plik, 1600, 1000) %}
+  <figure class="gs-slajd{% if loop.first %} on{% endif %}" aria-hidden="{{ loop.first ? 'false' : 'true' }}"><img {% if loop.first %}src="{{ u }}"{% else %}data-src="{{ u }}"{% endif %} alt="{{ z.opis ?? '' }}">{% if z.opis ?? '' %}<figcaption>{{ z.opis }}</figcaption>{% endif %}</figure>
+  {% endfor %}
+  <button type="button" class="gs-nav gs-prev" data-gs-prev aria-label="Poprzednie zdjęcie">‹</button>
+  <button type="button" class="gs-nav gs-next" data-gs-next aria-label="Następne zdjęcie">›</button>
+</div>
+<script src="{{ url('theme://js/lok/galeria-strony.js') }}?v={{ asset_ver('theme://js/lok/galeria-strony.js') }}" defer></script>
+{% endif %}
+{% endif %}

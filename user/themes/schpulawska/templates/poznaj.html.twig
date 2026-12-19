@@ -38,14 +38,19 @@
   {% set tresc = sch_obrazki_strony(sp.content, sp)|replace({'<h2': '<h3', '</h2>': '</h3>'}) %}
   {% set motyw = motywy[loop.index0 % 3] %}
   {% set pv_rel = pv_panel ? sch_panel_rel(sp) : '' %}
-  <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec{% if pv_rel %} data-pv-edit-url="{{ base_url }}/panel/strona/{{ pv_rel }}" data-pv-label="{{ sp.title|e }}"{% endif %}>
+  <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}{% if sp.header.ukryj_tytul %} pn-bez-tytulu{% endif %}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec{% if pv_rel %} data-pv-edit-url="{{ base_url }}/panel/strona/{{ pv_rel }}" data-pv-label="{{ sp.title|e }}"{% endif %}>
     <div class="wrap">
       <header class="pn-sec-head">
+        {% if sp.header.ukryj_tytul %}
+        <h2 id="pn-h-{{ s.id }}" class="sr-only">{{ sp.title }}</h2>
+        {% else %}
         <span class="pn-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
         <h2 id="pn-h-{{ s.id }}">{{ sp.title }}</h2>
+        {% endif %}
         {% if sp.header.wstep %}<p class="pn-sec-lead">{{ sp.header.wstep|nl2br }}</p>{% endif %}
       </header>
 
+      {% if sp.header.galeria_polozenie == 'nad' %}<div class="pn-gs">{% include 'partials/lok/galeria-strony.html.twig' with { gs_page: sp } %}</div>{% endif %}
       {% if s.slug == 'wyznanie-wiary' %}
         {% set d = sch_podziel(tresc, 'h3') %}
         {% if d.wstep|trim %}<div class="prose pn-prose">{{ d.wstep|raw }}</div>{% endif %}
@@ -143,6 +148,7 @@
       {% else %}
         <div class="prose pn-prose">{{ tresc|raw }}</div>
       {% endif %}
+      {% if sp.header.galeria and sp.header.galeria_polozenie != 'nad' %}<div class="pn-gs">{% include 'partials/lok/galeria-strony.html.twig' with { gs_page: sp } %}</div>{% endif %}
     </div>
   </section>
   {% endfor %}

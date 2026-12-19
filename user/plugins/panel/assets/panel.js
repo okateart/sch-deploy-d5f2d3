@@ -46,7 +46,10 @@
     'h2{font-size:1.5em;margin:1.4em 0 .5em}h3{font-size:1.2em;margin:1.2em 0 .4em}h4{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:#b10e0e;margin:1.2em 0 .3em}' +
     'a{color:#b10e0e}a.btn{display:inline-block;padding:.45em 1.1em;border-radius:999px;text-decoration:none;font-weight:700;border:2px solid #e31b1b;color:#e31b1b}a.btn-primary{background:#e31b1b;color:#fff}' +
     'body{display:flow-root}img{max-width:100%;height:auto;border-radius:0}img.img-lewo{float:left;margin:.25em 1.4em .9em 0;max-width:48%}img.img-prawo{float:right;margin:.25em 0 .9em 1.4em;max-width:48%}img.img-srodek{display:block;float:none;margin:1em auto}img.img-maly{width:180px}img.img-sredni{width:280px}img.img-duzy{width:420px}img.img-pelny{width:100%;float:none;margin:1em 0}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #e31b1b;background:#fce9e7}' +
-    'table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9d1c7;padding:.4em .6em}.embed{margin:1em 0}.embed iframe{width:100%;height:300px;border:0;background:#ddd}';
+    'table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9d1c7;padding:.4em .6em}.embed{margin:1em 0}.embed iframe{width:100%;height:300px;border:0;background:#ddd}' +
+    '.kk-siatka{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:1.2em 0}.kk{background:#fff;border:1px solid #e2d9cc;border-left:4px solid #8b6914;border-radius:4px;padding:14px 16px;box-shadow:0 4px 14px -8px rgba(60,40,20,.35)}.kk p{margin:0 0 .35em}' +
+    '.kk-etykieta{font-size:.72em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#8b6914}.kk-osoba{font-weight:800;font-size:1.05em}.kk-dane{font-size:.95em}.kk-dane a{display:block}.kk-akcje{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6em!important}' +
+    'a.kk-btn{display:inline-block;padding:.35em 1em;border-radius:4px;font-weight:700;text-decoration:none;border:2px solid #8b6914;color:#8b6914}a.kk-btn-tel{background:#8b6914;color:#fff}.kk::before{content:"Karta kontaktu";display:block;font-size:10px;color:#a99;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}';
   function initEditors() {
     var tas = document.querySelectorAll('textarea.wysiwyg');
     if (!tas.length) return;
@@ -64,12 +67,12 @@
         toolbar_mode: small ? 'wrap' : 'sliding', browser_spellcheck: true, text_patterns: false, contextmenu: false,
         plugins: 'lists link autolink emoticons' + (full ? ' table' : '') + (full && up ? ' image' : ''),
         toolbar: full
-          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image ' : '') + 'obraz_opcje osadz table | blockquote hr | removeformat'
+          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image ' : '') + 'obraz_opcje kontakt osadz table | blockquote hr | removeformat'
           : 'bold italic underline | forecolor backcolor | emoticons | bullist numlist | link | removeformat',
         block_formats: 'Akapit=p; Śródtytuł=h2; Podtytuł=h3; Mały podtytuł=h4',
         color_map: COLORS, color_cols: 6, custom_colors: true,
         valid_styles: { '*': 'color,background-color,text-align,text-decoration', 'img': 'width' },
-        extended_valid_elements: 'div[class],iframe[src|title|loading|allowfullscreen|width|height],a[href|target|rel|class],img[src|alt|title|width|height|class|style]',
+        extended_valid_elements: 'button[type|class|data-kopiuj],div[class],iframe[src|title|loading|allowfullscreen|width|height],a[href|target|rel|class],img[src|alt|title|width|height|class|style]',
         convert_urls: false, entity_encoding: 'raw', link_title: false, link_default_target: '', link_list: links,
         link_target_list: [{ title: 'Ta sama karta', value: '' }, { title: 'Nowa karta', value: '_blank' }],
         link_assume_external_targets: 'https',
@@ -185,6 +188,41 @@
             predicate: function (node) { return node.nodeName === 'IMG'; },
             items: 'img_lewo img_srodek img_prawo | img_maly img_sredni img_duzy img_pelny | obraz_opcje',
             position: 'node', scope: 'node'
+          });
+          /* t357u: wstawianie karty kontaktu (jak u pastorów) */
+          ed.ui.registry.addButton('kontakt', {
+            text: 'Karta kontaktu', tooltip: 'Wstaw kartę kontaktu z przyciskami „Zadzwoń” i „Napisz”',
+            onAction: function () {
+              ed.windowManager.open({
+                title: 'Karta kontaktu',
+                body: { type: 'panel', items: [
+                  { type: 'input', name: 'rola', label: 'Etykieta / rola (np. Duszpasterz Starszego Pokolenia)' },
+                  { type: 'input', name: 'osoba', label: 'Imię i nazwisko' },
+                  { type: 'input', name: 'tel', label: 'Telefon' },
+                  { type: 'input', name: 'mail', label: 'E-mail' }
+                ] },
+                buttons: [{ type: 'cancel', text: 'Anuluj' }, { type: 'submit', text: 'Wstaw', buttonType: 'primary' }],
+                onSubmit: function (api) {
+                  var d = api.getData(), esc = function (s) { return ed.dom.encode((s || '').trim()); };
+                  if (!d.osoba.trim() && !d.tel.trim() && !d.mail.trim()) { ed.notificationManager.open({ text: 'Wpisz przynajmniej imię i nazwisko, telefon lub e-mail.', type: 'error', timeout: 4000 }); return; }
+                  var telRaw = (d.tel || '').trim(), telHref = telRaw.replace(/[^0-9+]/g, ''), mail = (d.mail || '').trim();
+                  if (telHref && telHref.charAt(0) !== '+' && telHref.length === 9) telHref = '+48' + telHref;
+                  var h = '<div class="kk-siatka"><div class="kk">';
+                  if (d.rola.trim()) h += '<p class="kk-etykieta">' + esc(d.rola) + '</p>';
+                  if (d.osoba.trim()) h += '<p class="kk-osoba">' + esc(d.osoba) + '</p>';
+                  if (telRaw || mail) h += '<p class="kk-dane">' + (telRaw ? '<a href="tel:' + esc(telHref) + '">' + esc(telRaw) + '</a>' : '') + (mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : '') + '</p>';
+                  if (telRaw || mail) {
+                    h += '<p class="kk-akcje">';
+                    if (telRaw) h += '<a class="kk-btn kk-btn-tel" href="tel:' + esc(telHref) + '">Zadzwoń</a> ';
+                    if (mail) h += '<a class="kk-btn kk-btn-mail" href="mailto:' + esc(mail) + '">Napisz</a>';
+                    h += '</p>';
+                  }
+                  h += '</div></div><p></p>';
+                  ed.insertContent(h);
+                  api.close();
+                }
+              });
+            }
           });
           ed.ui.registry.addButton('osadz', {
             text: 'Mapa / film', tooltip: 'Wstaw mapę Google albo film z YouTube / Vimeo',
@@ -1028,6 +1066,9 @@ document.addEventListener('change', function (e) {
       }
       var fd = new FormData(form);
       fd.set('_ajax', '1');
+      /* t359u: po zapisie z nowymi zdjęciami (plik albo wybór z galerii) przeładuj formularz, żeby lista zdjęć pokazała zapisane pliki i nic nie wgrało się drugi raz */
+      var hadFiles = [].some.call(form.querySelectorAll('input[type="file"]'), function (i) { return i.files && i.files.length; })
+        || !!form.querySelector('.gal-pick input:checked');
       var stay = form.querySelector('[data-save-stay]');
       var barBtns = form.querySelectorAll('[data-savebar] button');
       var labels = [];
@@ -1078,6 +1119,11 @@ document.addEventListener('change', function (e) {
             }
           } catch (err) {}
         }
+        if (hadFiles) {
+          try { sessionStorage.setItem('sch-scroll-y', String(y)); } catch (err) {}
+          window.location.href = j.url || location.href;
+          return;
+        }
         var pv = document.querySelector('[data-podglad]');
         if (pv) pv.dispatchEvent(new CustomEvent('pv-refresh'));
         window.scrollTo(0, y);
@@ -1087,6 +1133,7 @@ document.addEventListener('change', function (e) {
         barBtns.forEach(function (b, i) { b.disabled = false; if (labels[i]) b.textContent = labels[i]; });
       });
     }
+    try { var sy = sessionStorage.getItem('sch-scroll-y'); if (sy !== null) { sessionStorage.removeItem('sch-scroll-y'); window.addEventListener('load', function () { window.scrollTo(0, +sy || 0); }); } } catch (err) {}
     var stayBtn = form.querySelector('[data-save-stay]');
     if (stayBtn) stayBtn.addEventListener('click', zapiszNaStronie);
     document.addEventListener('keydown', function (e) {
@@ -1161,6 +1208,10 @@ document.addEventListener('change', function (e) {
       touchLi = null;
     });
   });
+
+  /* t360u: ustawienia pokazu slajdów galerii strony widoczne tylko dla układu „Pokaz slajdów” */
+  var gsUk = document.getElementById('galeria_uklad');
+  if (gsUk) gsUk.addEventListener('change', function () { document.querySelectorAll('[data-gs-slajdy]').forEach(function (el) { el.hidden = gsUk.value === 'siatka'; }); });
 
   document.querySelectorAll('[data-hero-ed]').forEach(function (box) {
     box.addEventListener('click', function (e) {
