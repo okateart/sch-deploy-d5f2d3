@@ -516,13 +516,6 @@ main a[href^="http"] { overflow-wrap: anywhere; }
   .prose img.img-lewo, .prose img.img-prawo { float: none; display: block; margin: 1rem auto; max-width: min(100%, 280px); }
 }
 
-/* t358u: sekcja bez widocznego tytułu (np. wystarczy logo) – treść na całą szerokość, bez osieroconego numeru */
-.pn-bez-tytulu .pn-sec-head:not(:has(.pn-sec-lead)) { margin: 0; }
-@media (min-width: 960px) {
-  .pn-bez-tytulu .wrap > .pn-sec-head:not(:has(.pn-sec-lead)) { position: absolute; grid-row: auto; }
-  .pn-bez-tytulu .wrap:not(:has(.pn-sec-lead)) > :not(.pn-sec-head) { grid-column: 1 / -1; max-width: 62rem; margin-inline: auto; width: 100%; }
-}
-
 /* t359u/t360u: galeria zdjęć podstrony – siatka (jak Nabożeństwo rodzinne) albo pokaz slajdów, bez ramek i kropek */
 .gs-siatka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.8rem, 2vw, 1.4rem); margin: 1.6rem 0; clear: both; }
 .gs-siatka.gs-jedno { grid-template-columns: minmax(0, 1fr); }

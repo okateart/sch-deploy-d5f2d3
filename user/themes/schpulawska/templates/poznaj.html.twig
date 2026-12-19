@@ -42,12 +42,8 @@
   <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}{% if sp.header.ukryj_tytul %} pn-bez-tytulu{% endif %}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec{% if pv_rel %} data-pv-edit-url="{{ base_url }}/panel/strona/{{ pv_rel }}" data-pv-label="{{ sp.title|e }}"{% endif %}>
     <div class="wrap">
       <header class="pn-sec-head">
-        {% if sp.header.ukryj_tytul %}
-        <h2 id="pn-h-{{ s.id }}" class="sr-only">{{ sp.title }}</h2>
-        {% else %}
         <span class="pn-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
-        <h2 id="pn-h-{{ s.id }}">{{ sp.title }}</h2>
-        {% endif %}
+        <h2 id="pn-h-{{ s.id }}"{% if sp.header.ukryj_tytul %} class="sr-only"{% endif %}>{{ sp.title }}</h2>
         {% if sp.header.wstep %}<p class="pn-sec-lead">{{ sp.header.wstep|nl2br }}</p>{% endif %}
       </header>
 
