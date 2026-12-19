@@ -1154,3 +1154,8 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
   #mega-rozwijane2 .mega-in-2 { max-width: 34rem; margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 15rem)); }
 }
 #mega-rozwijane2 .mega-col a[aria-current="page"] { color: var(--c2); text-decoration: underline; text-underline-offset: .25em; }
+
+/* t349u: linki „Czytaj więcej” / „Wszystkie aktualności” nad rozciągniętym linkiem karty (.news-hit) –
+   .nb nie tworzy już własnego kontekstu warstw (z-index:1 zamykał w nim .akt-link z z-index:3 pod .news-hit z z-index:2) */
+.feat-band .nb { z-index: auto; }
+.feat-band .feat-links .akt-link, .feat-band .cal-add { position: relative; z-index: 3; }

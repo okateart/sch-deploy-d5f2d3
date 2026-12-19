@@ -1,7 +1,7 @@
 {% import 'partials/lok/macros.html.twig' as m %}
 {# Karta aktualności. Zmienne: a (wpis z sch_aktualnosci), base, feat (bool), key #}
 {% set href = a.przycisk_link ? m.href(a.przycisk_link, base) : base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
-{% set scopechip %}{% if a.gdzie == 'razem' %}<span class="chip chip-scope" title="Pokazuje się na Mokotowie i Ursynowie">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
+{% set scopechip %}{# t350u: bez etykiety „Mokotów + Ursynów” przy wspólnych wpisach #}{% if a.gdzie != 'razem' %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
 {% if feat %}
         {# Pas wyróżnionej aktualności na całą szerokość ekranu. Tło z panelu: „Rozmyte tło”, „Wybrany kolor” albo „Własna grafika tła” (a.wyr).
            strona: left/right – po której stronie jest grafika (przy kilku wyróżnionych naprzemiennie). #}
@@ -12,7 +12,7 @@
           <div class="wrap feat-in">
             {% if a.obraz %}<div class="news-im"><img src="{{ a.obraz_duzy ?: a.obraz }}" alt="Grafika: {{ a.tytul }}" width="{{ a.obraz_w ?: 800 }}" height="{{ a.obraz_h ?: 800 }}" loading="lazy" data-pv-slot="zdjecie"></div>{% endif %}
             <div class="nb">
-              <p class="chips">{{ scopechip }}</p>
+              {% if scopechip|trim %}<p class="chips">{{ scopechip }}</p>{% endif %}
               <h3>{{ a.tytul }}</h3>
               <p>{{ a.wstep|nl2br }}</p>
               <div class="row{{ strona_glowna ?? false ? ' feat-links' : '' }}">
@@ -32,6 +32,6 @@
           <article class="news">
             <a class="news-hit" href="{{ href|trim }}" tabindex="-1" aria-hidden="true"></a>
             {% if a.obraz %}<div class="news-im"><img src="{{ a.obraz }}" alt="" width="800" height="800" loading="lazy"></div>{% endif %}
-            <div class="nb"><p class="chips">{{ scopechip }}</p><h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep|nl2br }}</p>{% endif %}<a class="link news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
+            <div class="nb">{% if scopechip|trim %}<p class="chips">{{ scopechip }}</p>{% endif %}<h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep|nl2br }}</p>{% endif %}<a class="link news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
           </article>
 {% endif %}
