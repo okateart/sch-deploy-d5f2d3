@@ -482,3 +482,20 @@ main a[href^="http"] { overflow-wrap: anywhere; }
   .prose .ws-online .ws-blik img { height: 2.75rem; }
   .prose .ws-online .ws-kwoty { width: 100%; }
 }
+
+/* t342u: sekcje zgrupowane na stronach „Dzieci i młodzież” i „Dorośli i seniorzy” (templates/poznaj.html.twig) */
+.pn-szkola-niedzielna .pn-prose ul { list-style: none; padding: 0; display: grid; gap: .6rem; margin: .8rem 0 1.2rem; }
+.pn-szkola-niedzielna .pn-prose ul li { position: relative; margin: 0; background: #fff; border: 1px solid var(--line, #c6d6c9); border-radius: var(--tile-r);
+  padding: .7rem 1rem .7rem 2.3rem; box-shadow: 0 .1rem .3rem rgb(60 40 20 / .04), 0 .6rem 1.2rem -1rem rgb(60 40 20 / .22); color: var(--ink); }
+.pn-szkola-niedzielna .pn-prose ul li::before { content: ""; position: absolute; left: 1rem; top: 1.2rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c2); }
+.pn-szkola-niedzielna .pn-prose h3::after, .pn-dla-mlodziezy .pn-prose h3::after { content: ""; display: block; width: 2.6rem; height: .18rem; margin-top: .45rem; border-radius: 2px; background: linear-gradient(to right, var(--c-hi), var(--c2)); }
+.pn-nabozenstwa-rodzinne .pn-prose ul { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.pn-nabozenstwa-rodzinne .pn-prose ul li { margin: 0; }
+.pn-nabozenstwa-rodzinne .pn-prose ul img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--tile-r); display: block; box-shadow: var(--sh); }
+@media (max-width: 560px) { .pn-nabozenstwa-rodzinne .pn-prose ul { grid-template-columns: 1fr; } }
+.pn-wokol-kobiety.pn-dark .pn-prose img { background: #fff; padding: 1rem 1.4rem; border-radius: var(--tile-r); box-shadow: var(--sh); }
+.pn-dla-seniorow .pn-prose img { border-radius: var(--tile-r); box-shadow: var(--sh); max-width: min(100%, 26rem); }
+.pn-dark .sn-fakt { color: var(--ink); }
+.pn-dark .sn-lead { color: var(--foot-ink); }
+.pn-standardy-ochrony-dzieci .pn-det .pn-prose ol, .pn-standardy-ochrony-dzieci .pn-det .pn-prose ul { padding-left: 1.35rem; margin: .5rem 0 .8rem; }
+.pn-standardy-ochrony-dzieci .pn-det .pn-prose li { margin-bottom: .45rem; }

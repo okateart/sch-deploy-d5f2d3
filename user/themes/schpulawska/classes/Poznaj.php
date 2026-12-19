@@ -15,6 +15,27 @@ class Poznaj
         'rada-starszych' => 'rada', 'nabozenstwa' => 'nabozenstwa', 'zespol' => 'zespol', 'dojazd' => 'dojazd',
     ];
 
+    /** t342u: slug podstrony => [slug strony zbiorczej, kotwica] dla „Poznaj nas”, „Dzieci i młodzież” i „Dorośli i seniorzy” */
+    public const ZBIORCZE = [
+        'o-nas' => ['poznaj-nas', 'o-nas'],
+        'misja-i-cele' => ['poznaj-nas', 'misja'],
+        'wyznanie-wiary' => ['poznaj-nas', 'wyznanie'],
+        'wartosci' => ['poznaj-nas', 'wartosci'],
+        'rada-starszych' => ['poznaj-nas', 'rada'],
+        'nabozenstwa' => ['poznaj-nas', 'nabozenstwa'],
+        'zespol' => ['poznaj-nas', 'zespol'],
+        'dojazd' => ['poznaj-nas', 'dojazd'],
+        'szkola-niedzielna' => ['dzieci-i-mlodziez', 'szkola-niedzielna'],
+        'nabozenstwa-rodzinne' => ['dzieci-i-mlodziez', 'nabozenstwa-rodzinne'],
+        'standardy-ochrony-dzieci' => ['dzieci-i-mlodziez', 'standardy-ochrony-dzieci'],
+        'dla-mlodziezy' => ['dzieci-i-mlodziez', 'dla-mlodziezy'],
+        'dla-rodzin' => ['dorosli-i-seniorzy', 'dla-rodzin'],
+        'wokol-kobiety' => ['dorosli-i-seniorzy', 'wokol-kobiety'],
+        'sniadanie-z-przeslaniem' => ['dorosli-i-seniorzy', 'sniadanie-z-przeslaniem'],
+        'dla-mezczyzn' => ['dorosli-i-seniorzy', 'dla-mezczyzn'],
+        'dla-seniorow' => ['dorosli-i-seniorzy', 'dla-seniorow'],
+    ];
+
     /**
      * Dzieli HTML na wstęp i elementy. Tryby:
      *  h3      – każdy <h3> otwiera element (wyznanie wiary, zespół);
@@ -49,6 +70,7 @@ class Poznaj
             $start = false;
             if ($tryb === 'h3') $start = $nazwa === 'h3';
             elseif ($tryb === 'osoba') $start = $nazwa === 'p' && $n->getElementsByTagName('img')->length > 0 && $tekst($n) === '';
+            elseif ($tryb === 'rzymskie') $start = $nazwa === 'p' && preg_match('/^[IVXLCDM]+\s*[–-]\s*.+/u', $tekst($n)) === 1;
             if ($tryb === 'wartosc') {
                 if ($nazwa === 'p' && $n instanceof \DOMElement) {
                     $strong = $n->getElementsByTagName('strong')->item(0);
@@ -75,7 +97,8 @@ class Poznaj
                 continue;
             }
             if ($start) {
-                $wynik['elementy'][] = ['tytul' => $tryb === 'h3' ? $out($n) : '', 'tresc' => $tryb === 'osoba' ? $out($n) : ''];
+                $tyt = $tryb === 'h3' ? $out($n) : ($tryb === 'rzymskie' ? htmlspecialchars($tekst($n), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '');
+                $wynik['elementy'][] = ['tytul' => $tyt, 'tresc' => $tryb === 'osoba' ? $out($n) : ''];
                 $cur = count($wynik['elementy']) - 1;
                 continue;
             }

@@ -70,8 +70,14 @@
       {# „Małe grupy” w podmenu „Co robimy”: na początku, jeśli kopia redakcyjna menu go nie zawiera #}
       {% set ma_male_grupy = false %}{% for s2 in sub2 %}{% if (s2.adres|default('')|trim('/')|lower) == 'male-grupy' %}{% set ma_male_grupy = true %}{% endif %}{% endfor %}
       {% if not ma_male_grupy %}{% set sub2 = [{'nazwa': 'Małe grupy', 'adres': 'male-grupy', 'kolumna': '1', 'wyglad': 'pogrubiony'}]|merge(sub2) %}{% endif %}
-      {# adresy podmenu „Co robimy” – do podświetlenia przycisku na tych stronach #}
-      {% set sub2_urls = [] %}{% for s2 in sub2 %}{% if s2.adres|default('')|trim %}{% set sub2_urls = sub2_urls|merge([m.href(s2.adres, base)|trim]) %}{% endif %}{% endfor %}
+      {# t342u: podstrony zgrupowane w „Dzieci i młodzież” i „Dorośli i seniorzy” kierują z podmenu na swoje kotwice (także gdy kopia redakcyjna ma stare adresy) #}
+      {% set sub2_norm = [] %}
+      {% for s2 in sub2 %}
+        {% set sub2_norm = sub2_norm|merge([s2|merge({'adres': sch_zbiorczy_adres(s2.adres|default(''), key)})]) %}
+      {% endfor %}
+      {% set sub2 = sub2_norm %}
+      {# adresy podmenu „Co robimy” – do podświetlenia przycisku na tych stronach (bez #kotwicy) #}
+      {% set sub2_urls = [] %}{% for s2 in sub2 %}{% if s2.adres|default('')|trim %}{% set sub2_urls = sub2_urls|merge([(m.href(s2.adres, base)|trim)|split('#')|first]) %}{% endif %}{% endfor %}
       {% set p_tresc = page.template in ['aktualnosc', 'aktualnosci'] %}
       {% for it in menu_std %}
         {% set jedna_strona = poznaj_strona and it.rodzaj == 'rozwijane1' and (it.nazwa|lower) == 'poznaj nas' %}

@@ -233,23 +233,23 @@ menu_rozwijane2:
   kolumna: '2'
   wyglad: naglowek
 - nazwa: Standardy Ochrony Dzieci
-  adres: standardy-ochrony-dzieci
+  adres: dzieci-i-mlodziez#standardy-ochrony-dzieci
   kolumna: '2'
   wyglad: zwykly
 - nazwa: Szkoła niedzielna
-  adres: szkola-niedzielna
+  adres: dzieci-i-mlodziez#szkola-niedzielna
   kolumna: '2'
   wyglad: zwykly
 - nazwa: Nabożeństwa rodzinne
-  adres: nabozenstwa-rodzinne
+  adres: dzieci-i-mlodziez#nabozenstwa-rodzinne
   kolumna: '2'
   wyglad: zwykly
 - nazwa: Dla młodzieży
-  adres: dla-mlodziezy
+  adres: dzieci-i-mlodziez#dla-mlodziezy
   kolumna: '2'
   wyglad: pogrubiony_odstep
 - nazwa: Dla rodzin
-  adres: dla-rodzin
+  adres: dorosli-i-seniorzy#dla-rodzin
   kolumna: '2'
   wyglad: pogrubiony
 - nazwa: Dla kobiet
@@ -257,19 +257,19 @@ menu_rozwijane2:
   kolumna: '3'
   wyglad: naglowek
 - nazwa: Wokół kobiety
-  adres: wokol-kobiety
+  adres: dorosli-i-seniorzy#wokol-kobiety
   kolumna: '3'
   wyglad: zwykly
 - nazwa: Śniadanie z przesłaniem
-  adres: sniadanie-z-przeslaniem
+  adres: dorosli-i-seniorzy#sniadanie-z-przeslaniem
   kolumna: '3'
   wyglad: zwykly
 - nazwa: Dla mężczyzn
-  adres: dla-mezczyzn
+  adres: dorosli-i-seniorzy#dla-mezczyzn
   kolumna: '3'
   wyglad: pogrubiony_odstep
 - nazwa: Dla seniorów
-  adres: dla-seniorow
+  adres: dorosli-i-seniorzy#dla-seniorow
   kolumna: '3'
   wyglad: pogrubiony
 - nazwa: Modlitwa i pozostałe

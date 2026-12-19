@@ -122,6 +122,21 @@
           {% endfor %}
         </ul>
         {% endif %}
+      {% elseif s.slug == 'standardy-ochrony-dzieci' %}
+        {% set d = sch_podziel(tresc, 'rzymskie') %}
+        {% if d.elementy|length %}
+          {% if d.wstep|trim %}<div class="prose pn-prose pn-intro">{{ d.wstep|raw }}</div>{% endif %}
+          <div class="pn-acc">
+            {% for e in d.elementy %}
+            <details class="pn-det"{% if loop.first %} open{% endif %}>
+              <summary>{{ e.tytul|raw }}</summary>
+              <div class="prose pn-prose">{{ e.tresc|raw }}</div>
+            </details>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="prose pn-prose">{{ tresc|raw }}</div>
+        {% endif %}
       {% else %}
         <div class="prose pn-prose">{{ tresc|raw }}</div>
       {% endif %}
