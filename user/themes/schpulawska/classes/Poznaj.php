@@ -307,6 +307,22 @@ class Poznaj
     }
 
     /** Porządkuje tekst: sklejone słowa („11.00w”, „przyul.”), podwójne spacje, zakresy wieku z półpauzą („3–12”). */
+    /** t354u: zamienia względne nazwy plików w <img src="plik.jpg"> na pełną ścieżkę folderu podstrony, żeby działały na stronie zbiorczej. */
+    public static function sciezkiObrazow(string $html, $page): string
+    {
+        if ($html === '' || !$page || !method_exists($page, 'path')) return $html;
+        $root = rtrim((string)realpath((string)\Grav\Common\Grav::instance()['locator']->findResource('page://', true)), '/');
+        $path = rtrim((string)realpath((string)$page->path()), '/');
+        if ($root === '' || $path === '' || !str_starts_with($path, $root . '/')) return $html;
+        $base = rtrim((string)\Grav\Common\Grav::instance()['uri']->rootUrl(false), '/');
+        $prefix = $base . '/user/pages/' . substr($path, strlen($root) + 1) . '/';
+        return (string)preg_replace_callback('~(<img\b[^>]*?\bsrc=")([^"]+)(")~i', function ($m) use ($prefix) {
+            $u = trim($m[2]);
+            if ($u === '' || preg_match('~^(https?:|/|data:)~i', $u)) return $m[0];
+            return $m[1] . $prefix . ltrim($u, './') . $m[3];
+        }, $html);
+    }
+
     private static function czystyTekst(string $t): string
     {
         $t = str_replace("\xc2\xa0", ' ', $t);

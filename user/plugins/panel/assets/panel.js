@@ -45,7 +45,7 @@
   var CONTENT_CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.7;color:#1a1a1a;margin:12px 14px}' +
     'h2{font-size:1.5em;margin:1.4em 0 .5em}h3{font-size:1.2em;margin:1.2em 0 .4em}h4{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:#b10e0e;margin:1.2em 0 .3em}' +
     'a{color:#b10e0e}a.btn{display:inline-block;padding:.45em 1.1em;border-radius:999px;text-decoration:none;font-weight:700;border:2px solid #e31b1b;color:#e31b1b}a.btn-primary{background:#e31b1b;color:#fff}' +
-    'img{max-width:100%;height:auto;border-radius:10px}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #e31b1b;background:#fce9e7}' +
+    'body{display:flow-root}img{max-width:100%;height:auto;border-radius:0}img.img-lewo{float:left;margin:.25em 1.4em .9em 0;max-width:48%}img.img-prawo{float:right;margin:.25em 0 .9em 1.4em;max-width:48%}img.img-srodek{display:block;float:none;margin:1em auto}img.img-maly{width:180px}img.img-sredni{width:280px}img.img-duzy{width:420px}img.img-pelny{width:100%;float:none;margin:1em 0}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #e31b1b;background:#fce9e7}' +
     'table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9d1c7;padding:.4em .6em}.embed{margin:1em 0}.embed iframe{width:100%;height:300px;border:0;background:#ddd}';
   function initEditors() {
     var tas = document.querySelectorAll('textarea.wysiwyg');
@@ -64,12 +64,12 @@
         toolbar_mode: small ? 'wrap' : 'sliding', browser_spellcheck: true, text_patterns: false, contextmenu: false,
         plugins: 'lists link autolink emoticons' + (full ? ' table' : '') + (full && up ? ' image' : ''),
         toolbar: full
-          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image ' : '') + 'osadz table | blockquote hr | removeformat'
+          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image ' : '') + 'obraz_opcje osadz table | blockquote hr | removeformat'
           : 'bold italic underline | forecolor backcolor | emoticons | bullist numlist | link | removeformat',
         block_formats: 'Akapit=p; Śródtytuł=h2; Podtytuł=h3; Mały podtytuł=h4',
         color_map: COLORS, color_cols: 6, custom_colors: true,
-        valid_styles: { '*': 'color,background-color,text-align,text-decoration' },
-        extended_valid_elements: 'div[class],iframe[src|title|loading|allowfullscreen|width|height],a[href|target|rel|class]',
+        valid_styles: { '*': 'color,background-color,text-align,text-decoration', 'img': 'width' },
+        extended_valid_elements: 'div[class],iframe[src|title|loading|allowfullscreen|width|height],a[href|target|rel|class],img[src|alt|title|width|height|class|style]',
         convert_urls: false, entity_encoding: 'raw', link_title: false, link_default_target: '', link_list: links,
         link_target_list: [{ title: 'Ta sama karta', value: '' }, { title: 'Nowa karta', value: '_blank' }],
         link_assume_external_targets: 'https',
@@ -95,6 +95,96 @@
               ed.nodeChanged();
             },
             onSetup: function (api) { var h = function () { api.setActive(!!ed.dom.getParent(ed.selection.getNode(), 'a.btn')); }; ed.on('NodeChange', h); return function () { ed.off('NodeChange', h); }; }
+          });
+          /* t354u: ustawianie położenia i rozmiaru grafik (pasek kontekstowy po kliknięciu w obrazek + okno „Układ grafiki”) */
+          var IMG_POS = ['img-lewo', 'img-srodek', 'img-prawo'];
+          var IMG_SIZ = ['img-maly', 'img-sredni', 'img-duzy', 'img-pelny'];
+          function selImg() {
+            var n = ed.selection.getNode();
+            return (n && n.nodeName === 'IMG') ? n : null;
+          }
+          function setImgPos(cls) {
+            var img = selImg(); if (!img) return;
+            ed.undoManager.transact(function () {
+              IMG_POS.forEach(function (c) { ed.dom.removeClass(img, c); });
+              if (cls) ed.dom.addClass(img, cls);
+            });
+            ed.nodeChanged();
+          }
+          function setImgSize(cls, customW) {
+            var img = selImg(); if (!img) return;
+            ed.undoManager.transact(function () {
+              IMG_SIZ.forEach(function (c) { ed.dom.removeClass(img, c); });
+              ed.dom.setStyle(img, 'width', customW || '');
+              ed.dom.setAttrib(img, 'width', null);
+              ed.dom.setAttrib(img, 'height', null);
+              if (cls) ed.dom.addClass(img, cls);
+            });
+            ed.nodeChanged();
+          }
+          function openImgDialog() {
+            var img = selImg();
+            if (!img) { ed.notificationManager.open({ text: 'Najpierw kliknij wybraną grafikę w treści, potem ustaw jej położenie i rozmiar.', type: 'info', timeout: 5000 }); return; }
+            var curPos = IMG_POS.filter(function (c) { return ed.dom.hasClass(img, c); })[0] || '';
+            var curSiz = IMG_SIZ.filter(function (c) { return ed.dom.hasClass(img, c); })[0] || '';
+            var curW = img.style && img.style.width ? img.style.width : '';
+            if (curW && !curSiz) curSiz = 'wlasny';
+            ed.windowManager.open({
+              title: 'Układ i rozmiar grafiki',
+              body: { type: 'panel', items: [
+                { type: 'listbox', name: 'pos', label: 'Położenie względem tekstu', items: [
+                  { text: 'Domyślnie (w kolumnie)', value: '' },
+                  { text: 'Po lewej (tekst po prawej)', value: 'img-lewo' },
+                  { text: 'Po prawej (tekst po lewej)', value: 'img-prawo' },
+                  { text: 'Na środku (nad tekstem)', value: 'img-srodek' }
+                ] },
+                { type: 'listbox', name: 'siz', label: 'Rozmiar grafiki', items: [
+                  { text: 'Naturalny / domyślny', value: '' },
+                  { text: 'Mały (180 px)', value: 'img-maly' },
+                  { text: 'Średni (280 px)', value: 'img-sredni' },
+                  { text: 'Duży (420 px)', value: 'img-duzy' },
+                  { text: 'Pełna szerokość (100%)', value: 'img-pelny' },
+                  { text: 'Własna szerokość (wpisz poniżej)', value: 'wlasny' }
+                ] },
+                { type: 'input', name: 'w', label: 'Własna szerokość (np. 220px lub 35%)' },
+                { type: 'input', name: 'alt', label: 'Opis grafiki (tekst alternatywny)' }
+              ] },
+              initialData: { pos: curPos, siz: curSiz, w: curW, alt: img.getAttribute('alt') || '' },
+              buttons: [{ type: 'cancel', text: 'Anuluj' }, { type: 'submit', text: 'Zastosuj', buttonType: 'primary' }],
+              onSubmit: function (api) {
+                var d = api.getData();
+                var cw = (d.w || '').trim();
+                if (d.siz === 'wlasny' || (cw && d.siz === '')) {
+                  if (!/^\d{2,4}(px|%)$/i.test(cw)) { ed.notificationManager.open({ text: 'Podaj szerokość np. 220px albo 35%.', type: 'error', timeout: 4000 }); return; }
+                  setImgSize('', cw.toLowerCase());
+                } else {
+                  setImgSize(d.siz, '');
+                }
+                setImgPos(d.pos);
+                ed.dom.setAttrib(img, 'alt', d.alt || '');
+                api.close();
+              }
+            });
+          }
+          ed.ui.registry.addButton('obraz_opcje', { text: 'Układ grafiki', tooltip: 'Położenie względem tekstu i rozmiar wybranej grafiki', onAction: openImgDialog });
+          [['img_lewo', '← Po lewej', 'img-lewo'], ['img_srodek', 'Na środku', 'img-srodek'], ['img_prawo', 'Po prawej →', 'img-prawo']].forEach(function (it) {
+            ed.ui.registry.addToggleButton(it[0], {
+              text: it[1], tooltip: it[1],
+              onAction: function () { var img = selImg(); setImgPos(img && ed.dom.hasClass(img, it[2]) ? '' : it[2]); },
+              onSetup: function (api) { var h = function () { var img = selImg(); api.setActive(!!(img && ed.dom.hasClass(img, it[2]))); }; ed.on('NodeChange', h); return function () { ed.off('NodeChange', h); }; }
+            });
+          });
+          [['img_maly', 'Mały', 'img-maly'], ['img_sredni', 'Średni', 'img-sredni'], ['img_duzy', 'Duży', 'img-duzy'], ['img_pelny', 'Pełny', 'img-pelny']].forEach(function (it) {
+            ed.ui.registry.addToggleButton(it[0], {
+              text: it[1], tooltip: 'Rozmiar: ' + it[1],
+              onAction: function () { var img = selImg(); setImgSize(img && ed.dom.hasClass(img, it[2]) ? '' : it[2], ''); },
+              onSetup: function (api) { var h = function () { var img = selImg(); api.setActive(!!(img && ed.dom.hasClass(img, it[2]))); }; ed.on('NodeChange', h); return function () { ed.off('NodeChange', h); }; }
+            });
+          });
+          ed.ui.registry.addContextToolbar('obraz_uklad', {
+            predicate: function (node) { return node.nodeName === 'IMG'; },
+            items: 'img_lewo img_srodek img_prawo | img_maly img_sredni img_duzy img_pelny | obraz_opcje',
+            position: 'node', scope: 'node'
           });
           ed.ui.registry.addButton('osadz', {
             text: 'Mapa / film', tooltip: 'Wstaw mapę Google albo film z YouTube / Vimeo',

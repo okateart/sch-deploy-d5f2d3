@@ -5,7 +5,7 @@
 .wrap.narrow { max-width: 50rem; }
 .page-art { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .page-h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem; }
-.page-hero-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 36rem; object-fit: contain; object-position: center; border-radius: var(--r); box-shadow: var(--sh); margin: 1rem auto 2rem; }
+.page-hero-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 36rem; object-fit: contain; object-position: center; border-radius: 0; box-shadow: none; margin: 1rem auto 2rem; }
 .page-hero-img.portrait { max-width: 18rem; }
 .prose { font-size: 1.0625rem; line-height: 1.75; }
 .prose h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); margin: 2.2rem 0 .8rem; color: var(--ink); }
@@ -13,7 +13,8 @@
 .prose h4 { font-family: var(--display); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--c-dark); margin: 1.4rem 0 .2rem; }
 .prose h3 + h4, .prose h4 + h3 { margin-top: .2rem; }
 .prose a:not(.btn) { color: var(--c-dark); }
-.prose img { border-radius: .8rem; margin: 1rem 0; max-height: 42rem; width: auto; }
+.prose img { border-radius: 0; margin: 1rem 0; max-height: 42rem; max-width: 100%; height: auto; }
+.prose, .pn-prose { display: flow-root; }
 .prose p > img:only-child { margin-inline: auto; }
 .prose ul, .prose ol { padding-left: 1.3rem; }
 .prose li { margin: .25rem 0; }
@@ -491,13 +492,26 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .pn-szkola-niedzielna .pn-prose h3::after, .pn-dla-mlodziezy .pn-prose h3::after { content: ""; display: block; width: 2.6rem; height: .18rem; margin-top: .45rem; border-radius: 2px; background: linear-gradient(to right, var(--c-hi), var(--c2)); }
 .pn-nabozenstwa-rodzinne .pn-prose ul { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
 .pn-nabozenstwa-rodzinne .pn-prose ul li { margin: 0; }
-.pn-nabozenstwa-rodzinne .pn-prose ul img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--tile-r); display: block; box-shadow: var(--sh); }
+.pn-nabozenstwa-rodzinne .pn-prose ul img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; display: block; box-shadow: none; }
 @media (max-width: 560px) { .pn-nabozenstwa-rodzinne .pn-prose ul { grid-template-columns: 1fr; } }
-.pn-wokol-kobiety.pn-dark .pn-prose img { background: #fff; padding: 1rem 1.4rem; border-radius: var(--tile-r); box-shadow: var(--sh); }
-.pn-dla-seniorow .pn-prose img { border-radius: var(--tile-r); box-shadow: var(--sh); max-width: min(100%, 26rem); }
+.pn-wokol-kobiety.pn-dark .pn-prose img { background: #fff; padding: .8rem 1.2rem; border-radius: 0; }
+.pn-dla-seniorow .pn-prose img:not([class*="img-"]):not([style*="width"]) { max-width: min(100%, 22rem); }
 .pn-dark .sn-fakt { color: var(--ink); }
 .pn-dark .sn-lead { color: var(--foot-ink); }
 .pn-standardy-ochrony-dzieci .pn-det .pn-prose ol, .pn-standardy-ochrony-dzieci .pn-det .pn-prose ul { padding-left: 1.35rem; margin: .5rem 0 .8rem; }
 .pn-standardy-ochrony-dzieci .pn-det .pn-prose li { margin-bottom: .45rem; }
-.pn-szabat .pn-prose img, .pn-coffee-house .pn-prose img { border-radius: var(--tile-r); box-shadow: var(--sh); max-width: min(100%, 30rem); height: auto; }
+.pn-szabat .pn-prose img:not([class*="img-"]):not([style*="width"]), .pn-coffee-house .pn-prose img:not([class*="img-"]):not([style*="width"]) { max-width: min(100%, 30rem); height: auto; }
 .pn-dark.pn-szabat .pn-prose img { background: #fff; padding: .8rem 1.2rem; }
+
+/* t354u: układ i rozmiar grafik w treści stron (bez wymuszonej ramki/cienia, responsywne na telefonie) */
+.prose img.img-lewo { float: left; margin: .25rem 1.6rem 1rem 0; max-width: 48%; }
+.prose img.img-prawo { float: right; margin: .25rem 0 1rem 1.6rem; max-width: 48%; }
+.prose img.img-srodek { display: block; float: none; margin: 1.2rem auto; }
+.prose img.img-maly { width: 180px; max-width: 100%; height: auto; }
+.prose img.img-sredni { width: 280px; max-width: 100%; height: auto; }
+.prose img.img-duzy { width: 420px; max-width: 100%; height: auto; }
+.prose img.img-pelny { width: 100%; max-width: 100%; height: auto; float: none; margin: 1.2rem 0; }
+.prose .kk-siatka, .prose .sn-fakty { clear: both; }
+@media (max-width: 720px) {
+  .prose img.img-lewo, .prose img.img-prawo { float: none; display: block; margin: 1rem auto; max-width: min(100%, 280px); }
+}

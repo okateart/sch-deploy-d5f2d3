@@ -35,7 +35,7 @@
 
   {% for s in sekcje %}
   {% set sp = s.strona %}
-  {% set tresc = sp.content|replace({'<h2': '<h3', '</h2>': '</h3>'}) %}
+  {% set tresc = sch_obrazki_strony(sp.content, sp)|replace({'<h2': '<h3', '</h2>': '</h3>'}) %}
   {% set motyw = motywy[loop.index0 % 3] %}
   {% set pv_rel = pv_panel ? sch_panel_rel(sp) : '' %}
   <section class="pn-sec pn-{{ s.slug }} pn-{{ motyw }}" id="{{ s.id }}" aria-labelledby="pn-h-{{ s.id }}" data-pn-sec{% if pv_rel %} data-pv-edit-url="{{ base_url }}/panel/strona/{{ pv_rel }}" data-pv-label="{{ sp.title|e }}"{% endif %}>

@@ -356,7 +356,7 @@ body.menu-lock { overflow: hidden; }
 .cal-pop-x:hover, .cal-pop-x:focus-visible { background: var(--c-soft); color: var(--c-dark); }
 .pv-h { margin: 0 0 .6rem; font-family: var(--display); font-weight: 800; font-size: 1rem; }
 .pv-ev + .pv-ev { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
-.pv-ev img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .7rem; background: #eee; margin-bottom: .5rem; }
+.pv-ev img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0; background: #eee; margin-bottom: .5rem; }
 .pv-b h5 { margin: 0; font-size: 1rem; line-height: 1.25; font-weight: 800; }
 .pv-b p { margin: .25rem 0 0; }
 .pv-when { font-size: .85rem; font-weight: 700; color: var(--c-dark); }
@@ -384,7 +384,7 @@ dialog.evd::backdrop { background: rgba(15,10,10,.6); backdrop-filter: blur(3px)
 
 /* poradnia */
 .poradnia { display: grid; gap: clamp(1.4rem, 4vw, 3rem); align-items: center; grid-template-columns: 1fr; }
-.poradnia img { width: min(13rem, 55%); border-radius: var(--r); box-shadow: var(--sh); background: #fff; }
+.poradnia img { width: min(13rem, 55%); border-radius: 0; box-shadow: none; background: transparent; }
 .poradnia h2 { font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 1rem; }
 .poradnia p { max-width: 42rem; }
 @media (min-width: 820px) { .poradnia { grid-template-columns: 15rem 1fr; } .poradnia img { width: 100%; } }

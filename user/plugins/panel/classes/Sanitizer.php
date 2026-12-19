@@ -152,6 +152,14 @@ final class Sanitizer
                 $set['alt'] = $old['alt'] ?? '';
                 if (!empty($old['title'])) $set['title'] = $old['title'];
                 foreach (['width', 'height'] as $d) if (isset($old[$d]) && preg_match('/^\d{1,4}$/', $old[$d])) $set[$d] = $old[$d];
+                // t354u: klasy położenia i rozmiaru grafiki oraz bezpieczna szerokość w px lub %
+                $okImg = ['img-lewo', 'img-prawo', 'img-srodek', 'img-maly', 'img-sredni', 'img-duzy', 'img-pelny'];
+                $cls = array_values(array_intersect(preg_split('/\s+/', trim((string)($old['class'] ?? ''))) ?: [], $okImg));
+                if ($cls) $set['class'] = implode(' ', $cls);
+                if (!empty($old['style']) && preg_match('/(?:^|;)\s*width\s*:\s*(\d{2,4})(px|%)\s*(?:;|$)/i', (string)$old['style'], $wm)) {
+                    $num = (int)$wm[1]; $unit = strtolower($wm[2]);
+                    if (($unit === 'px' && $num >= 40 && $num <= 1200) || ($unit === '%' && $num >= 15 && $num <= 100)) $set['style'] = 'width:' . $num . $unit;
+                }
                 break;
             case 'span':
                 $st = self::style($old['style'] ?? '', ['color', 'background-color', 'text-decoration']);

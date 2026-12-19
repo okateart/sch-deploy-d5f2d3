@@ -157,6 +157,7 @@ class Schpulawska extends Theme
         });
         $f('sch_zwin_menu', fn($sub, $key = 'mokotow') => \Grav\Theme\Schpulawska\Poznaj::zwinMenu((array)$sub, trim((string)$key, '/')));
         $f('sch_sekcje_zbiorcze', fn($key, $doc, $kol = []) => \Grav\Theme\Schpulawska\Poznaj::sekcjeStrony(trim((string)$key, '/'), (string)$doc, (array)$kol));
+        $f('sch_obrazki_strony', fn($html, $sp) => \Grav\Theme\Schpulawska\Poznaj::sciezkiObrazow((string)$html, $sp));
         // t353u: tryb podglądu z panelu (wyłącznie gdy ?podglad jest w URL i użytkownik jest zalogowany w panelu)
         $f('sch_podglad_panel', function () {
             $u = $this->grav['uri'];

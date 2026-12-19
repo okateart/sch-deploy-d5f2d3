@@ -5,7 +5,7 @@ visible: false
 ---
 ## KLUB WIECZNIE MŁODYCH
 
-![](FB-post_02.jpg)
+<img src="FB-post_02.jpg" alt="Klub Wiecznie Młodzi – spotkania dla seniorów" class="img-lewo img-sredni">
 
 Klub **Wiecznie Młodzi** (Puławska 50+) istnieje w Społeczności Chrześcijańskiej Puławska od 15 października 2009 roku. W ramach Klubu w kaplicy co tydzień gromadzi się grupa seniorów, by rozmawiać, wspominać, śpiewać, czytać Pismo Święte, modlić się, płakać i śmiać się. Mamy spotkania z ciekawymi ludźmi i panele dyskusyjne. Czasem oglądamy wartościowe filmy.
 
