@@ -50,6 +50,40 @@
     '.kk-siatka{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:1.2em 0}.kk{background:#fff;border:1px solid #e2d9cc;border-left:4px solid #8b6914;border-radius:4px;padding:14px 16px;box-shadow:0 4px 14px -8px rgba(60,40,20,.35)}.kk p{margin:0 0 .35em}' +
     '.kk-etykieta{font-size:.72em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#8b6914}.kk-osoba{font-weight:800;font-size:1.05em}.kk-dane{font-size:.95em}.kk-dane a{display:block}.kk-akcje{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6em!important}' +
     'a.kk-btn{display:inline-block;padding:.35em 1em;border-radius:4px;font-weight:700;text-decoration:none;border:2px solid #8b6914;color:#8b6914}a.kk-btn-tel{background:#8b6914;color:#fff}.kk::before{content:"Karta kontaktu";display:block;font-size:10px;color:#a99;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}';
+  /* t365u: jedno okno wyboru ze wspólnej galerii (/panel/galeria/lista) dla edytora tekstu.
+     Wybrane zdjęcie serwer kopiuje do katalogu strony (jak „Wybierz z galerii”), więc adres działa wszędzie. */
+  function galeriaWybierz(ed, up, done) {
+    var listUrl = (document.querySelector('meta[name="panel-base"]') || {}).content;
+    if (!listUrl) listUrl = up.replace(/\/obraz\/.*$/, '');
+    listUrl += '/galeria/lista';
+    var dlg = ed.windowManager.open({
+      title: 'Wybierz ze wspólnej galerii', size: 'large',
+      body: { type: 'panel', items: [{ type: 'htmlpanel', html: '<div class="tgal" data-tgal><p>Wczytuję galerię…</p></div>' }] },
+      buttons: [{ type: 'cancel', text: 'Anuluj' }]
+    });
+    var root = document.querySelector('.tox-dialog [data-tgal]');
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    fetch(listUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
+      var z = (j && j.zdjecia) || [];
+      if (!z.length) { root.innerHTML = '<p>Galeria jest pusta. Zdjęcia dodasz w <a href="' + esc(j.adres) + '" target="_blank">Galerii</a>.</p>'; return; }
+      root.innerHTML = '<input type="search" class="tgal-q" placeholder="Szukaj po nazwie lub tagu…" aria-label="Szukaj w galerii"><div class="tgal-grid">' + z.map(function (x) {
+        return '<button type="button" class="tgal-it" data-id="' + esc(x.id) + '" data-alt="' + esc(x.nazwa) + '" data-q="' + esc((x.q || x.nazwa + ' ' + (x.tagi || []).join(' ')).toLowerCase()) + '"><img src="' + esc(x.mini) + '" alt="" loading="lazy"><span>' + esc(x.nazwa) + '</span></button>';
+      }).join('') + '</div>';
+      var q = root.querySelector('.tgal-q');
+      q.addEventListener('input', function () { var v = q.value.trim().toLowerCase(); root.querySelectorAll('.tgal-it').forEach(function (b) { b.hidden = v && b.getAttribute('data-q').indexOf(v) < 0; }); });
+      root.addEventListener('click', function (e) {
+        var b = e.target.closest('.tgal-it'); if (!b) return;
+        root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = true; }); b.classList.add('on'); b.querySelector('span').textContent = 'Kopiuję…';
+        var fd = new FormData(); fd.append('_t', TOKEN); fd.append('galeria_id', b.getAttribute('data-id'));
+        fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+          if (!r.location) throw new Error(r.error || 'Nie udało się dodać zdjęcia.');
+          dlg.close(); done(r.location, b.getAttribute('data-alt')); markDirty();
+        }).catch(function (err) { ed.notificationManager.open({ text: err.message || 'Nie udało się dodać zdjęcia.', type: 'error', timeout: 5000 }); root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = false; }); });
+      });
+      q.focus();
+    }).catch(function () { root.innerHTML = '<p>Nie udało się wczytać galerii. Odśwież stronę i spróbuj ponownie.</p>'; });
+  }
+
   function initEditors() {
     var tas = document.querySelectorAll('textarea.wysiwyg');
     if (!tas.length) return;
@@ -67,7 +101,7 @@
         toolbar_mode: small ? 'wrap' : 'sliding', browser_spellcheck: true, text_patterns: false, contextmenu: false,
         plugins: 'lists link autolink emoticons' + (full ? ' table' : '') + (full && up ? ' image' : ''),
         toolbar: full
-          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image ' : '') + 'obraz_opcje kontakt osadz table | blockquote hr | removeformat'
+          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image z_galerii ' : '') + 'obraz_opcje kontakt osadz table | blockquote hr | removeformat'
           : 'bold italic underline | forecolor backcolor | emoticons | bullist numlist | link | removeformat',
         block_formats: 'Akapit=p; Śródtytuł=h2; Podtytuł=h3; Mały podtytuł=h4',
         color_map: COLORS, color_cols: 6, custom_colors: true,
@@ -78,6 +112,9 @@
         link_assume_external_targets: 'https',
         table_default_attributes: {}, table_default_styles: {}, table_appearance_options: false, table_advtab: false, table_cell_advtab: false, table_row_advtab: false, table_resize_bars: false,
         image_advtab: false, image_dimensions: false, image_caption: false, image_description: true, image_uploadtab: !!up, paste_data_images: !!up, automatic_uploads: !!up,
+        /* t365u: przy polu „Źródło” w oknie obrazu – wybór ze wspólnej galerii panelu (ta sama co „Wybierz z galerii”) */
+        file_picker_types: up ? 'image' : '',
+        file_picker_callback: up ? function (cb) { galeriaWybierz(window.tinymce.activeEditor, up, function (loc, alt) { cb(loc, { alt: alt }); }); } : undefined,
         images_upload_handler: function (blob) {
           return new Promise(function (resolve, reject) {
             var fd = new FormData(); fd.append('_t', TOKEN); fd.append('file', blob.blob(), blob.filename());
@@ -190,6 +227,10 @@
             position: 'node', scope: 'node'
           });
           /* t357u: wstawianie karty kontaktu (jak u pastorów) */
+          if (up) ed.ui.registry.addButton('z_galerii', {
+            text: 'Z galerii', tooltip: 'Wstaw zdjęcie ze wspólnej galerii panelu',
+            onAction: function () { galeriaWybierz(ed, up, function (loc, alt) { ed.insertContent('<img src="' + ed.dom.encode(loc) + '" alt="' + ed.dom.encode(alt || '') + '">'); }); }
+          });
           ed.ui.registry.addButton('kontakt', {
             text: 'Karta kontaktu', tooltip: 'Wstaw kartę kontaktu z przyciskami „Zadzwoń” i „Napisz”',
             onAction: function () {

@@ -213,6 +213,7 @@ class PanelPlugin extends Plugin
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->newsThumb('wpis', rawurldecode((string)$parts[2])); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini-kosz' && !empty($parts[2])) { $this->newsThumb('kosz', rawurldecode((string)$parts[2])); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
+            if ($a === 'galeria' && ($parts[1] ?? '') === 'lista') { $this->galleryJson(); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
@@ -858,8 +859,10 @@ class PanelPlugin extends Plugin
         elseif ($kind === 'aktualnosc') { $f = $this->itemFile('aktualnosc', rawurldecode($target)); if ($f) $dir = dirname($f); }
         if (!$dir) { $fail('Nie znaleziono tej strony.', 404); return; }
         try {
-            $name = $this->upload('file', $dir);
-            if ($name === '') { $fail('Nie wybrano pliku.'); return; }
+            // t365u: wybór ze wspólnej galerii – kopia do katalogu strony, tak samo jak w polach „Wybierz z galerii”
+            $gid = (string)($_POST['galeria_id'] ?? '');
+            $name = $gid !== '' ? $this->copyFromGallery($gid, $dir) : $this->upload('file', $dir);
+            if ($name === '') { $fail($gid !== '' ? 'Nie znaleziono tego zdjęcia w galerii.' : 'Nie wybrano pliku.'); return; }
             echo json_encode(['location' => $this->pagesUrl() . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/' . rawurlencode($name)], JSON_UNESCAPED_SLASHES);
         } catch (\DomainException $e) { $fail($e->getMessage()); }
     }
@@ -2909,6 +2912,17 @@ class PanelPlugin extends Plugin
         return $z['etykieta'] . ($w ? ' · ' . $w . '×' . $h . ' px · ' . Galeria::proporcje($w, $h) . ' · ' : ' · ') . Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0));
     }
 
+    /** t365u: GET /panel/galeria/lista – ta sama wspólna galeria (indeks Galeria) jako JSON dla edytora tekstu. */
+    private function galleryJson(): void
+    {
+        $out = [];
+        foreach ($this->galeria()->indeks() as $z) $out[] = ['id' => $z['id'], 'nazwa' => (string)$z['etykieta'], 'mini' => $this->thumbUrl($z['id']), 'tagi' => array_values((array)$z['tagi']), 'q' => $this->galleryQ($z)];
+        while (ob_get_level() > 0) @ob_end_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        echo json_encode(['zdjecia' => $out, 'adres' => $this->base() . '/galeria'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
     private function thumbUrl(string $id): string { return $this->base() . '/galeria/mini/' . rawurlencode($id); }
 
     /** Kopiuje wybrane zdjęcie z galerii (po identyfikatorze) do katalogu wpisu. Zwraca nazwę pliku albo ''. */

@@ -537,3 +537,11 @@ body.edycja .savebar{background:var(--bg)}
 .chip-ukr { display: inline-block; align-self: flex-start; width: fit-content; margin-top: 3px; padding: .1rem .5rem; border-radius: 4px; background: #f6e3df; border: 1px solid #d9a99d; font-size: .76rem; font-weight: 700; color: #8a2f1d; white-space: nowrap; }
 @keyframes fcardFlash { 0% { box-shadow: 0 0 0 0 rgba(178,70,46,.55); } 40% { box-shadow: 0 0 0 5px rgba(178,70,46,.35); } 100% { box-shadow: 0 1px 3px rgba(0,0,0,.04); } }
 .fcard.fcard-flash { animation: fcardFlash 1.4s ease; border-color: var(--acc); }
+
+/* t365u: okno wyboru ze wspólnej galerii w edytorze tekstu */
+.tgal-q { width: 100%; padding: .5rem .7rem; margin: 0 0 .8rem; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+.tgal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .7rem; max-height: 55vh; overflow: auto; }
+.tgal-it { display: flex; flex-direction: column; gap: .3rem; padding: .35rem; background: #fff; border: 2px solid #e3ddd3; border-radius: 4px; cursor: pointer; text-align: left; font: inherit; font-size: .8rem; }
+.tgal-it:hover, .tgal-it:focus-visible, .tgal-it.on { border-color: #b2462e; }
+.tgal-it img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.tgal-it span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
