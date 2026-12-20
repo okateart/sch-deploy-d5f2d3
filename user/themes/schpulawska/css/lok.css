@@ -682,7 +682,7 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .hero-slide img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 45% 40%); display: block; }
 .hero-slides[data-efekt="crossfade"] .hero-slide { transition: opacity var(--hero-fade, 1.2s) ease; }
 .hero-slides[data-efekt="zoom"] .hero-slide { transition: opacity var(--hero-fade, 1.2s) ease; }
-.hero-slides[data-efekt="zoom"] .hero-slide.on img { animation: heroKen 24s ease-in-out infinite alternate; }
+.hero-slides[data-efekt="zoom"] .hero-slide.on img, .hero-slides[data-efekt="zoom"] .hero-slide.is-out img { animation: heroKen 24s ease-in-out infinite alternate; } /* t369u: wychodzący slajd zachowuje zoom do końca przenikania */
 @keyframes heroKen { from { transform: scale(1); } to { transform: scale(1.08); } }
 .hero-slides[data-efekt="slide"] .hero-slide { opacity: 1; transform: translateX(100%); transition: transform var(--hero-fade, 1.2s) ease; }
 .hero-slides[data-efekt="slide"] .hero-slide.on { transform: none; }
@@ -1032,8 +1032,9 @@ details.g-faq-x {}
 #kontakt.about-split .about-media.fx-przesuniecie .about-slide.prev { transform: translateX(-100%); visibility: visible; z-index: 1; transition: transform var(--ab-fade) ease-in-out; }
 #kontakt.about-split .about-media.fx-zoom .about-slide { transform: scale(1.08); transition: opacity var(--ab-fade) ease-in-out, transform var(--ab-fade) ease-in-out; }
 #kontakt.about-split .about-media.fx-zoom .about-slide.on { transform: scale(1); }
-#kontakt.about-split .about-media.kb-delikatny .about-slide.on img { animation: sch-kb-delikatny var(--ab-hold) linear both; }
-#kontakt.about-split .about-media.kb-mocny .about-slide.on img { animation: sch-kb-mocny var(--ab-hold) linear both; }
+/* t369u: wychodzący slajd (.prev) zachowuje tę samą animację zoomu do końca przenikania – skala nie wraca do 1 */
+#kontakt.about-split .about-media.kb-delikatny .about-slide.on img, #kontakt.about-split .about-media.kb-delikatny .about-slide.prev img { animation: sch-kb-delikatny var(--ab-hold) linear both; }
+#kontakt.about-split .about-media.kb-mocny .about-slide.on img, #kontakt.about-split .about-media.kb-mocny .about-slide.prev img { animation: sch-kb-mocny var(--ab-hold) linear both; }
 @keyframes sch-kb-delikatny { from { transform: scale(1); } to { transform: scale(1.06); } }
 @keyframes sch-kb-mocny { from { transform: scale(1); } to { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {

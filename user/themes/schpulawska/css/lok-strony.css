@@ -533,7 +533,7 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .gs-fx-slide .gs-slajd.off { transform: translateX(-100%); }
 .gs-fx-slide.gs-wstecz .gs-slajd:not(.on):not(.off) { transform: translateX(-100%); }
 .gs-fx-slide.gs-wstecz .gs-slajd.off { transform: translateX(100%); }
-.gs-fx-zoom .gs-slajd.on img { animation: gs-zoom var(--gs-hold, 7s) linear both; }
+.gs-fx-zoom .gs-slajd.on img, .gs-fx-zoom .gs-slajd.off img { animation: gs-zoom var(--gs-hold, 7s) linear both; }
 @keyframes gs-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
 .gs-fx-none .gs-slajd { transition: none; }
 .gs-nav { position: absolute; top: 50%; z-index: 3; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border: 0; border-radius: 4px; background: rgba(0,0,0,.42); color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; }

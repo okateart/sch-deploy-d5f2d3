@@ -47,8 +47,12 @@
       nxt.classList.add('on');
       cur.classList.remove('on');
     } else {
+      /* t369u: wychodzący slajd dostaje is-out na czas przenikania, żeby zoom nie wracał do skali 1 */
+      cur.classList.add('is-out');
+      nxt.classList.remove('is-out');
       nxt.classList.add('on');
       cur.classList.remove('on');
+      window.setTimeout(function () { if (!cur.classList.contains('on')) cur.classList.remove('is-out'); }, fade * 1000 + 80);
     }
     i = next;
     srcOf(slides[(i + 1) % slides.length]);
