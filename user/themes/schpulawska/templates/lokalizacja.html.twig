@@ -216,7 +216,7 @@
     {% if kaz_et == '' or kaz_et == 'Nauczanie' %}{% set kaz_et = 'Najnowsze kazanie' %}{% endif %}
     {% set kaz_op = (S.kazania_opis ?? '')|trim %}
     {% if kaz_op starts with 'Najnowsze nagranie z aktualnej serii' %}{% set kaz_op = '' %}{% endif %}
-    <section class="sec" id="kazania" aria-labelledby="h-kaz">
+    <section class="sec" id="kazania" aria-label="Najnowsze kazanie">
       <div class="wrap">
         {% if ost|length %}
         {% set f = ost|first %}
@@ -230,7 +230,7 @@
             {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
           </a>
           <div class="feat-body">
-            <p class="meta"><span class="kaz-et" id="h-kaz">{{ kaz_et }}</span> · <a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}" data-tip="series:{{ f.series }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>
+            <p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}" data-tip="series:{{ f.series }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>
             <h3><a href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">{{ f.title }}</a></h3>
             <p class="by">{{ f.preacher }}{% if f.preacher and f.dateText %} · {% endif %}{{ f.dateText }}</p>
             {% if f.opis %}<p class="feat-opis">{{ f.opis }}</p>{% endif %}

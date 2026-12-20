@@ -1670,7 +1670,7 @@ class PanelPlugin extends Plugin
             if ($H['tytul'] === '' && $H['tytul_wyrozniony'] === '') $errors[] = 'Wpisz hasło na górze strony (pierwszą lub drugą część).';
             $h['hero'] = $H;
             $S = (array)($h['sekcje'] ?? []);
-            foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) $S[$k] = in_array($k, ['kazania_opis', 'aktualnosci_opis'], true) ? $ml('sekcje_' . $k, $max) : $in('sekcje_' . $k, $max);
+            foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) if (array_key_exists('sekcje_' . $k, $_POST)) $S[$k] = in_array($k, ['kazania_opis', 'aktualnosci_opis'], true) ? $ml('sekcje_' . $k, $max) : $in('sekcje_' . $k, $max);
             $n = (int)($_POST['sekcje_aktualnosci_liczba'] ?? 10);
             if ($n < 1 || $n > 20) $errors[] = 'Liczba aktualności w karuzeli to liczba od 1 do 20.';
             $S['aktualnosci_liczba'] = max(1, min(20, $n));
@@ -1818,8 +1818,8 @@ class PanelPlugin extends Plugin
                 . '</div><div class="clk-demo" data-clk-demo data-styl="' . $this->h($styl) . '" hidden></div>');
         $o .= $this->formCard('odliczanie', 'Odliczanie i transmisja', 'Do czego liczy zegar, teksty, przycisk i wygląd cyfr.', '#2f5d62', $odl, '⏱');
 
-        $o .= $this->formCard('nauczanie', 'Najnowsze kazanie', 'Etykieta sekcji z najnowszym kazaniem na stronie głównej (pełny opis kazania pobiera się automatycznie z YouTube lub Spotify).', '#b2462e',
-            $this->formSub('Teksty', $txt('sekcje_kazania_tytul', 'Etykieta nad nazwą serii', $g($S, 'kazania_tytul'), 'Mały napis w karcie kazania, w jednej linii przed nazwą serii (domyślnie „Najnowsze kazanie”). Link „Wszystkie serie →” jest pod opisem.', 60) . $this->emojiField('sekcje_kazania_opis', 'Krótki dopisek (nieobowiązkowy)', $g($S, 'kazania_opis'), 'Zostaw puste – pod tytułem wyświetla się pełny opis kazania z YouTube lub Spotify. Wpisany dopisek pojawi się małym drukiem pod opisem.', 2, ' maxlength="200"'))
+        $o .= $this->formCard('nauczanie', 'Najnowsze kazanie', 'Sekcja z najnowszym kazaniem: nazwa serii z numerem części, tytuł, mówca, pełny opis (pobierany automatycznie z YouTube lub Spotify) i linki.', '#b2462e',
+            $this->formSub('Teksty', $this->emojiField('sekcje_kazania_opis', 'Krótki dopisek (nieobowiązkowy)', $g($S, 'kazania_opis'), 'Zostaw puste – pod tytułem wyświetla się pełny opis kazania z YouTube lub Spotify. Wpisany dopisek pojawi się małym drukiem pod opisem.', 2, ' maxlength="200"'))
             . $this->formSub('Karuzela', $this->field('sekcje_kazania_liczba', 'Ile ostatnich nauczań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze nauczanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby.', 'fld-num')
                 . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj nauczania same', !array_key_exists('kazania_przesuwanie', $S) || !empty($S['kazania_przesuwanie']), 'Karuzela przesuwa się sama w pętli. Odwiedzający może przesuwać ręcznie i wstrzymać przesuwanie.')), '▶');
 
