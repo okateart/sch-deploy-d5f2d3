@@ -2575,7 +2575,7 @@ class PanelPlugin extends Plugin
     {
         $lista = $this->oNasZdjecia($O);
         $base = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/';
-        $o = '<div class="fld"><span class="lbl">Zdjęcia po lewej stronie sekcji</span><p class="hint">Jedno lub kilka zdjęć. Kilka zdjęć zmienia się na stronie płynnie co ok. 5 sekund. Zdjęcia wypełniają całą lewą połowę sekcji (są przycinane do jej kształtu). Kolejność zmienisz strzałkami.</p>';
+        $o = '<div class="fld"><span class="lbl">Zdjęcia w tle całej sekcji</span><p class="hint">Jedno lub kilka zdjęć wypełnia tło całej sekcji „O nas i kontakt” (są przycinane do jej kształtu, środek zdjęcia zostaje widoczny). Kilka zdjęć zmienia się jako pokaz slajdów według ustawień poniżej. Napisy leżą na półprzezroczystym panelu po prawej. Kolejność zmienisz strzałkami.</p>';
         $o .= '<div class="hero-slides-ed" data-hero-ed data-onas-ed>';
         foreach ($lista as $i => $z) {
             $plik = $z['plik'];
@@ -2601,6 +2601,9 @@ class PanelPlugin extends Plugin
             . $this->field('o_nas_pokaz_przejscie', 'Czas przejścia (sekundy)', '<input id="o_nas_pokaz_przejscie" name="o_nas_pokaz_przejscie" type="number" min="0.3" max="3" step="0.1" value="' . $fmt($pz) . '">', 'Od 0,3 do 3 s. Domyślnie 1 s.', 'fld-num')
             . $this->field('o_nas_pokaz_zoom', 'Powolny zoom (Ken Burns)', $this->selectOpts('o_nas_pokaz_zoom', ['brak' => 'Wyłączony', 'delikatny' => 'Delikatny', 'mocny' => 'Mocny'], $zm))
             . '</div><p class="hint">Dotyczy sekcji z więcej niż jednym zdjęciem. Osoby z wyłączonymi animacjami w systemie widzą tylko pierwsze zdjęcie.</p>');
+        // t366u: krycie półprzezroczystego tła pod napisami
+        $kr = is_numeric($O['krycie_panelu'] ?? null) ? (int)$O['krycie_panelu'] : 66;
+        $o .= $this->formSub('Tło pod napisami', $this->field('o_nas_krycie_panelu', 'Przezroczystość tła pod napisami (krycie, %)', '<input id="o_nas_krycie_panelu" name="o_nas_krycie_panelu" type="range" min="20" max="90" step="1" value="' . $kr . '" oninput="this.nextElementSibling.textContent=this.value+\'%\'"><output>' . $kr . '%</output>', 'Od 20% (jaśniej, więcej zdjęcia) do 90% (ciemniej, napisy najczytelniejsze). Domyślnie 66%.'));
         return $o;
     }
 
@@ -2646,6 +2649,7 @@ class PanelPlugin extends Plugin
         $widziane = [];
         $lista = array_values(array_filter($lista, function ($z) use (&$widziane) { if (isset($widziane[$z['plik']])) return false; $widziane[$z['plik']] = true; return true; }));
         $O['zdjecia'] = array_map(fn($z) => $z['opis'] !== '' ? $z : ['plik' => $z['plik']], $lista);
+        if (isset($_POST['o_nas_krycie_panelu']) && is_numeric($_POST['o_nas_krycie_panelu'])) $O['krycie_panelu'] = max(20, min(90, (int)$_POST['o_nas_krycie_panelu'])); // t366u
         // t335: ustawienia pokazu slajdów
         if (isset($_POST['o_nas_pokaz_efekt']) || isset($_POST['o_nas_pokaz_czas'])) {
             $ef = (string)($_POST['o_nas_pokaz_efekt'] ?? 'przenikanie');
