@@ -235,13 +235,13 @@
             <p class="by">{{ f.preacher }}{% if f.preacher and f.dateText %} · {% endif %}{{ f.dateText }}</p>
             {% if f.opis %}<p class="feat-opis">{{ f.opis }}</p>{% endif %}
             {% if kaz_op %}<p class="feat-dop">{{ kaz_op|nl2br }}</p>{% endif %}
-            <div class="feat-links">
+          </div>
+          <div class="feat-links">
               <a class="akt-link" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj <span aria-hidden="true">→</span></a>
               {% if f.audio %}<button type="button" class="akt-link" data-sch-play="listen" data-id="{{ f.series }}:{{ f.n }}">Posłuchaj <span aria-hidden="true">→</span></button>{% endif %}
               {% if f.playlist != '#' %}<a class="akt-link" href="{{ f.playlist }}" rel="noopener">Cała playlista serii <span aria-hidden="true">→</span></a>{% else %}<a class="akt-link" href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">Cała seria <span aria-hidden="true">→</span></a>{% endif %}
               <a class="akt-link" href="{{ base }}/nauczanie">Wszystkie serie <span aria-hidden="true">→</span></a>
             </div>
-          </div>
         </article>
         {% endif %}
 
