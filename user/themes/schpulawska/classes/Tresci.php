@@ -661,7 +661,8 @@ class Tresci
         $ttl = max(600, (int)($cfg['cache_godziny'] ?? 6) * 3600);
         $map = self::ytOpisyLoad();
         $entry = isset($map[$vid]) && is_array($map[$vid]) ? $map[$vid] : null;
-        if (!$force && $entry !== null) {
+        // v2: wpisy sprzed poprawki (strona zgody UE zamiast opisu) traktujemy jako nieaktualne
+        if (!$force && $entry !== null && (int)($entry['v'] ?? 1) >= 2) {
             $age = time() - (int)($entry['t'] ?? 0);
             $lim = !empty($entry['err']) ? 1800 : ((string)($entry['opis'] ?? '') !== '' ? $ttl : 3600);
             if ($age < $lim) return (string)($entry['opis'] ?? '');
@@ -670,37 +671,49 @@ class Tresci
             if (self::$ytWatchBudget <= 0) return (string)($entry['opis'] ?? '');
             self::$ytWatchBudget--;
         }
-        $html = self::httpGet('https://www.youtube.com/watch?v=' . rawurlencode($vid), $timeout, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
-        if ($html === null) {
-            self::$ytOpisy[$vid] = ['t' => time(), 'err' => 1, 'opis' => (string)($entry['opis'] ?? '')];
+        $ua = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+        $hdr = ['Accept-Language: pl,en;q=0.8', 'Cookie: SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=PENDING+987'];
+        $desc = null;
+        // 1) InnerTube (JSON, bez klucza i bez ekranu zgody UE – działa też z IP OVH we Francji)
+        $body = json_encode(['videoId' => $vid, 'context' => ['client' => ['clientName' => 'WEB', 'clientVersion' => '2.20241201.00.00', 'hl' => 'pl', 'gl' => 'PL']]]);
+        $js = self::httpGet('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', $timeout, $ua, array_merge($hdr, ['Content-Type: application/json']), $body);
+        $j = $js ? json_decode($js, true) : null;
+        if (is_array($j) && isset($j['videoDetails']) && is_array($j['videoDetails'])) $desc = trim((string)($j['videoDetails']['shortDescription'] ?? ''));
+        // 2) strona filmu z ciasteczkiem zgody
+        $html = $desc === null ? self::httpGet('https://www.youtube.com/watch?v=' . rawurlencode($vid), $timeout, $ua, $hdr) : null;
+        if ($desc === null && ($html === null || !str_contains($html, 'shortDescription'))) {
+            self::$ytOpisy[$vid] = ['t' => time(), 'err' => 1, 'v' => 2, 'opis' => (string)($entry['opis'] ?? '')];
             self::ytOpisySave();
             return (string)($entry['opis'] ?? '');
         }
-        $desc = '';
-        if (preg_match('/"shortDescription":"((?:\\\\.|[^"\\\\])*)"/', $html, $m)) {
+        $desc = $desc ?? '';
+        if ($html !== null && preg_match('/"shortDescription":"((?:\\\\.|[^"\\\\])*)"/', $html, $m)) {
             $dec = json_decode('"' . $m[1] . '"');
             if (is_string($dec)) $desc = trim($dec);
         }
-        if ($desc === '' && preg_match('/<meta\s+name="description"\s+content="([^"]*)"/i', $html, $m)) {
+        if ($desc === '' && $html !== null && preg_match('/<meta\s+name="description"\s+content="([^"]*)"/i', $html, $m)) {
             $desc = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
-        self::$ytOpisy[$vid] = ['t' => time(), 'opis' => $desc];
+        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 2, 'opis' => $desc];
         self::ytOpisySave();
         return $desc;
     }
 
-    private static function httpGet(string $url, int $timeout, string $ua = 'SChPulawska-Grav/1.0'): ?string
+    private static function httpGet(string $url, int $timeout, string $ua = 'SChPulawska-Grav/1.0', array $headers = [], ?string $post = null): ?string
     {
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => $timeout,
-                CURLOPT_TIMEOUT => $timeout + 2, CURLOPT_USERAGENT => $ua, CURLOPT_SSL_VERIFYPEER => true]);
+                CURLOPT_TIMEOUT => $timeout + 2, CURLOPT_USERAGENT => $ua, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_HTTPHEADER => $headers]);
+            if ($post !== null) { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, $post); }
             $body = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
             return ($body !== false && $code === 200) ? (string)$body : null;
         }
-        $ctx = stream_context_create(['http' => ['timeout' => $timeout, 'user_agent' => $ua]]);
+        $http = ['timeout' => $timeout, 'user_agent' => $ua, 'header' => implode("\r\n", $headers)];
+        if ($post !== null) { $http['method'] = 'POST'; $http['content'] = $post; }
+        $ctx = stream_context_create(['http' => $http]);
         $body = @file_get_contents($url, false, $ctx);
         return $body === false ? null : $body;
     }
