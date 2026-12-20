@@ -594,10 +594,10 @@ html[data-live] .btn-watch .w-on { display: inline; }
 
 
 /* ---------- kazania: mniejsze „Najnowsze kazanie” + kompaktowa karuzela „Ostatnie kazania” ---------- */
-#kazania { padding-bottom: clamp(1.6rem, 3vw, 2.4rem); }
-#kazania .sec-head { margin-bottom: 1rem; }
-#kazania .sec-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
-#kazania .sec-head .lead { font-size: .98rem; margin-top: .2rem; }
+.kaz-sec { padding-bottom: clamp(1.6rem, 3vw, 2.4rem); }
+.kaz-sec .sec-head { margin-bottom: 1rem; }
+.kaz-sec .sec-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+.kaz-sec .sec-head .lead { font-size: .98rem; margin-top: .2rem; }
 .feat-sermon .feat-body { padding: clamp(.9rem, 2.2vw, 1.5rem); }
 .feat-sermon .tag { margin-bottom: .55rem; padding: .22rem .6rem; font-size: .64rem; }
 .feat-sermon .meta { font-size: .82rem; margin-bottom: .3rem; }
@@ -609,7 +609,7 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .feat-sermon .row { gap: .5rem; }
 @media (min-width: 860px) { .feat-sermon { grid-template-columns: minmax(0, 20rem) 1fr; } }
 @media (max-width: 859px) { .feat-sermon .thumb { aspect-ratio: 16 / 8; } }
-#kazania .sub { margin: 1.4rem 0 .6rem; }
+.kaz-sec .sub { margin: 1.4rem 0 .6rem; }
 .car-sermons .card.sermon { width: 100%; }
 .car-sermons .card:hover { transform: none; box-shadow: var(--sh-h); }
 .car-sermons .thumb { aspect-ratio: 16 / 9; }
@@ -773,7 +773,7 @@ html[data-live] .btn-watch .w-on { display: inline; }
 }
 
 /* ---------- Kazania na stronie głównej: kwadratowe kafelki na całą szerokość (jak aktualności) + wybór „Obejrzyj / Wysłuchaj” ---------- */
-#kazania .kaz-series-wrap > .sub:first-child { margin-top: clamp(1.6rem, 3vw, 2.4rem); }
+.kaz-sec .kaz-series-wrap > .sub:first-child { margin-top: clamp(1.6rem, 3vw, 2.4rem); }
 .car-sermons-sq .stile { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: var(--tile-r); overflow: hidden; background: #2a2724; box-shadow: var(--sh); }
 .car-sermons-sq .stile .card.sermon { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 0; background: none; box-shadow: none; text-decoration: none; }
 .car-sermons-sq .stile .thumb { position: absolute; inset: 0; aspect-ratio: auto; background: #2a2724; }
@@ -1183,35 +1183,35 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 
 
 /* t372u: nowoczesna, redakcyjna sekcja najnowszego kazania na /mokotow – spójna z paletą i linkami sekcji powyżej */
-#kazania .kaz-head { align-items: baseline; margin-bottom: clamp(1rem, 2vw, 1.5rem); padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
-#kazania .kaz-head .eyebrow { margin-bottom: 0; }
-#kazania .kaz-head .lead { margin-top: .35rem; font-size: .92rem; }
-#kazania .akt-link { color: var(--c-dark); background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-#kazania .akt-link:hover, #kazania .akt-link:focus-visible { color: var(--ink); }
-#kazania .feat-sermon { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; gap: clamp(1.3rem, 3.2vw, 3rem); align-items: start; }
-#kazania .feat-sermon:hover { transform: none; box-shadow: none; }
-@media (min-width: 860px) { #kazania .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
-#kazania .feat-sermon .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: #1c1a18; overflow: hidden; }
-#kazania .feat-sermon .thumb::before { display: none; }
-#kazania .feat-sermon .thumb img { object-fit: cover; object-position: center; transition: transform .55s cubic-bezier(.22,1,.36,1); }
-#kazania .feat-sermon .feat-body { padding: .15rem 0 0; justify-content: flex-start; }
-#kazania .feat-sermon .meta { font-family: var(--display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .55rem; }
-#kazania .feat-sermon .meta a { color: var(--c-dark); text-decoration: none; }
-#kazania .feat-sermon .meta a:hover { text-decoration: underline; text-underline-offset: .25em; }
-#kazania .feat-sermon .feat-body h3 { font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .55rem; }
-#kazania .feat-sermon .by { font-size: .92rem; color: var(--muted); margin: 0 0 1.05rem; }
-#kazania .feat-sermon .feat-opis { font-size: .96rem; line-height: 1.68; color: var(--ink); opacity: .86; margin: 0 0 1.35rem; max-width: 60ch; }
-#kazania .feat-sermon .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.7rem; padding-top: .15rem; }
+.kaz-sec .kaz-head { align-items: baseline; margin-bottom: clamp(1rem, 2vw, 1.5rem); padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
+.kaz-sec .kaz-head .eyebrow { margin-bottom: 0; }
+.kaz-sec .kaz-head .lead { margin-top: .35rem; font-size: .92rem; }
+.kaz-sec .akt-link { color: var(--c-dark); background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
+.kaz-sec .akt-link:hover, .kaz-sec .akt-link:focus-visible { color: var(--ink); }
+.kaz-sec .feat-sermon { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; gap: clamp(1.3rem, 3.2vw, 3rem); align-items: start; }
+.kaz-sec .feat-sermon:hover { transform: none; box-shadow: none; }
+@media (min-width: 860px) { .kaz-sec .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
+.kaz-sec .feat-sermon .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: #1c1a18; overflow: hidden; }
+.kaz-sec .feat-sermon .thumb::before { display: none; }
+.kaz-sec .feat-sermon .thumb img { object-fit: cover; object-position: center; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.kaz-sec .feat-sermon .feat-body { padding: .15rem 0 0; justify-content: flex-start; }
+.kaz-sec .feat-sermon .meta { font-family: var(--display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .55rem; }
+.kaz-sec .feat-sermon .meta a { color: var(--c-dark); text-decoration: none; }
+.kaz-sec .feat-sermon .meta a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.kaz-sec .feat-sermon .feat-body h3 { font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .55rem; }
+.kaz-sec .feat-sermon .by { font-size: .92rem; color: var(--muted); margin: 0 0 1.05rem; }
+.kaz-sec .feat-sermon .feat-opis { font-size: .96rem; line-height: 1.68; color: var(--ink); opacity: .86; margin: 0 0 1.35rem; max-width: 60ch; }
+.kaz-sec .feat-sermon .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.7rem; padding-top: .15rem; }
 
 /* t376u: kompaktowa sekcja – etykieta nad serią, „Wszystkie serie” w linkach pod opisem */
-#kazania.sec { padding-block: clamp(2rem, 4.5vw, 3.4rem); }
-#kazania .feat-dop { font-size: .88rem; color: var(--muted); margin: -.6rem 0 1.1rem; }
-#kazania.sec { padding-block: clamp(1.6rem, 3.2vw, 2.6rem); }
-#kazania .feat-sermon .feat-opis { margin-bottom: 1rem; }
-@media (min-width: 1100px) { #kazania .feat-sermon .feat-links { flex-wrap: nowrap; gap: .5rem 1.2rem; } #kazania .feat-links .akt-link { white-space: nowrap; font-size: .7rem; letter-spacing: .1em; } }
+.kaz-sec.sec { padding-block: clamp(2rem, 4.5vw, 3.4rem); }
+.kaz-sec .feat-dop { font-size: .88rem; color: var(--muted); margin: -.6rem 0 1.1rem; }
+.kaz-sec.sec { padding-block: clamp(1.6rem, 3.2vw, 2.6rem); }
+.kaz-sec .feat-sermon .feat-opis { margin-bottom: 1rem; }
+@media (min-width: 1100px) { .kaz-sec .feat-sermon .feat-links { flex-wrap: nowrap; gap: .5rem 1.2rem; } .kaz-sec .feat-links .akt-link { white-space: nowrap; font-size: .7rem; letter-spacing: .1em; } }
 
 
 /* t380u: linki pod całą kartą, na środku */
-#kazania .feat-sermon > .feat-links { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; gap: .5rem 1.8rem; padding-top: 0; margin-top: calc(-1 * clamp(.4rem, 1.4vw, 1.2rem)); }
-#kazania .feat-sermon .feat-opis { margin-bottom: 0; }
-@media (min-width: 1100px) { #kazania .feat-sermon > .feat-links { flex-wrap: nowrap; } }
+.kaz-sec .feat-sermon > .feat-links { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; gap: .5rem 1.8rem; padding-top: 0; margin-top: calc(-1 * clamp(.4rem, 1.4vw, 1.2rem)); }
+.kaz-sec .feat-sermon .feat-opis { margin-bottom: 0; }
+@media (min-width: 1100px) { .kaz-sec .feat-sermon > .feat-links { flex-wrap: nowrap; } }

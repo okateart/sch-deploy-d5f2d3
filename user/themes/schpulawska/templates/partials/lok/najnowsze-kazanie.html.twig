@@ -1,0 +1,25 @@
+{# Najnowsze kazanie – wspólna karta dla /<lok> (sekcja #kazania) i /<lok>/nauczanie. Parametry: f, base, kaz_dop, wszystkie. #}
+{% import 'partials/lok/macros.html.twig' as m %}
+        {% set f_yt_thumb = f.video and ('i.ytimg.com' in (f.thumb ?? '')) %}
+        {% set f_img = f_yt_thumb ? ('https://i.ytimg.com/vi/' ~ f.video ~ '/maxresdefault.jpg') : f.thumb %}
+        <article class="feat-sermon" data-tip="sermon:{{ f.series }}:{{ f.n }}">
+          <a class="thumb" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}" aria-label="Obejrzyj: {{ f.title }}">
+            <img src="{{ f_img }}" alt=""{% if f_yt_thumb %} onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/{{ f.video }}/hqdefault.jpg';}"{% endif %}>
+            <span class="play" aria-hidden="true">{{ m.play() }}</span>
+            <span class="watch-tag" aria-hidden="true">Obejrzyj</span>
+            {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
+          </a>
+          <div class="feat-body">
+            <p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}" data-tip="series:{{ f.series }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>
+            <h3><a href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">{{ f.title }}</a></h3>
+            <p class="by">{{ f.preacher }}{% if f.preacher and f.dateText %} · {% endif %}{{ f.dateText }}</p>
+            {% if f.opis %}<p class="feat-opis">{{ f.opis }}</p>{% endif %}
+            {% if kaz_dop ?? '' %}<p class="feat-dop">{{ kaz_dop|nl2br }}</p>{% endif %}
+          </div>
+          <div class="feat-links">
+              <a class="akt-link" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj <span aria-hidden="true">→</span></a>
+              {% if f.audio %}<button type="button" class="akt-link" data-sch-play="listen" data-id="{{ f.series }}:{{ f.n }}">Posłuchaj <span aria-hidden="true">→</span></button>{% endif %}
+              <a class="akt-link" href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">Cała seria <span aria-hidden="true">→</span></a>
+              {% if wszystkie ?? false %}<a class="akt-link" href="{{ base }}/nauczanie">Wszystkie serie <span aria-hidden="true">→</span></a>{% endif %}
+            </div>
+        </article>
