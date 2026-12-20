@@ -661,8 +661,15 @@ class Tresci
         $ttl = max(600, (int)($cfg['cache_godziny'] ?? 6) * 3600);
         $map = self::ytOpisyLoad();
         $entry = isset($map[$vid]) && is_array($map[$vid]) ? $map[$vid] : null;
-        // v2: wpisy sprzed poprawki (strona zgody UE zamiast opisu) traktujemy jako nieaktualne
-        if (!$force && $entry !== null && (int)($entry['v'] ?? 1) >= 2) {
+        // 0) RSS kanału YouTube – działa z serwerów (OVH) bez blokad; ostatnie ~15 filmów z pełnym opisem
+        $kan = self::youtubeKanalOpisy($force);
+        if (isset($kan[$vid]) && trim((string)$kan[$vid]) !== '') {
+            self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => (string)$kan[$vid]];
+            self::ytOpisySave();
+            return (string)$kan[$vid];
+        }
+        // v3: wpisy sprzed poprawki (puste po blokadzie IP serwera / ekranie zgody) traktujemy jako nieaktualne
+        if (!$force && $entry !== null && (int)($entry['v'] ?? 1) >= 3) {
             $age = time() - (int)($entry['t'] ?? 0);
             $lim = !empty($entry['err']) ? 1800 : ((string)($entry['opis'] ?? '') !== '' ? $ttl : 3600);
             if ($age < $lim) return (string)($entry['opis'] ?? '');
@@ -682,7 +689,7 @@ class Tresci
         // 2) strona filmu z ciasteczkiem zgody
         $html = $desc === null ? self::httpGet('https://www.youtube.com/watch?v=' . rawurlencode($vid), $timeout, $ua, $hdr) : null;
         if ($desc === null && ($html === null || !str_contains($html, 'shortDescription'))) {
-            self::$ytOpisy[$vid] = ['t' => time(), 'err' => 1, 'v' => 2, 'opis' => (string)($entry['opis'] ?? '')];
+            self::$ytOpisy[$vid] = ['t' => time(), 'err' => 1, 'v' => 3, 'opis' => (string)($entry['opis'] ?? '')];
             self::ytOpisySave();
             return (string)($entry['opis'] ?? '');
         }
@@ -694,9 +701,33 @@ class Tresci
         if ($desc === '' && $html !== null && preg_match('/<meta\s+name="description"\s+content="([^"]*)"/i', $html, $m)) {
             $desc = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
-        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 2, 'opis' => $desc];
+        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => $desc];
         self::ytOpisySave();
         return $desc;
+    }
+
+    private const YT_KANAL = 'UCYvnBTwMHCd87F-2RoGn81w';
+    private static ?array $ytKanal = null;
+
+    /** Opisy filmów z RSS kanału YouTube (videoId => opis), cache user/data/youtube-cache/kanal-opisy.json na 90 min. */
+    public static function youtubeKanalOpisy(bool $force = false): array
+    {
+        if (!$force && self::$ytKanal !== null) return self::$ytKanal;
+        $kid = (string)(self::grav()['config']->get('themes.schpulawska.youtube.kanal') ?: self::YT_KANAL);
+        if (!preg_match('/^UC[A-Za-z0-9_-]{22}$/', $kid)) return self::$ytKanal = [];
+        $dir = self::grav()['locator']->findResource('user://data', true) . '/youtube-cache';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $file = $dir . '/kanal-opisy.json';
+        $c = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
+        $fresh = is_array($c) && ($c['k'] ?? '') === $kid && (time() - (int)($c['t'] ?? 0)) < (empty($c['err']) ? 5400 : 900);
+        if (!$force && $fresh) return self::$ytKanal = (array)($c['v'] ?? []);
+        $old = is_array($c) && ($c['k'] ?? '') === $kid ? (array)($c['v'] ?? []) : [];
+        $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?channel_id=' . $kid, 4);
+        $map = [];
+        foreach ($xml ? self::parseYoutubeFeed($xml) : [] as $v) $map[(string)$v['video']] = (string)$v['opis'];
+        if ($map) { $map += $old; @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'v' => $map], JSON_UNESCAPED_UNICODE)); return self::$ytKanal = $map; }
+        @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+        return self::$ytKanal = $old;
     }
 
     private static function httpGet(string $url, int $timeout, string $ua = 'SChPulawska-Grav/1.0', array $headers = [], ?string $post = null): ?string

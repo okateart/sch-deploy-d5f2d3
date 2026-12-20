@@ -1202,3 +1202,11 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 #kazania .feat-sermon .by { font-size: .92rem; color: var(--muted); margin: 0 0 1.05rem; }
 #kazania .feat-sermon .feat-opis { font-size: .96rem; line-height: 1.68; color: var(--ink); opacity: .86; margin: 0 0 1.35rem; max-width: 60ch; }
 #kazania .feat-sermon .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.7rem; padding-top: .15rem; }
+
+/* t376u: kompaktowa sekcja – etykieta nad serią, „Wszystkie serie” w linkach pod opisem */
+#kazania.sec { padding-block: clamp(2rem, 4.5vw, 3.4rem); }
+#kazania .kaz-et { font-family: var(--display); font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--c); margin: 0 0 .35rem; }
+#kazania .feat-dop { font-size: .88rem; color: var(--muted); margin: -.6rem 0 1.1rem; }
+#kazania.sec { padding-block: clamp(1.6rem, 3.2vw, 2.6rem); }
+#kazania .feat-sermon .feat-opis { margin-bottom: 1rem; }
+@media (min-width: 1100px) { #kazania .feat-sermon .feat-links { flex-wrap: nowrap; gap: .5rem 1.2rem; } #kazania .feat-links .akt-link { white-space: nowrap; font-size: .7rem; letter-spacing: .1em; } }
