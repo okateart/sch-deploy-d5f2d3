@@ -1596,3 +1596,36 @@ document.addEventListener('click', function (e) {
     window.addEventListener('load', function () { setTimeout(function () { openAndFocusCard(id); }, 150); });
   }
 })();
+
+/* t371u: pobieranie opisu pojedynczego kazania z YouTube / Spotify w formularzu nauczania */
+(function () {
+  var btn = document.querySelector('[data-fetch-opis]');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var form = btn.closest('form');
+    var st = form ? form.querySelector('[data-fetch-status]') : null;
+    var url = btn.getAttribute('data-fetch-opis');
+    var fd = new FormData();
+    var csrf = form ? form.querySelector('input[name="_t"]') : null;
+    if (csrf) fd.append('_t', csrf.value);
+    var link = document.getElementById('link'); if (link) fd.append('link', link.value);
+    var tytul = document.getElementById('tytul'); if (tytul) fd.append('tytul', tytul.value);
+    var seria = document.getElementById('seria'); if (seria) fd.append('seria', seria.value);
+    btn.disabled = true;
+    if (st) st.textContent = 'Pobieranie opisu z YouTube / Spotify…';
+    fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        btn.disabled = false;
+        if (!j || !j.ok) { if (st) st.textContent = (j && j.blad) || 'Nie udało się pobrać opisu.'; return; }
+        if (j.opis) {
+          var ta = document.getElementById('opis');
+          if (ta) { ta.value = j.opis; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+          if (st) st.textContent = 'Pobrano opis z ' + (j.zrodlo === 'spotify' ? 'Spotify' : 'YouTube') + '.';
+        } else {
+          if (st) st.textContent = 'Nie znaleziono opisu na YouTube ani Spotify (albo na YT jest tylko tytuł z „Zaprasza…”).';
+        }
+      })
+      .catch(function () { btn.disabled = false; if (st) st.textContent = 'Błąd połączenia przy pobieraniu opisu.'; });
+  });
+})();

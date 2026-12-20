@@ -215,8 +215,12 @@ class PanelPlugin extends Plugin
             if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'lista') { $this->galleryJson(); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
+            if ($a === 'kazanie' && ($parts[1] ?? '') === 'opis') { $this->fetchSermonDescAjax($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
+            if ($a === 'kazania' && ($parts[1] ?? '') === 'dociagnij-opisy') { $this->refreshSermonDescriptions($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
+            if ($a === 'edytuj' && ($parts[1] ?? '') === 'kazanie' && !empty($parts[2]) && !empty($parts[3])) { $this->editSermon($parts[2], (int)$parts[3], $method); return; }
+            if ($a === 'usun' && ($parts[1] ?? '') === 'kazanie' && !empty($parts[2]) && !empty($parts[3])) { $this->deleteSermon($parts[2], (int)$parts[3], $method); return; }
             if ($a === 'strony') { $this->pagesList(); return; }
             if ($a === 'strona' && !empty($parts[1])) { $this->editPage(implode('/', array_slice($parts, 1)), $method); return; }
             if ($a === 'podglad') { $this->preview($method); return; }
@@ -1027,7 +1031,7 @@ class PanelPlugin extends Plugin
         $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $label = ['aktualnosc' => 'Tytuł aktualności', 'wydarzenie' => 'Nazwa wydarzenia', 'seria' => 'Nazwa serii'][$type];
-        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie'], ['kolor', 'Kolor']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]);
+        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie'], ['kolor', 'Kolor']] : ($edit ? [['podstawy', 'Podstawy'], ['seria', 'Seria'], ['nauczania', 'Nauczania i opisy']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]));
         $o .= $this->formToc($toc);
         $pod = $this->field('tytul', $label, '<input id="tytul" name="tytul" required maxlength="140" value="' . $v('title') . '">', 'Krótko i konkretnie, np. „Zapisy do Szkoły Niedzielnej”.');
         if ($type === 'seria') {
@@ -1128,6 +1132,9 @@ class PanelPlugin extends Plugin
                     ? '<a class="btn danger" href="' . $this->h($this->base()) . '/usun/wydarzenie/' . rawurlencode((string)$slug) . '">' . ($cykl ? 'Usuń całe wydarzenie cykliczne' : 'Usuń wydarzenie') . '</a>'
                     : '<p class="hint">To wydarzenie może usunąć tylko jego autor albo opiekun strony.</p>')
                 . '</section>';
+        }
+        if ($type === 'seria' && $edit && $slug) {
+            $o .= $this->seriaKazaniaCard((string)$slug, $h);
         }
         $o .= $this->saveBar($edit ? 'Zapisz zmiany' : 'Zapisz i opublikuj', $this->base()) . '</form>';
         return $this->previewShell($o, $type, ['slug' => (string)($slug ?? '')]);
@@ -1305,9 +1312,50 @@ class PanelPlugin extends Plugin
     private function sermonChoice(): void
     {
         $b = $this->h($this->base());
-        $this->render('Nauczanie czy seria?', '<div class="tiles two">'
+        $o = '<div class="tiles two">'
             . '<a class="tile t1" href="' . $b . '/dodaj/seria"><span class="ic">＋</span><b>Nowa seria</b><small>Wklej link do playlisty YouTube – nauczania pojawią się same</small></a>'
-            . '<a class="tile t2" href="' . $b . '/kazanie"><span class="ic">▶</span><b>Nauczanie do istniejącej serii</b><small>Gdy chcesz dopisać kaznodzieję, tekst biblijny albo film spoza playlisty</small></a></div>');
+            . '<a class="tile t2" href="' . $b . '/kazanie"><span class="ic">▶</span><b>Nauczanie do istniejącej serii</b><small>Gdy chcesz dopisać kaznodzieję, tekst biblijny albo film spoza playlisty</small></a></div>';
+        $o .= '<section class="card kaz-sync-card" style="margin-top:1.2rem"><h2>Opisy kazań z YouTube i Spotify</h2>'
+            . '<p class="hint">Opisy kazań pobierają się automatycznie przy zaciąganiu z YouTube i Spotify (gdy kazanie nie ma własnego opisu). Jeśli dopisałeś opis na YouTube lub Spotify później, kliknij poniżej, żeby dociągnąć go od razu.</p>'
+            . '<form method="post" action="' . $b . '/kazania/dociagnij-opisy" style="margin-top:.75rem">' . $this->tok()
+            . '<button class="btn primary" type="submit">Dociągnij opisy z YouTube i Spotify</button></form></section>';
+        $series = $this->items('seria');
+        if ($series) {
+            $o .= '<section class="card" style="margin-top:1.2rem"><h2>Serie nauczań</h2><p class="hint">Kliknij serię, aby edytować jej ustawienia, listę wpisanych nauczań albo dociągnąć opisy tylko dla tej serii.</p><ul class="list">';
+            foreach (array_slice($series, 0, 12) as $s) {
+                $o .= '<li><a href="' . $b . '/edytuj/seria/' . rawurlencode($s['slug']) . '"><b>' . $this->h($s['tytul']) . '</b> <small>' . $this->h($s['opis']) . '</small></a></li>';
+            }
+            $o .= '</ul></section>';
+        }
+        $this->render('Kazania i serie nauczań', $o);
+    }
+
+    /** Karta listy ręcznie wpisanych nauczań i dociągania opisów pod formularzem edycji serii. */
+    private function seriaKazaniaCard(string $slug, array $h): string
+    {
+        $b = $this->h($this->base());
+        $ks = array_values((array)($h['kazania'] ?? []));
+        $o = '<section class="fcard" id="karta-nauczania" style="margin-top:1.2rem;--fc:#b2462e"><div class="fcard-h"><span class="fcard-ic" aria-hidden="true">▶</span><div><h2>Nauczania i opisy</h2><p class="fcard-sub">Edytuj wpisane nauczania tej serii albo dociągnij opisy z YouTube i Spotify (np. gdy opis został dopisany później).</p></div></div><div class="fcard-b">';
+        $o .= '<div class="kaz-bar" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem">'
+            . '<button class="btn primary" type="submit" formaction="' . $b . '/kazania/dociagnij-opisy" formmethod="post" formnovalidate name="seria" value="' . $this->h($slug) . '">Dociągnij opisy z YouTube i Spotify</button>'
+            . '<a class="btn ghost" href="' . $b . '/kazanie?seria=' . rawurlencode($slug) . '">＋ Dodaj nauczanie do tej serii</a></div>';
+        if (!$ks) {
+            $o .= '<p class="hint">W tej serii nie ma ręcznie wpisanych nauczań (pokazywane są filmy pobrane automatycznie z playlisty YouTube).</p>';
+        } else {
+            $o .= '<ul class="kaz-list">';
+            foreach ($ks as $i => $k) {
+                $k = (array)$k;
+                $nr = (int)($k['nr'] ?? ($i + 1));
+                $hasOpis = trim((string)($k['opis'] ?? '')) !== '';
+                $meta = array_filter([(string)($k['kaznodzieja'] ?? ''), !empty($k['data']) ? $this->plDate((string)$k['data']) : '']);
+                $o .= '<li class="kaz-item"><div class="kaz-info"><b>#' . $nr . ' ' . $this->h((string)($k['tytul'] ?? '(bez tytułu)')) . '</b>'
+                    . ($meta ? '<small>' . $this->h(implode(' · ', $meta)) . '</small>' : '')
+                    . '<span class="kaz-badge ' . ($hasOpis ? 'has' : 'no') . '">' . ($hasOpis ? 'ma opis' : 'brak opisu – pobierze się z YT/Spotify') . '</span></div>'
+                    . '<a class="btn ghost sm" href="' . $b . '/edytuj/kazanie/' . rawurlencode($slug) . '/' . $nr . '">Edytuj</a></li>';
+            }
+            $o .= '</ul>';
+        }
+        return $o . '</div></section>';
     }
 
     private function addSermon(string $method): void
@@ -1315,6 +1363,7 @@ class PanelPlugin extends Plugin
         $series = $this->items('seria');
         $errors = [];
         $in = fn($k) => trim((string)($_POST[$k] ?? ''));
+        $preSeria = $method === 'POST' ? $in('seria') : trim((string)($_GET['seria'] ?? ''));
         if ($method === 'POST') {
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
             $file = $this->itemFile('seria', $in('seria'));
@@ -1326,21 +1375,35 @@ class PanelPlugin extends Plugin
             if ($d !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Wybierz datę z kalendarza.';
             if (!$errors) {
                 [$h, $c] = $this->readMd($file);
+                $opis = $in('opis');
+                $autoNote = '';
+                if ($opis === '' && ($link !== '' || $in('tytul') !== '')) {
+                    $this->wyroznienieKlasy();
+                    if (class_exists(\Grav\Theme\Schpulawska\Tresci::class)) {
+                        $res = \Grav\Theme\Schpulawska\Tresci::pobierzOpisKazania($link, $in('tytul'), (string)($h['title'] ?? ''), true);
+                        if (!empty($res['opis'])) {
+                            $opis = (string)$res['opis'];
+                            $autoNote = ' Opis pobrano automatycznie z ' . ($res['zrodlo'] === 'spotify' ? 'Spotify' : 'YouTube') . '.';
+                        }
+                    }
+                }
                 $k = array_values((array)($h['kazania'] ?? []));
                 $nr = 0; foreach ($k as $x) $nr = max($nr, (int)($x['nr'] ?? 0));
-                $k[] = array_filter(['tytul' => $in('tytul'), 'kaznodzieja' => $in('kaznodzieja'), 'data' => $d, 'link' => $link, 'fragment' => $in('fragment'), 'opis' => $in('opis'), 'nr' => $nr + 1, 'dodal' => $this->user->username], fn($x) => $x !== '' && $x !== null);
+                $k[] = array_filter(['tytul' => $in('tytul'), 'kaznodzieja' => $in('kaznodzieja'), 'data' => $d, 'link' => $link, 'fragment' => $in('fragment'), 'opis' => $opis, 'nr' => $nr + 1, 'dodal' => $this->user->username], fn($x) => $x !== '' && $x !== null);
                 $h['kazania'] = $k;
                 $this->writeMd($file, $h, $c);
-                $this->poZapisie('kazanie', '', 'Dodano nauczanie „' . $in('tytul') . '” do serii „' . ($h['title'] ?? '') . '”.');
+                $this->poZapisie('kazanie', '', 'Dodano nauczanie „' . $in('tytul') . '” do serii „' . ($h['title'] ?? '') . '”.' . $autoNote);
             }
         }
         $opt = '<select id="seria" name="seria" required><option value="">— wybierz serię —</option>';
-        foreach ($series as $s) $opt .= '<option value="' . $this->h($s['slug']) . '"' . ($in('seria') === $s['slug'] ? ' selected' : '') . '>' . $this->h($s['tytul'] . ' (' . $s['opis'] . ')') . '</option>';
+        foreach ($series as $s) $opt .= '<option value="' . $this->h($s['slug']) . '"' . ($preSeria === $s['slug'] ? ' selected' : '') . '>' . $this->h($s['tytul'] . ' (' . $s['opis'] . ')') . '</option>';
         $opt .= '</select>';
         if ($errors && $this->chceAjax()) $this->bladJson($errors);
+        $b = $this->h($this->base());
         $o = '<form method="post" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $o .= $this->formToc([['nauczanie', 'Nauczanie']]);
+        $fetchBtn = '<div class="kaz-fetch-row"><button type="button" class="btn ghost sm" data-fetch-opis="' . $b . '/kazanie/opis">Pobierz opis z YouTube / Spotify</button><span class="hint" data-fetch-status></span></div>';
         $o .= $this->formCard('nauczanie', 'Nowe nauczanie', 'Dodaj jedno nauczanie do wybranej serii.', '#b2462e',
             $this->field('seria', 'Seria', $opt, 'Nie ma serii na liście? Najpierw dodaj nową serię.')
             . $this->field('tytul', 'Tytuł nauczania', '<input id="tytul" name="tytul" required value="' . $this->h($in('tytul')) . '">')
@@ -1348,9 +1411,151 @@ class PanelPlugin extends Plugin
             . $this->field('data', 'Data nauczania', '<input id="data" name="data" type="date" value="' . $this->h($in('data') ?: date('Y-m-d')) . '">', '', 'fld-short')
             . $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="' . $this->h($in('link')) . '">', 'Jeśli film jest już na playliście serii, wklej ten sam link – strona połączy dane.')
             . $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" placeholder="np. Rz 8,1-11" value="' . $this->h($in('fragment')) . '">', '', 'fld-short')
-            . $this->emojiField('opis', 'Krótki opis do dymka (nieobowiązkowy)', $in('opis'), '', 3), '▶');
-        $o .= $this->saveBar('Dodaj nauczanie', $this->base()) . '</form>';
+            . $this->emojiField('opis', 'Opis nauczania (nieobowiązkowy)', $in('opis'), 'Zostaw puste, żeby przy zapisie automatycznie pobrać opis z YouTube lub Spotify.', 5)
+            . $fetchBtn, '▶');
+        $o .= $this->saveBar('Dodaj nauczanie', $this->base() . '/kazania') . '</form>';
         $this->render('Nauczanie do istniejącej serii', $o);
+    }
+
+    /** Edycja ręcznie wpisanego nauczania w serii (w tym ręczne lub automatyczne pobranie opisu z YT/Spotify). */
+    private function editSermon(string $slug, int $nr, string $method): void
+    {
+        $file = $this->itemFile('seria', $slug);
+        if (!$file) $this->redirect('/kazania', 'Nie znaleziono takiej serii.');
+        [$h, $c] = $this->readMd($file);
+        $ks = array_values((array)($h['kazania'] ?? []));
+        $idx = null;
+        foreach ($ks as $i => $x) {
+            if ((int)(((array)$x)['nr'] ?? ($i + 1)) === $nr) { $idx = $i; break; }
+        }
+        if ($idx === null) $this->redirect('/edytuj/seria/' . rawurlencode($slug), 'Nie znaleziono tego nauczania w serii.');
+        $cur = (array)$ks[$idx];
+        $errors = [];
+        $in = fn($k) => trim((string)($_POST[$k] ?? ''));
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Zapisz jeszcze raz.';
+            if ($in('tytul') === '') $errors[] = 'Wpisz tytuł nauczania.';
+            $link = $in('link');
+            if ($link !== '' && !preg_match('~^https://~', $link)) $errors[] = 'Link do filmu musi zaczynać się od https://.';
+            $d = $in('data');
+            if ($d !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Wybierz datę z kalendarza.';
+            if (!$errors) {
+                $cur['tytul'] = $in('tytul');
+                if ($in('kaznodzieja') !== '') $cur['kaznodzieja'] = $in('kaznodzieja'); else unset($cur['kaznodzieja']);
+                if ($d !== '') $cur['data'] = $d; else unset($cur['data']);
+                if ($link !== '') {
+                    $cur['link'] = $link;
+                    if (preg_match('~(?:v=|youtu\.be/|/embed/|/live/|/shorts/)([A-Za-z0-9_-]{11})~', $link, $m)) $cur['youtube'] = $m[1];
+                } else { unset($cur['link'], $cur['youtube']); }
+                if ($in('fragment') !== '') $cur['fragment'] = $in('fragment'); else unset($cur['fragment']);
+                if ($in('opis') !== '') $cur['opis'] = $in('opis'); else unset($cur['opis']);
+                $ks[$idx] = $cur;
+                $h['kazania'] = $ks;
+                $this->writeMd($file, $h, $c);
+                $this->poZapisie('seria', $slug, 'Zapisano zmiany w nauczaniu „' . $cur['tytul'] . '”.', '/edytuj/seria/' . rawurlencode($slug));
+            }
+        }
+        $v = fn($k, $def = '') => $this->h($method === 'POST' ? $in($k) : (string)($cur[$k] ?? $def));
+        if ($errors && $this->chceAjax()) $this->bladJson($errors);
+        $b = $this->h($this->base());
+        $o = '<form method="post" class="card form form-cards" novalidate>' . $this->tok()
+            . '<input type="hidden" id="seria" value="' . $this->h($slug) . '">';
+        if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
+        $fetchBtn = '<div class="kaz-fetch-row"><button type="button" class="btn ghost sm" data-fetch-opis="' . $b . '/kazanie/opis">Pobierz opis z YouTube / Spotify</button><span class="hint" data-fetch-status></span></div>';
+        $o .= $this->formCard('nauczanie', 'Edycja nauczania #' . $nr, 'Seria: ' . (string)($h['title'] ?? $slug), '#b2462e',
+            $this->field('tytul', 'Tytuł nauczania', '<input id="tytul" name="tytul" required value="' . $v('tytul') . '">')
+            . $this->field('kaznodzieja', 'Kaznodzieja', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja') . '">')
+            . $this->field('data', 'Data nauczania', '<input id="data" name="data" type="date" value="' . $v('data') . '">', '', 'fld-short')
+            . $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" value="' . $v('link') . '">')
+            . $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" value="' . $v('fragment') . '">', '', 'fld-short')
+            . $this->emojiField('opis', 'Opis nauczania', $method === 'POST' ? $in('opis') : (string)($cur['opis'] ?? ''), 'Kliknij poniżej, aby dociągnąć aktualny opis z YouTube lub Spotify. Puste pole pozwala stronie wyświetlać opis pobrany automatycznie.', 6)
+            . $fetchBtn, '▶');
+        $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/edytuj/seria/' . rawurlencode($slug)) . '</form>';
+        $o .= '<section class="fcard del-ev" style="margin-top:1.2rem"><h2 class="del-ev-h">Usuń to nauczanie</h2><p class="hint">Usuwa ręczny wpis tego nauczania z serii „' . $this->h((string)($h['title'] ?? $slug)) . '”.</p>'
+            . '<form method="post" action="' . $b . '/usun/kazanie/' . rawurlencode($slug) . '/' . $nr . '" onsubmit="return confirm(&quot;Usunąć to nauczanie z serii?&quot;)">' . $this->tok()
+            . '<button class="btn danger" type="submit">Usuń nauczanie</button></form></section>';
+        $this->render('Edycja nauczania', $o);
+    }
+
+    private function deleteSermon(string $slug, int $nr, string $method): void
+    {
+        if ($method !== 'POST' || !$this->checkCsrf()) $this->redirect('/edytuj/seria/' . rawurlencode($slug), 'Nie udało się usunąć nauczania – spróbuj jeszcze raz.');
+        $file = $this->itemFile('seria', $slug);
+        if (!$file) $this->redirect('/kazania', 'Nie znaleziono takiej serii.');
+        [$h, $c] = $this->readMd($file);
+        $ks = array_values((array)($h['kazania'] ?? []));
+        $new = []; $removed = '';
+        foreach ($ks as $i => $x) {
+            if ((int)(((array)$x)['nr'] ?? ($i + 1)) === $nr) { $removed = (string)(((array)$x)['tytul'] ?? '#' . $nr); continue; }
+            $new[] = $x;
+        }
+        $h['kazania'] = $new;
+        $this->writeMd($file, $h, $c);
+        $this->redirect('/edytuj/seria/' . rawurlencode($slug), 'Usunięto nauczanie „' . $removed . '”.');
+    }
+
+    /** AJAX: pobiera świeży opis pojedynczego kazania z YouTube albo Spotify/Anchor RSS. */
+    private function fetchSermonDescAjax(string $method): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if ($method !== 'POST' || !$this->checkCsrf()) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'blad' => 'Odśwież stronę i spróbuj jeszcze raz.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $link = trim((string)($_POST['link'] ?? ''));
+        $tytul = trim((string)($_POST['tytul'] ?? ''));
+        $slug = trim((string)($_POST['seria'] ?? ''));
+        $stitle = '';
+        if ($slug !== '' && ($file = $this->itemFile('seria', $slug))) {
+            [$h] = $this->readMd($file);
+            $stitle = (string)($h['title'] ?? '');
+        }
+        $this->wyroznienieKlasy();
+        $res = class_exists(\Grav\Theme\Schpulawska\Tresci::class)
+            ? \Grav\Theme\Schpulawska\Tresci::pobierzOpisKazania($link, $tytul, $stitle, true)
+            : ['opis' => '', 'zrodlo' => ''];
+        echo json_encode(['ok' => true, 'opis' => $res['opis'] ?? '', 'zrodlo' => $res['zrodlo'] ?? ''], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** POST: odświeża cache opisów z YouTube i Spotify oraz uzupełnia puste opisy w ręcznie wpisanych kazaniach. */
+    private function refreshSermonDescriptions(string $method): void
+    {
+        $slug = trim((string)($_POST['seria'] ?? ''));
+        $back = $slug !== '' ? '/edytuj/seria/' . rawurlencode($slug) : '/kazania';
+        if ($method !== 'POST' || !$this->checkCsrf()) $this->redirect($back, 'Formularz wygasł – kliknij jeszcze raz.');
+        $this->wyroznienieKlasy();
+        if (!class_exists(\Grav\Theme\Schpulawska\Tresci::class)) $this->redirect($back, 'Nie udało się uruchomić pobierania opisów.');
+        $stats = \Grav\Theme\Schpulawska\Tresci::odswiezOpisyKazan($slug !== '' ? $slug : null);
+        // Uzupełnij też puste pola opis w ręcznie wpisanych kazaniach (bez nadpisywania ręcznych opisów) – z już odświeżonego cache
+        $filled = 0;
+        $files = $slug !== '' ? array_filter([$this->itemFile('seria', $slug)]) : (glob($this->typeDir('seria') . '/*/seria-kazan.md') ?: []);
+        foreach ($files as $f) {
+            [$h, $c] = $this->readMd($f);
+            $ks = array_values((array)($h['kazania'] ?? []));
+            $changed = false;
+            foreach ($ks as &$k) {
+                $k = (array)$k;
+                if (trim((string)($k['opis'] ?? '')) !== '') continue;
+                $link = (string)($k['link'] ?? ($k['youtube'] ?? ''));
+                $res = \Grav\Theme\Schpulawska\Tresci::pobierzOpisKazania($link, (string)($k['tytul'] ?? ''), (string)($h['title'] ?? ''), false);
+                if (!empty($res['opis'])) {
+                    $k['opis'] = $res['opis'];
+                    $changed = true;
+                    $filled++;
+                }
+            }
+            unset($k);
+            if ($changed) {
+                $h['kazania'] = $ks;
+                $this->writeMd($f, $h, $c);
+            }
+        }
+        try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+        $msg = 'Odświeżono opisy z YouTube i Spotify (sprawdzono ' . (int)$stats['filmy'] . ' filmów i ' . (int)$stats['podcast'] . ' odcinków podcastu'
+            . ($filled > 0 ? '; uzupełniono opis w ' . $filled . ' wpisanych nauczaniach' : '') . ').';
+        $this->redirect($back, $msg);
     }
 
     /* ---------------------------- usuwanie ---------------------------- */
@@ -1612,8 +1817,8 @@ class PanelPlugin extends Plugin
                 . '</div><div class="clk-demo" data-clk-demo data-styl="' . $this->h($styl) . '" hidden></div>');
         $o .= $this->formCard('odliczanie', 'Odliczanie i transmisja', 'Do czego liczy zegar, teksty, przycisk i wygląd cyfr.', '#2f5d62', $odl, '⏱');
 
-        $o .= $this->formCard('nauczanie', 'Nauczanie', 'Nagłówek sekcji i karuzela ostatnich nauczań.', '#b2462e',
-            $this->formSub('Teksty', $txt('sekcje_kazania_tytul', 'Nagłówek', $g($S, 'kazania_tytul'), '', 60) . $this->emojiField('sekcje_kazania_opis', 'Opis', $g($S, 'kazania_opis'), '', 2, ' maxlength="200"'))
+        $o .= $this->formCard('nauczanie', 'Najnowsze kazanie', 'Etykieta sekcji z najnowszym kazaniem na stronie głównej (pełny opis kazania pobiera się automatycznie z YouTube lub Spotify).', '#b2462e',
+            $this->formSub('Teksty', $txt('sekcje_kazania_tytul', 'Etykieta nad sekcją', $g($S, 'kazania_tytul'), 'Mały napis nad najnowszym kazaniem (domyślnie „Najnowsze kazanie”).', 60) . $this->emojiField('sekcje_kazania_opis', 'Krótki dopisek (nieobowiązkowy)', $g($S, 'kazania_opis'), 'Zostaw puste – pod tytułem wyświetla się pełny opis samego kazania z YouTube lub Spotify.', 2, ' maxlength="200"'))
             . $this->formSub('Karuzela', $this->field('sekcje_kazania_liczba', 'Ile ostatnich nauczań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze nauczanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby.', 'fld-num')
                 . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj nauczania same', !array_key_exists('kazania_przesuwanie', $S) || !empty($S['kazania_przesuwanie']), 'Karuzela przesuwa się sama w pętli. Odwiedzający może przesuwać ręcznie i wstrzymać przesuwanie.')), '▶');
 
@@ -2831,6 +3036,7 @@ class PanelPlugin extends Plugin
         if (str_starts_with($rel, '/strona/') || $rel === '/strony') return ($rel === '/strony' ? $base : $base . '/strony');
         if (preg_match('~^/(dodaj|edytuj|usun|tagi)/(aktualnosc)(/|$)~', $rel)) return $base . '/#sekcja-aktualnosci';
         if (preg_match('~^/(dodaj|edytuj|usun|tagi)/(wydarzenie)(/|$)~', $rel)) return $base . '/#sekcja-wydarzenie';
+        if (preg_match('~^/edytuj/kazanie/([^/]+)/~', $rel, $m)) return $base . '/edytuj/seria/' . rawurlencode($m[1]);
         if (preg_match('~^/(dodaj|edytuj|usun)/(seria)(/|$)~', $rel) || str_starts_with($rel, '/kazanie')) return $base . '/kazania';
         if ($rel === '/kazania') return $base;
         return $base;

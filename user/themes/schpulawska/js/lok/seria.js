@@ -19,7 +19,7 @@
     var id = s.id + ':' + e.n;
     var btn = playBtns(e);
     var canWatch = !!e.video;
-    return '<li class="srow' + (canWatch ? ' is-linked' : '') + '"' + (canWatch ? ' data-sch-play="watch" data-id="' + T.esc(id) + '"' : '') + ' data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '<span class="n">' + (e.thumb ? '' : '#' + e.n) + '</span></span><div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher) + '</p><p class="sm">' + meta + '</p></div><span class="go">' + btn + '</span></li>';
+    return '<li class="srow' + (canWatch ? ' is-linked' : '') + '"' + (canWatch ? ' data-sch-play="watch" data-id="' + T.esc(id) + '"' : '') + ' data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '<span class="n">' + (e.thumb ? '' : '#' + e.n) + '</span></span><div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher) + '</p><p class="sm">' + meta + '</p>' + (e.opis ? '<p class="srow-opis">' + T.esc(e.opis) + '</p>' : '') + '</div><span class="go">' + btn + '</span></li>';
   }).join('');
   var descHtml = s.descHtml ? s.descHtml : '';
   function notSelf(x) { return x.id !== s.id; }

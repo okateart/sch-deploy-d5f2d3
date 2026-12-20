@@ -597,7 +597,7 @@ class Tresci
     /* ======================= KAZANIA ======================= */
 
     /** Pobiera playlistę YouTube z kanału RSS (serwerowo, z pamięcią podręczną). Zwraca listę filmów albo []. */
-    public static function youtubePlaylist(string $url): array
+    public static function youtubePlaylist(string $url, bool $force = false): array
     {
         if (!preg_match('~[?&]list=([A-Za-z0-9_-]{10,})~', $url, $m)) return [];
         $id = $m[1];
@@ -608,9 +608,9 @@ class Tresci
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $file = $dir . '/' . $id . '.json';
         $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
-        if (is_array($cached) && (time() - (int)($cached['t'] ?? 0)) < $ttl) return $cached['v'] ?? [];
+        if (!$force && is_array($cached) && (time() - (int)($cached['t'] ?? 0)) < $ttl) return $cached['v'] ?? [];
         // nie próbuj częściej niż co 30 min po błędzie
-        if (is_array($cached) && !empty($cached['err']) && (time() - (int)($cached['t'] ?? 0)) < 1800) return $cached['v'] ?? [];
+        if (!$force && is_array($cached) && !empty($cached['err']) && (time() - (int)($cached['t'] ?? 0)) < 1800) return $cached['v'] ?? [];
 
         $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($id), 4);
         $videos = $xml ? self::parseYoutubeFeed($xml) : [];
@@ -624,18 +624,83 @@ class Tresci
         return $old;
     }
 
-    private static function httpGet(string $url, int $timeout): ?string
+    /** Cache opisów pojedynczych filmów YouTube (user/data/youtube-cache/opisy.json) + limit żywych zapytań na 1 żądanie strony. */
+    private static ?array $ytOpisy = null;
+    private static int $ytWatchBudget = 2;
+
+    private static function ytOpisyPlik(): string
+    {
+        $dir = self::grav()['locator']->findResource('user://data', true) . '/youtube-cache';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        return $dir . '/opisy.json';
+    }
+
+    private static function ytOpisyLoad(): array
+    {
+        if (self::$ytOpisy !== null) return self::$ytOpisy;
+        $f = self::ytOpisyPlik();
+        $d = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null;
+        return self::$ytOpisy = is_array($d) ? $d : [];
+    }
+
+    private static function ytOpisySave(): void
+    {
+        if (self::$ytOpisy === null) return;
+        @file_put_contents(self::ytOpisyPlik(), json_encode(self::$ytOpisy, JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * Pobiera surowy opis pojedynczego filmu YouTube (z cache, a gdy brak/force – ze strony watch).
+     * Gdy $useBudget = true (zwykłe ładowanie strony), ogranicza liczbę żywych zapytań HTTP do 2 na żądanie.
+     */
+    public static function youtubeVideoOpis(string $vid, bool $force = false, bool $useBudget = false, int $timeout = 4): string
+    {
+        if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $vid)) return '';
+        $cfg = (array)self::grav()['config']->get('themes.schpulawska.youtube', []);
+        if (isset($cfg['wlaczone']) && !$cfg['wlaczone']) return '';
+        $ttl = max(600, (int)($cfg['cache_godziny'] ?? 6) * 3600);
+        $map = self::ytOpisyLoad();
+        $entry = isset($map[$vid]) && is_array($map[$vid]) ? $map[$vid] : null;
+        if (!$force && $entry !== null) {
+            $age = time() - (int)($entry['t'] ?? 0);
+            $lim = !empty($entry['err']) ? 1800 : ((string)($entry['opis'] ?? '') !== '' ? $ttl : 3600);
+            if ($age < $lim) return (string)($entry['opis'] ?? '');
+        }
+        if ($useBudget) {
+            if (self::$ytWatchBudget <= 0) return (string)($entry['opis'] ?? '');
+            self::$ytWatchBudget--;
+        }
+        $html = self::httpGet('https://www.youtube.com/watch?v=' . rawurlencode($vid), $timeout, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+        if ($html === null) {
+            self::$ytOpisy[$vid] = ['t' => time(), 'err' => 1, 'opis' => (string)($entry['opis'] ?? '')];
+            self::ytOpisySave();
+            return (string)($entry['opis'] ?? '');
+        }
+        $desc = '';
+        if (preg_match('/"shortDescription":"((?:\\\\.|[^"\\\\])*)"/', $html, $m)) {
+            $dec = json_decode('"' . $m[1] . '"');
+            if (is_string($dec)) $desc = trim($dec);
+        }
+        if ($desc === '' && preg_match('/<meta\s+name="description"\s+content="([^"]*)"/i', $html, $m)) {
+            $desc = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+        self::$ytOpisy[$vid] = ['t' => time(), 'opis' => $desc];
+        self::ytOpisySave();
+        return $desc;
+    }
+
+    private static function httpGet(string $url, int $timeout, string $ua = 'SChPulawska-Grav/1.0'): ?string
     {
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => $timeout,
-                CURLOPT_TIMEOUT => $timeout + 2, CURLOPT_USERAGENT => 'SChPulawska-Grav/1.0', CURLOPT_SSL_VERIFYPEER => true]);
+                CURLOPT_TIMEOUT => $timeout + 2, CURLOPT_USERAGENT => $ua, CURLOPT_SSL_VERIFYPEER => true]);
             $body = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
             return ($body !== false && $code === 200) ? (string)$body : null;
         }
-        $ctx = stream_context_create(['http' => ['timeout' => $timeout, 'user_agent' => 'SChPulawska-Grav/1.0']]);
+        $ctx = stream_context_create(['http' => ['timeout' => $timeout, 'user_agent' => $ua]]);
         $body = @file_get_contents($url, false, $ctx);
         return $body === false ? null : $body;
     }
@@ -681,25 +746,25 @@ class Tresci
         return trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
     }
 
-    /** Odcinki podcastu (tytuł + bezpośredni mp3), z cache na dysku. */
-    public static function podcastEpisodes(): array
+    /** Odcinki podcastu (Spotify/Anchor RSS: tytuł, mp3, czas, grafika, opis), z cache na dysku. */
+    public static function podcastEpisodes(bool $force = false): array
     {
         $mk = 'podcast-eps';
-        if (isset(self::$memo[$mk])) return self::$memo[$mk];
+        if (!$force && isset(self::$memo[$mk])) return self::$memo[$mk];
         $dir = self::grav()['locator']->findResource('user://data', true) . '/podcast-cache';
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $file = $dir . '/episodes.json';
         $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
         $ttl = 3600;
-        // ver 3: odcinki mają też grafikę odcinka (itunes:image)
-        if (is_array($cached) && isset($cached['v']) && is_array($cached['v']) && (int)($cached['ver'] ?? 1) >= 3
+        // ver 4: odcinki mają też opis (description / itunes:summary)
+        if (!$force && is_array($cached) && isset($cached['v']) && is_array($cached['v']) && (int)($cached['ver'] ?? 1) >= 4
             && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 1800)) {
             return self::$memo[$mk] = $cached['v'];
         }
         $xml = self::httpGet(self::PODCAST_RSS, 8);
         $eps = $xml ? self::parsePodcastEpisodes($xml) : [];
         if ($eps) {
-            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'v' => $eps], JSON_UNESCAPED_UNICODE));
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 4, 'v' => $eps], JSON_UNESCAPED_UNICODE));
             return self::$memo[$mk] = $eps;
         }
         $old = (is_array($cached) && isset($cached['v']) && is_array($cached['v'])) ? $cached['v'] : [];
@@ -727,7 +792,11 @@ class Tresci
                 $ia = $it_->image->attributes();
                 $img = $ia ? trim((string)$ia['href']) : '';
             }
-            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur, 'img' => $img];
+            $rawDesc = trim((string)$it->description);
+            if ($rawDesc === '' && isset($it_->summary)) $rawDesc = trim((string)$it_->summary);
+            $rawDesc = preg_replace('~<(?:br\s*/?|/p|/div|/li)>~i', "\n", $rawDesc) ?? $rawDesc;
+            $desc = trim(html_entity_decode(strip_tags($rawDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur, 'img' => $img, 'opis' => $desc];
         }
         return $out;
     }
@@ -980,12 +1049,12 @@ class Tresci
         return trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
     }
 
-    /** Dopina audio z podcastu do kazań, które go nie mają. Tylko jednoznaczne dopasowanie tytułu. */
-    private static function dopnijAudioZPodcastu(array &$sermons): void
+    /** Dopina audio, czas i opis z podcastu (Spotify/Anchor RSS) do kazań, które ich nie mają. Tylko jednoznaczne dopasowanie tytułu. */
+    private static function dopnijAudioZPodcastu(array &$sermons, string $seriesTitle = ''): void
     {
         $need = false;
         foreach ($sermons as $s) {
-            if (trim((string)($s['audio'] ?? '')) === '' && trim((string)($s['title'] ?? '')) !== '') { $need = true; break; }
+            if ((trim((string)($s['audio'] ?? '')) === '' || trim((string)($s['opis'] ?? '')) === '') && trim((string)($s['title'] ?? '')) !== '') { $need = true; break; }
         }
         if (!$need) return;
         $eps = self::podcastEpisodes();
@@ -997,25 +1066,23 @@ class Tresci
             $byNorm[$n][] = $e;
         }
         foreach ($sermons as &$s) {
-            if (trim((string)($s['audio'] ?? '')) !== '') continue;
-            $norm = self::normTytulAudio((string)($s['title'] ?? ''));
-            if ($norm === '') continue;
-            $hit = null;
-            if (isset($byNorm[$norm]) && count($byNorm[$norm]) === 1) {
-                $hit = $byNorm[$norm][0];
-            } else {
-                $cands = [];
-                foreach ($eps as $e) {
-                    $pn = (string)($e['norm'] ?? '');
-                    if ($pn === '' || mb_strlen($norm) < 18) continue;
-                    if (str_contains($pn, $norm) || str_contains($norm, $pn)) $cands[] = $e;
-                }
-                if (count($cands) === 1) $hit = $cands[0];
+            $needAudio = trim((string)($s['audio'] ?? '')) === '';
+            $needOpis = trim((string)($s['opis'] ?? '')) === '';
+            if (!$needAudio && !$needOpis) continue;
+            $hit = self::dopasujPodcast((string)($s['title'] ?? ''), $eps, $byNorm);
+            if (!$hit && $seriesTitle !== '') {
+                $hit = self::dopasujPodcast($seriesTitle . ' ' . (string)($s['title'] ?? ''), $eps, $byNorm);
             }
             if (!$hit) continue;
-            $s['audio'] = (string)$hit['audio'];
-            if (trim((string)($s['dur'] ?? '')) === '' && trim((string)($hit['dur'] ?? '')) !== '') {
-                $s['dur'] = self::durKrotki((string)$hit['dur']);
+            if ($needAudio) {
+                $s['audio'] = (string)$hit['audio'];
+                if (trim((string)($s['dur'] ?? '')) === '' && trim((string)($hit['dur'] ?? '')) !== '') {
+                    $s['dur'] = self::durKrotki((string)$hit['dur']);
+                }
+            }
+            if ($needOpis && !empty($hit['opis'])) {
+                $od = self::opisZOpisuYouTube((string)$hit['opis'], $seriesTitle, (string)($s['title'] ?? ''));
+                if ($od !== '') $s['opis'] = $od;
             }
         }
         unset($s);
@@ -1095,7 +1162,18 @@ class Tresci
         $mk = "ser:$key:" . (int)$abs . (int)$fetch;
         if (isset(self::$memo[$mk])) return self::$memo[$mk];
         $out = [];
-        foreach (self::items('kazania') as $p) {
+        $serPages = self::items('kazania');
+        $maxDate = function ($p): string {
+            $h = (array)$p->header();
+            $mx = '';
+            foreach ((array)($h['kazania'] ?? []) as $k) {
+                $d = (string)(((array)$k)['data'] ?? '');
+                if ($d > $mx) $mx = $d;
+            }
+            return $mx ?: sprintf('%04d-00-00', (int)($h['rok'] ?? 0));
+        };
+        usort($serPages, fn($a, $b) => strcmp($maxDate($b), $maxDate($a)));
+        foreach ($serPages as $p) {
             $h = (array)$p->header();
             $g = (string)($h['gdzie'] ?? 'razem');
             if (!self::visible($g, $key)) continue;
@@ -1137,10 +1215,12 @@ class Tresci
             }
             // automatycznie: filmy z playlisty YouTube (uzupełniają listę; wpis ręczny z tym samym filmem ma pierwszeństwo)
             $auto = 0;
+            $plChecked = [];
             if ($fetch && $playlist !== '' && !empty($h['pobieraj_z_youtube'] ?? true)) {
                 $vids = self::youtubePlaylist($playlist);
                 $n = count($sermons);
                 foreach (array_reverse($vids) as $v) {
+                    $plChecked[(string)$v['video']] = true;
                     if (isset($byVid[$v['video']])) {
                         $s = &$sermons[$byVid[$v['video']]];
                         if ($s['title'] === '') $s['title'] = $v['tytul'];
@@ -1159,9 +1239,21 @@ class Tresci
                     ];
                 }
             }
+            // Dla kazań z linkiem YouTube spoza playlisty (bez ręcznego opisu) dociągamy opis filmu (od najnowszych, z cache + małym budżetem na żądanie).
+            if ($fetch) {
+                for ($si = count($sermons) - 1; $si >= 0; $si--) {
+                    $vid = (string)($sermons[$si]['video'] ?? '');
+                    if ($vid === '' || isset($plChecked[$vid]) || trim((string)($sermons[$si]['opis'] ?? '')) !== '') continue;
+                    $raw = self::youtubeVideoOpis($vid, false, true, 3);
+                    if ($raw !== '') {
+                        $od = self::opisZOpisuYouTube($raw, (string)$p->title(), (string)($sermons[$si]['title'] ?? ''));
+                        if ($od !== '') $sermons[$si]['opis'] = $od;
+                    }
+                }
+            }
             // Nowe kazania z playlisty YouTube nie mają pola audio w pliku serii.
-            // Jeśli w RSS podcastu jest odcinek o tym samym tytule, dopinamy nagranie automatycznie.
-            self::dopnijAudioZPodcastu($sermons);
+            // Jeśli w RSS podcastu (Spotify/Anchor) jest odcinek o tym samym tytule, dopinamy nagranie i opis automatycznie.
+            self::dopnijAudioZPodcastu($sermons, (string)$p->title());
             // ...ani czystego tytułu, mówcy i grafiki odcinka: porządkujemy je tak jak wpisy ręczne.
             $kep = 0; $zMiniatura = 0;
             foreach ($manual as $k) {
@@ -1242,33 +1334,135 @@ class Tresci
     }
 
     /**
-     * Opis kazania z opisu filmu na YouTube do dymka. Opisy na kanale to zwykle tylko
-     * "Seria #N - Tytuł\n\nZaprasza\npastor X" – to samo, co dymek pokazuje już w tytule i wierszu mówcy,
-     * więc taki opis pomijamy (pusty). Zostaje tylko opis, który wnosi coś więcej.
+     * Czyści opis kazania z YouTube albo Spotify/Anchor RSS (pełny opis bez ucinania, bez śmieci HTML).
+     * Pomija szablonowe opisy typu „Seria #N - Tytuł\n\nZaprasza pastor X” (powtarzające tytuł i mówcę).
      */
-    private static function opisZOpisuYouTube(string $opis, string $seriesTitle, string $sermonTitle = ''): string
+    public static function opisZOpisuYouTube(string $opis, string $seriesTitle, string $sermonTitle = ''): string
     {
+        $opis = preg_replace('~<(?:br\s*/?|/p|/div|/li)>~i', ' ', $opis) ?? $opis;
+        $opis = html_entity_decode(strip_tags($opis), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $t = trim(preg_replace('/\s+/u', ' ', $opis) ?? $opis);
         if ($t === '') return '';
-        $t = trim((string)preg_replace('/\s*\bzaprasza\b.*$/iu', '', $t));
+        // Anchor RSS potrafi skleić „...wieczne?Zaprasza pastor...” albo „...adresemZaprasza pastor...” bez spacji
+        $t = trim((string)preg_replace('/(?:\s+|(?<=[.?!»”")]))zaprasza\b.*$/iu', '', $t));
+        $t = trim((string)preg_replace('/(?<=[\p{Ll}])Zaprasza\b.*$/u', '', $t));
+        $t = trim((string)preg_replace('/^zaprasza\b.*$/iu', '', $t));
         $seria = trim($seriesTitle);
         if ($seria !== '') {
             $t = trim((string)preg_replace('/^' . preg_quote($seria, '/') . '\s*(?:[-–—:|]\s*)?(?:#\s*\d+\s*)?(?:[-–—:|]\s*)?/iu', '', $t));
         }
         $t = trim((string)preg_replace('/^#\s*\d+\s*(?:[-–—:|]\s*)?/u', '', $t));
         $t = trim($t, " \t-–—:|");
+        if ($t === '') return '';
         // zostaje sam tytuł (tytuł filmu na YouTube bywa z końcówką „- pastor X”) – dymek i tak pokazuje tytuł i mówcę
         $nt = self::normTytulAudio($t);
         $nvt = self::normTytulAudio($sermonTitle);
         if ($nt !== '' && $nvt !== '' && ($nt === $nvt || str_starts_with($nvt, $nt . ' ') || str_ends_with($nvt, ' ' . $nt) || str_contains($nvt, ' ' . $nt . ' '))) return '';
-        return self::short($t);
+        return self::short($t, 4000);
     }
 
-    private static function short(string $t, int $max = 260): string
+    /** Pobiera opis pojedynczego kazania na żądanie (najpierw YouTube, potem Spotify/Anchor RSS). */
+    public static function pobierzOpisKazania(string $ytUrlOrId, string $title = '', string $seriesTitle = '', bool $force = true): array
+    {
+        $vid = preg_match('/^[A-Za-z0-9_-]{11}$/', trim($ytUrlOrId)) ? trim($ytUrlOrId) : self::ytId($ytUrlOrId);
+        if ($vid !== '') {
+            $raw = self::youtubeVideoOpis($vid, $force, false, 5);
+            if ($raw !== '') {
+                $clean = self::opisZOpisuYouTube($raw, $seriesTitle, $title);
+                if ($clean !== '') return ['opis' => $clean, 'zrodlo' => 'youtube'];
+            }
+        }
+        if ($title !== '') {
+            $eps = self::podcastEpisodes($force);
+            if ($eps) {
+                $byNorm = [];
+                foreach ($eps as $e) {
+                    $n = (string)($e['norm'] ?? '');
+                    if ($n !== '') $byNorm[$n][] = $e;
+                }
+                $hit = self::dopasujPodcast($title, $eps, $byNorm);
+                if (!$hit && $seriesTitle !== '') $hit = self::dopasujPodcast($seriesTitle . ' ' . $title, $eps, $byNorm);
+                if ($hit && !empty($hit['opis'])) {
+                    $clean = self::opisZOpisuYouTube((string)$hit['opis'], $seriesTitle, $title);
+                    if ($clean !== '') return ['opis' => $clean, 'zrodlo' => 'spotify'];
+                }
+            }
+        }
+        return ['opis' => '', 'zrodlo' => ''];
+    }
+
+    /**
+     * Odświeża cache opisów z YouTube (playlisty + pojedyncze filmy) i Spotify/Anchor RSS.
+     * Gdy $seriesSlug !== null, odświeża tylko wskazaną serię; w przeciwnym razie najnowsze serie i wszystkie aktywne playlisty.
+     */
+    public static function odswiezOpisyKazan(?string $seriesSlug = null): array
+    {
+        @set_time_limit(60);
+        $eps = self::podcastEpisodes(true);
+        $byNorm = [];
+        foreach ($eps as $e) {
+            $n = (string)($e['norm'] ?? '');
+            if ($n !== '') $byNorm[$n][] = $e;
+        }
+        $pages = self::items('kazania');
+        if ($seriesSlug !== null && $seriesSlug !== '') {
+            $pages = array_values(array_filter($pages, fn($p) => $p->slug() === $seriesSlug));
+        } else {
+            usort($pages, function ($a, $b) {
+                $ha = (array)$a->header(); $hb = (array)$b->header();
+                $aa = !empty($ha['aktualna']) ? 1 : 0; $ab = !empty($hb['aktualna']) ? 1 : 0;
+                if ($aa !== $ab) return $ab <=> $aa;
+                return ((int)($hb['rok'] ?? 0)) <=> ((int)($ha['rok'] ?? 0));
+            });
+        }
+        $nSer = 0; $nVid = 0; $nDesc = 0;
+        $watchLimit = ($seriesSlug !== null && $seriesSlug !== '') ? 40 : 20;
+        $watchUsed = 0;
+        foreach ($pages as $p) {
+            $h = (array)$p->header();
+            $stitle = (string)$p->title();
+            $playlist = trim((string)($h['playlista'] ?? ''));
+            $plVids = [];
+            if ($playlist !== '' && !empty($h['pobieraj_z_youtube'] ?? true)) {
+                $vids = self::youtubePlaylist($playlist, true);
+                foreach ($vids as $v) {
+                    $plVids[(string)$v['video']] = $v;
+                    $nVid++;
+                    if (self::opisZOpisuYouTube((string)($v['opis'] ?? ''), $stitle, (string)($v['tytul'] ?? '')) !== '') $nDesc++;
+                }
+            }
+            $nSer++;
+            foreach ((array)($h['kazania'] ?? []) as $k) {
+                $k = (array)$k;
+                if (trim((string)($k['opis'] ?? '')) !== '') continue;
+                $url = (string)($k['link'] ?? '');
+                $vid = self::ytId($url) ?: preg_replace('~[^A-Za-z0-9_-]~', '', (string)($k['youtube'] ?? ''));
+                if (strlen($vid) !== 11) $vid = self::ytId($url);
+                $ktitle = (string)($k['tytul'] ?? '');
+                if ($vid !== '' && !isset($plVids[$vid]) && $watchUsed < $watchLimit) {
+                    $watchUsed++;
+                    $nVid++;
+                    $raw = self::youtubeVideoOpis($vid, true, false, 4);
+                    if ($raw !== '' && self::opisZOpisuYouTube($raw, $stitle, $ktitle) !== '') { $nDesc++; continue; }
+                }
+                if ($ktitle !== '' && $eps) {
+                    $hit = self::dopasujPodcast($ktitle, $eps, $byNorm) ?: ($stitle !== '' ? self::dopasujPodcast($stitle . ' ' . $ktitle, $eps, $byNorm) : null);
+                    if ($hit && !empty($hit['opis']) && self::opisZOpisuYouTube((string)$hit['opis'], $stitle, $ktitle) !== '') $nDesc++;
+                }
+            }
+        }
+        self::$memo = [];
+        return ['serie' => $nSer, 'filmy' => $nVid, 'opisy' => $nDesc, 'podcast' => count($eps)];
+    }
+
+    private static function short(string $t, int $max = 4000): string
     {
         $t = trim(preg_replace('/\s+/u', ' ', $t));
         if (mb_strlen($t) <= $max) return $t;
-        return rtrim(mb_substr($t, 0, $max - 1)) . '…';
+        $cut = rtrim(mb_substr($t, 0, $max - 1));
+        $sp = mb_strrpos($cut, ' ');
+        if ($sp !== false && $sp > $max * 0.7) $cut = rtrim(mb_substr($cut, 0, $sp), " \t.,;:-–—");
+        return $cut . '…';
     }
 
     /** Najnowsze kazania (wideo) ze wszystkich widocznych serii. */

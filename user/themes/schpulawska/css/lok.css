@@ -1180,3 +1180,25 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
   #kontakt.about-bg .about-txt-col { width: 100%; }
   #kontakt.about-bg .about-txt { padding: 1.4rem 1.2rem; background: rgba(24,21,18,min(.9, calc(var(--ab-krycie, .66) + .06))); }
 }
+
+
+/* t372u: nowoczesna, redakcyjna sekcja najnowszego kazania na /mokotow – spójna z paletą i linkami sekcji powyżej */
+#kazania .kaz-head { align-items: baseline; margin-bottom: clamp(1rem, 2vw, 1.5rem); padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
+#kazania .kaz-head .eyebrow { margin-bottom: 0; }
+#kazania .kaz-head .lead { margin-top: .35rem; font-size: .92rem; }
+#kazania .akt-link { color: var(--c-dark); background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
+#kazania .akt-link:hover, #kazania .akt-link:focus-visible { color: var(--ink); }
+#kazania .feat-sermon { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; gap: clamp(1.3rem, 3.2vw, 3rem); align-items: start; }
+#kazania .feat-sermon:hover { transform: none; box-shadow: none; }
+@media (min-width: 860px) { #kazania .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
+#kazania .feat-sermon .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: #1c1a18; overflow: hidden; }
+#kazania .feat-sermon .thumb::before { display: none; }
+#kazania .feat-sermon .thumb img { object-fit: cover; object-position: center; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+#kazania .feat-sermon .feat-body { padding: .15rem 0 0; justify-content: flex-start; }
+#kazania .feat-sermon .meta { font-family: var(--display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .55rem; }
+#kazania .feat-sermon .meta a { color: var(--c-dark); text-decoration: none; }
+#kazania .feat-sermon .meta a:hover { text-decoration: underline; text-underline-offset: .25em; }
+#kazania .feat-sermon .feat-body h3 { font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .55rem; }
+#kazania .feat-sermon .by { font-size: .92rem; color: var(--muted); margin: 0 0 1.05rem; }
+#kazania .feat-sermon .feat-opis { font-size: .96rem; line-height: 1.68; color: var(--ink); opacity: .86; margin: 0 0 1.35rem; max-width: 60ch; }
+#kazania .feat-sermon .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.7rem; padding-top: .15rem; }

@@ -199,3 +199,5 @@
 }
 /* wiersz kazania dostaje klasę .rv (wjazd przy przewijaniu), która ustawia transform: none – hover musi ją nadpisać */
 @media (prefers-reduced-motion: reduce) { .sgrid a:hover, .srow:hover, .js .rv.in.srow:hover { transform: none !important; } }
+
+.srow .srow-opis { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: .45rem 0 0; max-width: 68ch; }

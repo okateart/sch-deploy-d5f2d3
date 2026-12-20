@@ -52,8 +52,8 @@ transmisja:
   tekst_na_zywo: Dołącz do nabożeństwa z dowolnego miejsca. Jeśli obraz się nie ładuje, otwórz transmisję na YouTube.
   kanal_link: https://www.youtube.com/@SchPulawska114
 sekcje:
-  kazania_tytul: Nauczanie
-  kazania_opis: Najnowsze nagranie z aktualnej serii. Wszystkie kazania są na YouTube.
+  kazania_tytul: Najnowsze kazanie
+  kazania_opis: ''
   aktualnosci_tytul: Aktualności
   aktualnosci_opis: Co u nas słychać.
   aktualnosci_liczba: 10

@@ -545,3 +545,13 @@ body.edycja .savebar{background:var(--bg)}
 .tgal-it:hover, .tgal-it:focus-visible, .tgal-it.on { border-color: #b2462e; }
 .tgal-it img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .tgal-it span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* t371u: lista nauczań w serii i pobieranie opisu z YT/Spotify */
+.kaz-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.kaz-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .65rem .85rem; border: 1px solid #e4ddd3; border-radius: 6px; background: #faf8f5; }
+.kaz-info { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1 1 16rem; }
+.kaz-info small { color: #6b635a; }
+.kaz-badge { display: inline-block; width: fit-content; font-size: .75rem; font-weight: 600; padding: .12rem .45rem; border-radius: 4px; margin-top: .15rem; }
+.kaz-badge.has { background: #e6f4ea; color: #1e6b3a; }
+.kaz-badge.no { background: #f2ede4; color: #6b635a; }
+.kaz-fetch-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: -.35rem 0 1rem; }
