@@ -555,3 +555,21 @@ body.edycja .savebar{background:var(--bg)}
 .kaz-badge.has { background: #e6f4ea; color: #1e6b3a; }
 .kaz-badge.no { background: #f2ede4; color: #6b635a; }
 .kaz-fetch-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: -.35rem 0 1rem; }
+
+/* t375u: podział galerii na Zdjęcia i Grafiki */
+.gf-tabs, .tgal-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .75rem; }
+.gf-tab, .tgal-tab { display: inline-flex; align-items: center; gap: .4rem; padding: .42rem .9rem; border: 1px solid #d8cfc3; border-radius: 4px; background: #faf8f5; color: #2f2a24; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.gf-tab small, .tgal-tab small { font-weight: 600; opacity: .75; }
+.gf-tab:hover, .tgal-tab:hover { border-color: #b2462e; }
+.gf-tab[aria-pressed="true"], .tgal-tab[aria-pressed="true"] { background: #2f2a24; border-color: #2f2a24; color: #fff; }
+.gf-tab[aria-pressed="true"] small, .tgal-tab[aria-pressed="true"] small { opacity: .9; }
+.gal-kat-badge, .tgal-kat { display: inline-block; width: fit-content; font-style: normal; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .12rem .42rem; border-radius: 3px; }
+.gal-kat-badge.zdjecie, .tgal-kat.zdjecie { background: #efe8dc; color: #6e5410; }
+.gal-kat-badge.grafika, .tgal-kat.grafika { background: #e3ecf5; color: #1f4f7a; }
+.gal-item-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; }
+
+.tgal-it[hidden], .gal-item[hidden] { display: none !important; }
+.tox .tgal-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.tox .tgal-tab { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px solid #d8cfc3; border-radius: 4px; background: #faf8f5; color: #2f2a24; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tox .tgal-tab[aria-pressed="true"] { background: #2f2a24; border-color: #2f2a24; color: #fff; }
+.tox .tgal-q { width: 100%; box-sizing: border-box; padding: 7px 10px; margin: 0 0 10px; border: 1px solid #cfc7bc; border-radius: 4px; }

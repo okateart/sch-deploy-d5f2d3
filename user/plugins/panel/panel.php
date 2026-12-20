@@ -214,6 +214,7 @@ class PanelPlugin extends Plugin
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini-kosz' && !empty($parts[2])) { $this->newsThumb('kosz', rawurldecode((string)$parts[2])); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'lista') { $this->galleryJson(); return; }
+            if ($a === 'galeria' && ($parts[1] ?? '') === 'kategoria') { $this->galleryKatAjax($method); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie' && ($parts[1] ?? '') === 'opis') { $this->fetchSermonDescAjax($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
@@ -2821,10 +2822,11 @@ class PanelPlugin extends Plugin
         if (!$idx) return $o . '<p class="hint">Galeria jest na razie pusta. Zdjęcia wgrywa się w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p></details>';
         $all = $G->wszystkieTagi();
         $o .= '<p class="hint">Zaznacz jedno lub kilka zdjęć i zapisz formularz – zostaną dodane na końcu listy (kopia, oryginał zostaje).</p>';
-        $o .= $this->galleryFilterBar($all, true);
+        $o .= $this->galleryFilterBar($all, true, $G->policzKategorie($idx));
         $o .= '<div class="gal-grid">';
         foreach ($idx as $z) {
-            $o .= '<label class="gal-item" data-gi data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="checkbox" name="' . $this->h($name) . '" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
+            $kat = (string)($z['kat'] ?? Galeria::KAT_ZDJECIE);
+            $o .= '<label class="gal-item" data-gi data-kat="' . $this->h($kat) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="checkbox" name="' . $this->h($name) . '" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="gal-kat-badge ' . $this->h($kat) . '">' . ($kat === Galeria::KAT_GRAFIKA ? 'Grafika' : 'Zdjęcie') . '</span><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
         }
         $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>' . $this->tagDatalist($all) . '</details>';
         return $o;
@@ -3126,11 +3128,34 @@ class PanelPlugin extends Plugin
     private function galleryJson(): void
     {
         $out = [];
-        foreach ($this->galeria()->indeks() as $z) $out[] = ['id' => $z['id'], 'nazwa' => (string)$z['etykieta'], 'mini' => $this->thumbUrl($z['id']), 'tagi' => array_values((array)$z['tagi']), 'q' => $this->galleryQ($z)];
+        foreach ($this->galeria()->indeks() as $z) $out[] = ['id' => $z['id'], 'nazwa' => (string)$z['etykieta'], 'mini' => $this->thumbUrl($z['id']), 'tagi' => array_values((array)$z['tagi']), 'kat' => (string)($z['kat'] ?? Galeria::KAT_ZDJECIE), 'q' => $this->galleryQ($z)];
         while (ob_get_level() > 0) @ob_end_clean();
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: private, no-store');
         echo json_encode(['zdjecia' => $out, 'adres' => $this->base() . '/galeria'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    /** t375u: POST /panel/galeria/kategoria – szybkie przełączenie elementu między Zdjęciami i Grafikami (AJAX). */
+    private function galleryKatAjax(string $method): void
+    {
+        while (ob_get_level() > 0) @ob_end_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        if ($method !== 'POST' || !$this->checkCsrf()) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'blad' => 'Odśwież stronę i spróbuj jeszcze raz.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $id = trim((string)($_POST['id'] ?? ''));
+        $kat = trim((string)($_POST['kat'] ?? ''));
+        $G = $this->galeria();
+        if (!$G->ustawKategorie($id, $kat)) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'blad' => 'Nie udało się zmienić kategorii.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        echo json_encode(['ok' => true, 'id' => $id, 'kat' => $kat, 'counts' => $G->policzKategorie()], JSON_UNESCAPED_UNICODE);
         exit;
     }
     private function thumbUrl(string $id): string { return $this->base() . '/galeria/mini/' . rawurlencode($id); }
@@ -3614,11 +3639,18 @@ class PanelPlugin extends Plugin
         return $o . '</datalist>';
     }
 
-    /** Wyszukiwarka + filtr tagów (działa w przeglądarce, bez przeładowania). */
-    private function galleryFilterBar(array $all, bool $source): string
+    /** Wyszukiwarka + zakładki Zdjęcia/Grafiki + filtr tagów (działa w przeglądarce, bez przeładowania). */
+    private function galleryFilterBar(array $all, bool $source, ?array $counts = null): string
     {
         $o = '<div class="gf-bar">';
-        $o .= '<label class="sr-only" for="gf-q-' . ($source ? 'g' : 'p') . '">Szukaj zdjęcia</label><input type="search" id="gf-q-' . ($source ? 'g' : 'p') . '" data-gf-q placeholder="Szukaj po nazwie, tagu lub wpisie…" autocomplete="off">';
+        if ($counts !== null) {
+            $o .= '<div class="gf-tabs" role="group" aria-label="Podział galerii">'
+                . '<button type="button" class="gf-tab" data-gf-kat="" aria-pressed="true">Wszystkie <small data-kat-cnt="wszystkie">' . (int)($counts['wszystkie'] ?? 0) . '</small></button>'
+                . '<button type="button" class="gf-tab" data-gf-kat="zdjecie" aria-pressed="false">Zdjęcia <small data-kat-cnt="zdjecie">' . (int)($counts[Galeria::KAT_ZDJECIE] ?? 0) . '</small></button>'
+                . '<button type="button" class="gf-tab" data-gf-kat="grafika" aria-pressed="false">Grafiki <small data-kat-cnt="grafika">' . (int)($counts[Galeria::KAT_GRAFIKA] ?? 0) . '</small></button>'
+                . '</div>';
+        }
+        $o .= '<label class="sr-only" for="gf-q-' . ($source ? 'g' : 'p') . '">Szukaj w galerii</label><input type="search" id="gf-q-' . ($source ? 'g' : 'p') . '" data-gf-q placeholder="Szukaj po nazwie, tagu lub wpisie…" autocomplete="off">';
         $o .= '<div class="chip-opts gf-tags" role="group" aria-label="Filtr tagów">';
         if ($source) {
             $o .= '<button type="button" class="chip-btn" data-gf-src="gal" aria-pressed="false">Wgrane do galerii</button><button type="button" class="chip-btn" data-gf-src="uz" aria-pressed="false">Użyte na stronie</button>';
@@ -3658,11 +3690,12 @@ class PanelPlugin extends Plugin
             return $o;
         }
         $all = $G->wszystkieTagi();
-        $o .= '<p class="hint">Wyszukaj albo wybierz tag, zaznacz miniaturę i zapisz formularz – zdjęcie zostanie dołączone do tego wpisu (kopia, oryginał zostaje). Nowe pliki dodasz w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p>';
-        $o .= $this->galleryFilterBar($all, true);
+        $o .= '<p class="hint">Przełącz między Zdjęciami i Grafikami, wyszukaj albo wybierz tag, zaznacz miniaturę i zapisz formularz – plik zostanie dołączony do wpisu (kopia, oryginał zostaje). Nowe pliki dodasz w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p>';
+        $o .= $this->galleryFilterBar($all, true, $G->policzKategorie($idx));
         $o .= '<div class="gal-grid">';
         foreach ($idx as $z) {
-            $o .= '<label class="gal-item" data-gi data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="radio" name="galeria_plik" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
+            $kat = (string)($z['kat'] ?? Galeria::KAT_ZDJECIE);
+            $o .= '<label class="gal-item" data-gi data-kat="' . $this->h($kat) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="radio" name="galeria_plik" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="gal-kat-badge ' . $this->h($kat) . '">' . ($kat === Galeria::KAT_GRAFIKA ? 'Grafika' : 'Zdjęcie') . '</span><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
         }
         $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>' . $this->tagDatalist($all) . '</details>';
         return $o;
@@ -3704,16 +3737,28 @@ class PanelPlugin extends Plugin
                 if (!$ids) $errors[] = 'Zaznacz zdjęcia, którym chcesz dodać tag.';
                 elseif (!$tagi) $errors[] = 'Wpisz tag, który mam dodać.';
                 else $flash = 'Dodano tag „' . implode(', ', $tagi) . '” (' . $G->dodajTagi($ids, $tagi) . ' zdjęć).';
+            } elseif ($akcja === 'kat_zdjecie' || $akcja === 'kat_grafika') {
+                if (!$ids) $errors[] = 'Najpierw zaznacz pliki, które chcesz przenieść.';
+                else {
+                    $kat = $akcja === 'kat_grafika' ? Galeria::KAT_GRAFIKA : Galeria::KAT_ZDJECIE;
+                    $n = $G->ustawKategorieWiele($ids, $kat);
+                    $flash = 'Przeniesiono do ' . ($kat === Galeria::KAT_GRAFIKA ? 'Grafik' : 'Zdjęć') . ': ' . $n . '.';
+                }
             } elseif ($akcja === 'tagi') {
                 $id = (string)($_POST['id'] ?? '');
-                if (!$G->ustawTagi($id, $tagi)) $errors[] = 'Nie znalazłem tego zdjęcia.';
-                else $flash = 'Zapisano tagi.';
+                $kat = trim((string)($_POST['kategoria'] ?? ''));
+                if (!$G->ustawTagi($id, $tagi)) $errors[] = 'Nie znalazłem tego pliku.';
+                else {
+                    if (in_array($kat, [Galeria::KAT_ZDJECIE, Galeria::KAT_GRAFIKA], true)) $G->ustawKategorie($id, $kat);
+                    $flash = 'Zapisano zmiany.';
+                }
             } elseif ($akcja === 'podpowiedzi') {
-                $flash = 'Dodano podpowiedziane tagi do zdjęć bez tagów: ' . $G->zastosujPodpowiedzi() . '.';
+                $flash = 'Dodano podpowiedziane tagi do plików bez tagów: ' . $G->zastosujPodpowiedzi() . '.';
             } else {
                 $files = $this->filesList('zdjecia');
                 $files = array_values(array_filter($files, fn($f) => ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE));
-                if (!$files) $errors[] = 'Wybierz jedno lub kilka zdjęć (JPG, PNG lub WebP).';
+                $wybKat = trim((string)($_POST['kategoria'] ?? 'auto'));
+                if (!$files) $errors[] = 'Wybierz jeden lub kilka plików (JPG, PNG lub WebP).';
                 else {
                     $nowe = []; $dup = 0;
                     foreach ($files as $f) {
@@ -3733,11 +3778,15 @@ class PanelPlugin extends Plugin
                         } catch (\DomainException $e) { $errors[] = ($nm !== '' ? $nm . ': ' : '') . $e->getMessage(); }
                     }
                     $G->odswiez();
+                    if ($nowe && in_array($wybKat, [Galeria::KAT_ZDJECIE, Galeria::KAT_GRAFIKA], true)) {
+                        $G->ustawKategorieWiele(array_keys($nowe), $wybKat);
+                    }
                     if ($tagi && $nowe) $G->dodajTagi(array_keys($nowe), $tagi);
                     $n = count($nowe);
                     if ($n) {
-                        $flash = 'Nowych zdjęć w galerii: ' . ($n - $dup) . ($tagi ? ' (tagi: ' . implode(', ', $tagi) . ')' : '') . '.';
-                        if ($dup) $flash .= ' Zdjęć, które już były w galerii albo na stronie: ' . $dup . ' – nie dublowałem plików' . ($tagi ? ', ale dostały te tagi.' : '.');
+                        $katTxt = $wybKat === Galeria::KAT_GRAFIKA ? ' → Grafiki' : ($wybKat === Galeria::KAT_ZDJECIE ? ' → Zdjęcia' : '');
+                        $flash = 'Nowych plików w galerii: ' . ($n - $dup) . $katTxt . ($tagi ? ' (tagi: ' . implode(', ', $tagi) . ')' : '') . '.';
+                        if ($dup) $flash .= ' Plików, które już były w galerii albo na stronie: ' . $dup . ' – nie dublowałem plików.';
                     }
                 }
             }
@@ -3752,32 +3801,43 @@ class PanelPlugin extends Plugin
 
         $o = '';
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
-        $o .= '<p class="lead">Wspólna galeria zdjęć dla Mokotowa i Ursynowa. Są tu zdjęcia wgrane do galerii i te, które już są na stronie (aktualności, wydarzenia, okładki serii, grupy, zdjęcie główne). Każde można oznaczyć tagami i wybrać potem przy edycji wpisu.</p>';
+        $counts = $G->policzKategorie($idx);
+        $o .= '<p class="lead">Wspólna galeria dla Mokotowa i Ursynowa, podzielona na <b>Zdjęcia</b> (fotografie) i <b>Grafiki</b> (plakaty, okładki, logo, banery). Każdy plik możesz jednym kliknięciem przełączyć między Zdjęciami i Grafikami bez zmiany jego adresu na stronie.</p>';
 
-        $o .= '<form method="post" enctype="multipart/form-data" class="card form">' . $this->tok() . '<input type="hidden" name="akcja" value="wgraj">';
-        $o .= '<h2 class="sub">Dodaj zdjęcia</h2>';
-        $o .= $this->field('zdjecia', 'Zdjęcia (możesz wybrać kilka naraz)', '<input id="zdjecia" name="zdjecia[]" type="file" multiple accept="image/jpeg,image/png,image/webp">', 'JPG, PNG lub WebP, do 20 zdjęć naraz. Duże zdjęcia strona sama zmniejszy. Zdjęcie, które już jest na stronie, nie zostanie zdublowane.');
-        $o .= $this->tagEditor([], 'tagi', 'Tagi dla wszystkich wgrywanych zdjęć', 'Np. „szabat”, „święta”, „młodzież”. Tagi ułatwiają potem znalezienie zdjęć.');
+        $o .= '<form method="post" enctype="multipart/form-data" class="card form" data-gal-upload>' . $this->tok() . '<input type="hidden" name="akcja" value="wgraj">';
+        $o .= '<h2 class="sub">Dodaj zdjęcia lub grafiki</h2>';
+        $o .= $this->field('zdjecia', 'Pliki (możesz wybrać kilka naraz)', '<input id="zdjecia" name="zdjecia[]" type="file" multiple accept="image/jpeg,image/png,image/webp">', 'JPG, PNG lub WebP, do 20 plików naraz. Duże pliki strona sama zmniejszy. Plik, który już jest na stronie, nie zostanie zdublowany.');
+        $o .= '<fieldset class="grp"><legend>Kategoria wgrywanych plików</legend><div class="choice">'
+            . '<label class="ch"><input type="radio" name="kategoria" value="auto" checked><span>Automatycznie <small>(PNG/logo/plakat → Grafiki, JPG → Zdjęcia)</small></span></label>'
+            . '<label class="ch"><input type="radio" name="kategoria" value="zdjecie"><span>Zdjęcia</span></label>'
+            . '<label class="ch"><input type="radio" name="kategoria" value="grafika"><span>Grafiki</span></label>'
+            . '</div></fieldset>';
+        $o .= $this->tagEditor([], 'tagi', 'Tagi dla wszystkich wgrywanych plików', 'Np. „szabat”, „święta”, „młodzież”. Tagi ułatwiają potem znalezienie plików.');
         $o .= '<div class="actions"><button class="btn big" type="submit">Wgraj do galerii</button></div></form>';
 
-        $o .= '<form method="post" class="card form gal-main" data-galfilter style="margin-top:1.2rem">' . $this->tok();
-        $o .= '<h2 class="sub">Wszystkie zdjęcia (' . count($idx) . ')</h2>';
+        $o .= '<form method="post" class="card form gal-main" data-galfilter data-kat-url="' . $this->h($this->base()) . '/galeria/kategoria" style="margin-top:1.2rem">' . $this->tok();
+        $o .= '<h2 class="sub">Galeria (' . (int)$counts['wszystkie'] . ' — ' . (int)$counts[Galeria::KAT_ZDJECIE] . ' zdjęć, ' . (int)$counts[Galeria::KAT_GRAFIKA] . ' grafik)</h2>';
         if (!$idx) $o .= '<p class="hint">Na razie nic tu nie ma.</p>';
         else {
-            $o .= $this->galleryFilterBar($all, true);
-            if ($nSug) $o .= '<p class="hint">Mam podpowiedzi tagów dla ' . $nSug . ' zdjęć bez tagów (z rodzaju wpisu i tytułu). <button type="submit" class="btn small ghost" name="akcja" value="podpowiedzi">Dodaj podpowiedziane tagi</button></p>';
+            $o .= $this->galleryFilterBar($all, true, $counts);
+            if ($nSug) $o .= '<p class="hint">Mam podpowiedzi tagów dla ' . $nSug . ' plików bez tagów (z rodzaju wpisu i tytułu). <button type="submit" class="btn small ghost" name="akcja" value="podpowiedzi">Dodaj podpowiedziane tagi</button></p>';
             $o .= '<div class="gal-grid" data-gal-grid>';
             foreach ($idx as $z) {
-                $o .= '<div class="gal-item" data-gi data-id="' . $this->h($z['id']) . '" data-label="' . $this->h($z['etykieta']) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-sug="' . $this->h(implode('|', $z['sugestie'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '" data-full="' . $this->h($this->fullUrl($z['id'])) . '" data-info="' . $this->h($this->galleryInfoText($z)) . '">'
+                $kat = (string)($z['kat'] ?? Galeria::KAT_ZDJECIE);
+                $isGraf = $kat === Galeria::KAT_GRAFIKA;
+                $o .= '<div class="gal-item" data-gi data-id="' . $this->h($z['id']) . '" data-kat="' . $this->h($kat) . '" data-label="' . $this->h($z['etykieta']) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-sug="' . $this->h(implode('|', $z['sugestie'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '" data-full="' . $this->h($this->fullUrl($z['id'])) . '" data-info="' . $this->h($this->galleryInfoText($z)) . '">'
                     . '<label class="sel"><input type="checkbox" name="ids[]" value="' . $this->h($z['id']) . '" data-gal-sel><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120" draggable="false"></label>'
                     . '<button type="button" class="gal-eye" data-gal-zoom aria-label="Powiększ podgląd: ' . $this->h($z['etykieta']) . '" title="Powiększ"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
+                    . '<span class="gal-kat-badge ' . $this->h($kat) . '" data-gal-kat-badge>' . ($isGraf ? 'Grafika' : 'Zdjęcie') . '</span>'
                     . '<span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi'])
                     . '<small class="use">' . $this->h($this->galleryUsedText($z)) . '</small>'
-                    . '<button type="button" class="btn small ghost" data-gal-edit>Tagi</button></div>';
+                    . '<div class="gal-item-actions"><button type="button" class="btn small ghost" data-gal-edit>Tagi</button><button type="button" class="btn small ghost" data-gal-kat-toggle title="Przełącz kategorię między Zdjęciami i Grafikami">' . ($isGraf ? '→ Zdjęcia' : '→ Grafiki') . '</button></div></div>';
             }
             $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>';
             $o .= '<div class="gal-bulk" data-gal-bulk hidden><span class="cnt" data-gal-cnt>Zaznaczono: 0</span>'
-                . '<div class="bk-tag"><input type="text" name="tagi" list="gal-tags" maxlength="40" placeholder="Tag dla zaznaczonych" aria-label="Tag dla zaznaczonych zdjęć" autocomplete="off"><button class="btn small" type="submit" name="akcja" value="dodaj_tag">Dodaj tag</button></div>'
+                . '<div class="bk-tag"><input type="text" name="tagi" list="gal-tags" maxlength="40" placeholder="Tag dla zaznaczonych" aria-label="Tag dla zaznaczonych plików" autocomplete="off"><button class="btn small" type="submit" name="akcja" value="dodaj_tag">Dodaj tag</button></div>'
+                . '<button class="btn small ghost" type="submit" name="akcja" value="kat_zdjecie">Przenieś do Zdjęć</button>'
+                . '<button class="btn small ghost" type="submit" name="akcja" value="kat_grafika">Przenieś do Grafik</button>'
                 . '<button class="btn small danger" type="submit" name="akcja" value="usun" data-gal-del data-n-gal="' . $nGal . '">Usuń zaznaczone z galerii</button></div>';
             $o .= '<p class="hint">Usunąć można tylko zdjęcia wgrane do galerii. Zdjęcia, które są na stronie (aktualność, wydarzenie, seria…), zostają przy swoich wpisach – zmienisz je w edycji tego wpisu. Wpisy, które wybrały zdjęcie z galerii, mają własną kopię.</p>';
         }
@@ -3786,6 +3846,7 @@ class PanelPlugin extends Plugin
         // okno edycji tagów jednego zdjęcia
         $o .= '<dialog class="gal-dlg" id="gal-dlg"><form method="post" class="form">' . $this->tok() . '<input type="hidden" name="akcja" value="tagi"><input type="hidden" name="id" value="" data-dlg-id>'
             . '<div class="dlg-head"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" data-dlg-img width="120" height="120"><div><h2 class="sub" data-dlg-title>Tagi zdjęcia</h2><p class="hint" data-dlg-use></p></div></div>'
+            . '<fieldset class="grp"><legend>Kategoria</legend><div class="choice"><label class="ch"><input type="radio" name="kategoria" value="zdjecie" data-dlg-kat="zdjecie"><span>Zdjęcie</span></label><label class="ch"><input type="radio" name="kategoria" value="grafika" data-dlg-kat="grafika"><span>Grafika</span></label></div></fieldset>'
             . $this->tagEditor([], 'tagi', 'Tagi', 'Wpisz tag i naciśnij Enter albo „Dodaj”. Zmienisz je tylko w tej galerii – nie ruszam wpisów na stronie.')
             . '<div class="fld" data-dlg-sug hidden><span class="lab">Podpowiedzi</span><div class="chip-opts" data-dlg-sug-list></div></div>'
             . '<div class="actions"><button class="btn big" type="submit">Zapisz tagi</button><button class="btn big ghost" type="button" data-dlg-close>Anuluj</button></div></form></dialog>';
@@ -3906,13 +3967,16 @@ class PanelPlugin extends Plugin
     {
         $G = $this->galeria();
         $idx = $G->indeks();
-        $o = '<details class="gal-pick"><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
+        $o = '<details class="gal-pick" data-galfilter><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
         if (!$idx) return $o . '<p class="hint">Galeria jest na razie pusta.</p></details>';
-        $o .= '<p class="hint">Zaznacz miniaturę i zapisz formularz.</p><div class="gal-grid">';
+        $o .= '<p class="hint">Przełącz między Zdjęciami i Grafikami, zaznacz miniaturę i zapisz formularz.</p>';
+        $o .= $this->galleryFilterBar($G->wszystkieTagi(), false, $G->policzKategorie($idx));
+        $o .= '<div class="gal-grid">';
         foreach ($idx as $z) {
-            $o .= '<label class="gal-item"><input type="radio" name="' . $k . '_galeria" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="nm">' . $this->h($z['etykieta']) . '</span></label>';
+            $kat = (string)($z['kat'] ?? Galeria::KAT_ZDJECIE);
+            $o .= '<label class="gal-item" data-gi data-kat="' . $this->h($kat) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="radio" name="' . $k . '_galeria" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="gal-kat-badge ' . $this->h($kat) . '">' . ($kat === Galeria::KAT_GRAFIKA ? 'Grafika' : 'Zdjęcie') . '</span><span class="nm">' . $this->h($z['etykieta']) . '</span></label>';
         }
-        return $o . '</div></details>';
+        return $o . '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p></details>';
     }
 
     private function portalForm(array $h, array $errors): string

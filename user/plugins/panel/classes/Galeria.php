@@ -15,12 +15,15 @@ namespace Grav\Plugin\Panel;
 class Galeria
 {
     public const EXT = '/\.(jpe?g|png|webp|gif)$/i';
+    public const KAT_ZDJECIE = 'zdjecie';
+    public const KAT_GRAFIKA = 'grafika';
     private const POMIN = '/^k-(ep|wp)-/i';
 
     private $pages;
     private $data;
+    private $redakcjaDir;
     private $idx = null;
-    private $stan = null;     // zapisane: tagi, sig, oryg
+    private $stan = null;     // zapisane: tagi, sig, oryg, kat
     private $zmiana = false;
     private $mdCache = [];
 
@@ -28,6 +31,7 @@ class Galeria
     {
         $this->pages = rtrim($pagesRoot, '/');
         $this->data = rtrim($dataDir, '/') . '/panel-galeria';
+        $this->redakcjaDir = rtrim($dataDir, '/') . '/redakcja';
     }
 
     public function katalogGalerii(): string { return $this->pages . '/90.wspolne/00.galeria'; }
@@ -35,15 +39,27 @@ class Galeria
     /* ------------------------------ stan ------------------------------ */
 
     private function plik(): string { return $this->data . '/indeks.json'; }
+    private function plikKatRedakcja(): string { return $this->redakcjaDir . '/galeria-kategorie.json'; }
 
     private function wczytaj(): void
     {
         if ($this->stan !== null) return;
-        $this->stan = ['v' => 1, 'tagi' => [], 'sig' => [], 'oryg' => []];
+        $this->stan = ['v' => 2, 'tagi' => [], 'sig' => [], 'oryg' => [], 'kat' => []];
         $raw = @file_get_contents($this->plik());
         if ($raw !== false) {
             $j = json_decode($raw, true);
-            if (is_array($j)) foreach (['tagi', 'sig', 'oryg'] as $k) if (isset($j[$k]) && is_array($j[$k])) $this->stan[$k] = $j[$k];
+            if (is_array($j)) foreach (['tagi', 'sig', 'oryg', 'kat'] as $k) if (isset($j[$k]) && is_array($j[$k])) $this->stan[$k] = $j[$k];
+        }
+        $rawR = @file_get_contents($this->plikKatRedakcja());
+        if ($rawR !== false) {
+            $jr = json_decode($rawR, true);
+            if (is_array($jr)) {
+                foreach ($jr as $id => $k) {
+                    if (is_string($id) && !isset($this->stan['kat'][$id]) && in_array($k, [self::KAT_ZDJECIE, self::KAT_GRAFIKA], true)) {
+                        $this->stan['kat'][$id] = $k;
+                    }
+                }
+            }
         }
     }
 
@@ -54,6 +70,12 @@ class Galeria
         $tmp = $this->plik() . '.' . bin2hex(random_bytes(4)) . '.tmp';
         if (@file_put_contents($tmp, json_encode($this->stan, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false) @rename($tmp, $this->plik());
         else @unlink($tmp);
+        if (!empty($this->stan['kat'])) {
+            if (!is_dir($this->redakcjaDir)) @mkdir($this->redakcjaDir, 0755, true);
+            $tmpR = $this->plikKatRedakcja() . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            if (@file_put_contents($tmpR, json_encode($this->stan['kat'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) !== false) @rename($tmpR, $this->plikKatRedakcja());
+            else @unlink($tmpR);
+        }
         $this->zmiana = false;
     }
 
@@ -135,10 +157,13 @@ class Galeria
             $z['tagi'] = array_values($this->stan['tagi'][$id] ?? []);
             $z['etykieta'] = $z['galeria'] || !$z['uzyte'] ? $z['plik'] : $this->ladnaEtykieta($z);
             $z['sugestie'] = array_values(array_diff($this->sugestie($z), $z['tagi']));
+            $savedKat = $this->stan['kat'][$id] ?? null;
+            $z['kat'] = in_array($savedKat, [self::KAT_ZDJECIE, self::KAT_GRAFIKA], true) ? $savedKat : self::domyslnaKategoria($z);
         }
         unset($z);
-        // tagi osieroconych wpisów (plik zniknął) usuwamy
+        // tagi i kategorie osieroconych wpisów (plik zniknął) usuwamy
         foreach (array_keys($this->stan['tagi']) as $id) if (!isset($znalezione[$id])) { unset($this->stan['tagi'][$id]); $this->zmiana = true; }
+        foreach (array_keys($this->stan['kat']) as $id) if (!isset($znalezione[$id])) { unset($this->stan['kat'][$id]); $this->zmiana = true; }
         uasort($znalezione, function ($a, $b) {
             if ($a['galeria'] !== $b['galeria']) return $a['galeria'] ? -1 : 1;
             return strnatcasecmp($a['etykieta'], $b['etykieta']);
@@ -239,6 +264,65 @@ class Galeria
             $n++;
         }
         return $n;
+    }
+
+    /* ------------------------------ kategorie: zdjęcia vs grafiki ------------------------------ */
+
+    /** Domyślna kategoria dla plików bez ręcznego przypisania (nie rusza plików na dysku ani adresów URL). */
+    public static function domyslnaKategoria(array $z): string
+    {
+        $plik = mb_strtolower((string)($z['plik'] ?? ''), 'UTF-8');
+        $ext = strtolower(pathinfo($plik, PATHINFO_EXTENSION));
+        if (in_array($ext, ['png', 'svg', 'gif'], true)) return self::KAT_GRAFIKA;
+        if (preg_match('/(logo|plakat|grafik|baner|banner|ikona|icon|okladka|fb-seria|karta|ulotka|zaprosz|herb|znak|infograf)/i', $plik)) return self::KAT_GRAFIKA;
+        foreach ((array)($z['tagi'] ?? []) as $t) {
+            if (in_array((string)$t, ['logo', 'okładka', 'okladka', 'plakat', 'grafika', 'grafiki'], true)) return self::KAT_GRAFIKA;
+        }
+        foreach ((array)($z['uzyte'] ?? []) as $u) {
+            if (($u['rodzaj'] ?? '') === 'Seria kazań') return self::KAT_GRAFIKA;
+        }
+        return self::KAT_ZDJECIE;
+    }
+
+    public function ustawKategorie(string $id, string $kat): bool
+    {
+        if (!in_array($kat, [self::KAT_ZDJECIE, self::KAT_GRAFIKA], true)) return false;
+        $idx = $this->indeks();
+        if (!isset($idx[$id])) return false;
+        $this->wczytaj();
+        $this->stan['kat'][$id] = $kat;
+        $this->idx[$id]['kat'] = $kat;
+        $this->zmiana = true;
+        $this->zapisz();
+        return true;
+    }
+
+    public function ustawKategorieWiele(array $ids, string $kat): int
+    {
+        if (!in_array($kat, [self::KAT_ZDJECIE, self::KAT_GRAFIKA], true)) return 0;
+        $idx = $this->indeks();
+        $this->wczytaj();
+        $n = 0;
+        foreach ($ids as $id) {
+            if (!isset($idx[$id])) continue;
+            $this->stan['kat'][$id] = $kat;
+            $this->idx[$id]['kat'] = $kat;
+            $this->zmiana = true;
+            $n++;
+        }
+        $this->zapisz();
+        return $n;
+    }
+
+    public function policzKategorie(?array $idx = null): array
+    {
+        $idx = $idx ?? $this->indeks();
+        $z = 0; $g = 0;
+        foreach ($idx as $it) {
+            if (($it['kat'] ?? self::KAT_ZDJECIE) === self::KAT_GRAFIKA) $g++;
+            else $z++;
+        }
+        return ['wszystkie' => $z + $g, self::KAT_ZDJECIE => $z, self::KAT_GRAFIKA => $g];
     }
 
     /* ------------------------------ pliki ------------------------------ */
