@@ -1287,7 +1287,7 @@ class Tresci
             if ($fetch) {
                 for ($si = count($sermons) - 1; $si >= 0; $si--) {
                     $vid = (string)($sermons[$si]['video'] ?? '');
-                    if ($vid === '' || isset($plChecked[$vid]) || trim((string)($sermons[$si]['opis'] ?? '')) !== '') continue;
+                    if ($vid === '' || trim((string)($sermons[$si]['opis'] ?? '')) !== '') continue;
                     $raw = self::youtubeVideoOpis($vid, false, true, 3);
                     if ($raw !== '') {
                         $od = self::opisZOpisuYouTube($raw, (string)$p->title(), (string)($sermons[$si]['title'] ?? ''));
@@ -1443,6 +1443,7 @@ class Tresci
     {
         @set_time_limit(60);
         $eps = self::podcastEpisodes(true);
+        self::youtubeKanalOpisy(true);
         $byNorm = [];
         foreach ($eps as $e) {
             $n = (string)($e['norm'] ?? '');
@@ -1483,7 +1484,7 @@ class Tresci
                 $vid = self::ytId($url) ?: preg_replace('~[^A-Za-z0-9_-]~', '', (string)($k['youtube'] ?? ''));
                 if (strlen($vid) !== 11) $vid = self::ytId($url);
                 $ktitle = (string)($k['tytul'] ?? '');
-                if ($vid !== '' && !isset($plVids[$vid]) && $watchUsed < $watchLimit) {
+                if ($vid !== '' && $watchUsed < $watchLimit) {
                     $watchUsed++;
                     $nVid++;
                     $raw = self::youtubeVideoOpis($vid, true, false, 4);
