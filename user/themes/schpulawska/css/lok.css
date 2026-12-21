@@ -1003,35 +1003,35 @@ details.g-faq-x {}
 /* t330: „O nas i kontakt” – dwie połowy na całą szerokość ekranu: po lewej zdjęcia (pokaz slajdów), po prawej tekst */
 #kontakt.about-split { padding: 0; }
 #kontakt.about-split .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; align-items: stretch; width: 100%; max-width: none; margin: 0; }
-#kontakt.about-split .about-media { position: relative; overflow: hidden; min-height: clamp(26rem, 42vw, 40rem); background: #2a2622; border-radius: 0; }
-#kontakt.about-split .about-slide { position: absolute; inset: 0; opacity: 0; transition: opacity var(--ab-fade, 1s) ease-in-out; }
-#kontakt.about-split .about-slide.on { opacity: 1; }
-#kontakt.about-split .about-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+#kontakt .about-media { position: relative; overflow: hidden; min-height: clamp(26rem, 42vw, 40rem); background: #2a2622; border-radius: 0; }
+#kontakt .about-slide { position: absolute; inset: 0; opacity: 0; transition: opacity var(--ab-fade, 1s) ease-in-out; }
+#kontakt .about-slide.on { opacity: 1; }
+#kontakt .about-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 #kontakt.about-split .about-txt-col { display: flex; align-items: center; padding: clamp(2.4rem, 5vw, 4.5rem) max(var(--pad), calc((100vw - 74rem) / 2)) clamp(2.4rem, 5vw, 4.5rem) clamp(1.6rem, 4vw, 3.5rem); }
 #kontakt.about-split .about-txt { width: 100%; max-width: 37rem; }
 @media (max-width: 859px) {
   #kontakt.about-split .about-grid { grid-template-columns: minmax(0, 1fr); }
-  #kontakt.about-split .about-media { min-height: 0; aspect-ratio: 16 / 10; }
+  #kontakt .about-media { min-height: 0; aspect-ratio: 16 / 10; }
   #kontakt.about-split .about-txt-col { padding: 2rem var(--pad) 2.6rem; }
   #kontakt.about-split .about-txt { max-width: none; }
 }
-@media (prefers-reduced-motion: reduce) { #kontakt.about-split .about-slide { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #kontakt .about-slide { transition: none; } }
 
 /* t334/t335/t336: pokaz slajdów „O nas i kontakt” – efekty przejścia i zoom (ustawienia z panelu), bez kropek */
-#kontakt.about-split .about-media { --ab-fade: 1s; --ab-hold: 6.5s; }
-#kontakt.about-split .about-media.fx-brak .about-slide { transition: none; }
-#kontakt.about-split .about-media.fx-przesuniecie .about-slide { opacity: 1; transform: translateX(100%); transition: transform var(--ab-fade) ease-in-out; visibility: hidden; }
-#kontakt.about-split .about-media.fx-przesuniecie .about-slide.on { transform: translateX(0); visibility: visible; z-index: 2; }
-#kontakt.about-split .about-media.fx-przesuniecie .about-slide.prev { transform: translateX(-100%); visibility: visible; z-index: 1; transition: transform var(--ab-fade) ease-in-out; }
-#kontakt.about-split .about-media.fx-zoom .about-slide { transform: scale(1.08); transition: opacity var(--ab-fade) ease-in-out, transform var(--ab-fade) ease-in-out; }
-#kontakt.about-split .about-media.fx-zoom .about-slide.on { transform: scale(1); }
+#kontakt .about-media { --ab-fade: 1s; --ab-hold: 6.5s; }
+#kontakt .about-media.fx-brak .about-slide { transition: none; }
+#kontakt .about-media.fx-przesuniecie .about-slide { opacity: 1; transform: translateX(100%); transition: transform var(--ab-fade) ease-in-out; visibility: hidden; }
+#kontakt .about-media.fx-przesuniecie .about-slide.on { transform: translateX(0); visibility: visible; z-index: 2; }
+#kontakt .about-media.fx-przesuniecie .about-slide.prev { transform: translateX(-100%); visibility: visible; z-index: 1; transition: transform var(--ab-fade) ease-in-out; }
+#kontakt .about-media.fx-zoom .about-slide { transform: scale(1.08); transition: opacity var(--ab-fade) ease-in-out, transform var(--ab-fade) ease-in-out; }
+#kontakt .about-media.fx-zoom .about-slide.on { transform: scale(1); }
 /* t369u: wychodzący slajd (.prev) zachowuje tę samą animację zoomu do końca przenikania – skala nie wraca do 1 */
-#kontakt.about-split .about-media.kb-delikatny .about-slide.on img, #kontakt.about-split .about-media.kb-delikatny .about-slide.prev img { animation: sch-kb-delikatny var(--ab-hold) linear both; }
-#kontakt.about-split .about-media.kb-mocny .about-slide.on img, #kontakt.about-split .about-media.kb-mocny .about-slide.prev img { animation: sch-kb-mocny var(--ab-hold) linear both; }
+#kontakt .about-media.kb-delikatny .about-slide.on img, #kontakt .about-media.kb-delikatny .about-slide.prev img { animation: sch-kb-delikatny var(--ab-hold) linear both; }
+#kontakt .about-media.kb-mocny .about-slide.on img, #kontakt .about-media.kb-mocny .about-slide.prev img { animation: sch-kb-mocny var(--ab-hold) linear both; }
 @keyframes sch-kb-delikatny { from { transform: scale(1); } to { transform: scale(1.06); } }
 @keyframes sch-kb-mocny { from { transform: scale(1); } to { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {
-  #kontakt.about-split .about-slide, #kontakt.about-split .about-slide img { transition: none !important; animation: none !important; transform: none !important; }
+  #kontakt .about-slide, #kontakt .about-slide img { transition: none !important; animation: none !important; transform: none !important; }
 }
 
 /* t339: „O nas i kontakt” – ciemny, redakcyjny wygląd (wybrana propozycja C): grafitowe tło, zdjęcie z zaokrąglonymi rogami,
@@ -1154,27 +1154,6 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 .feat-band .nb { z-index: auto; }
 .feat-band .feat-links .akt-link, .feat-band .cal-add { position: relative; z-index: 3; }
 
-/* t366u: „O nas i kontakt” – zdjęcia (pokaz slajdów) jako tło całej sekcji, tekst na półprzezroczystym panelu po prawej */
-#kontakt.about-bg { position: relative; overflow: hidden; isolation: isolate; background: #24201c; }
-#kontakt.about-bg .about-grid { position: static; display: flex; justify-content: flex-end; align-items: center; min-height: clamp(34rem, 52vw, 46rem); padding: clamp(3rem, 7vw, 6rem) 0; }
-#kontakt.about-bg .about-media { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-#kontakt.about-bg .about-media::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgba(20,17,14,0) 0%, rgba(20,17,14,.08) 45%, rgba(20,17,14,.32) 100%); }
-#kontakt.about-bg .about-txt-col { position: relative; z-index: 2; width: min(100%, 38rem); }
-#kontakt.about-bg .about-txt { max-width: none; padding: clamp(1.6rem, 3vw, 2.4rem); background: rgba(24,21,18,var(--ab-krycie, .66)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; box-shadow: 0 1.4rem 3rem -1.4rem rgba(0,0,0,.6); }
-#kontakt.about-bg .about-txt > p:not(.eyebrow):not(.about-mapa) { color: #e6e0d6; }
-#kontakt.about-bg .contact dd, #kontakt.about-bg .contact dd a { color: #f7f3ec; }
-#kontakt.about-bg .pastors small { color: #d9d2c7; }
-#kontakt.about-bg .kk, #kontakt.about-bg .pastors a { background: rgba(255,255,255,.07); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #kontakt.about-bg .about-txt { background: rgba(24,21,18,max(.8, var(--ab-krycie, .66))); } }
-@media (max-width: 859px) {
-  #kontakt.about-bg .about-grid { display: block; min-height: 0; padding: 14rem 0 1.4rem; }
-  #kontakt.about-bg .about-media { aspect-ratio: auto; min-height: 0; }
-  #kontakt.about-bg .about-media::after { background: linear-gradient(180deg, rgba(20,17,14,0) 0%, rgba(20,17,14,.15) 40%, rgba(20,17,14,.4) 100%); }
-  #kontakt.about-bg .about-txt-col { width: 100%; }
-  #kontakt.about-bg .about-txt { padding: 1.4rem 1.2rem; background: rgba(24,21,18,min(.9, calc(var(--ab-krycie, .66) + .06))); }
-}
-
-
 /* t372u: nowoczesna, redakcyjna sekcja najnowszego kazania na /mokotow – spójna z paletą i linkami sekcji powyżej */
 .kaz-sec .kaz-head { align-items: baseline; margin-bottom: clamp(1rem, 2vw, 1.5rem); padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
 .kaz-sec .kaz-head .eyebrow { margin-bottom: 0; }
@@ -1207,3 +1186,86 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 .feat-sermon > .feat-links { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; gap: .5rem 1.8rem; padding-top: 0; margin-top: calc(-1 * clamp(.4rem, 1.4vw, 1.2rem)); }
 .feat-sermon .feat-opis { margin-bottom: 0; }
 @media (min-width: 1100px) { .feat-sermon > .feat-links { flex-wrap: nowrap; } }
+
+/* t391u: dolne sekcje /mokotow (Wariant A – pełne płaskie pasma bez kafli) */
+.btn-cc { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: .75rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; padding: .95rem 1.625rem; border-radius: 7px; border: 2px solid currentColor; color: var(--ink); background: transparent; text-decoration: none; transition: background .2s, color .2s, border-color .2s, transform .2s; cursor: pointer; }
+.btn-cc:hover, .btn-cc:focus-visible { background: var(--ink); color: #fff; border-color: var(--ink); transform: translateY(-1px); }
+.btn-cc-full { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-cc-full:hover, .btn-cc-full:focus-visible { background: var(--c-dark); color: #fff; border-color: var(--c-dark); }
+
+/* 1. Małe grupy (#grupy) */
+.grupy-band { position: relative; background: var(--c-soft); color: var(--ink); overflow: hidden; }
+.grupy-acc { position: absolute; right: 0; top: 0; bottom: 0; width: 22%; background: var(--c); pointer-events: none; }
+.grupy-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(32rem, 44vw, 40rem); max-width: 90rem; margin-inline: auto; }
+.grupy-txt { padding: clamp(3.5rem, 8.3vw, 7.5rem) clamp(1.5rem, 5.5vw, 5rem) clamp(3.5rem, 8.3vw, 7.5rem) clamp(1.25rem, 7.6vw, 6.875rem); display: flex; flex-direction: column; justify-content: center; }
+.grupy-txt .eyebrow { font-weight: 800; font-size: .75rem; letter-spacing: .22em; color: var(--c2); margin: 0 0 1.125rem; }
+.grupy-txt h2 { font-weight: 800; font-size: clamp(1.9rem, 3.2vw, 2.875rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin: 0 0 1.375rem; }
+.grupy-meta { font-family: var(--display); font-weight: 700; font-size: .875rem; color: var(--c); margin: -.25rem 0 2rem; display: flex; gap: .625rem; align-items: center; }
+.grupy-meta::before { content: ""; flex: none; width: 1.75rem; height: 2px; background: var(--c2); }
+.grupy-ph { position: relative; align-self: center; margin: clamp(2.5rem, 6.2vw, 5.625rem) clamp(1.25rem, 7.6vw, 6.875rem) clamp(2.5rem, 6.2vw, 5.625rem) 0; }
+.grupy-ph img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 0; box-shadow: none; }
+@media (max-width: 899px) {
+  .grupy-acc { display: none; }
+  .grupy-in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .grupy-txt { padding: 3rem var(--pad) 1.8rem; }
+  .grupy-ph { margin: 0 var(--pad) 3rem; }
+}
+
+/* 2. Dla najmłodszych + Hojność (#rodzina – pasmo dzielone 50/50) */
+.duo-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.duo-half { padding: clamp(3.2rem, 8.3vw, 7.5rem) clamp(1.25rem, 6.2vw, 5.625rem) clamp(3.2rem, 8.3vw, 7.5rem) clamp(1.25rem, 7.6vw, 6.875rem); min-height: clamp(24rem, 36vw, 32.5rem); display: flex; flex-direction: column; justify-content: center; }
+.duo-half-in { max-width: 34rem; }
+.duo-light { background: #fff; color: var(--ink); }
+.duo-split .duo-dark { background: var(--c-night); color: var(--foot-ink); }
+.duo-half .eyebrow { font-weight: 800; font-size: .75rem; letter-spacing: .22em; color: var(--c2); margin: 0 0 1.125rem; }
+.duo-dark .eyebrow { color: var(--c-hi); }
+.duo-half h2 { font-weight: 800; font-size: clamp(1.9rem, 3.2vw, 2.875rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin: 0 0 1.375rem; }
+.duo-dark h2 { color: #fff; }
+.duo-t { max-width: 470px; color: var(--muted); margin: 0; }
+.duo-dark .duo-t { color: rgba(242, 238, 232, .78); }
+.duo-row { margin-top: 2.125rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+.duo-dark .btn-cc { color: #fff; border-color: #fff; }
+.duo-dark .btn-cc:hover, .duo-dark .btn-cc:focus-visible { background: #fff; color: var(--c-night); border-color: #fff; }
+@media (max-width: 899px) {
+  .duo-split { grid-template-columns: minmax(0, 1fr); }
+  .duo-half { min-height: 0; padding: 3rem var(--pad); }
+  .duo-half-in { max-width: none; }
+}
+
+/* 3. O nas i kontakt (#kontakt) */
+#kontakt.about-cc { background: var(--foot); color: var(--foot-ink); padding: clamp(3.2rem, 8.3vw, 7.5rem) clamp(1.25rem, 7.6vw, 6.875rem) clamp(3rem, 7vw, 6.25rem); }
+#kontakt.about-cc .about-in { max-width: 76.25rem; margin-inline: auto; }
+#kontakt.about-cc .about-grid { display: grid; grid-template-columns: minmax(0, 55%) minmax(0, 1fr); gap: clamp(2rem, 5.5vw, 5rem); align-items: center; }
+#kontakt.about-cc .about-media { position: relative; overflow: hidden; width: 100%; min-height: 0; aspect-ratio: 3 / 2; background: #1e2124; border-radius: 0; box-shadow: none; }
+#kontakt.about-cc .about-txt .eyebrow { font-weight: 800; font-size: .75rem; letter-spacing: .22em; color: var(--c-hi); margin: 0 0 1.125rem; }
+#kontakt.about-cc .about-txt h2 { font-weight: 800; font-size: clamp(1.85rem, 2.7vw, 2.375rem); line-height: 1.08; letter-spacing: -.02em; color: #fff; margin: 0 0 1.375rem; }
+#kontakt.about-cc .about-lead { max-width: 470px; color: rgba(242, 238, 232, .78); margin: 0; }
+#kontakt.about-cc .contact-cc { margin: 1.875rem 0 1.625rem; border-top: 1px solid rgba(255, 255, 255, .14); }
+#kontakt.about-cc .contact-cc > div { display: grid; grid-template-columns: 9.375rem minmax(0, 1fr); gap: .35rem 1rem; padding: .875rem 0; border-bottom: 1px solid rgba(255, 255, 255, .14); font-size: .9375rem; }
+#kontakt.about-cc .contact-cc dt { font-family: var(--display); font-weight: 800; font-size: .6875rem; letter-spacing: .16em; text-transform: uppercase; color: var(--c-hi); padding-top: .25rem; }
+#kontakt.about-cc .contact-cc dd { margin: 0; color: var(--foot-ink); }
+#kontakt.about-cc .about-con { font-family: var(--display); font-weight: 700; font-size: 1rem; color: #fff; margin: 0 0 1.125rem; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; }
+#kontakt.about-cc .about-con a { color: #fff; text-decoration: none; }
+#kontakt.about-cc .about-con a:hover { text-decoration: underline; }
+#kontakt.about-cc .about-con span { color: rgba(255, 255, 255, .4); }
+#kontakt.about-cc .about-acts { display: flex; flex-wrap: wrap; gap: .75rem; }
+#kontakt.about-cc .btn-cc { color: #fff; border-color: #fff; }
+#kontakt.about-cc .btn-cc:hover, #kontakt.about-cc .btn-cc:focus-visible { background: #fff; color: var(--foot); border-color: #fff; }
+#kontakt.about-cc .about-mapa { margin: 1.375rem 0 0; }
+#kontakt.about-cc .about-mapa a { display: inline-block; color: var(--c-hi); font-family: var(--display); font-weight: 700; font-size: .875rem; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+#kontakt.about-cc .about-mapa a:hover { opacity: .85; }
+#kontakt.about-cc .about-past { margin-top: clamp(3rem, 6.2vw, 5.625rem); padding-top: clamp(2rem, 3.5vw, 3.125rem); border-top: 1px solid rgba(255, 255, 255, .14); display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem clamp(2rem, 5.5vw, 5rem); }
+#kontakt.about-cc .pastors-h { font-family: var(--display); font-weight: 800; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: var(--c-hi); margin: 0; min-width: 11rem; }
+#kontakt.about-cc .pastors-cc { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem clamp(2rem, 5.5vw, 5rem); }
+#kontakt.about-cc .pastors-cc a { display: flex; align-items: center; gap: 1.25rem; text-decoration: none; color: inherit; transition: opacity .2s; }
+#kontakt.about-cc .pastors-cc a:hover { opacity: .85; }
+#kontakt.about-cc .pastors-cc img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; background: var(--c-soft); flex: none; }
+#kontakt.about-cc .pastors-cc b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.125rem; line-height: 1.25; color: #fff; }
+#kontakt.about-cc .pastors-cc small { display: block; color: rgba(242, 238, 232, .7); font-size: .875rem; margin-top: .15rem; }
+@media (max-width: 899px) {
+  #kontakt.about-cc { padding: 3rem var(--pad); }
+  #kontakt.about-cc .about-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  #kontakt.about-cc .contact-cc > div { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  #kontakt.about-cc .about-past { flex-direction: column; align-items: flex-start; gap: 1.25rem; margin-top: 2.5rem; padding-top: 2rem; }
+  #kontakt.about-cc .pastors-cc { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+}

@@ -1836,18 +1836,18 @@ class PanelPlugin extends Plugin
             $this->field('wyglad_paleta', 'Paleta akcentu', $this->selectOpts('wyglad_paleta', $pals, $pcur), 'Czerwień zostaje w logo i przycisku „Oglądaj online”.', 'fld-short')
             . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.'), '◐');
 
-        $o .= $this->formCard('grupy', 'Małe grupy', 'Pas ze zdjęciem zachęcający do małych grup.', '#6b4f9a',
+        $o .= $this->formCard('grupy', 'Małe grupy', 'Jasne pasmo ze zdjęciem po prawej, zachęcające do małych grup.', '#6b4f9a',
             '<p class="hint">Widoczność tego pasa ustawiasz wyżej, w sekcji „Kolejność bloków”.</p>'
             . $txt('pas_grupy_nadtytul', 'Mały napis', $g($Gp, 'nadtytul'), '', 40, 'fld-short')
             . $txt('pas_grupy_tytul', 'Nagłówek', $g($Gp, 'tytul'), '', 120)
             . $txt('pas_grupy_przycisk', 'Napis na przycisku', $g($Gp, 'przycisk'), '', 30, 'fld-short'));
 
-        $o .= $this->formCard('rodzina', 'Dla rodziny i wsparcie', 'Dwa kafelki: dla najmłodszych i „Wesprzyj nas”.', '#8a6d1f',
+        $o .= $this->formCard('rodzina', 'Dla rodziny i wsparcie', 'Pasmo dzielone pół na pół: po lewej „Dla najmłodszych” (jasne), po prawej „Wesprzyj nas” (ciemne).', '#8a6d1f',
             '<p class="hint">Widoczność tego pasa ustawiasz wyżej, w sekcji „Kolejność bloków”.</p>'
             . $this->formSub('Rodzina', $txt('rodzina_tytul', 'Nagłówek', $g($R, 'tytul'), '', 120) . $this->emojiField('rodzina_opis', 'Opis', $g($R, 'opis'), '', 2, ' maxlength="300"'))
             . $this->formSub('Wesprzyj nas', $txt('rodzina_wesprzyj_tytul', 'Nagłówek', $g($R, 'wesprzyj_tytul'), '', 80) . $this->emojiField('rodzina_wesprzyj_opis', 'Opis', $g($R, 'wesprzyj_opis'), '', 3, ' maxlength="400"') . $txt('rodzina_wesprzyj_przycisk', 'Napis na przycisku', $g($R, 'wesprzyj_przycisk'), '', 30, 'fld-short')));
 
-        $o .= $this->formCard('kontakt', 'O nas i kontakt', 'Tekst obok zdjęcia i danych kontaktowych.', '#2f5d62',
+        $o .= $this->formCard('kontakt', 'O nas i kontakt', 'Ciemne pasmo: po lewej pokaz slajdów, po prawej opis, godziny i kontakt, pod spodem pastorzy.', '#2f5d62',
             $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60, 'fld-short')
             . $txt('o_nas_tytul', 'Nagłówek', $g($O, 'tytul'), '', 140)
             . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"')
@@ -2781,7 +2781,7 @@ class PanelPlugin extends Plugin
     {
         $lista = $this->oNasZdjecia($O);
         $base = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/';
-        $o = '<div class="fld"><span class="lbl">Zdjęcia w tle całej sekcji</span><p class="hint">Jedno lub kilka zdjęć wypełnia tło całej sekcji „O nas i kontakt” (są przycinane do jej kształtu, środek zdjęcia zostaje widoczny). Kilka zdjęć zmienia się jako pokaz slajdów według ustawień poniżej. Napisy leżą na półprzezroczystym panelu po prawej. Kolejność zmienisz strzałkami.</p>';
+        $o = '<div class="fld"><span class="lbl">Zdjęcia obok opisu (lewa kolumna)</span><p class="hint">Jedno lub kilka zdjęć wyświetla się w lewej kolumnie sekcji „O nas i kontakt” jako czysty prostokąt 3:2 bez nakładki na zdjęciu. Kilka zdjęć zmienia się jako pokaz slajdów według ustawień poniżej. Kolejność zmienisz strzałkami.</p>';
         $o .= '<div class="hero-slides-ed" data-hero-ed data-onas-ed>';
         foreach ($lista as $i => $z) {
             $plik = $z['plik'];
@@ -2807,9 +2807,6 @@ class PanelPlugin extends Plugin
             . $this->field('o_nas_pokaz_przejscie', 'Czas przejścia (sekundy)', '<input id="o_nas_pokaz_przejscie" name="o_nas_pokaz_przejscie" type="number" min="0.3" max="3" step="0.1" value="' . $fmt($pz) . '">', 'Od 0,3 do 3 s. Domyślnie 1 s.', 'fld-num')
             . $this->field('o_nas_pokaz_zoom', 'Powolny zoom (Ken Burns)', $this->selectOpts('o_nas_pokaz_zoom', ['brak' => 'Wyłączony', 'delikatny' => 'Delikatny', 'mocny' => 'Mocny'], $zm))
             . '</div><p class="hint">Dotyczy sekcji z więcej niż jednym zdjęciem. Osoby z wyłączonymi animacjami w systemie widzą tylko pierwsze zdjęcie.</p>');
-        // t366u: krycie półprzezroczystego tła pod napisami
-        $kr = is_numeric($O['krycie_panelu'] ?? null) ? (int)$O['krycie_panelu'] : 66;
-        $o .= $this->formSub('Tło pod napisami', $this->field('o_nas_krycie_panelu', 'Przezroczystość tła pod napisami (krycie, %)', '<input id="o_nas_krycie_panelu" name="o_nas_krycie_panelu" type="range" min="20" max="90" step="1" value="' . $kr . '" oninput="this.nextElementSibling.textContent=this.value+\'%\'"><output>' . $kr . '%</output>', 'Od 20% (jaśniej, więcej zdjęcia) do 90% (ciemniej, napisy najczytelniejsze). Domyślnie 66%.'));
         return $o;
     }
 

@@ -225,76 +225,91 @@
       {% if S.cytat ?? false %}</div>{% endif %}
     </section>
 {% endif %}
-{# Gdy zaraz pod pasem „Małe grupy” jest sekcja z kafelkami „Dla rodzin i wsparcie”, zdjęcie pasa jest jednym ciągłym tłem pod obiema sekcjami (.px-grupy-rodzina). #}
-{% set gr_joined = (bloki[loop.index0 + 1] ?? '') == 'rodzina' %}
 {% if bid == 'grupy' %}
-    {% if gr_joined %}<div class="px-grupy-rodzina">{% endif %}
-    <section class="pxband{{ gr_joined ? ' pxband-joined' : '' }}" id="grupy" aria-labelledby="h-grp">
-      <div class="px-bg"><div class="px-img" role="img" aria-label="{{ G.zdjecie_opis ?? '' }}"{% if gimg %} style="--px-img:url('{{ gimg }}')"{% endif %}></div></div>
-      <div class="pxband-in">
-        <p class="eyebrow">{{ G.nadtytul ?? 'Małe grupy' }}</p>
-        <h2 id="h-grp">{{ G.tytul ?? 'Poznawaj lepiej Boga i rozwijaj swoją wiarę' }}</h2>
-        {% set gp = page.find(page.route ~ '/male-grupy') %}
-        {% set gn = (gp.header.grupy ?? [])|length %}
-        {% if gn %}
-        <p class="pxband-meta">{{ gn }} {{ gn == 1 ? 'grupa' : (gn < 5 ? 'grupy' : 'grup') }} na liście — Mokotów, Ursynów i spotkania online</p>
+    <section class="grupy-band" id="grupy" aria-labelledby="h-grp">
+      <div class="grupy-acc" aria-hidden="true"></div>
+      <div class="grupy-in">
+        <div class="grupy-txt">
+          <p class="eyebrow">{{ G.nadtytul ?? 'Małe grupy' }}</p>
+          <h2 id="h-grp">{{ G.tytul ?? 'Poznawaj lepiej Boga i rozwijaj swoją wiarę' }}</h2>
+          {% set gp = page.find(page.route ~ '/male-grupy') %}
+          {% set gn = (gp.header.grupy ?? [])|length %}
+          {% if gn %}
+          <p class="grupy-meta">{{ gn }} {{ gn == 1 ? 'grupa' : (gn < 5 ? 'grupy' : 'grup') }} na liście — Mokotów, Ursynów i spotkania online</p>
+          {% endif %}
+          <div class="grupy-cta"><a class="btn-cc" href="{{ m.href(G.link ?? 'male-grupy', base) }}">{{ G.przycisk ?? 'Znajdź grupę' }}</a></div>
+        </div>
+        {% if gimg %}
+        <div class="grupy-ph">
+          <img src="{{ gimg }}" alt="{{ (G.zdjecie_opis ?? '')|e }}" loading="lazy" decoding="async">
+        </div>
         {% endif %}
-        <a class="btn btn-primary" href="{{ m.href(G.link ?? 'male-grupy', base) }}">{{ G.przycisk ?? 'Znajdź grupę' }}</a>
       </div>
     </section>
 
 {% endif %}
 {% if bid == 'rodzina' %}
-    {% set rodz_joined = (bloki[loop.index0 - 1] ?? '') == 'grupy' %}
-    <section class="sec sec-rodzina{{ rodz_joined ? ' sec-rodzina-joined' : '' }}" id="rodzina" aria-label="Dla rodzin i wsparcie">
-      <div class="wrap duo">
-        <div class="duo-card">
+    <section class="duo-split" id="rodzina" aria-label="Dla rodzin i wsparcie">
+      <div class="duo-half duo-light">
+        <div class="duo-half-in">
           <p class="eyebrow">Dla najmłodszych</p>
           <h2>{{ R.tytul }}</h2>
-          <p>{{ R.opis|nl2br }}</p>
-          <p class="row">{% for b in R.przyciski ?? [] %}<a class="btn {{ loop.first ? 'btn-primary' : 'btn-line' }}" href="{{ m.href(b.link, base) }}">{{ b.tekst }}</a>{% endfor %}</p>
+          <p class="duo-t">{{ R.opis|nl2br }}</p>
+          <div class="duo-row">{% for b in R.przyciski ?? [] %}<a class="btn-cc{{ loop.first ? ' btn-cc-full' : '' }}" href="{{ m.href(b.link, base) }}">{{ b.tekst }}</a>{% endfor %}</div>
         </div>
-        <div class="duo-card duo-dark">
+      </div>
+      <div class="duo-half duo-dark">
+        <div class="duo-half-in">
           <p class="eyebrow">Hojność</p>
           <h2>{{ R.wesprzyj_tytul }}</h2>
-          <p>{{ R.wesprzyj_opis|nl2br }}</p>
-          <p class="row"><a class="btn btn-primary" href="{{ m.href(R.wesprzyj_link, base) }}">{{ R.wesprzyj_przycisk }}</a></p>
+          <p class="duo-t">{{ R.wesprzyj_opis|nl2br }}</p>
+          <div class="duo-row"><a class="btn-cc" href="{{ m.href(R.wesprzyj_link, base) }}">{{ R.wesprzyj_przycisk }}</a></div>
         </div>
       </div>
     </section>
-    {% if rodz_joined %}</div>{% endif %}
 
 {% endif %}
 {% if bid == 'kontakt' %}
-    {# t330: dwie połowy na całą szerokość ekranu – po lewej zdjęcia (pokaz slajdów), po prawej dotychczasowy tekst #}
-    {# t339: ciemny, redakcyjny wygląd sekcji (wybrana propozycja C) #}
-    <section class="sec about-split about-dark about-bg" id="kontakt" style="--ab-krycie: {{ (max(20, min(90, ((O.krycie_panelu ?? 66) ~ '') matches '/^[0-9]{1,3}$/' ? (O.krycie_panelu ?? 66) : 66)) / 100)|number_format(2, '.', '') }}" aria-labelledby="h-kon">
-      <div class="about about-grid">
-        {% set pk = O.pokaz ?? {} %}{% set pk_ef = (pk.efekt ?? 'przenikanie') in ['przenikanie', 'przesuniecie', 'zoom', 'brak'] ? (pk.efekt ?? 'przenikanie') : 'przenikanie' %}{% set pk_zoom = (pk.zoom ?? 'brak') in ['brak', 'delikatny', 'mocny'] ? (pk.zoom ?? 'brak') : 'brak' %}{% set pk_cz = (pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty or (pk.czas ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty ? 5.5 : (pk.czas|replace({',': '.'}))) : 5.5 %}{% set pk_pz = (pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty or (pk.przejscie ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty ? 1 : (pk.przejscie|replace({',': '.'}))) : 1 %}
-        <div class="about-media" data-about-slides data-efekt="{{ pk_ef }}" data-czas="{{ max(3, min(15, pk_cz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-przejscie="{{ max(0.3, min(3, pk_pz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-zoom="{{ pk_zoom }}" role="group" aria-roledescription="pokaz slajdów" aria-label="{{ O.zdjecie_opis ?: 'Zdjęcia' }}">
-          {% for z in about_list %}
-          <div class="about-slide{{ loop.first ? ' on' : '' }}"><img {% if loop.first %}src="{{ z.src|e }}"{% if z.srcset %} srcset="{{ z.srcset|e }}" sizes="100vw"{% endif %} fetchpriority="high"{% else %}data-src="{{ z.src|e }}"{% if z.srcset %} data-srcset="{{ z.srcset|e }}" data-sizes="100vw"{% endif %}{% endif %} alt="{{ (z.opis ?: (loop.first ? O.zdjecie_opis : ''))|e }}"{% if z.dims %} width="{{ z.dims[0] }}" height="{{ z.dims[1] }}"{% endif %} loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async"></div>
-          {% endfor %}
+    <section class="about-cc" id="kontakt" aria-labelledby="h-kon">
+      <div class="about-in">
+        <div class="about-grid">
+          {% set pk = O.pokaz ?? {} %}{% set pk_ef = (pk.efekt ?? 'przenikanie') in ['przenikanie', 'przesuniecie', 'zoom', 'brak'] ? (pk.efekt ?? 'przenikanie') : 'przenikanie' %}{% set pk_zoom = (pk.zoom ?? 'brak') in ['brak', 'delikatny', 'mocny'] ? (pk.zoom ?? 'brak') : 'brak' %}{% set pk_cz = (pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty or (pk.czas ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.czas ?? '') is iterable or (pk.czas ?? '')|trim is empty ? 5.5 : (pk.czas|replace({',': '.'}))) : 5.5 %}{% set pk_pz = (pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty or (pk.przejscie ?? '')|trim matches '/^[0-9]+([.,][0-9]+)?$/' ? ((pk.przejscie ?? '') is iterable or (pk.przejscie ?? '')|trim is empty ? 1 : (pk.przejscie|replace({',': '.'}))) : 1 %}
+          <div class="about-media" data-about-slides data-efekt="{{ pk_ef }}" data-czas="{{ max(3, min(15, pk_cz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-przejscie="{{ max(0.3, min(3, pk_pz|number_format(1, '.', '')|trim('0', 'right')|trim('.'))) }}" data-zoom="{{ pk_zoom }}" role="group" aria-roledescription="pokaz slajdów" aria-label="{{ O.zdjecie_opis ?: 'Zdjęcia' }}">
+            {% for z in about_list %}
+            <div class="about-slide{{ loop.first ? ' on' : '' }}"><img {% if loop.first %}src="{{ z.src|e }}"{% if z.srcset %} srcset="{{ z.srcset|e }}" sizes="(min-width: 900px) 50vw, 100vw"{% endif %} fetchpriority="high"{% else %}data-src="{{ z.src|e }}"{% if z.srcset %} data-srcset="{{ z.srcset|e }}" data-sizes="(min-width: 900px) 50vw, 100vw"{% endif %}{% endif %} alt="{{ (z.opis ?: (loop.first ? O.zdjecie_opis : ''))|e }}"{% if z.dims %} width="{{ z.dims[0] }}" height="{{ z.dims[1] }}"{% endif %} loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async"></div>
+            {% endfor %}
+          </div>
+          <div class="about-txt">
+            <p class="eyebrow">{{ O.nadtytul }}</p>
+            <h2 id="h-kon">{{ O.tytul }}</h2>
+            <p class="about-lead">{{ O.tekst|nl2br }}</p>
+            <dl class="contact-cc">
+              <div><dt>Nabożeństwo</dt><dd>{{ LOK.dzien }}, {{ LOK.godzina }} · {{ LOK.adres }}{% if LOK.wejscie %} ({{ LOK.wejscie }}){% endif %}</dd></div>
+              <div><dt>Biuro Kościoła</dt><dd>{{ LOK.biuro.gdzie }} · {{ LOK.biuro.godziny }}</dd></div>
+            </dl>
+            {% set tel = LOK.biuro.telefon ?? '' %}
+            {% set tel_href = tel|replace({' ': '', '-': '', '(': '', ')': '', 'Tel.': '', 'T:': ''}) %}
+            {% set mail = LOK.biuro.email ?? '' %}
+            {% if tel or mail %}
+            <p class="about-con">{% if tel %}<a href="tel:{{ tel_href }}">{{ tel }}</a>{% endif %}{% if tel and mail %}<span aria-hidden="true">/</span>{% endif %}{% if mail %}<a href="mailto:{{ mail }}">{{ mail }}</a>{% endif %}</p>
+            <div class="about-acts">
+              {% if tel %}<a class="btn-cc" href="tel:{{ tel_href }}">Zadzwoń</a>{% endif %}
+              {% if mail %}<a class="btn-cc" href="mailto:{{ mail }}">Napisz</a>{% endif %}
+            </div>
+            {% endif %}
+            {% if LOK.mapa %}<p class="about-mapa"><a href="{{ LOK.mapa }}" target="_blank" rel="noopener">Jak dojechać <span aria-hidden="true">→</span></a></p>{% endif %}
+          </div>
         </div>
-        <div class="about-txt-col"><div class="about-txt">
-          <p class="eyebrow">{{ O.nadtytul }}</p>
-          <h2 id="h-kon">{{ O.tytul }}</h2>
-          <p>{{ O.tekst|nl2br }}</p>
-          <dl class="contact">
-            <div><dt>Nabożeństwo</dt><dd>{{ LOK.dzien }}, {{ LOK.godzina }} · {{ LOK.adres }}{% if LOK.wejscie %} ({{ LOK.wejscie }}){% endif %}</dd></div>
-            <div><dt>Biuro Kościoła</dt><dd>{{ LOK.biuro.gdzie }} · {{ LOK.biuro.godziny }}</dd></div>
-          </dl>
-          <div class="kk-siatka">{{ kk.karta('Biuro Kościoła', '', LOK.biuro.telefon, LOK.biuro.email) }}</div>
-          {% if LOK.mapa %}<p class="about-mapa"><a href="{{ LOK.mapa }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Jak dojechać</a></p>{% endif %}
-          {% if O.pastorzy ?? [] %}
+        {% if O.pastorzy ?? [] %}
+        <div class="about-past">
           <h3 class="pastors-h">{{ O.pastorzy_tytul ?? 'Nasi pastorzy' }}</h3>
-          <ul class="pastors">
+          <ul class="pastors-cc">
             {% for p in O.pastorzy %}
             <li><a href="{{ m.href(p.link, base) }}">{% if p.zdjecie %}<img src="{{ sch_img(loc, p.zdjecie, 160, 160) }}" alt="" width="80" height="80" loading="lazy">{% endif %}<span><b>{{ p.imie }}</b><small>{{ p.funkcja }}</small></span></a></li>
             {% endfor %}
           </ul>
-          {% endif %}
-        </div></div>
+        </div>
+        {% endif %}
       </div>
     </section>
 
