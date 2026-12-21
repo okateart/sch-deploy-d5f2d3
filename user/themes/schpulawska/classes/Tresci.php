@@ -608,8 +608,8 @@ class Tresci
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $file = $dir . '/' . $id . '.json';
         $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
-        // ver 2: starsze zapisy (sprzed poprawki kolejności warunków) traktujemy jako wygasłe; po błędzie ponów po 15 min
-        if (!$force && is_array($cached) && (int)($cached['ver'] ?? 1) >= 2
+        // ver 3: starsze zapisy (sprzed poprawki kolejności warunków) traktujemy jako wygasłe; po błędzie ponów po 15 min
+        if (!$force && is_array($cached) && (int)($cached['ver'] ?? 1) >= 3
             && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 900)) return $cached['v'] ?? [];
 
         $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($id), 4);
@@ -617,12 +617,12 @@ class Tresci
         // zapas: RSS YouTube bywa niedostępny (503) – lista ze strony playlisty (InnerTube / ytInitialData)
         if (!$videos) $videos = self::youtubePlaylistStrona($id);
         if ($videos) {
-            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 2, 'v' => $videos], JSON_UNESCAPED_UNICODE));
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'v' => $videos], JSON_UNESCAPED_UNICODE));
             return $videos;
         }
         // błąd: zostaw starą kopię (jeśli była) i zapisz czas próby
         $old = is_array($cached) ? ($cached['v'] ?? []) : [];
-        @file_put_contents($file, json_encode(['t' => time(), 'ver' => 2, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+        @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
         return $old;
     }
 
@@ -661,7 +661,7 @@ class Tresci
         $budzet = 30;
         foreach ($filmy as $vid => $tytul) {
             if (!preg_match('/^[A-Za-z0-9_-]{11}$/', (string)$vid)) continue;
-            $info = self::youtubeVideoInfo((string)$vid, $budzet-- > 0);
+            $info = self::youtubeVideoInfo((string)$vid, $budzet-- > 0, (string)$tytul);
             $t = $tytul !== '' ? $tytul : $info['tytul'];
             if ($t === '' && $info['data'] === '') continue;
             $out[] = ['video' => (string)$vid, 'tytul' => $t, 'data' => $info['data'], 'opis' => $info['opis']];
@@ -671,23 +671,80 @@ class Tresci
         return $out;
     }
 
-    /** Tytuł, data publikacji (Y-m-d) i opis filmu: z cache opisy.json, a gdy brak daty – jedno zapytanie InnerTube player (zapisuje opis i datę naraz). */
-    public static function youtubeVideoInfo(string $vid, bool $live = true): array
+    /** Data Y-m-d z tytułu filmu: „20.12.2026”, „20-12-2026” albo „2026-12-20”. */
+    public static function dataZTytulu(string $t): string
+    {
+        if (preg_match('/\b(\d{1,2})[.\-\/](\d{1,2})[.\-\/](20\d{2})\b/', $t, $m) && checkdate((int)$m[2], (int)$m[1], (int)$m[3])) return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+        if (preg_match('/\b(20\d{2})-(\d{2})-(\d{2})\b/', $t, $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1])) return sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]);
+        return '';
+    }
+
+    /** Wyciąga datę, opis i tytuł z HTML strony watch?v=. */
+    public static function parseWatchHtml(string $html): array
+    {
+        $data = '';
+        foreach (['/<meta\s+itemprop="datePublished"\s+content="(\d{4}-\d{2}-\d{2})/i', '/<meta\s+itemprop="uploadDate"\s+content="(\d{4}-\d{2}-\d{2})/i',
+                  '/"publishDate":"(\d{4}-\d{2}-\d{2})/', '/"uploadDate":"(\d{4}-\d{2}-\d{2})/'] as $re) {
+            if (preg_match($re, $html, $m)) { $data = $m[1]; break; }
+        }
+        $opis = '';
+        if (preg_match('/"shortDescription":"((?:\\\\.|[^"\\\\])*)"/', $html, $m)) { $d = json_decode('"' . $m[1] . '"'); if (is_string($d)) $opis = trim($d); }
+        if ($opis === '' && preg_match('/"attributedDescription":\{"content":"((?:\\\\.|[^"\\\\])*)"/', $html, $m)) { $d = json_decode('"' . $m[1] . '"'); if (is_string($d)) $opis = trim($d); }
+        if ($opis === '' && preg_match('/<meta\s+name="description"\s+content="([^"]*)"/i', $html, $m)) $opis = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $tytul = '';
+        if (preg_match('/<meta\s+name="title"\s+content="([^"]*)"/i', $html, $m)) $tytul = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        return ['tytul' => $tytul, 'data' => $data, 'opis' => $opis];
+    }
+
+    /** Do testów: wyłącza zapytanie InnerTube player (symulacja blokady z IP serwera). */
+    public static bool $ytBezPlayer = false;
+
+    /**
+     * Tytuł, data (Y-m-d) i opis filmu. Kolejność: cache opisy.json → InnerTube player → HTML watch?v= → data z tytułu.
+     * Wynik bez daty i opisu jest zapisywany jako błąd (ponowienie po 15 min), żeby pusty wpis nie blokował na długo.
+     */
+    public static function youtubeVideoInfo(string $vid, bool $live = true, string $tytulPl = ''): array
     {
         $map = self::ytOpisyLoad();
         $e = isset($map[$vid]) && is_array($map[$vid]) ? $map[$vid] : [];
-        if (!empty($e['data']) || !$live) return ['tytul' => (string)($e['tytul'] ?? ''), 'data' => (string)($e['data'] ?? ''), 'opis' => (string)($e['opis'] ?? '')];
-        $js = self::httpGet('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', 4, self::YT_UA,
-            ['Accept-Language: pl,en;q=0.8', 'Content-Type: application/json'], json_encode(['videoId' => $vid, 'context' => self::YT_CTX]));
-        $j = $js ? json_decode($js, true) : null;
-        if (!is_array($j) || !isset($j['videoDetails'])) return ['tytul' => (string)($e['tytul'] ?? ''), 'data' => '', 'opis' => (string)($e['opis'] ?? '')];
-        $mf = $j['microformat']['playerMicroformatRenderer'] ?? [];
-        $data = substr((string)($mf['publishDate'] ?? ($mf['uploadDate'] ?? '')), 0, 10);
-        $opis = trim((string)($j['videoDetails']['shortDescription'] ?? ''));
-        $tytul = (string)($j['videoDetails']['title'] ?? '');
-        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => $opis !== '' ? $opis : (string)($e['opis'] ?? ''), 'data' => $data, 'tytul' => $tytul];
+        $mk = fn($t, $d, $o) => ['tytul' => (string)$t, 'data' => (string)$d, 'opis' => (string)$o];
+        $fresh = !empty($e['data']) && (string)($e['opis'] ?? '') !== '';
+        $errWait = !empty($e['err']) && (time() - (int)($e['t'] ?? 0)) < 900;
+        if ($fresh || !$live || $errWait) {
+            $t = (string)($e['tytul'] ?? '') ?: $tytulPl;
+            return $mk($t, (string)($e['data'] ?? '') ?: self::dataZTytulu($t), $e['opis'] ?? '');
+        }
+        $tytul = ''; $data = ''; $opis = '';
+        if (!self::$ytBezPlayer) {
+            $js = self::httpGet('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', 4, self::YT_UA,
+                ['Accept-Language: pl-PL,pl;q=0.9', 'Content-Type: application/json'], json_encode(['videoId' => $vid, 'context' => self::YT_CTX]));
+            $j = $js ? json_decode($js, true) : null;
+            if (is_array($j)) {
+                $mf = $j['microformat']['playerMicroformatRenderer'] ?? [];
+                $data = substr((string)($mf['publishDate'] ?? ($mf['uploadDate'] ?? '')), 0, 10);
+                $opis = trim((string)($j['videoDetails']['shortDescription'] ?? ''));
+                $tytul = (string)($j['videoDetails']['title'] ?? ($mf['title']['simpleText'] ?? ''));
+            }
+        }
+        if ($data === '' || $opis === '') {
+            $html = self::httpGet('https://www.youtube.com/watch?v=' . rawurlencode($vid) . '&hl=pl', 5, self::YT_UA,
+                ['Accept-Language: pl-PL,pl;q=0.9', 'Cookie: SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=PENDING+987']);
+            if ($html) {
+                $w = self::parseWatchHtml($html);
+                if ($data === '') $data = $w['data'];
+                if ($opis === '') $opis = $w['opis'];
+                if ($tytul === '') $tytul = $w['tytul'];
+            }
+        }
+        if ($tytul === '') $tytul = (string)($e['tytul'] ?? '') ?: $tytulPl;
+        if ($opis === '') $opis = (string)($e['opis'] ?? '');
+        if ($opis === '') { $kan = self::youtubeKanalOpisy(); $opis = (string)($kan[$vid] ?? ''); }
+        if ($data === '') $data = self::dataZTytulu($tytul);
+        $rec = ['t' => time(), 'v' => 3, 'opis' => $opis, 'data' => $data, 'tytul' => $tytul];
+        if ($data === '' || $opis === '') $rec['err'] = 1;
+        self::$ytOpisy[$vid] = $rec;
         self::ytOpisySave();
-        return ['tytul' => $tytul, 'data' => $data, 'opis' => self::$ytOpisy[$vid]['opis']];
+        return $mk($tytul, $data, $opis);
     }
 
     /** Cache opisów pojedynczych filmów YouTube (user/data/youtube-cache/opisy.json) + limit żywych zapytań na 1 żądanie strony. */
@@ -866,15 +923,15 @@ class Tresci
         $file = $dir . '/episodes.json';
         $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
         $ttl = 3600;
-        // ver 4: odcinki mają też opis (description / itunes:summary)
-        if (!$force && is_array($cached) && isset($cached['v']) && is_array($cached['v']) && (int)($cached['ver'] ?? 1) >= 4
+        // ver 5: odcinki mają też opis (description / itunes:summary) i datę publikacji
+        if (!$force && is_array($cached) && isset($cached['v']) && is_array($cached['v']) && (int)($cached['ver'] ?? 1) >= 5
             && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 1800)) {
             return self::$memo[$mk] = $cached['v'];
         }
         $xml = self::httpGet(self::PODCAST_RSS, 8);
         $eps = $xml ? self::parsePodcastEpisodes($xml) : [];
         if ($eps) {
-            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 4, 'v' => $eps], JSON_UNESCAPED_UNICODE));
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 5, 'v' => $eps], JSON_UNESCAPED_UNICODE));
             return self::$memo[$mk] = $eps;
         }
         $old = (is_array($cached) && isset($cached['v']) && is_array($cached['v'])) ? $cached['v'] : [];
@@ -906,7 +963,8 @@ class Tresci
             if ($rawDesc === '' && isset($it_->summary)) $rawDesc = trim((string)$it_->summary);
             $rawDesc = preg_replace('~<(?:br\s*/?|/p|/div|/li)>~i', "\n", $rawDesc) ?? $rawDesc;
             $desc = trim(html_entity_decode(strip_tags($rawDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur, 'img' => $img, 'opis' => $desc];
+            $pd = strtotime(trim((string)$it->pubDate));
+            $out[] = ['title' => $title, 'norm' => self::normTytulAudio($title), 'audio' => $audio, 'dur' => $dur, 'img' => $img, 'opis' => $desc, 'date' => $pd ? date('Y-m-d', $pd) : ''];
         }
         return $out;
     }
@@ -1035,6 +1093,19 @@ class Tresci
     }
 
     /** Dopasowanie kazania do odcinka podcastu po tytule (dokładne albo zawieranie, tylko jednoznaczne). */
+    /** Zapas, gdy tytuły się nie zgadzają (np. „Nabożeństwo niedzielne, 20.12.2026”): jedyny odcinek z tą samą datą (±1 dzień). */
+    private static function dopasujPodcastData(string $date, array $eps): ?array
+    {
+        $t = $date !== '' ? strtotime($date) : false;
+        if (!$t) return null;
+        $hits = [];
+        foreach ($eps as $e) {
+            $d = !empty($e['date']) ? strtotime((string)$e['date']) : false;
+            if ($d && abs($d - $t) <= 86400) $hits[] = $e;
+        }
+        return count($hits) === 1 ? $hits[0] : null;
+    }
+
     private static function dopasujPodcast(string $title, array $eps, array $byNorm): ?array
     {
         $norm = self::normTytulAudio($title);
@@ -1183,6 +1254,7 @@ class Tresci
             if (!$hit && $seriesTitle !== '') {
                 $hit = self::dopasujPodcast($seriesTitle . ' ' . (string)($s['title'] ?? ''), $eps, $byNorm);
             }
+            if (!$hit) $hit = self::dopasujPodcastData((string)($s['date'] ?? ''), $eps);
             if (!$hit) continue;
             if ($needAudio) {
                 $s['audio'] = (string)$hit['audio'];
