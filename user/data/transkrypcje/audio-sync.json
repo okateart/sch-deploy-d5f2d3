@@ -2393,5 +2393,89 @@
   "_iuH-s_tgik": {
     "blad": "za mało pewnych dopasowań (1)",
     "gdy": "2026-12-05T08:07:25Z"
+  },
+  "dFedXm2N-9o": {
+    "audio_offset": -0.587,
+    "audio_skala": 1.00054,
+    "audio_dlugosc": 1894.632,
+    "wideo_dlugosc": 1899.2,
+    "pary": 8,
+    "rmse": 1.604,
+    "model": "tiny",
+    "okna": {
+      "start": 6,
+      "srodek": 0,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T08:16:28Z"
+  },
+  "mNax8xhiJgo": {
+    "audio_offset": -2.259,
+    "audio_skala": 1.00316,
+    "audio_dlugosc": 1441.776,
+    "wideo_dlugosc": 1447.9,
+    "pary": 6,
+    "rmse": 1.098,
+    "model": "tiny",
+    "okna": {
+      "start": 2,
+      "srodek": 5,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T08:17:44Z"
+  },
+  "pQx3V32xv5Y": {
+    "audio_offset": 71.421,
+    "audio_skala": 0.9292,
+    "audio_dlugosc": 2004.48,
+    "wideo_dlugosc": 2010.3,
+    "pary": 5,
+    "rmse": 1.141,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 5,
+      "koniec": 0
+    },
+    "gdy": "2026-12-05T08:21:05Z"
+  },
+  "aYuDeS7nSSg": {
+    "blad": "[in#0 @ 0x560598fbdec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/aYuDeS7nSSg-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T08:21:17Z"
+  },
+  "fGvtbRv2BZ4": {
+    "blad": "[in#0 @ 0x55aac6c54ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/fGvtbRv2BZ4-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T08:21:27Z"
+  },
+  "zZYTUV3EBX8": {
+    "blad": "[in#0 @ 0x5574b8e94ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/zZYTUV3EBX8-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T08:21:37Z"
+  },
+  "wBDbJ_FiR5Y": {
+    "blad": "[in#0 @ 0x5586e679cec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/wBDbJ_FiR5Y-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T08:21:47Z"
+  },
+  "PfPL3ecHI2Q": {
+    "blad": "[in#0 @ 0x5577057adec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/PfPL3ecHI2Q-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T08:21:57Z"
+  },
+  "e4tGQWUnrOI": {
+    "blad": "[in#0 @ 0x55b563b31ec0] Error opening input: Invalid data found when processing input\nError opening input file /workspace/schpulawska/mokotow-grav/tools/audio-sync-work/e4tGQWUnrOI-1.wav.part.\nError opening input files: Invalid data found w",
+    "gdy": "2026-12-05T08:22:28Z"
+  },
+  "P-uupCEhuXU": {
+    "audio_offset": 7.633,
+    "audio_skala": 0.9907,
+    "audio_dlugosc": 606.485,
+    "wideo_dlugosc": 604.4,
+    "pary": 8,
+    "rmse": 1.6,
+    "model": "tiny",
+    "okna": {
+      "start": 0,
+      "srodek": 6,
+      "koniec": 2
+    },
+    "gdy": "2026-12-05T08:22:58Z"
   }
 }

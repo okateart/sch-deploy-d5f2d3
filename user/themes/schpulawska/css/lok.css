@@ -184,7 +184,7 @@ body.menu-lock { overflow: hidden; }
 .grid { display: grid; gap: clamp(.9rem, 2vw, 1.5rem); grid-template-columns: 1fr; }
 @media (min-width: 640px) { .g3 { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 980px) { .g3 { grid-template-columns: repeat(3, 1fr); } }
-.card, .news, .feat-sermon { background: var(--card); border-radius: var(--tile-r); box-shadow: var(--sh); overflow: hidden; }
+.card, .news { background: var(--card); border-radius: var(--tile-r); box-shadow: var(--sh); overflow: hidden; }
 
 @media (max-width: 639px) {
   .stream { padding: 1.1rem var(--pad) 1.3rem; }
@@ -196,8 +196,7 @@ body.menu-lock { overflow: hidden; }
   .snap > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
 /* kazania */
-.feat-sermon { display: grid; grid-template-columns: 1fr; border: 1px solid var(--line); }
-@media (min-width: 860px) { .feat-sermon { grid-template-columns: 1.15fr 1fr; } }
+.feat-sermon { display: grid; grid-template-columns: 1fr; }
 .thumb { position: relative; display: block; overflow: hidden; background: #2f3337; aspect-ratio: 16 / 9; }
 @media (min-width: 860px) { .feat-sermon { align-items: center; } }
 .thumb::before { content: ""; position: absolute; inset: -20%; z-index: 0; background: var(--art, none) center / cover no-repeat; filter: blur(22px) saturate(1.05); pointer-events: none; }
@@ -598,17 +597,11 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .kaz-sec .sec-head { margin-bottom: 1rem; }
 .kaz-sec .sec-head h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
 .kaz-sec .sec-head .lead { font-size: .98rem; margin-top: .2rem; }
-.feat-sermon .feat-body { padding: clamp(.9rem, 2.2vw, 1.5rem); }
-.feat-sermon .tag { margin-bottom: .55rem; padding: .22rem .6rem; font-size: .64rem; }
 .feat-sermon .meta { font-size: .82rem; margin-bottom: .3rem; }
 .feat-body h3 { font-size: clamp(1.1rem, 2vw, 1.5rem); margin-bottom: .4rem; }
 .feat-sermon .by { font-size: .88rem; margin-bottom: .8rem; }
 .feat-sermon .play { width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; box-shadow: 0 .5rem 1.2rem rgba(0,0,0,.4), 0 0 0 .35rem rgba(255,255,255,.25); }
 .feat-sermon .play svg { width: 1.5rem; height: 1.5rem; }
-.feat-sermon .btn { padding: .55rem 1rem; font-size: .85rem; min-height: 40px; }
-.feat-sermon .row { gap: .5rem; }
-@media (min-width: 860px) { .feat-sermon { grid-template-columns: minmax(0, 20rem) 1fr; } }
-@media (max-width: 859px) { .feat-sermon .thumb { aspect-ratio: 16 / 8; } }
 .kaz-sec .sub { margin: 1.4rem 0 .6rem; }
 .car-sermons .card.sermon { width: 100%; }
 .car-sermons .card:hover { transform: none; box-shadow: var(--sh-h); }
@@ -854,10 +847,10 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .car-news .car-btn[data-car="prev"], .car-news .car-btn[data-car="next"] { top: calc(1.3rem + var(--sq) / 2); }
 @media (max-width: 719px) { .snap { padding-top: 1.3rem; padding-bottom: 3.6rem; margin-top: -1rem; margin-bottom: -2.6rem; } }
 
-.news, .card, .ev-card, .news-feat, .feat-sermon, .duo-card, .series a, .car-sermons-sq .stile { transition: var(--lift-t); }
+.news, .card, .ev-card, .news-feat, .duo-card, .series a, .car-sermons-sq .stile { transition: var(--lift-t); }
 
 @media (hover: hover) and (pointer: fine) {
-  .news:hover, .card:hover, .ev-card:hover, .news-feat:hover, .feat-sermon:hover, .duo-card:hover, .series a:hover,
+  .news:hover, .card:hover, .ev-card:hover, .news-feat:hover, .duo-card:hover, .series a:hover,
   .js .rv.in.card:hover, .js .rv.in.news:hover, .js .rv.in.ev-card:hover,
   .car .news:hover, .car-sermons .card:hover,
   .js .car-slide .rv:hover.card, .js .car-slide .rv:hover.news,
@@ -874,7 +867,7 @@ html[data-live] .btn-watch .w-on { display: inline; }
 }
 .news:focus-visible, .card:focus-visible, .stile:focus-visible { z-index: 3; }
 @media (prefers-reduced-motion: reduce) {
-  .news:hover, .card:hover, .ev-card:hover, .news-feat:hover, .feat-sermon:hover, .duo-card:hover, .series a:hover,
+  .news:hover, .card:hover, .ev-card:hover, .news-feat:hover, .duo-card:hover, .series a:hover,
   .car .news:hover, .car-sermons .card:hover, .car-sermons-sq .stile:hover,
   .js .rv.in.card:hover, .js .rv.in.news:hover, .js .rv.in.ev-card:hover { transform: none !important; transition: box-shadow .2s; }
 }
@@ -1186,32 +1179,31 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 .kaz-sec .kaz-head { align-items: baseline; margin-bottom: clamp(1rem, 2vw, 1.5rem); padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
 .kaz-sec .kaz-head .eyebrow { margin-bottom: 0; }
 .kaz-sec .kaz-head .lead { margin-top: .35rem; font-size: .92rem; }
-.kaz-sec .akt-link { color: var(--c-dark); background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-.kaz-sec .akt-link:hover, .kaz-sec .akt-link:focus-visible { color: var(--ink); }
-.kaz-sec .feat-sermon { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; gap: clamp(1.3rem, 3.2vw, 3rem); align-items: start; }
-.kaz-sec .feat-sermon:hover { transform: none; box-shadow: none; }
-@media (min-width: 860px) { .kaz-sec .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
-.kaz-sec .feat-sermon .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: #1c1a18; overflow: hidden; }
-.kaz-sec .feat-sermon .thumb::before { display: none; }
-.kaz-sec .feat-sermon .thumb img { object-fit: cover; object-position: center; transition: transform .55s cubic-bezier(.22,1,.36,1); }
-.kaz-sec .feat-sermon .feat-body { padding: .15rem 0 0; justify-content: flex-start; }
-.kaz-sec .feat-sermon .meta { font-family: var(--display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .55rem; }
-.kaz-sec .feat-sermon .meta a { color: var(--c-dark); text-decoration: none; }
-.kaz-sec .feat-sermon .meta a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.kaz-sec .feat-sermon .feat-body h3 { font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .55rem; }
-.kaz-sec .feat-sermon .by { font-size: .92rem; color: var(--muted); margin: 0 0 1.05rem; }
-.kaz-sec .feat-sermon .feat-opis { font-size: .96rem; line-height: 1.68; color: var(--ink); opacity: .86; margin: 0 0 1.35rem; max-width: 60ch; }
-.kaz-sec .feat-sermon .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.7rem; padding-top: .15rem; }
+.feat-sermon .akt-link { color: var(--c-dark); background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
+.feat-sermon .akt-link:hover, .feat-sermon .akt-link:focus-visible { color: var(--ink); }
+.feat-sermon { gap: clamp(1.3rem, 3.2vw, 3rem); align-items: start; }
+@media (min-width: 860px) { .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
+.feat-sermon .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: #1c1a18; overflow: hidden; }
+.feat-sermon .thumb::before { display: none; }
+.feat-sermon .thumb img { object-fit: cover; object-position: center; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.feat-sermon .feat-body { padding: .15rem 0 0; justify-content: flex-start; }
+.feat-sermon .meta { font-family: var(--display); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .55rem; }
+.feat-sermon .meta a { color: var(--c-dark); text-decoration: none; }
+.feat-sermon .meta a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.feat-sermon .feat-body h3 { font-size: clamp(1.45rem, 2.7vw, 2.2rem); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 .55rem; }
+.feat-sermon .by { font-size: .92rem; color: var(--muted); margin: 0 0 1.05rem; }
+.feat-sermon .feat-opis { font-size: .96rem; line-height: 1.68; color: var(--ink); opacity: .86; margin: 0 0 1.35rem; max-width: 60ch; }
+.feat-sermon .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.7rem; padding-top: .15rem; }
 
 /* t376u: kompaktowa sekcja – etykieta nad serią, „Wszystkie serie” w linkach pod opisem */
 .kaz-sec.sec { padding-block: clamp(2rem, 4.5vw, 3.4rem); }
 .kaz-sec .feat-dop { font-size: .88rem; color: var(--muted); margin: -.6rem 0 1.1rem; }
 .kaz-sec.sec { padding-block: clamp(1.6rem, 3.2vw, 2.6rem); }
-.kaz-sec .feat-sermon .feat-opis { margin-bottom: 1rem; }
-@media (min-width: 1100px) { .kaz-sec .feat-sermon .feat-links { flex-wrap: nowrap; gap: .5rem 1.2rem; } .kaz-sec .feat-links .akt-link { white-space: nowrap; font-size: .7rem; letter-spacing: .1em; } }
+.feat-sermon .feat-opis { margin-bottom: 1rem; }
+@media (min-width: 1100px) { .feat-sermon .feat-links { flex-wrap: nowrap; gap: .5rem 1.2rem; } .feat-sermon .feat-links .akt-link { white-space: nowrap; font-size: .7rem; letter-spacing: .1em; } }
 
 
 /* t380u: linki pod całą kartą, na środku */
-.kaz-sec .feat-sermon > .feat-links { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; gap: .5rem 1.8rem; padding-top: 0; margin-top: calc(-1 * clamp(.4rem, 1.4vw, 1.2rem)); }
-.kaz-sec .feat-sermon .feat-opis { margin-bottom: 0; }
-@media (min-width: 1100px) { .kaz-sec .feat-sermon > .feat-links { flex-wrap: nowrap; } }
+.feat-sermon > .feat-links { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; gap: .5rem 1.8rem; padding-top: 0; margin-top: calc(-1 * clamp(.4rem, 1.4vw, 1.2rem)); }
+.feat-sermon .feat-opis { margin-bottom: 0; }
+@media (min-width: 1100px) { .feat-sermon > .feat-links { flex-wrap: nowrap; } }
