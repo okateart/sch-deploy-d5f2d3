@@ -5,7 +5,7 @@ noindex: true
 # Kazania: automatyczne pobieranie listy filmów z playlisty YouTube (kanał RSS, bez klucza API).
 youtube:
   wlaczone: true
-  cache_godziny: 6
+  cache_godziny: 1
 strefa_czasowa: Europe/Warsaw
 
 # Nauczanie: czy pokazywać kazania tylko audio (mp3, Apple Podcasts) na stronie, w statystykach i w kanale JSON.

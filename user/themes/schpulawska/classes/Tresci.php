@@ -603,25 +603,91 @@ class Tresci
         $id = $m[1];
         $cfg = (array)self::grav()['config']->get('themes.schpulawska.youtube', []);
         if (isset($cfg['wlaczone']) && !$cfg['wlaczone']) return [];
-        $ttl = max(600, (int)($cfg['cache_godziny'] ?? 6) * 3600);
+        $ttl = max(600, (int)($cfg['cache_godziny'] ?? 1) * 3600);
         $dir = self::grav()['locator']->findResource('user://data', true) . '/youtube-cache';
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $file = $dir . '/' . $id . '.json';
         $cached = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
-        if (!$force && is_array($cached) && (time() - (int)($cached['t'] ?? 0)) < $ttl) return $cached['v'] ?? [];
-        // nie próbuj częściej niż co 30 min po błędzie
-        if (!$force && is_array($cached) && !empty($cached['err']) && (time() - (int)($cached['t'] ?? 0)) < 1800) return $cached['v'] ?? [];
+        // ver 2: starsze zapisy (sprzed poprawki kolejności warunków) traktujemy jako wygasłe; po błędzie ponów po 15 min
+        if (!$force && is_array($cached) && (int)($cached['ver'] ?? 1) >= 2
+            && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 900)) return $cached['v'] ?? [];
 
         $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($id), 4);
         $videos = $xml ? self::parseYoutubeFeed($xml) : [];
+        // zapas: RSS YouTube bywa niedostępny (503) – lista ze strony playlisty (InnerTube / ytInitialData)
+        if (!$videos) $videos = self::youtubePlaylistStrona($id);
         if ($videos) {
-            @file_put_contents($file, json_encode(['t' => time(), 'v' => $videos], JSON_UNESCAPED_UNICODE));
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 2, 'v' => $videos], JSON_UNESCAPED_UNICODE));
             return $videos;
         }
         // błąd: zostaw starą kopię (jeśli była) i zapisz czas próby
         $old = is_array($cached) ? ($cached['v'] ?? []) : [];
-        @file_put_contents($file, json_encode(['t' => time(), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+        @file_put_contents($file, json_encode(['t' => time(), 'ver' => 2, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
         return $old;
+    }
+
+    private const YT_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+    private const YT_CTX = ['client' => ['clientName' => 'WEB', 'clientVersion' => '2.20241201.00.00', 'hl' => 'pl', 'gl' => 'PL']];
+
+    /** Zbiera [videoId => tytuł] z dowolnej struktury JSON YouTube (playlistVideoRenderer i nowszy lockupViewModel). */
+    private static function ytZbierzFilmy($n, array &$out): void
+    {
+        if (!is_array($n)) return;
+        if (isset($n['playlistVideoRenderer']['videoId'])) {
+            $r = $n['playlistVideoRenderer'];
+            $t = $r['title']['runs'][0]['text'] ?? ($r['title']['simpleText'] ?? '');
+            $out[(string)$r['videoId']] ??= (string)$t;
+        }
+        if (isset($n['lockupViewModel']['contentId']) && str_contains((string)($n['lockupViewModel']['contentType'] ?? 'VIDEO'), 'VIDEO')) {
+            $l = $n['lockupViewModel'];
+            $out[(string)$l['contentId']] ??= (string)($l['metadata']['lockupMetadataViewModel']['title']['content'] ?? '');
+        }
+        foreach ($n as $v) if (is_array($v)) self::ytZbierzFilmy($v, $out);
+    }
+
+    /** Lista filmów playlisty bez RSS: InnerTube browse, a gdy zawiedzie – ytInitialData ze strony playlisty. Struktura jak parseYoutubeFeed(). */
+    private static function youtubePlaylistStrona(string $id): array
+    {
+        $hdr = ['Accept-Language: pl,en;q=0.8', 'Cookie: SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=PENDING+987'];
+        $filmy = [];
+        $js = self::httpGet('https://www.youtube.com/youtubei/v1/browse?prettyPrint=false', 5, self::YT_UA,
+            array_merge($hdr, ['Content-Type: application/json']), json_encode(['browseId' => 'VL' . $id, 'context' => self::YT_CTX]));
+        if ($js) self::ytZbierzFilmy(json_decode($js, true), $filmy);
+        if (!$filmy) {
+            $html = self::httpGet('https://www.youtube.com/playlist?list=' . rawurlencode($id), 5, self::YT_UA, $hdr);
+            if ($html && preg_match('/ytInitialData\s*=\s*(\{.+?\});\s*<\/script>/s', $html, $m)) self::ytZbierzFilmy(json_decode($m[1], true), $filmy);
+        }
+        $out = [];
+        $budzet = 30;
+        foreach ($filmy as $vid => $tytul) {
+            if (!preg_match('/^[A-Za-z0-9_-]{11}$/', (string)$vid)) continue;
+            $info = self::youtubeVideoInfo((string)$vid, $budzet-- > 0);
+            $t = $tytul !== '' ? $tytul : $info['tytul'];
+            if ($t === '' && $info['data'] === '') continue;
+            $out[] = ['video' => (string)$vid, 'tytul' => $t, 'data' => $info['data'], 'opis' => $info['opis']];
+        }
+        // jak RSS: najnowsze pierwsze
+        usort($out, fn($a, $b) => strcmp($b['data'], $a['data']));
+        return $out;
+    }
+
+    /** Tytuł, data publikacji (Y-m-d) i opis filmu: z cache opisy.json, a gdy brak daty – jedno zapytanie InnerTube player (zapisuje opis i datę naraz). */
+    public static function youtubeVideoInfo(string $vid, bool $live = true): array
+    {
+        $map = self::ytOpisyLoad();
+        $e = isset($map[$vid]) && is_array($map[$vid]) ? $map[$vid] : [];
+        if (!empty($e['data']) || !$live) return ['tytul' => (string)($e['tytul'] ?? ''), 'data' => (string)($e['data'] ?? ''), 'opis' => (string)($e['opis'] ?? '')];
+        $js = self::httpGet('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', 4, self::YT_UA,
+            ['Accept-Language: pl,en;q=0.8', 'Content-Type: application/json'], json_encode(['videoId' => $vid, 'context' => self::YT_CTX]));
+        $j = $js ? json_decode($js, true) : null;
+        if (!is_array($j) || !isset($j['videoDetails'])) return ['tytul' => (string)($e['tytul'] ?? ''), 'data' => '', 'opis' => (string)($e['opis'] ?? '')];
+        $mf = $j['microformat']['playerMicroformatRenderer'] ?? [];
+        $data = substr((string)($mf['publishDate'] ?? ($mf['uploadDate'] ?? '')), 0, 10);
+        $opis = trim((string)($j['videoDetails']['shortDescription'] ?? ''));
+        $tytul = (string)($j['videoDetails']['title'] ?? '');
+        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => $opis !== '' ? $opis : (string)($e['opis'] ?? ''), 'data' => $data, 'tytul' => $tytul];
+        self::ytOpisySave();
+        return ['tytul' => $tytul, 'data' => $data, 'opis' => self::$ytOpisy[$vid]['opis']];
     }
 
     /** Cache opisów pojedynczych filmów YouTube (user/data/youtube-cache/opisy.json) + limit żywych zapytań na 1 żądanie strony. */
@@ -658,13 +724,13 @@ class Tresci
         if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $vid)) return '';
         $cfg = (array)self::grav()['config']->get('themes.schpulawska.youtube', []);
         if (isset($cfg['wlaczone']) && !$cfg['wlaczone']) return '';
-        $ttl = max(600, (int)($cfg['cache_godziny'] ?? 6) * 3600);
+        $ttl = max(600, (int)($cfg['cache_godziny'] ?? 1) * 3600);
         $map = self::ytOpisyLoad();
         $entry = isset($map[$vid]) && is_array($map[$vid]) ? $map[$vid] : null;
         // 0) RSS kanału YouTube – działa z serwerów (OVH) bez blokad; ostatnie ~15 filmów z pełnym opisem
         $kan = self::youtubeKanalOpisy($force);
         if (isset($kan[$vid]) && trim((string)$kan[$vid]) !== '') {
-            self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => (string)$kan[$vid]];
+            self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => (string)$kan[$vid]] + array_intersect_key((array)$entry, ['data' => 1, 'tytul' => 1]);
             self::ytOpisySave();
             return (string)$kan[$vid];
         }
@@ -701,7 +767,7 @@ class Tresci
         if ($desc === '' && $html !== null && preg_match('/<meta\s+name="description"\s+content="([^"]*)"/i', $html, $m)) {
             $desc = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
-        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => $desc];
+        self::$ytOpisy[$vid] = ['t' => time(), 'v' => 3, 'opis' => $desc] + array_intersect_key((array)$entry, ['data' => 1, 'tytul' => 1]);
         self::ytOpisySave();
         return $desc;
     }

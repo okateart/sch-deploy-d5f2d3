@@ -77,7 +77,7 @@ Adresy (GET, bez logowania, CORS `*`, cache 5 min, UTF-8):
 ## 5. YouTube – jak działa i ograniczenia
 
 - Serwer pobiera publiczny kanał RSS playlisty `https://www.youtube.com/feeds/videos.xml?playlist_id=…` (curl, limit 4 s).
-- Wynik jest zapisywany w `user/data/youtube-cache/` na 6 godzin (`youtube.cache_godziny` w ustawieniach motywu). Po błędzie kolejna próba za 30 min, a strona pokazuje ostatnią zapisaną wersję (albo tylko wpisy ręczne).
+- Wynik jest zapisywany w `user/data/youtube-cache/` na 1 godzinę (`youtube.cache_godziny` w ustawieniach motywu). Gdy RSS YouTube nie odpowiada, lista jest pobierana ze strony playlisty; po błędzie kolejna próba za 15 min, a strona pokazuje ostatnią zapisaną wersję (albo tylko wpisy ręczne).
 - Ograniczenia RSS YouTube: **tylko 15 najnowszych filmów** playlisty, **brak czasu trwania i kaznodziei**, opis = opis filmu. Starsze kazania i kaznodzieję trzeba dopisać ręcznie (pole „Kazania” w serii).
 - Transmisja na żywo: odtwarzacz osadzony z kanału (`UCYvnBTwMHCd87F-2RoGn81w`) w ustalonym oknie czasowym (niedziela 10:00–12:00) – bez pobierania danych przez serwer.
 - Wyłączenie pobierania: `youtube.wlaczone: false` (motyw) albo „Pobieraj z YouTube” = nie w danej serii.
