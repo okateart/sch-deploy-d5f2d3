@@ -10,6 +10,7 @@ use Grav\Plugin\Panel\Historia;
 use Grav\Plugin\Panel\Redakcja;
 use Grav\Plugin\Panel\Migracje;
 use Grav\Plugin\Panel\Sanitizer;
+use Grav\Plugin\Panel\TranskrypcjeGemini;
 use Grav\Theme\Schpulawska\Wybor;
 use Grav\Theme\Schpulawska\KolorKal;
 use Grav\Theme\Schpulawska\Ikony;
@@ -19,6 +20,7 @@ require_once __DIR__ . '/classes/Galeria.php';
 require_once __DIR__ . '/classes/Redakcja.php';
 require_once __DIR__ . '/classes/Historia.php';
 require_once __DIR__ . '/classes/Migracje.php';
+require_once __DIR__ . '/classes/TranskrypcjeGemini.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 $tresci = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Tresci.php';
@@ -219,6 +221,8 @@ class PanelPlugin extends Plugin
             if ($a === 'kazanie' && ($parts[1] ?? '') === 'opis') { $this->fetchSermonDescAjax($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'dociagnij-opisy') { $this->refreshSermonDescriptions($method); return; }
+            if ($a === 'kazania' && ($parts[1] ?? '') === 'transkrypcje-ustawienia') { $this->saveGeminiSettings($method); return; }
+            if ($a === 'kazania' && ($parts[1] ?? '') === 'transkrypcje-generuj') { $this->runGeminiTranscription($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
             if ($a === 'edytuj' && ($parts[1] ?? '') === 'kazanie' && !empty($parts[2]) && !empty($parts[3])) { $this->editSermon($parts[2], (int)$parts[3], $method); return; }
             if ($a === 'usun' && ($parts[1] ?? '') === 'kazanie' && !empty($parts[2]) && !empty($parts[3])) { $this->deleteSermon($parts[2], (int)$parts[3], $method); return; }
@@ -1320,6 +1324,7 @@ class PanelPlugin extends Plugin
             . '<p class="hint">Opisy kazań pobierają się automatycznie przy zaciąganiu z YouTube i Spotify (gdy kazanie nie ma własnego opisu). Jeśli dopisałeś opis na YouTube lub Spotify później, kliknij poniżej, żeby dociągnąć go od razu.</p>'
             . '<form method="post" action="' . $b . '/kazania/dociagnij-opisy" style="margin-top:.75rem">' . $this->tok()
             . '<button class="btn primary" type="submit">Dociągnij opisy z YouTube i Spotify</button></form></section>';
+        $o .= $this->geminiCard();
         $series = $this->items('seria');
         if ($series) {
             $o .= '<section class="card" style="margin-top:1.2rem"><h2>Serie nauczań</h2><p class="hint">Kliknij serię, aby edytować jej ustawienia, listę wpisanych nauczań albo dociągnąć opisy tylko dla tej serii.</p><ul class="list">';
@@ -1582,6 +1587,135 @@ class PanelPlugin extends Plugin
         }
         $b = $this->h($this->base());
         $this->render('Usunąć ten wpis?', '<form method="post" class="card">' . $this->tok() . '<p class="lead">Czy na pewno usunąć <b>„' . $this->h((string)($h['title'] ?? $slug)) . '”</b>? Wpis zniknie ze strony.</p><div class="actions"><button class="btn big danger" type="submit">Tak, usuń</button><a class="btn ghost big" href="' . $b . '">Nie, wróć</a></div></form>');
+    }
+
+
+    /** Karta „Automatyczne transkrypcje (Gemini)” na stronie /panel/kazania. */
+    private function geminiCard(): string
+    {
+        $b = $this->h($this->base());
+        $tg = TranskrypcjeGemini::fromGrav();
+        $cfg = $tg->wczytajConfig();
+        $stat = $tg->statystyka();
+        $brak = $tg->znajdzBrakujace(30);
+        $log = $tg->wczytajLog();
+        $maKlucz = $cfg['api_key'] !== '';
+        $maska = $maKlucz ? ('…' . substr($cfg['api_key'], -4)) : '';
+
+        $o = '<section class="card kaz-sync-card" id="transkrypcje-gemini" style="margin-top:1.2rem"><h2>Automatyczne transkrypcje (Gemini)</h2>'
+            . '<p class="hint">Generuje pełną transkrypcję PL (ze znacznikami czasu) bezpośrednio z publicznego linku YouTube przez Gemini API i zapisuje ją w <code>user/data/transkrypcje/</code>. Wyszukiwarka i odtwarzacz korzystają z niej od razu.</p>'
+            . '<p class="hint" style="margin-top:.4rem"><b>Pokrycie:</b> ' . (int)$stat['ma'] . ' z ' . (int)$stat['razem'] . ' kazań z YouTube ma transkrypcję PL'
+            . ($stat['brakuje'] > 0 ? ' (brakuje ' . (int)$stat['brakuje'] . ')' : ' (komplet)') . '.</p>';
+
+        if (is_array($log)) {
+            $st = ($log['status'] ?? '') === 'ok';
+            $o .= '<p class="hint" style="margin-top:.35rem"><b>Ostatnie uruchomienie:</b> ' . $this->h((string)($log['data'] ?? ''))
+                . ' · film <code>' . $this->h((string)($log['video'] ?? '')) . '</code> · '
+                . ($st
+                    ? 'OK (' . (int)($log['zdania'] ?? 0) . ' zdań, ' . $this->h((string)($log['czas_s'] ?? '0')) . ' s)'
+                    : 'błąd: ' . $this->h((string)($log['blad'] ?? 'nieznany')))
+                . '</p>';
+        }
+
+        // Formularz ustawień
+        $o .= '<form method="post" action="' . $b . '/kazania/transkrypcje-ustawienia" style="margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line,#e2ddd5)">' . $this->tok();
+        $keyHint = $maKlucz
+            ? 'Status: <b>Zapisany (' . $this->h($maska) . ')</b>. Zostaw pole puste, aby zachować obecny klucz, albo wklej nowy, aby go nadpisać.'
+            : 'Wklej klucz z Google AI Studio (zapisywany poza repozytorium w <code>user/data/redakcja/</code>).';
+        $o .= $this->field('gem_api_key', 'Klucz API Gemini', '<input id="gem_api_key" name="gem_api_key" type="password" autocomplete="new-password" placeholder="' . ($maKlucz ? 'Zapisany (' . $this->h($maska) . ') – wpisz nowy, aby zmienić' : 'Wklej klucz AIza…') . '">', $keyHint);
+        if ($maKlucz) {
+            $o .= '<label style="display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;margin:-.35rem 0 .75rem;cursor:pointer"><input type="checkbox" name="gem_usun_klucz" value="1"> Usuń zapisany klucz API</label>';
+        }
+        $o .= $this->field('gem_model', 'Model Gemini', $this->selectOpts('gem_model', TranskrypcjeGemini::MODELE, $cfg['model']), 'Model domyślny (Flash Lite) jest najszybszy i najtańszy.');
+        $o .= $this->switchField('gem_wlaczone', 'Włącz automatyczne generowanie w CRON OVH', !empty($cfg['wlaczone']), 'CRON generuje po 1 najnowszym brakującym kazaniu na uruchomienie.');
+        $tlHtml = '<div style="display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.25rem">';
+        foreach (TranskrypcjeGemini::TLUMACZENIA as $code => $lbl) {
+            $chk = in_array($code, $cfg['tlumacz_jezyki'], true) ? ' checked' : '';
+            $tlHtml .= '<label style="display:inline-flex;align-items:center;gap:.4rem;cursor:pointer"><input type="checkbox" name="gem_tlumacz[]" value="' . $this->h($code) . '"' . $chk . '> ' . $this->h($lbl) . '</label>';
+        }
+        $tlHtml .= '</div>';
+        $o .= $this->field('gem_tlumacz', 'Dodatkowe tłumaczenia (opcjonalnie)', $tlHtml, 'Po wygenerowaniu PL skrypt może od razu przetłumaczyć kazanie na wybrane języki z zachowaniem tych samych czasów.');
+        $o .= '<button class="btn ghost" type="submit" style="margin-top:.4rem">Zapisz ustawienia transkrypcji</button></form>';
+
+        // Formularz generowania od ręki
+        $o .= '<form method="post" action="' . $b . '/kazania/transkrypcje-generuj" style="margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line,#e2ddd5)">' . $this->tok();
+        $opts = '';
+        if ($brak) {
+            $first = $brak[0];
+            $opts .= '<option value="">Najnowsze brakujące: ' . $this->h($first['title'] ?: $first['video']) . ($first['date'] ? ' (' . $this->h($first['date']) . ')' : '') . '</option>';
+            foreach ($brak as $k) {
+                $opts .= '<option value="' . $this->h($k['video']) . '">[brak] ' . $this->h($k['title'] ?: $k['video']) . ($k['date'] ? ' · ' . $this->h($k['date']) : '') . ' (' . $this->h($k['video']) . ')</option>';
+            }
+        } else {
+            $opts .= '<option value="">Brak brakujących kazań – wybierz film do odświeżenia</option>';
+        }
+        $recent = array_slice($tg->wszystkieKazaniaYT(), 0, 10);
+        if ($recent) {
+            $opts .= '<optgroup label="Ostatnie 10 kazań z YouTube (odśwież / przetłumacz)">';
+            foreach ($recent as $k) {
+                $opts .= '<option value="' . $this->h($k['video']) . '">' . $this->h($k['title'] ?: $k['video']) . ($k['date'] ? ' · ' . $this->h($k['date']) : '') . ' (' . $this->h($k['video']) . ')</option>';
+            }
+            $opts .= '</optgroup>';
+        }
+        $o .= $this->field('gem_video', 'Kazanie do transkrypcji', '<select id="gem_video" name="gem_video">' . $opts . '</select>', 'Generowanie 40-minutowego kazania trwa zwykle ok. 30–90 sekund – poczekaj na odświeżenie strony.');
+        $o .= '<button class="btn primary" type="submit"' . (!$maKlucz ? ' disabled title="Najpierw zapisz klucz API Gemini powyżej"' : '') . '>Wygeneruj transkrypcję najnowszego brakującego kazania</button></form>';
+
+        $o .= '<div class="hint" style="margin-top:1rem;padding:.7rem .9rem;background:rgba(0,0,0,.035);border-radius:6px"><b>CRON w panelu OVH:</b> utwórz zadanie (np. codziennie rano albo w niedzielę wieczorem i w poniedziałek) wskazujące plik:<br><code>www/user/plugins/panel/cron-transkrypcje.php</code></div>';
+        $o .= '</section>';
+        return $o;
+    }
+
+    /** POST: zapis ustawień modułu transkrypcji Gemini w user/data/redakcja/transkrypcje-gemini.json. */
+    private function saveGeminiSettings(string $method): void
+    {
+        if ($method !== 'POST') { $this->redirect('/kazania'); return; }
+        $this->checkCsrf();
+        $tg = TranskrypcjeGemini::fromGrav();
+        $cfg = $tg->wczytajConfig();
+        $newKey = trim((string)($_POST['gem_api_key'] ?? ''));
+        if (!empty($_POST['gem_usun_klucz'])) {
+            $cfg['api_key'] = '';
+        } elseif ($newKey !== '') {
+            $cfg['api_key'] = $newKey;
+        }
+        $mod = trim((string)($_POST['gem_model'] ?? TranskrypcjeGemini::DEFAULT_MODEL));
+        $cfg['model'] = isset(TranskrypcjeGemini::MODELE[$mod]) ? $mod : TranskrypcjeGemini::DEFAULT_MODEL;
+        $cfg['wlaczone'] = !empty($_POST['gem_wlaczone']);
+        $cfg['tlumacz_jezyki'] = array_values(array_intersect(array_keys(TranskrypcjeGemini::TLUMACZENIA), array_map('strval', (array)($_POST['gem_tlumacz'] ?? []))));
+        $tg->zapiszConfig($cfg);
+        $this->redirect('/kazania', 'Zapisano ustawienia automatycznych transkrypcji Gemini.');
+    }
+
+    /** POST: generuje transkrypcję PL (i opcjonalnie wybrane tłumaczenia) dla najnowszego brakującego albo wybranego filmu. */
+    private function runGeminiTranscription(string $method): void
+    {
+        if ($method !== 'POST') { $this->redirect('/kazania'); return; }
+        $this->checkCsrf();
+        @set_time_limit(240);
+        $tg = TranskrypcjeGemini::fromGrav();
+        $cfg = $tg->wczytajConfig();
+        if ($tg->kluczApi($cfg) === '') {
+            $this->redirect('/kazania', 'Najpierw zapisz klucz API Gemini w ustawieniach transkrypcji.');
+            return;
+        }
+        $vid = trim((string)($_POST['gem_video'] ?? ''));
+        $res = $tg->zBlokada(function () use ($tg, $cfg, $vid) {
+            if ($vid === '') {
+                $brak = $tg->znajdzBrakujace(1);
+                if (!$brak) return ['ok' => true, 'msg' => 'Wszystkie kazania z YouTube mają już transkrypcję PL.'];
+                $vid = $brak[0]['video'];
+            }
+            $r = $tg->generujPL($vid);
+            if (!$r['ok']) return ['ok' => false, 'msg' => 'Błąd generowania transkrypcji dla ' . $vid . ': ' . $r['blad']];
+            $tlOk = [];
+            foreach ((array)($cfg['tlumacz_jezyki'] ?? []) as $lang) {
+                $rt = $tg->tlumacz($vid, $lang);
+                if ($rt['ok']) $tlOk[] = strtoupper($lang);
+            }
+            $extra = $tlOk ? ' + tłumaczenia: ' . implode(', ', $tlOk) : '';
+            return ['ok' => true, 'msg' => 'Wygenerowano transkrypcję PL dla ' . $vid . ' (' . $r['akapity'] . ' akapitów, ' . $r['zdania'] . ' zdań, ' . $r['czas_s'] . ' s)' . $extra . '.'];
+        });
+        $this->redirect('/kazania', (string)($res['msg'] ?? ($res['blad'] ?? 'Zakończono.')));
     }
 
     /* ---------------------------- strona główna lokalizacji ---------------------------- */
