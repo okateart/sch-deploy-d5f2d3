@@ -44,11 +44,16 @@ class HeroZestawy
         $o = ['id' => preg_replace('/[^a-z0-9-]/', '', (string)($z['id'] ?? '')) ?: ('z' . substr(md5(uniqid('', true)), 0, 6)),
               'nazwa' => mb_substr(trim(strip_tags((string)($z['nazwa'] ?? ''))), 0, 60) ?: ('Zestaw ' . ($i + 1)),
               'wyrownanie' => in_array($z['wyrownanie'] ?? '', ['center', 'right'], true) ? $z['wyrownanie'] : 'left',
+              // t424u: pozycja napisu – siatka 3×3 (pion + poziom), wyrównanie tekstu w bloku, odsunięcie od krawędzi (%)
+              'pion' => in_array($z['pion'] ?? '', ['top', 'middle'], true) ? $z['pion'] : 'bottom',
+              'tekst_wyr' => in_array($z['tekst_wyr'] ?? '', ['left', 'center', 'right'], true) ? $z['tekst_wyr'] : '',
+              'margines' => max(0, min(20, (int)($z['margines'] ?? 0))),
               'kenburns' => !empty($z['kenburns']) && $z['kenburns'] !== '0',
               'grafika' => basename((string)($z['grafika'] ?? '')), 'grafika_wl' => !empty($z['grafika_wl']) && $z['grafika_wl'] !== '0',
               'grafika_alt' => mb_substr(trim(strip_tags((string)($z['grafika_alt'] ?? ''))), 0, 160), 'grafika_szer' => max(10, min(100, (int)($z['grafika_szer'] ?? 60))),
               'od' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($z['od'] ?? '')) ? $z['od'] : '', 'do' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($z['do'] ?? '')) ? $z['do'] : '',
               'co_roku' => !empty($z['co_roku']) && $z['co_roku'] !== '0', 'linie' => []];
+        if (preg_match('/^(top|middle|bottom)-(left|center|right)$/', (string)($z['pozycja'] ?? ''), $m)) { $o['pion'] = $m[1]; $o['wyrownanie'] = $m[2]; }
         foreach (array_values((array)($z['linie'] ?? [])) as $l) if (is_array($l)) $o['linie'][] = self::linia($l);
         $o['linie'] = array_slice($o['linie'], 0, 6);
         return $o;

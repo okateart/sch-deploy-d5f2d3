@@ -52,8 +52,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .ch input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .ch:has(input:checked){border-color:var(--acc);background:#fdf1ec;box-shadow:0 0 0 2px #f3cbbd inset}
 .ch small{color:var(--mut);font-weight:400}
-.switch{display:flex;align-items:center;gap:14px;cursor:pointer;margin:0}
-.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch{display:flex;align-items:center;gap:14px;cursor:pointer;margin:0;position:relative}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:50%;margin:0} /* t425u: wcześniej bez pozycjonowanego rodzica – fokus przewijał panel na górę */
 .knob{width:58px;height:32px;border-radius:20px;background:#c9c1b6;position:relative;flex:none;transition:.2s}
 .knob:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .switch input:checked+.knob{background:var(--acc)}
@@ -598,3 +598,12 @@ fieldset.zs-linia legend { font-weight: 700; font-size: .85rem; color: #0A5CA3; 
 .up-stan.praca { color: #555; } .up-stan.ok { color: #1d6b32; } .up-stan.blad { color: #b10e0e; background: #fdecea; padding: .4rem .6rem; border-radius: .4rem; }
 textarea.zs-tekst { resize: none; overflow: hidden; min-height: 2.5rem; line-height: 1.35; width: 100%; font: inherit; }
 .zs-pod { display: block; margin-top: .25rem; font-size: .8rem; color: #666; }
+.poz3 { display: grid; grid-template-columns: repeat(3, 2.2rem); gap: .25rem; padding: .3rem; background: #2b2b2b; border-radius: .5rem; width: max-content; }
+.poz3 label { margin: 0; cursor: pointer; position: relative; } .poz3 input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.poz3 span { display: block; width: 2.2rem; height: 1.5rem; border-radius: .3rem; background: #4a4a4a; border: 2px solid transparent; transition: background .15s; }
+.poz3 label:hover span { background: #6a6a6a; }
+.poz3 input:checked + span { background: #fff; border-color: #0A5CA3; box-shadow: 0 0 0 2px #0A5CA3; }
+.poz3 input:focus-visible + span { outline: 2px solid #0A5CA3; outline-offset: 2px; }
+/* t425u: ukryte natywne pola zawsze w obrębie swojej etykiety */
+label:has(> input[type=checkbox], > input[type=radio]) { position: relative; }
+.gal-item, .ikon-opt { position: relative; }

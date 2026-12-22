@@ -83,7 +83,7 @@
     {% endset %}
     {% set ZSk = sch_hero_zestaw(H, LOK) %}
     {% if hero_joined %}<div class="hero-wrap{{ ZSk.kenburns ? ' fx-kenburns' : '' }}" style="--hero-overlay:{{ hero_nakladka / 100 }}">{{ hero_bg|raw }}{% endif %}
-    <section class="hero{{ hero_joined ? ' hero-joined' : '' }}{{ ZSk.kenburns ? ' fx-kenburns' : '' }}" aria-labelledby="h-hero"{% if hero_slides %} style="--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}')"{% endif %}>
+    <section class="hero{{ hero_joined ? ' hero-joined' : '' }}{{ ZSk.kenburns ? ' fx-kenburns' : '' }} hp-v-{{ ZSk.pion ?? 'bottom' }}" aria-labelledby="h-hero" style="--hm:{{ ZSk.margines ?? 0 }};{% if hero_slides %}--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}'){% endif %}">
       {% if not hero_joined %}{{ hero_bg|raw }}{% endif %}
       <div class="hero-in">
         {# audyt 12/2026: w hero tylko duży napis (2 linie) albo grafika; plakietka, opis, przyciski i kafelki domyślnie ukryte (włączane w panelu) #}
@@ -91,7 +91,7 @@
         {% set graf = ZS.grafika_wl and ZS.grafika ? sch_img(loc, ZS.grafika) : '' %}
         {{ sch_hero_fonty(ZS)|raw }}
         {% if H.pokaz_plakietka ?? false %}<span class="badge"{% if H.plakietka_kolor ?? '' matches '/^#[0-9a-fA-F]{6}$/' %} style="background:{{ H.plakietka_kolor }}"{% endif %}>{{ H.plakietka ?? LOK.nazwa }}</span>{% endif %}
-        <h1 id="h-hero" class="hero-napis wyr-{{ ZS.wyrownanie }}" data-zestaw="{{ ZS.id }}">{{ sch_hero_html(ZS, graf)|raw }}</h1>
+        <h1 id="h-hero" class="hero-napis wyr-{{ ZS.wyrownanie }} tw-{{ ZS.tekst_wyr ?: ZS.wyrownanie }}" data-zestaw="{{ ZS.id }}">{{ sch_hero_html(ZS, graf)|raw }}</h1>
         {% if (H.pokaz_opis ?? false) and H.opis %}<p class="hero-lead">{{ H.opis|nl2br }}</p>{% endif %}
         {% if (H.pokaz_ogladaj ?? false) or (H.pokaz_dojazd ?? false) %}
         <div class="hero-actions">

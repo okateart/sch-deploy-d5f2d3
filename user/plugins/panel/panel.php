@@ -276,6 +276,18 @@ class PanelPlugin extends Plugin
         return $t;
     }
     /** audyt 12/2026: najmniejszy z limitów PHP (upload_max_filesize, post_max_size) w bajtach – dla JS zmniejszającego zdjęcia przed wysłaniem. */
+    /** t424u: siatka 3×3 położenia napisu hero (radio „pion-poziom”). */
+    private function siatkaPozycji(string $p, string $v, string $h): string
+    {
+        $o = '<div class="poz3" role="radiogroup" aria-label="Położenie napisu">';
+        $nv = ['top' => 'góra', 'middle' => 'środek', 'bottom' => 'dół']; $nh = ['left' => 'lewo', 'center' => 'środek', 'right' => 'prawo'];
+        foreach ($nv as $a => $an) foreach ($nh as $b => $bn) {
+            $val = $a . '-' . $b;
+            $o .= '<label title="' . $an . ' – ' . $bn . '"><input type="radio" name="' . $p . '[pozycja]" value="' . $val . '"' . ($a === $v && $b === $h ? ' checked' : '') . '><span></span></label>';
+        }
+        return $o . '</div>';
+    }
+
     private function limitUploadu(): int
     {
         $b = function (string $v): int { $v = trim($v); if ($v === '' || $v === '-1') return 0; $n = (float)$v; $u = strtolower(substr($v, -1)); return (int)($n * ($u === 'g' ? 1073741824 : ($u === 'm' ? 1048576 : ($u === 'k' ? 1024 : 1)))); };
@@ -3382,7 +3394,9 @@ class PanelPlugin extends Plugin
                . $chk($p . '[usun]', 'Usuń zestaw', false) . '</div>'
                . '<div class="zs-row">' . $fld('Włącz sam od', '<input type="date" name="' . $p . '[od]" value="' . $e($z['od']) . '">') . $fld('do', '<input type="date" name="' . $p . '[do]" value="' . $e($z['do']) . '">')
                . $chk($p . '[co_roku]', 'co roku w tych dniach', $z['co_roku'])
-               . $fld('Wyrównanie', $sel($p . '[wyrownanie]', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $z['wyrownanie']))
+               . '</div><div class="zs-row">' . $fld('Położenie napisu na zdjęciu', $this->siatkaPozycji($p, $z['pion'] ?? 'bottom', $z['wyrownanie']))
+               . $fld('Wyrównanie linii w napisie', $sel($p . '[tekst_wyr]', ['' => 'Jak położenie', 'left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $z['tekst_wyr'] ?? ''))
+               . $fld('Odsunięcie od krawędzi', '<input type="range" min="0" max="20" step="1" name="' . $p . '[margines]" value="' . (int)($z['margines'] ?? 0) . '" oninput="this.nextElementSibling.value=this.value+\' %\'"><output>' . (int)($z['margines'] ?? 0) . ' %</output>')
                . $chk($p . '[kenburns]', 'Tło: wolne przybliżanie (Ken Burns)', $z['kenburns']) . '</div>';
             foreach ($z['linie'] as $j => $l) {
                 $q = $p . '[l][' . $j . ']';

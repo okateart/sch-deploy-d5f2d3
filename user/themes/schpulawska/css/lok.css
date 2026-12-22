@@ -1312,4 +1312,12 @@ html { background: var(--foot); }
 @keyframes hnComet { 0% { opacity: 0; transform: translate(-60%, -50%) rotate(-4deg); } 6% { opacity: 1; } 48% { opacity: 1; } 58%, 100% { opacity: 0; transform: translate(240%, -50%) rotate(-4deg); } }
 @keyframes hnKen { from { transform: scale(1); filter: brightness(.92); } to { transform: scale(1.09); filter: brightness(1.06); } }
 .hero-napis .hn { width: fit-content; max-width: 100%; }
-.hero-napis.wyr-center .hn { margin-inline: auto; } .hero-napis.wyr-right .hn { margin-left: auto; }
+/* t424u: blok napisu ustawiany w siatce 3×3 (wyr-* = poziom bloku, hp-v-* = pion), tw-* = wyrównanie linii w bloku */
+.hero h1.hero-napis { width: fit-content; max-width: 100%; }
+.hero h1.hero-napis.wyr-center { margin-inline: auto; } .hero h1.hero-napis.wyr-right { margin-left: auto; }
+.hero-napis.tw-left { text-align: left; } .hero-napis.tw-center { text-align: center; } .hero-napis.tw-right { text-align: right; }
+.hero-napis.tw-center .hn { margin-inline: auto; } .hero-napis.tw-right .hn { margin-left: auto; } .hero-napis.tw-left .hn { margin-left: 0; margin-right: auto; }
+.hero.hp-v-top { align-items: flex-start; } .hero.hp-v-middle { align-items: center; }
+.hero .hero-in { padding-inline: max(var(--pad), calc(var(--hm, 0) * 1vw)); }
+.hero.hp-v-top .hero-in, .hero.hp-v-bottom .hero-in { padding-block: max(clamp(2rem, 6vw, 4rem), calc(var(--hm, 0) * 1vh)) max(clamp(1.8rem, 4vw, 3rem), calc(var(--hm, 0) * 1vh)); }
+@media (max-width: 600px) { .hero .hero-in { padding-inline: max(var(--pad), calc(min(var(--hm, 0), 4) * 1vw)); } }
