@@ -74,7 +74,7 @@
       <div class="px-bg hero-px"{% if px %} data-px="0.12"{% endif %}>
         <div class="hero-slides" data-hero-slides data-efekt="{{ H.tlo_efekt ?? 'crossfade' }}" data-przejscie="{{ H.tlo_przejscie ?? '1.2' }}" data-czas="{{ H.tlo_czas ?? '8' }}">
           {% for s in hero_slides %}
-          <div class="hero-slide{{ loop.first ? ' on' : '' }}" style="--pos:{{ s.punkt|e('css') }}" data-czas="{{ s.czas }}" data-src="{{ s.src|e }}" data-src-m="{{ s.src_m|e }}">
+          <div class="hero-slide{{ loop.first ? ' on' : '' }}" style="--pos:{{ s.punkt|e('css') }};--sl-czas:{{ (s.czas ?: (H.tlo_czas ?? 8))|number_format(1, '.', '') }}s" data-czas="{{ s.czas }}" data-src="{{ s.src|e }}" data-src-m="{{ s.src_m|e }}">
             <img {% if loop.first %}src="{{ s.src_m|e }}" srcset="{{ s.src_m|e }} 960w, {{ s.src|e }} 1920w" sizes="100vw"{% else %}data-src="{{ s.src_m|e }}" data-srcset="{{ s.src_m|e }} 960w, {{ s.src|e }} 1920w"{% endif %} alt="{{ s.opis|e }}" style="object-position:{{ s.punkt|e('css') }}" width="1920" height="1080"{{ loop.first ? '' : ' loading="lazy"' }}>
           </div>
           {% endfor %}

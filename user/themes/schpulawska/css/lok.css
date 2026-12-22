@@ -1302,7 +1302,6 @@ html { background: var(--foot); }
     filter: blur(.4px); opacity: 0; transform: translate(-40%, -50%) rotate(-4deg); animation: hnComet var(--sp) cubic-bezier(.45,.05,.35,1) var(--dl) both; }
   .fx-kometa.fx-rep::after { animation-iteration-count: infinite; }
   .fx-kometa .hn-t { animation: hnRise .9s cubic-bezier(.2,.7,.2,1) var(--dl) both; }
-  .fx-kenburns .hero-slide.on, .fx-kenburns .hero-slides { animation: hnKen 22s ease-in-out infinite alternate; }
 }
 @keyframes hnRise { from { opacity: 0; transform: translateY(.45em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes hnRiseLoop { 0% { opacity: 0; transform: translateY(.45em); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-.2em); } }
@@ -1388,3 +1387,13 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
 @keyframes hnCaret { 0%, 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 /* t437u: linia pod hero zawsze cienka i zanikająca przy krawędziach (także gdy pod hero nie ma pasa transmisji) */
 .hero::after, .hero.hero-joined::after { height: 3px; background: linear-gradient(to right, transparent, var(--c-hi, #7CC0F2) 15%, var(--c-hi, #7CC0F2) 85%, transparent); opacity: .9; }
+
+/* t439u: zoom zdjęć był prawie niewidoczny (24 s do 1.08 z ease-in-out, a slajd trwa ~8 s → ~1–2%). Teraz każdy slajd
+   przybliża się wyraźnie przez czas swojego wyświetlania; dotyczy efektu „Powolne przybliżanie” i Ken Burns zestawu. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slides[data-efekt="zoom"] .hero-slide:is(.on, .is-out) img,
+  .fx-kenburns .hero-slide:is(.on, .is-out) img { animation: heroZoom calc(var(--sl-czas, 8s) + var(--hero-fade, 1.2s) + .5s) cubic-bezier(.25,.1,.4,1) both; will-change: transform; }
+  .hero-slides[data-efekt="zoom"] .hero-slide:only-child img, .fx-kenburns .hero-slide:only-child img { animation: heroZoom 14s ease-in-out infinite alternate; }
+}
+@keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .hero-slide img { animation: none !important; transform: none !important; } }
