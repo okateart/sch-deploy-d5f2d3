@@ -410,7 +410,9 @@ class PanelPlugin extends Plugin
         }
         if (!$this->user) { $this->loginPage($method); return; }
 
-        $flash = $this->sget('panel_flash'); if ($flash) { $this->msg[] = ['ok', $flash]; $this->sset('panel_flash', null); }
+        // miniatury/JSON galerii (ładowane w tle przez poprzednią stronę) nie mogą „zjadać” komunikatu po zapisie
+        $zasob = ($parts[0] ?? '') === 'galeria' && in_array($parts[1] ?? '', ['mini', 'pelny', 'lista', 'kategoria'], true);
+        $flash = $zasob ? null : $this->sget('panel_flash'); if ($flash) { $this->msg[] = ['ok', $flash]; $this->sset('panel_flash', null); }
         $a = $parts[0] ?? '';
         try {
             if ($a === '') { $this->dashboard(); return; }
@@ -2143,7 +2145,7 @@ class PanelPlugin extends Plugin
             }
             if (!$errors) {
                 $this->writeMd($file, $h, $content);
-                $this->poZapisie('strona-glowna/' . $name, '', 'Zapisano stronę główną (' . $label . '). Zmiana jest już widoczna na stronie.');
+                $this->poZapisie('strona-glowna/' . $name, '', 'Zapisano stronę główną (' . $label . '). Zmiana jest już widoczna na stronie.'); 
             }
         }
         if ($errors && $this->chceAjax()) $this->bladJson($errors);
@@ -2218,8 +2220,8 @@ class PanelPlugin extends Plugin
                 . $this->field('tlo_opis_' . $i, 'Co jest na zdjęciu', '<input name="tlo_opis[]" maxlength="160" value="' . $this->h((string)($s['opis'] ?? '')) . '">', 'Dla osób niewidomych.')
                 . '</div><div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
         }
-        $slides .= '</div><input type="hidden" name="tlo_edytowane" value="1"><div class="fld"><label for="hero_tla">Dodaj zdjęcia (możesz kilka naraz)</label><input id="hero_tla" name="hero_tla[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo wybierz z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
-            . $this->galleryPicker()
+        $slides .= '</div><input type="hidden" name="tlo_edytowane" value="1"><div class="fld"><label for="hero_tla">Dodaj zdjęcia (możesz kilka naraz)</label><input id="hero_tla" name="hero_tla[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo dodaj z galerii poniżej. Nowe zdjęcia trafią na początek pokazu. Duże zdjęcia strona sama zmniejszy.</p></div>'
+            . $this->galleryPickerWiele('tlo_galeria[]', 'Dodaj z galerii', 'Wyszukaj albo wybierz tag (np. album), zaznacz jedno lub kilka zdjęć i zapisz – trafią na początek pokazu. Zdjęcia, które już są w tle, są wyszarzone.', $this->tloIdy($tla, $dir))
             . $this->formSub('Przejście', $this->field('tlo_efekt', 'Efekt przejścia', $this->selectOpts('tlo_efekt', ['crossfade' => 'Płynne przenikanie', 'zoom' => 'Powolne przybliżanie', 'slide' => 'Przesuwanie', 'none' => 'Bez efektu'], (string)($H['tlo_efekt'] ?? 'crossfade')), '', 'fld-short')
                 . $this->field('tlo_przejscie', 'Czas przejścia (sekundy)', '<input id="tlo_przejscie" name="tlo_przejscie" type="number" min="0.2" max="5" step="0.1" value="' . $this->h((string)($H['tlo_przejscie'] ?? '1.2')) . '">', '', 'fld-num')
                 . $this->field('tlo_czas', 'Domyślny czas zdjęcia (sekundy)', '<input id="tlo_czas" name="tlo_czas" type="number" min="2" max="30" value="' . $this->h((string)($H['tlo_czas'] ?? '8')) . '">', 'Gdy przy zdjęciu nie ustawiono własnego czasu.', 'fld-num')
@@ -3257,19 +3259,20 @@ class PanelPlugin extends Plugin
     }
 
     /** t330: wybór kilku zdjęć z galerii (pola wyboru zamiast jednego przycisku). */
-    private function galleryPickerWiele(string $name): string
+    private function galleryPickerWiele(string $name, string $summary = 'Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)', string $hint = 'Zaznacz jedno lub kilka zdjęć i zapisz formularz – zostaną dodane na końcu listy (kopia, oryginał zostaje).', array $juz = []): string
     {
         $G = $this->galeria();
         $idx = $G->indeks();
-        $o = '<details class="gal-pick" data-galfilter><summary>Wybierz z galerii (wspólna dla Mokotowa i Ursynowa)</summary>';
+        $o = '<details class="gal-pick" data-galfilter><summary>' . $this->h($summary) . '</summary>';
         if (!$idx) return $o . '<p class="hint">Galeria jest na razie pusta. Zdjęcia wgrywa się w <a href="' . $this->h($this->base()) . '/galeria">Galerii</a>.</p></details>';
         $all = $G->wszystkieTagi();
-        $o .= '<p class="hint">Zaznacz jedno lub kilka zdjęć i zapisz formularz – zostaną dodane na końcu listy (kopia, oryginał zostaje).</p>';
+        $o .= '<p class="hint">' . $this->h($hint) . '</p>';
         $o .= $this->galleryFilterBar($all, true, $G->policzKategorie($idx));
         $o .= '<div class="gal-grid">';
         foreach ($idx as $z) {
             $kat = (string)($z['kat'] ?? Galeria::KAT_ZDJECIE);
-            $o .= '<label class="gal-item" data-gi data-kat="' . $this->h($kat) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"><input type="checkbox" name="' . $this->h($name) . '" value="' . $this->h($z['id']) . '"><img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="gal-kat-badge ' . $this->h($kat) . '">' . ($kat === Galeria::KAT_GRAFIKA ? 'Grafika' : 'Zdjęcie') . '</span><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
+            $jj = isset($juz[$z['id']]);
+            $o .= '<label class="gal-item' . ($jj ? ' gal-juz' : '') . '" data-gi data-kat="' . $this->h($kat) . '" data-tags="' . $this->h(implode('|', $z['tagi'])) . '" data-q="' . $this->h($this->galleryQ($z)) . '" data-src="' . ($z['galeria'] ? 'gal' : 'uz') . '" data-or="' . $this->h(Galeria::orientacja((int)$z['w'], (int)$z['h'])) . '"' . ($jj ? ' title="To zdjęcie już jest w tle"' : '') . '><input type="checkbox" name="' . $this->h($name) . '" value="' . $this->h($z['id']) . '"' . ($jj ? ' disabled' : '') . '>' . ($jj ? '<span class="gal-juz-badge">Już w tle</span>' : '') . '<img src="' . $this->h($this->thumbUrl($z['id'])) . '" alt="' . $this->h($z['etykieta']) . '" loading="lazy" width="120" height="120"><span class="gal-kat-badge ' . $this->h($kat) . '">' . ($kat === Galeria::KAT_GRAFIKA ? 'Grafika' : 'Zdjęcie') . '</span><span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi']) . '</label>';
         }
         $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>' . $this->tagDatalist($all) . '</details>';
         return $o;
@@ -3323,6 +3326,52 @@ class PanelPlugin extends Plugin
         $h['o_nas'] = $O;
     }
 
+    private int $tloDup = 0;
+
+    /** Galeria: id zdjęć, które już są w tle (id galerii = początek md5 pliku). */
+    private function tloIdy(array $tla, string $dir): array
+    {
+        $out = [];
+        foreach ($tla as $s) { $f = $dir . '/' . basename((string)($s['plik'] ?? '')); if (is_file($f)) $out[substr((string)md5_file($f), 0, 16)] = true; }
+        return $out;
+    }
+
+    /** Zdjęcia z galerii → nowe slajdy tła (kopia do katalogu strony; duplikaty pomijane). Zwraca [nowe, ileDuplikatów]. */
+    private function tlaZGalerii(array $ids, array $tla, string $dir, int $czas): array
+    {
+        $juz = $this->tloIdy($tla, $dir); $nowe = []; $dup = 0;
+        foreach ($ids as $id) {
+            $id = trim((string)$id); if ($id === '') continue;
+            $z = $this->galeria()->znajdz($id); $src = $z ? $this->galeria()->sciezka($z) : '';
+            if ($src !== '' && is_file($src) && isset($juz[substr((string)md5_file($src), 0, 16)])) { $dup++; continue; }
+            $c = $this->copyFromGallery($id, $dir); if ($c === '') continue;
+            $k = substr((string)md5_file($dir . '/' . $c), 0, 16);
+            if (isset($juz[$k])) { $dup++; continue; }
+            $juz[$k] = true;
+            $nowe[] = ['plik' => $c, 'czas' => $czas ?: 8, 'punkt' => '45% 40%', 'opis' => ''];
+        }
+        return [$nowe, $dup];
+    }
+
+    /** Galeria → „Dodaj jako tło”: dopisuje zdjęcia na początek pokazu na stronie lokalizacji. */
+    private function dodajTloZGalerii(string $name, array $ids): array
+    {
+        $file = $this->homeFiles()[$name] ?? '';
+        if ($file === '') return [0, 0];
+        [$h, $content] = $this->readMd($file);
+        $H = (array)($h['hero'] ?? []); $dir = dirname($file);
+        $tla = (array)($H['tla'] ?? []);
+        if (!$tla && !empty($H['zdjecie'])) $tla = [['plik' => (string)$H['zdjecie'], 'czas' => $H['tlo_czas'] ?? 8, 'punkt' => $H['tlo_punkt'] ?? '45% 40%', 'opis' => (string)($H['zdjecie_opis'] ?? '')]];
+        [$nowe, $dup] = $this->tlaZGalerii($ids, $tla, $dir, (int)($H['tlo_czas'] ?? 8));
+        if ($nowe) {
+            $tla = array_merge($nowe, $tla);
+            $H['tla'] = $tla; $H['zdjecie'] = $tla[0]['plik'];
+            $h['hero'] = $H;
+            $this->writeMd($file, $h, $content);
+        }
+        return [count($nowe), $dup];
+    }
+
     private function zapiszTloHero(array &$h, string $dir): void
     {
         $H = (array)($h['hero'] ?? []);
@@ -3365,8 +3414,9 @@ class PanelPlugin extends Plugin
                 }
             }
         }
-        $gal = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), $dir);
-        if ($gal !== '') $nowe[] = ['plik' => $gal, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
+        $galIds = array_merge(is_array($_POST['tlo_galeria'] ?? null) ? $_POST['tlo_galeria'] : [], [(string)($_POST['galeria_plik'] ?? '')]);
+        [$zGal, $this->tloDup] = $this->tlaZGalerii($galIds, $tla, $dir, (int)$H['tlo_czas']);
+        $nowe = array_merge($nowe, $zGal);
         if ($nowe) $tla = array_merge($nowe, $tla);
         if ($tla) {
             $H['tla'] = $tla;
@@ -3517,6 +3567,7 @@ class PanelPlugin extends Plugin
     private function poZapisie(string $zostan, string $wroc, string $flash = '', array $extra = []): void
     {
         $toast = 'Zapisano · ' . (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Warsaw')))->format('H:i');
+        if ($this->tloDup) $toast .= ' · pominięto zdjęcia, które już są w tle: ' . $this->tloDup;
         if (!empty($_POST['_wroc'])) $this->redirect($wroc, $flash !== '' ? $flash : $toast);
         $url = $this->base() . ($zostan !== '' ? '/' . ltrim($zostan, '/') : '');
         if ($this->chceAjax()) {
@@ -4262,6 +4313,18 @@ class PanelPlugin extends Plugin
             $ids = array_values(array_filter(array_map('strval', (array)($_POST['ids'] ?? [])), fn($i) => preg_match('/^[a-f0-9]{16}$/', $i)));
             $tagi = Galeria::parsujTagi($_POST['tagi'] ?? '');
             if (!$this->checkCsrf()) $errors[] = 'Formularz był otwarty zbyt długo. Spróbuj jeszcze raz.';
+            elseif (preg_match('/^tlo:([a-z0-9_-]+):([a-f0-9]{16})?$/', $akcja, $tm)) {
+                $tIds = !empty($tm[2]) ? [$tm[2]] : $ids;
+                $miejsca = $this->homeFiles();
+                if (!isset($miejsca[$tm[1]])) $errors[] = 'Nie znalazłem tej strony.';
+                elseif (!$tIds) $errors[] = 'Zaznacz zdjęcia, które mam dodać jako tło.';
+                else {
+                    [$n, $dup] = $this->dodajTloZGalerii($tm[1], $tIds);
+                    $nazwa = self::PORTAL_LOK[$tm[1]] ?? ucfirst($tm[1]);
+                    $flash = $n ? 'Dodano jako tło na stronie ' . $nazwa . ' (na początek pokazu): ' . $n . '.' : 'Nic nie dodano.';
+                    if ($dup) $flash .= ' ' . ($dup === 1 && $n === 0 ? 'To zdjęcie już jest' : 'Zdjęć, które już są') . ' w tle na stronie ' . $nazwa . ($dup > 1 || $n ? ': ' . $dup : '') . '.';
+                }
+            }
             elseif ($akcja === 'usun') {
                 if (!$ids) $errors[] = 'Zaznacz zdjęcia, które chcesz usunąć.';
                 else {
@@ -4334,6 +4397,8 @@ class PanelPlugin extends Plugin
         $idx = $G->indeks();
         $all = $G->wszystkieTagi();
         $nGal = 0; $nSug = 0;
+        $tloMiejsca = []; $tloJuz = [];
+        foreach ($this->homeFiles() as $mn => $mf) { [$mh] = $this->readMd($mf); $mH = (array)($mh['hero'] ?? []); $mt = (array)($mH['tla'] ?? []); if (!$mt && !empty($mH['zdjecie'])) $mt = [['plik' => $mH['zdjecie']]]; $tloMiejsca[$mn] = self::PORTAL_LOK[$mn] ?? ucfirst($mn); $tloJuz[$mn] = $this->tloIdy($mt, dirname($mf)); }
         foreach ($idx as $z) { if ($z['galeria']) $nGal++; if (!$z['tagi'] && $z['sugestie']) $nSug++; }
 
         $o = '';
@@ -4368,11 +4433,12 @@ class PanelPlugin extends Plugin
                     . '<span class="gal-kat-badge ' . $this->h($kat) . '" data-gal-kat-badge>' . ($isGraf ? 'Grafika' : 'Zdjęcie') . '</span>'
                     . '<span class="nm">' . $this->h($z['etykieta']) . '</span>' . $this->galleryDims($z) . $this->tagChips($z['tagi'])
                     . '<small class="use">' . $this->h($this->galleryUsedText($z)) . '</small>'
-                    . '<div class="gal-item-actions"><button type="button" class="btn small ghost" data-gal-edit>Tagi</button><button type="button" class="btn small ghost" data-gal-kat-toggle title="Przełącz kategorię między Zdjęciami i Grafikami">' . ($isGraf ? '→ Zdjęcia' : '→ Grafiki') . '</button></div></div>';
+                    . '<div class="gal-item-actions">' . ($kat === Galeria::KAT_GRAFIKA ? '' : implode('', array_map(fn($mn) => isset($tloJuz[$mn][$z['id']]) ? '<span class="gal-tlo-juz">W tle: ' . $this->h($tloMiejsca[$mn]) . '</span>' : '<button type="submit" class="btn small ghost" name="akcja" value="tlo:' . $this->h($mn) . ':' . $this->h($z['id']) . '" formnovalidate>Dodaj jako tło (' . $this->h($tloMiejsca[$mn]) . ')</button>', array_keys($tloMiejsca)))) . '<button type="button" class="btn small ghost" data-gal-edit>Tagi</button><button type="button" class="btn small ghost" data-gal-kat-toggle title="Przełącz kategorię między Zdjęciami i Grafikami">' . ($isGraf ? '→ Zdjęcia' : '→ Grafiki') . '</button></div></div>';
             }
             $o .= '</div><p class="cal-empty hint" data-gf-empty hidden>Nic nie pasuje do tego wyszukiwania.</p>';
             $o .= '<div class="gal-bulk" data-gal-bulk hidden><span class="cnt" data-gal-cnt>Zaznaczono: 0</span>'
                 . '<div class="bk-tag"><input type="text" name="tagi" list="gal-tags" maxlength="40" placeholder="Tag dla zaznaczonych" aria-label="Tag dla zaznaczonych plików" autocomplete="off"><button class="btn small" type="submit" name="akcja" value="dodaj_tag">Dodaj tag</button></div>'
+                . implode('', array_map(fn($mn) => '<button class="btn small ghost" type="submit" name="akcja" value="tlo:' . $this->h($mn) . ':">Dodaj zaznaczone jako tło (' . $this->h($tloMiejsca[$mn]) . ')</button>', array_keys($tloMiejsca)))
                 . '<button class="btn small ghost" type="submit" name="akcja" value="kat_zdjecie">Przenieś do Zdjęć</button>'
                 . '<button class="btn small ghost" type="submit" name="akcja" value="kat_grafika">Przenieś do Grafik</button>'
                 . '<button class="btn small danger" type="submit" name="akcja" value="usun" data-gal-del data-n-gal="' . $nGal . '">Usuń zaznaczone z galerii</button></div>';

@@ -607,3 +607,8 @@ textarea.zs-tekst { resize: none; overflow: hidden; min-height: 2.5rem; line-hei
 /* t425u: ukryte natywne pola zawsze w obrębie swojej etykiety */
 label:has(> input[type=checkbox], > input[type=radio]) { position: relative; }
 .gal-item, .ikon-opt { position: relative; }
+/* tło z galerii */
+.gal-item.gal-juz { opacity: .55; cursor: not-allowed; position: relative; }
+.gal-juz-badge, .gal-tlo-juz { display: inline-block; width: fit-content; font-size: .7rem; font-weight: 700; padding: .12rem .42rem; border-radius: 3px; background: #e4f1e4; color: #24602a; }
+.gal-juz-badge { position: absolute; top: .35rem; left: .35rem; z-index: 1; }
+.gal-pick > summary { font-weight: 700; }
