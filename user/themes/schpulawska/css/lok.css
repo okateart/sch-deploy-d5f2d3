@@ -1379,3 +1379,10 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
 @media (prefers-reduced-motion: no-preference) {
   .hero h1.hero-napis .fx-polysk .hn-t { text-shadow: none; filter: drop-shadow(0 .1rem .5rem rgba(0,0,0,.55)); }
 }
+/* t436u: kursor maszyny – pionowy, bez zajmowania miejsca, gaśnie po napisaniu tekstu; bez ruchu – brak kursora */
+.hero-napis .caret { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-napis .fx-maszyna .caret { display: inline-block; width: .06em; height: .9em; margin: 0 -.11em 0 .05em; vertical-align: -.05em; background: var(--fx); transform: none; font-style: normal;
+    opacity: 0; animation: hnCaret calc(var(--dl) + var(--sp) + .5s) linear forwards; }
+}
+@keyframes hnCaret { 0%, 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
