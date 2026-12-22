@@ -1186,6 +1186,110 @@ class Tresci
         unset($s);
     }
 
+    /* ---------- t443u: tytuły kazań zamiast „Nabożeństwo niedzielne, DD.MM.RRRR” + korekty z panelu ---------- */
+
+    /** Ogólny tytuł transmisji (bez tytułu kazania), np. „Nabożeństwo niedzielne, 20.12.2026”. */
+    public static function tytulOgolny(string $t): bool
+    {
+        $t = trim($t);
+        return $t === '' || (bool)preg_match('/^(nabożeństwo|nabozenstwo|transmisja|niedziela)\b[^#]{0,40}?\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}\s*$/iu', $t);
+    }
+
+    /** Kandydat na tytuł kazania z pierwszej linii opisu YouTube / tytułu odcinka podcastu: „Seria #2 - Tytuł - pastor X”. */
+    private static function kandydatTytulu(string $line, string $seriesTitle): ?array
+    {
+        $line = trim(html_entity_decode(strip_tags($line), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $line = trim((string)preg_replace('/\s+/u', ' ', $line));
+        if ($line === '' || mb_strlen($line) > 140 || self::tytulOgolny($line)) return null;
+        $st = trim($seriesTitle);
+        $wzor = ($st !== '' && mb_stripos($line, $st) === 0) || preg_match('/#\s*\d+\s*[-–—:]/u', $line);
+        // zwykłe zdanie z opisu (bez wzoru „Seria #N - …”) bierzemy tylko, gdy jest krótkie i nie kończy się kropką
+        if (!$wzor && (mb_strlen($line) > 90 || preg_match('/[.!]\s*$/u', $line))) return null;
+        [$clean, $speaker, $num] = self::rozbijTytulAuto($line, $seriesTitle);
+        if ($clean === '' || self::tytulOgolny($clean) || ($st !== '' && mb_strtolower($clean) === mb_strtolower($st))) return null;
+        return [$clean, $speaker, $num];
+    }
+
+    private static ?array $korekty = null;
+    public static function korektyPlik(): string
+    {
+        $dir = self::grav()['locator']->findResource('user://data', true) . '/redakcja';
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        return $dir . '/kazania-korekty.json';
+    }
+    public static function korekty(): array
+    {
+        if (self::$korekty !== null) return self::$korekty;
+        $f = self::korektyPlik();
+        $d = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null;
+        $d = is_array($d) ? $d : [];
+        return self::$korekty = ['kazania' => (array)($d['kazania'] ?? []), 'serie' => (array)($d['serie'] ?? [])];
+    }
+    public static function zapiszKorekty(array $k): bool
+    {
+        self::$korekty = null; self::$memo = [];
+        return @file_put_contents(self::korektyPlik(), json_encode(['kazania' => (object)($k['kazania'] ?? []), 'serie' => (object)($k['serie'] ?? [])], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)) !== false;
+    }
+    public static function kluczKazania(string $slug, array $s): string
+    {
+        $v = (string)($s['video'] ?? '');
+        return $v !== '' ? $v : ($slug . '#' . (int)($s['nAuto'] ?? $s['n'] ?? 0) . '#' . (string)($s['date'] ?? ''));
+    }
+    public static function korektaSerii(string $slug, string $title): string
+    {
+        $n = trim((string)(self::korekty()['serie'][$slug] ?? ''));
+        return $n !== '' ? $n : $title;
+    }
+
+    /**
+     * Kolejność: korekta z panelu → tytuł z YouTube/Spotify (gdy tytuł filmu jest ogólny: pierwsza linia opisu,
+     * potem odcinek podcastu z tej samej daty) → zapas „Nabożeństwo niedzielne, DD.MM.RRRR”.
+     * titleAuto / nAuto = to, co wykryto automatycznie (podpowiedź w panelu).
+     */
+    private static function tytulyKazan(array &$sermons, string $slug, string $seriesTitle, array $ytRaw, bool $fetch): void
+    {
+        $K = self::korekty()['kazania'];
+        $eps = null;
+        foreach ($sermons as &$s) {
+            $t = (string)($s['title'] ?? '');
+            if (self::tytulOgolny($t)) {
+                $cand = null;
+                $vid = (string)($s['video'] ?? '');
+                $raw = $vid !== '' ? ($ytRaw[$vid] ?? '') : '';
+                if ($raw === '' && $vid !== '' && $fetch) $raw = self::youtubeVideoOpis($vid, false, true, 3);
+                if ($raw === '' && $vid !== '' && !$fetch) $raw = (string)((self::ytOpisyLoad()[$vid] ?? [])['opis'] ?? '');
+                if ($raw !== '') {
+                    $txt = html_entity_decode(strip_tags((string)(preg_replace('~<br\s*/?>~i', "\n", $raw) ?? $raw)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $first = (string)((preg_split('/\R/u', trim($txt)) ?: [''])[0]);
+                    $cand = self::kandydatTytulu($first, $seriesTitle);
+                }
+                if (!$cand && $fetch && ($s['date'] ?? '') !== '') {
+                    $eps ??= self::podcastEpisodes();
+                    $hit = $eps ? self::dopasujPodcastData((string)$s['date'], $eps) : null;
+                    if ($hit) $cand = self::kandydatTytulu((string)($hit['title'] ?? ''), $seriesTitle);
+                }
+                if ($cand) {
+                    [$clean, $speaker, $num] = $cand;
+                    $s['title'] = $clean;
+                    if (trim((string)($s['preacher'] ?? '')) === '' && $speaker !== '') $s['preacher'] = $speaker;
+                    if ($num !== null && $num > 0 && !empty($s['auto'])) $s['n'] = $num;
+                } elseif ($t === '' && ($s['date'] ?? '') !== '') {
+                    $s['title'] = 'Nabożeństwo niedzielne, ' . date('d.m.Y', strtotime((string)$s['date']));
+                }
+            }
+            $s['titleAuto'] = (string)$s['title'];
+            $s['nAuto'] = (int)($s['n'] ?? 0);
+            $k = $K[self::kluczKazania($slug, $s)] ?? null;
+            if (is_array($k)) {
+                if (trim((string)($k['tytul'] ?? '')) !== '') $s['title'] = trim((string)$k['tytul']);
+                if ((int)($k['nr'] ?? 0) > 0) $s['n'] = (int)$k['nr'];
+                $s['korekta'] = true;
+            }
+        }
+        unset($s);
+    }
+
+
     private static function pluralPl(int $n, string $a, string $b, string $c): string
     {
         if ($n === 1) return $a;
@@ -1423,11 +1527,13 @@ class Tresci
             // automatycznie: filmy z playlisty YouTube (uzupełniają listę; wpis ręczny z tym samym filmem ma pierwszeństwo)
             $auto = 0;
             $plChecked = [];
+            $ytRaw = [];
             if ($fetch && $playlist !== '' && !empty($h['pobieraj_z_youtube'] ?? true)) {
                 $vids = self::youtubePlaylist($playlist);
                 $n = count($sermons);
                 foreach (array_reverse($vids) as $v) {
                     $plChecked[(string)$v['video']] = true;
+                    if (!empty($v['opis'])) $ytRaw[(string)$v['video']] = (string)$v['opis'];
                     if (isset($byVid[$v['video']])) {
                         $s = &$sermons[$byVid[$v['video']]];
                         if ($s['title'] === '') $s['title'] = $v['tytul'];
@@ -1470,6 +1576,7 @@ class Tresci
                 if (str_starts_with($mn, 'k-ep-')) $kep++;
             }
             self::uporzadkujAutoKazania($sermons, (string)$p->title(), $kep > 0 && $kep * 2 >= $zMiniatura);
+            self::tytulyKazan($sermons, $p->slug(), (string)$p->title(), $ytRaw, $fetch);
             $pokazAudio = self::pokazAudio();
             $sermons = array_values(array_filter($sermons, fn($s) => self::kazanieWidoczne($s, $pokazAudio)));
             if (!$sermons) continue;
@@ -1501,7 +1608,8 @@ class Tresci
             }
             $out[] = [
                 'id' => $p->slug(),
-                'title' => (string)$p->title(),
+                'title' => self::korektaSerii($p->slug(), (string)$p->title()),
+                'titleAuto' => (string)$p->title(),
                 'year' => $year,
                 // grupy lat liczone dynamicznie: ostatnie 8 lat osobno, starsze razem (nic nie trzeba zmieniać co roku)
                 'yearGroup' => $year < ((int)date('Y') - 7) ? 'starsze' : (string)$year,
@@ -1683,6 +1791,7 @@ class Tresci
                 $e['series'] = $s['id'];
                 $e['seriesTitle'] = $s['title'];
                 $e['playlist'] = $s['playlist'];
+                $e['seriesKind'] = $s['kind'];
                 if (($e['thumb'] ?? '') === '') $e['thumb'] = $s['coverThumb'] ?: $s['cover'] ?: '';
                 $all[] = $e;
             }

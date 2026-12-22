@@ -439,6 +439,7 @@ class PanelPlugin extends Plugin
             if ($a === 'kazania' && ($parts[1] ?? '') === 'dociagnij-opisy') { $this->refreshSermonDescriptions($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'transkrypcje-ustawienia') { $this->saveGeminiSettings($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'transkrypcje-generuj') { $this->runGeminiTranscription($method); return; }
+            if ($a === 'kazania' && ($parts[1] ?? '') === 'tytuly') { $this->sermonTitles($method); return; }
             if ($a === 'kazania') { $this->sermonChoice(); return; }
             if ($a === 'edytuj' && ($parts[1] ?? '') === 'kazanie' && !empty($parts[2]) && !empty($parts[3])) { $this->editSermon($parts[2], (int)$parts[3], $method); return; }
             if ($a === 'usun' && ($parts[1] ?? '') === 'kazanie' && !empty($parts[2]) && !empty($parts[3])) { $this->deleteSermon($parts[2], (int)$parts[3], $method); return; }
@@ -1557,6 +1558,9 @@ class PanelPlugin extends Plugin
             . '<p class="hint">Opisy kazań pobierają się automatycznie przy zaciąganiu z YouTube i Spotify (gdy kazanie nie ma własnego opisu). Jeśli dopisałeś opis na YouTube lub Spotify później, kliknij poniżej, żeby dociągnąć go od razu.</p>'
             . '<form method="post" action="' . $b . '/kazania/dociagnij-opisy" style="margin-top:.75rem">' . $this->tok()
             . '<button class="btn primary" type="submit">Dociągnij opisy z YouTube i Spotify</button></form></section>';
+        $o .= '<section class="card" style="margin-top:1.2rem"><h2>Tytuły kazań i serii</h2>'
+            . '<p class="hint">Tytuły rozpoznają się same z YouTube i Spotify (zamiast „Nabożeństwo niedzielne, data” pokazuje się tytuł kazania). Tutaj możesz poprawić tytuł kazania, numer części albo nazwę serii.</p>'
+            . '<a class="btn primary" style="margin-top:.75rem" href="' . $b . '/kazania/tytuly">Popraw tytuły</a></section>';
         $o .= $this->geminiCard();
         $series = $this->items('seria');
         if ($series) {
@@ -1567,6 +1571,64 @@ class PanelPlugin extends Plugin
             $o .= '</ul></section>';
         }
         $this->render('Kazania i serie nauczań', $o);
+    }
+
+    /** Korekty tytułów kazań i nazw serii (user/data/redakcja/kazania-korekty.json). */
+    private function sermonTitles(string $method): void
+    {
+        $this->wyroznienieKlasy();
+        $T = \Grav\Theme\Schpulawska\Tresci::class;
+        if (!class_exists($T)) $this->redirect('/kazania', 'Nie udało się wczytać kazań.');
+        $K = $T::korekty();
+        $all = [];
+        foreach (['mokotow', 'ursynow'] as $loc) foreach ($T::serie($loc, false, false) as $s) $all[$s['id']] = $s;
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $this->redirect('/kazania/tytuly', 'Formularz wygasł – zapisz jeszcze raz.');
+            $przywroc = (string)($_POST['przywroc'] ?? '');
+            $kaz = (array)($K['kazania'] ?? []); $ser = (array)($K['serie'] ?? []);
+            foreach ($all as $id => $s) {
+                $v = trim((string)($_POST['s'][$id] ?? ''));
+                if ($przywroc === 'seria:' . $id || $v === '' || $v === $s['titleAuto']) unset($ser[$id]); else $ser[$id] = $v;
+                foreach ($s['sermons'] as $x) {
+                    $key = $T::kluczKazania($id, $x);
+                    $in = (array)($_POST['k'][md5($key)] ?? null);
+                    if (!$in) continue;
+                    $t = trim((string)($in['t'] ?? '')); $n = (int)($in['n'] ?? 0);
+                    if ($t === (string)($x['titleAuto'] ?? '')) $t = '';
+                    if ($n === (int)($x['nAuto'] ?? 0)) $n = 0;
+                    if ($przywroc === md5($key) || ($t === '' && $n <= 0)) unset($kaz[$key]);
+                    else $kaz[$key] = array_filter(['tytul' => $t, 'nr' => $n > 0 ? $n : null], fn($q) => $q !== '' && $q !== null);
+                }
+            }
+            $ok = $T::zapiszKorekty(['kazania' => $kaz, 'serie' => $ser]);
+            $this->clearAllCache();
+            $this->redirect('/kazania/tytuly', $ok ? ($przywroc !== '' ? 'Przywrócono automatyczny tytuł.' : 'Zapisano tytuły.') : 'Nie udało się zapisać.');
+        }
+        uasort($all, fn($a, $b) => strcmp((string)($b['latest']['date'] ?? ''), (string)($a['latest']['date'] ?? '')));
+        $o = '<form method="post" action="' . $this->h($this->base()) . '/kazania/tytuly">' . $this->tok()
+            . '<p class="hint">Puste pole = tytuł automatyczny (z YouTube/Spotify), pokazany jako „Wykryto”. Wpisz własny, żeby go zastąpić na całej stronie (karty, nauczanie, seria, archiwum, odtwarzacz). Data zostaje bez zmian.</p>';
+        $i = 0;
+        foreach ($all as $id => $s) {
+            $sk = $K['serie'][$id] ?? '';
+            $poj = ($s['kind'] ?? '') === 'pojedyncze';
+            $o .= '<details class="card tyt-ser" style="margin-top:1rem"' . ($i++ < 3 ? ' open' : '') . '><summary><b>' . $this->h($s['title']) . '</b> <small>(' . count($s['sermons']) . ')</small>' . ($sk !== '' ? ' <span class="kaz-badge has">poprawiona</span>' : '') . '</summary>';
+            if (!$poj) $o .= '<label style="display:block;margin:.7rem 0">Nazwa serii<input type="text" name="s[' . $this->h($id) . ']" value="' . $this->h($sk) . '" placeholder="' . $this->h($s['titleAuto']) . '"></label>'
+                . '<small class="hint">Wykryto: ' . $this->h($s['titleAuto']) . '</small>' . ($sk !== '' ? ' <button class="btn ghost sm" name="przywroc" value="seria:' . $this->h($id) . '">Przywróć automatyczną</button>' : '');
+            $o .= '<ul class="kaz-list">';
+            foreach (array_reverse($s['sermons']) as $x) {
+                $h5 = md5($T::kluczKazania($id, $x));
+                $kk = $K['kazania'][$T::kluczKazania($id, $x)] ?? [];
+                $kt = (string)($kk['tytul'] ?? ''); $kn = (int)($kk['nr'] ?? 0);
+                $o .= '<li class="kaz-item" style="display:grid;grid-template-columns:1fr' . ($poj ? '' : ' 5.5rem') . ' auto;gap:.5rem;align-items:end">'
+                    . '<label>Tytuł kazania <small>' . $this->h(!empty($x['date']) ? $this->plDate((string)$x['date']) : '') . '</small><input type="text" name="k[' . $h5 . '][t]" value="' . $this->h($kt) . '" placeholder="' . $this->h((string)($x['titleAuto'] ?? '')) . '"><small class="hint">Wykryto: ' . $this->h((string)($x['titleAuto'] ?? '')) . '</small></label>'
+                    . ($poj ? '<input type="hidden" name="k[' . $h5 . '][n]" value="0">' : '<label>Część<input type="number" min="0" name="k[' . $h5 . '][n]" value="' . ($kn ?: '') . '" placeholder="' . (int)($x['nAuto'] ?? 0) . '"></label>')
+                    . (($kt !== '' || $kn) ? '<button class="btn ghost sm" name="przywroc" value="' . $h5 . '">Przywróć automatyczny</button>' : '<span></span>')
+                    . '</li>';
+            }
+            $o .= '</ul></details>';
+        }
+        $o .= '<div style="position:sticky;bottom:0;padding:.8rem 0;background:inherit"><button class="btn primary" type="submit">Zapisz tytuły</button></div></form>';
+        $this->render('Tytuły kazań i serii', $o);
     }
 
     /** Karta listy ręcznie wpisanych nauczań i dociągania opisów pod formularzem edycji serii. */
