@@ -3430,9 +3430,9 @@ class PanelPlugin extends Plugin
     }
 
     /** audyt 12/2026: karty strony lokalizacji w kolejności sekcji na stronie, z numerem, opisem miejsca i stanem widoczności */
-    private function kartyPoKolei(string $o, array $bloki): string
+    private function kartyPoKolei(string $o, array $bloki, ?array $kolW = null): string
     {
-        $kol = ['kolejnosc' => [0, null, 'Ustawienia: które pasma widać i w jakiej kolejności'], 'haslo' => [1, 'hero', 'Na stronie: duży napis na zdjęciu na samej górze'], 'tlo' => [2, 'hero', 'Na stronie: zdjęcia za napisem na górze'],
+        $kol = $kolW ?? ['kolejnosc' => [0, null, 'Ustawienia: które pasma widać i w jakiej kolejności'], 'haslo' => [1, 'hero', 'Na stronie: duży napis na zdjęciu na samej górze'], 'tlo' => [2, 'hero', 'Na stronie: zdjęcia za napisem na górze'],
             'odliczanie' => [3, 'transmisja', 'Na stronie: ciemny pas z licznikiem do transmisji'], 'aktualnosci' => [4, 'aktualnosci', 'Na stronie: pas z aktualnościami i wydarzeniami'], 'nauczanie' => [5, 'kazania', 'Na stronie: najnowsze kazanie'],
             'grupy' => [6, 'grupy', 'Na stronie: pas „Małe grupy”'], 'rodzina' => [7, 'rodzina', 'Na stronie: „Dla najmłodszych” i „Wesprzyj nas”'], 'kontakt' => [8, 'kontakt', 'Na stronie: ciemne pasmo „O nas i kontakt” i pastorzy'], 'wyglad' => [9, null, 'Dotyczy całej strony (kolory, styl)']];
         $vis = []; foreach ($bloki as $b) $vis[$b['id']] = !empty($b['pokaz']);
@@ -4451,6 +4451,8 @@ class PanelPlugin extends Plugin
             }
             $P['welcome'] = $W;
             if (array_key_exists('hint', $_POST)) $P['hint'] = mb_substr(trim(strip_tags((string)$_POST['hint'])), 0, 300);
+            // t426u: odliczanie do transmisji
+            if (class_exists(\Grav\Theme\Schpulawska\PortalOdliczanie::class)) $P['stream'] = \Grav\Theme\Schpulawska\PortalOdliczanie::zPost($_POST, (array)($P['stream'] ?? []));
             $dir = dirname($file);
             foreach (self::PORTAL_LOK as $k => $nazwa) {
                 $cur = (array)($P[$k] ?? []);
@@ -4474,6 +4476,46 @@ class PanelPlugin extends Plugin
             $h = $nh;
         }
         $this->render('Strona tytułowa', $this->portalForm($h, $errors));
+    }
+
+    /** t426u: pola karty „Odliczanie do transmisji” na stronie tytułowej (puste = dotychczasowe wartości domyślne). */
+    private function portalOdliczanieForm(array $S): string
+    {
+        $e = fn($v) => $this->h(is_scalar($v) ? (string)$v : '');
+        $v = fn($k) => (string)($S[$k] ?? '');
+        $on = fn($k) => ($S[$k] ?? '1') !== '0';
+        $inp = fn($k, $lbl, $ph, $hint = '', $max = 120) => $this->field('st_' . $k, $lbl, '<input id="st_' . $k . '" name="st_' . $k . '" maxlength="' . $max . '" value="' . $e($v($k)) . '" placeholder="' . $e($ph) . '">', $hint);
+        $x = '<input type="hidden" name="st_pokaz_tlo" value="1">';
+        $x .= '<div class="switch-row">' . $this->switchField('st_pokaz', 'Pokaż odliczanie na stronie', $on('pokaz'), 'Wyłączone = cały ciemny pas z zegarem znika (zostaje w panelu do edycji).') . '</div>';
+        $x .= '<p class="fsub-h">Napisy wokół zegara</p>';
+        $x .= $inp('eyebrow', 'Mały napis nad tytułem', 'Transmisja online', 'Puste = „Transmisja online”.', 60);
+        $x .= $inp('title_wait', 'Tytuł', 'Do niedzielnej transmisji zostało', 'Puste = „Do niedzielnej transmisji zostało”.');
+        $x .= $this->field('st_text_wait', 'Tekst pod tytułem', '<textarea id="st_text_wait" name="st_text_wait" rows="3" maxlength="500" placeholder="Co niedzielę o 10:00 nabożeństwo jest transmitowane na naszym kanale YouTube. Nie musisz być w Warszawie, żeby być z nami.">' . $e($v('text_wait')) . '</textarea>', 'Enter = nowa linia na stronie. Puste = tekst domyślny.');
+        $x .= '<div class="switch-row">' . $this->switchField('st_pokaz_start', 'Pokaż napis „Start: niedziela, 27 grudnia, godz. 10:00”', $on('pokaz_start'), 'Data i godzina wyliczają się same.')
+            . $this->switchField('st_pokaz_przycisk', 'Pokaż przycisk YouTube', $on('pokaz_przycisk'), '') . '</div>';
+        $x .= $inp('channel_button', 'Napis na przycisku', 'Zajrzyj na nasz kanał, zanim zaczniemy', 'Puste = tekst domyślny.', 80);
+        $x .= $inp('channel_url', 'Link przycisku', 'https://www.youtube.com/…', 'Puste = kanał YouTube kościoła. Pełny adres https://… albo zaczynający się od /.', 300);
+        $x .= '<div class="zs-row">';
+        foreach (['d' => ['Podpis: dni', 'dni'], 'h' => ['godziny', 'godz.'], 'm' => ['minuty', 'min'], 's' => ['sekundy', 'sek.']] as $u => [$l, $ph])
+            $x .= $this->field('st_u_' . $u, $l, '<input id="st_u_' . $u . '" name="st_u_' . $u . '" maxlength="20" value="' . $e($v('u_' . $u)) . '" placeholder="' . $ph . ' (odmiana sama)">', '', 'fld-short');
+        $x .= '</div><p class="hint">Podpisy jednostek: puste = odmieniają się same (1 dzień, 2 dni, 5 dni…). Wpisany tekst jest stały.</p>';
+        $x .= '<p class="fsub-h">Termin</p>';
+        $wl = ($S['zrodlo'] ?? '') === 'wlasne';
+        $x .= $this->field('st_zrodlo', 'Do kiedy liczy zegar', $this->selectOpts('st_zrodlo', ['mokotow' => 'Jak na stronie Mokotowa (karta „Odliczanie i transmisja”)', 'wlasne' => 'Własny dzień i godzina'], $wl ? 'wlasne' : 'mokotow'), 'Domyślnie zegar liczy do tej samej transmisji co Mokotów – zmienisz ją raz, w panelu Mokotowa.');
+        $dni = ['0' => 'Niedziela', '1' => 'Poniedziałek', '2' => 'Wtorek', '3' => 'Środa', '4' => 'Czwartek', '5' => 'Piątek', '6' => 'Sobota'];
+        $x .= '<div class="zs-row">' . $this->field('st_day', 'Dzień (własny)', $this->selectOpts('st_day', $dni, $v('day') !== '' ? $v('day') : '0'), '', 'fld-short')
+            . $this->field('st_start_time', 'Początek', '<input type="time" id="st_start_time" name="st_start_time" value="' . $e($v('start_time') ?: '10:00') . '">', '', 'fld-short')
+            . $this->field('st_end_time', 'Koniec', '<input type="time" id="st_end_time" name="st_end_time" value="' . $e($v('end_time') ?: '12:00') . '">', '', 'fld-short') . '</div>';
+        $x .= '<p class="hint">Dzień i godziny działają tylko przy „Własny dzień i godzina”.</p>';
+        $x .= '<p class="fsub-h">Wygląd</p><div class="zs-row">';
+        $x .= $this->field('st_zegar', 'Zegar', $this->selectOpts('st_zegar', ['' => 'Kafelki (jak dotąd)', 'klapki' => 'Klapki (jak na Mokotowie)'], $v('zegar')), '', 'fld-short');
+        $x .= $this->field('st_rozmiar', 'Wielkość tytułu', $this->selectOpts('st_rozmiar', ['' => 'Domyślna', 'S' => 'Mała', 'M' => 'Średnia', 'L' => 'Duża', 'XL' => 'Bardzo duża'], $v('rozmiar')), '', 'fld-short');
+        $kr = ['' => 'Domyślny (Montserrat)']; foreach (\Grav\Theme\Schpulawska\HeroZestawy::KROJE as $k => $K) $kr[$k] = $K[0];
+        $x .= $this->field('st_kroj', 'Krój tytułu', $this->selectOpts('st_kroj', $kr, $v('kroj')), '', 'fld-short');
+        $x .= $this->field('st_wyrownanie', 'Wyrównanie', $this->selectOpts('st_wyrownanie', ['' => 'Do środka (jak dotąd)', 'left' => 'Do lewej'], $v('wyrownanie')), '', 'fld-short') . '</div><div class="zs-row">';
+        foreach (['kolor_tytul' => ['Kolor tytułu', '#FFFFFF'], 'kolor_tekst' => ['Kolor tekstu', '#D3D3D3']] as $k => [$l, $d])
+            $x .= '<div class="fld"><label for="st_' . $k . '">' . $l . '</label><input type="color" id="st_' . $k . '" name="st_' . $k . '" value="' . $e($v($k) ?: $d) . '"> <label class="inline"><input type="checkbox" name="st_' . $k . '_dom" value="1"' . ($v($k) === '' ? ' checked' : '') . '> domyślny (' . $d . ')</label></div>';
+        return $x . '</div><p class="hint">Napisy w czasie transmisji („Transmisja trwa teraz”) zostają domyślne.</p>';
     }
 
     private function portalGaleria(string $k): string
@@ -4546,6 +4588,11 @@ class PanelPlugin extends Plugin
             $x .= '</div>';
             $o .= $this->formCard($k, $nazwa, 'Połówka „' . $nazwa . '” na stronie tytułowej.', $k === 'mokotow' ? '#B10E0E' : '#0A5CA3', $x, $k === 'mokotow' ? '🔴' : '🔵');
         }
+        $o .= $this->formCard('odliczanie', 'Odliczanie do transmisji', 'Ciemny pas z zegarem pod wyborem lokalizacji: napisy wokół zegara, termin i wygląd.', '#2f5d62', $this->portalOdliczanieForm((array)($P['stream'] ?? [])), '⏱');
+        $pokS = (($P['stream']['pokaz'] ?? '1') !== '0');
+        $o = $this->kartyPoKolei($o, [['id' => 'powitanie', 'pokaz' => true], ['id' => 'lok', 'pokaz' => true], ['id' => 'transmisja', 'pokaz' => $pokS]], [
+            'strona' => [1, 'powitanie', 'Na stronie: tytuł i powitanie na samej górze'], 'mokotow' => [2, 'lok', 'Na stronie: lewa (czerwona) połówka wyboru'],
+            'ursynow' => [3, 'lok', 'Na stronie: prawa (niebieska) połówka wyboru'], 'odliczanie' => [4, 'transmisja', 'Na stronie: ciemny pas z zegarem pod wyborem lokalizacji']]);
         $o .= $this->saveBar('Zapisz zmiany', $this->base()) . '</form>';
         return $this->previewShell($o, 'portal');
     }

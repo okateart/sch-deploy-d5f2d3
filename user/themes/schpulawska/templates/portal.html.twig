@@ -53,6 +53,7 @@
 {% set loc_b = d_loc.b|merge((P.ursynow ?? {})|filter(v => v is not null and v != '')) %}
 {% set locs = [ { cfg: loc_a, raw: (P.mokotow ?? {}) }, { cfg: loc_b, raw: (P.ursynow ?? {}) } ] %}
 {% set s = d_stream|merge((P.stream ?? {})|filter(v => v is not null and v != '')) %}
+{% set OD = sch_portal_odliczanie(s, P.stream ?? {}) %}
 {% set so = d_social|merge((P.social ?? {})|filter(v => v is not null and v != '')) %}
 {% set f = d_footer|merge((P.footer ?? {})|filter(v => v is not null and v != '')) %}
 {% set seam_label = P.seam_label|default('lub') %}
@@ -96,7 +97,7 @@
       <img src="{{ url('theme://img/logo-pulawska.png') }}?v={{ asset_ver('theme://img/logo-pulawska.png') }}" alt="Puławska – Społeczność Chrześcijańska" width="640" height="166">
     </a>
     <nav class="top-links" aria-label="Skróty">
-      <a href="#transmisja">Transmisja</a>
+      {% if OD.pokaz %}<a href="#transmisja">Transmisja</a>{% endif %}
       <a href="#spolecznosc">Bądź na bieżąco</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
@@ -155,24 +156,27 @@
     </section>
 
     {# Transmisja: odliczanie albo (w czasie nadawania, Europe/Warsaw) okno z osadzoną transmisją. Podgląd: ?live=1 #}
-    <section id="transmisja" class="stream" aria-labelledby="h-stream" data-channel="{{ channel|e('html') }}" data-day="{{ s.day|e('html') }}" data-start="{{ s.start_time|e('html') }}" data-end="{{ s.end_time|e('html') }}" data-state="wait">
+    {# t426u: odliczanie edytowane w panelu strony tytułowej; dzień/godzina domyślnie z karty „Odliczanie” Mokotowa #}
+    {% if OD.pokaz or podglad|default(false) %}
+    {{ OD.fonty|raw }}
+    <section id="transmisja" class="stream zegar-{{ OD.zegar }} st-{{ OD.wyrownanie }}{{ OD.pokaz ? '' : ' st-ukryta' }}" aria-labelledby="h-stream" data-channel="{{ channel|e('html') }}" data-day="{{ OD.day|e('html') }}" data-start="{{ OD.start|e('html') }}" data-end="{{ OD.end|e('html') }}" data-zegar="{{ OD.zegar }}" data-u="{{ OD.jednostki|json_encode|e('html') }}" data-state="wait"{% if OD.styl %} style="{{ OD.styl|e('html') }}"{% endif %}>
       <div class="stream-in">
         <div class="stream-head">
-          <p class="eyebrow">{{ s.eyebrow }}</p>
-          <h2 id="h-stream"><span class="when-wait">{{ s.title_wait }}</span><span class="when-live">{{ s.title_live }}</span></h2>
-          <p class="stream-sub"><span class="when-wait">{{ s.text_wait|nl2br }}</span><span class="when-live">{{ s.text_live|nl2br }}</span></p>
+          <p class="eyebrow" data-sch-edit="st_eyebrow">{{ s.eyebrow }}</p>
+          <h2 id="h-stream" data-sch-edit="st_title_wait st_rozmiar st_kroj st_kolor_tytul"><span class="when-wait">{{ s.title_wait }}</span><span class="when-live">{{ s.title_live }}</span></h2>
+          <p class="stream-sub" data-sch-edit="st_text_wait st_kolor_tekst"><span class="when-wait">{{ s.text_wait|nl2br }}</span><span class="when-live">{{ s.text_live|nl2br }}</span></p>
         </div>
 
         <div class="stream-wait">
-          <div class="count" role="timer" aria-label="Czas do transmisji">
-            <div><b id="c-d">0</b><span>dni</span></div>
-            <div><b id="c-h">00</b><span>godz.</span></div>
-            <div><b id="c-m">00</b><span>min</span></div>
-            <div><b id="c-s">00</b><span>sek.</span></div>
+          <div class="count" role="timer" aria-label="Czas do transmisji" data-sch-edit="st_zegar st_u st_zrodlo st_day st_start_time st_end_time">
+            <div><b id="c-d">0</b><span>{{ OD.jednostki.d ?: 'dni' }}</span></div>
+            <div><b id="c-h">00</b><span>{{ OD.jednostki.h ?: 'godz.' }}</span></div>
+            <div><b id="c-m">00</b><span>{{ OD.jednostki.m ?: 'min' }}</span></div>
+            <div><b id="c-s">00</b><span>{{ OD.jednostki.s ?: 'sek.' }}</span></div>
           </div>
           <p class="sr-only" id="c-sr" aria-live="polite"></p>
-          <p class="count-when" id="c-when"></p>
-          <a class="btn-yt" href="{{ s.channel_url|e('html') }}" rel="noopener">{{ ic.icon('youtube')|raw }}<span>{{ s.channel_button }}</span></a>
+          {% if OD.pokaz_start %}<p class="count-when" id="c-when" data-sch-edit="st_pokaz_start"></p>{% endif %}
+          {% if OD.pokaz_przycisk %}<a class="btn-yt" data-sch-edit="st_channel st_pokaz_przycisk" href="{{ s.channel_url|e('html') }}" rel="noopener">{{ ic.icon('youtube')|raw }}<span>{{ s.channel_button }}</span></a>{% endif %}
         </div>
 
         <div class="stream-live">
@@ -181,6 +185,7 @@
         </div>
       </div>
     </section>
+    {% endif %}
 
     <section id="spolecznosc" class="social" aria-labelledby="h-soc">
       <div class="social-in">
@@ -224,5 +229,20 @@
   </div>
 
   <script src="{{ url('theme://js/portal.js') }}?v={{ asset_ver('theme://js/portal.js') }}"></script>
+  {% if podglad|default(false) %}
+  {# t426u: panel → podgląd strony tytułowej: rozwinięta karta podświetla sekcję, pole – swój element; przewijamy tylko podgląd #}
+  <style>.sch-pv-focus{outline:4px solid #0A5CA3!important;outline-offset:-4px!important}.sch-pv-field{outline:3px dashed #7CC0F2!important;outline-offset:4px!important}</style>
+  <script>(function(){
+    var SEL={strona:'section.welcome',mokotow:'[data-portal-loc="mokotow"]',ursynow:'[data-portal-loc="ursynow"]',odliczanie:'#transmisja'};
+    window.addEventListener('message',function(e){
+      if(e.source!==window.parent)return; var d=e.data; if(!d||d.type!=='sch-pv-focus')return;
+      document.querySelectorAll('.sch-pv-focus,.sch-pv-field').forEach(function(x){x.classList.remove('sch-pv-focus','sch-pv-field');});
+      var sec=SEL[d.card]?document.querySelector(SEL[d.card]):null; if(!sec)return;
+      sec.classList.add('sch-pv-focus'); var t=sec;
+      if(d.field){var c=sec.querySelectorAll('[data-sch-edit]');for(var i=0;i<c.length&&t===sec;i++){var ks=c[i].getAttribute('data-sch-edit').split(' ');for(var k=0;k<ks.length;k++)if(d.field===ks[k]||d.field.indexOf(ks[k]+'_')===0){t=c[i];break;}}if(t!==sec)t.classList.add('sch-pv-field');}
+      var r=t.getBoundingClientRect(); window.scrollTo({top:Math.max(0,window.scrollY+r.top-(window.innerHeight-Math.min(r.height,window.innerHeight))/2),behavior:d.instant?'auto':'smooth'});
+    });
+  })();</script>
+  {% endif %}
 </body>
 </html>

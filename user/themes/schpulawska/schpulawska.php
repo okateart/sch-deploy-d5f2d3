@@ -19,6 +19,7 @@ require_once __DIR__ . '/classes/Poznaj.php';
 require_once __DIR__ . '/classes/Profil.php';
 require_once __DIR__ . '/classes/KolorKal.php';
 require_once __DIR__ . '/classes/HeroZestawy.php';
+require_once __DIR__ . '/classes/PortalOdliczanie.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -126,6 +127,7 @@ class Schpulawska extends Theme
         $f('sch_hero_zestaw', fn($H, $LOK) => \Grav\Theme\Schpulawska\HeroZestawy::biezacy((array)$H, (array)$LOK));
         $f('sch_hero_html', fn($z, $graf = '') => \Grav\Theme\Schpulawska\HeroZestawy::html((array)$z, (string)$graf));
         $f('sch_hero_fonty', fn($z) => \Grav\Theme\Schpulawska\HeroZestawy::fonty((array)$z));
+        $f('sch_portal_odliczanie', fn($s, $raw) => \Grav\Theme\Schpulawska\PortalOdliczanie::dane((array)$s, (array)$raw));
         $f('sch_find', fn($route) => $this->grav['pages']->find((string)$route, true));
         $f('sch_img', fn($page, $file, $w = null, $h = null) => $page ? Tresci::img($page, $file, $w ? [(int)$w, (int)$h] : null) : '');
         $f('sch_slide', fn($page, $file, $max = 1600) => $page ? Tresci::imgSlide($page, $file, (int)$max) : '');

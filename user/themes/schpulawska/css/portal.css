@@ -252,3 +252,35 @@ a { color: inherit; text-underline-offset: .15em; }
 
 /* audyt 12/2026: pod stopką nie prześwituje tło strony (krótkie strony, margines na dole) */
 html { background: var(--foot); }
+
+/* t426u: odliczanie na stronie tytułowej – ustawienia z panelu (puste = jak dotąd) */
+/* tylko gdy ustawione w panelu – inaczej obowiązują dotychczasowe style */
+#transmisja[style*="--st-h2"] h2 { font-size: var(--st-h2); }
+#transmisja[style*="--st-font"] h2 { font-family: var(--st-font); }
+#transmisja[style*="--st-tc"] h2 { color: var(--st-tc); }
+#transmisja[style*="--st-xc"] .stream-sub { color: var(--st-xc); }
+.stream.st-left .stream-in { text-align: left; }
+.stream.st-left .stream-sub { margin-left: 0; }
+.stream.st-left .count { justify-content: flex-start; }
+.stream.st-ukryta { opacity: .45; outline: 2px dashed #999; outline-offset: -6px; }
+.stream.st-ukryta::after { content: "Ukryte na stronie – widać tylko w podglądzie"; position: absolute; top: .6rem; right: .8rem; font: 700 .75rem/1 system-ui, sans-serif; background: #333; color: #fff; padding: .35rem .5rem; border-radius: .3rem; }
+/* zegar „klapki” (split-flap jak na /mokotow) */
+.zegar-klapki .count div { background: transparent; border: 0; padding: .2rem .1rem; }
+.zegar-klapki .count b { display: flex; justify-content: center; gap: .16rem; perspective: 320px; }
+.flap-ch { position: relative; width: .82em; height: 1.2em; display: inline-block; font-variant-numeric: tabular-nums; perspective: 300px; line-height: 1.2em; color: #F0F0F0; }
+.flap-ch .flap-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #161513; border: 1px solid #3a3733; backface-visibility: hidden; -webkit-backface-visibility: hidden; margin: 0; }
+.flap-ch .flap-half i { position: absolute; left: 0; right: 0; height: 200%; line-height: 1.2em; font-style: normal; text-align: center; font-weight: 800; }
+.flap-ch .flap-top { top: 0; border-radius: .14em .14em 0 0; border-bottom-color: #0b0a09; }
+.flap-ch .flap-top i { top: 0; }
+.flap-ch .flap-bot { bottom: 0; border-radius: 0 0 .14em .14em; border-top: 0; box-shadow: 0 2px 0 #0b0a09; }
+.flap-ch .flap-bot i { top: -100%; }
+.flap-ch .fl { z-index: 3; }
+.flap-ch .fl-top { transform-origin: 50% 100%; animation: flapTop .26s ease-in forwards; }
+.flap-ch .fl-bot { transform-origin: 50% 0; transform: rotateX(90deg); animation: flapBot .3s .24s ease-out forwards; }
+.flap-ch::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.65); z-index: 4; pointer-events: none; }
+@keyframes flapTop { from { transform: rotateX(0); } to { transform: rotateX(-90deg); } }
+@keyframes flapBot { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) { .flap-ch .fl { animation: none !important; display: none; } }
+.zegar-klapki .count b span { display: block; margin: 0; font-size: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+.zegar-klapki .count b .flap-ch { display: inline-block; }
+.zegar-klapki .count b i { display: block; }

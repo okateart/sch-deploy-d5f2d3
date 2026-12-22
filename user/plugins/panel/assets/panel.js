@@ -1699,7 +1699,7 @@ document.addEventListener('click', function (e) {
 
 /* audyt 12/2026: edytowana karta/pole podświetla odpowiedni element na podglądzie (strona lokalizacji) */
 (function () {
-  var box = document.querySelector('[data-podglad][data-pv-typ="glowna"]');
+  var box = document.querySelector('[data-podglad][data-pv-typ="glowna"], [data-podglad][data-pv-typ="portal"]'); // t426u: także strona tytułowa
   if (!box) return;
   var frame = box.querySelector('.ed-prev-frame');
   var last = null;
