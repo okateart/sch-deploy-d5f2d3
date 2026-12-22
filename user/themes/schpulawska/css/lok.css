@@ -1436,3 +1436,6 @@ html:not([data-przyciski="stare"]) .yr {
 html:not([data-przyciski="stare"]) .yr:is(:hover, :focus-visible) { background: var(--ink, #1A1A1A); border-color: var(--ink, #1A1A1A); color: #fff; transform: translateY(-1px); }
 html:not([data-przyciski="stare"]) .yr[aria-pressed="true"] { background: var(--ink, #1A1A1A); border-color: var(--ink, #1A1A1A); color: #fff; box-shadow: none; }
 html:not([data-przyciski="stare"]) .preacher-filter select { border: 2px solid var(--ink, #1A1A1A); border-radius: 7px; background-color: transparent; font-weight: 700; }
+
+/* t458u: okruszki „Kalendarz” prowadzą do #kal-akt / #kal-dzial – odstęp pod przyklejonym menu */
+.kal-akt-head h3[id] { scroll-margin-top: 7rem; }
