@@ -426,7 +426,9 @@ class PanelPlugin extends Plugin
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
             if ($a === 'strona-glowna') { $this->editHome($parts[1] ?? '', $method); return; }
             if ($a === 'strona-tytulowa') { $this->editPortal($method); return; }
-            if ($a === 'kalendarz') { $this->calendarColors($method); return; }
+            if ($a === 'kalendarz' && ($parts[1] ?? '') === 'kolory') { $this->calendarColors($method); return; }
+            if ($a === 'kalendarz' && ($parts[1] ?? '') === 'akcja') { $this->calendarAction($method); return; }
+            if ($a === 'kalendarz') { $this->calendarEditor(); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->newsThumb('wpis', rawurldecode((string)$parts[2])); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini-kosz' && !empty($parts[2])) { $this->newsThumb('kosz', rawurldecode((string)$parts[2])); return; }
@@ -598,7 +600,7 @@ class PanelPlugin extends Plugin
                 if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
                 Redakcja::chron($this->grav, $file);
                 $this->clearAllCache('standard');
-                $this->redirect('kalendarz', 'Zapisano kolory kalendarza. Zmiana jest już widoczna na stronie.');
+                $this->redirect('kalendarz/kolory', 'Zapisano kolory kalendarza. Zmiana jest już widoczna na stronie.');
             }
         }
         $o = '<p class="lead">Dni w kalendarzu są wyróżnione kolorem: zwykłe niedziele delikatnym jasnoniebieskim, a święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głęboką, świąteczną zielenią. Tutaj zmienisz oba kolory. Na telefonie wydarzenia są kropkami: pełna = wspólne, pierścień = tylko ta lokalizacja, kwadracik = tylko druga. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
@@ -612,6 +614,249 @@ class PanelPlugin extends Plugin
     }
 
     /** Pole koloru z opcją „przywróć domyślny”: zaznaczony checkbox = kolor fabryczny. */
+    /** t463u: edytowalny kalendarz miesiąca w panelu (Wariant B). Liczy terminy tą samą klasą Tresci co strona. */
+    private function calendarEditor(): void
+    {
+        $this->wyroznienieKlasy();
+        $K = $this->kolorKal();
+        $fW = GRAV_ROOT . '/user/themes/schpulawska/classes/Wybor.php';
+        if (!class_exists(Wybor::class) && is_file($fW)) require_once $fW;
+        $T = \Grav\Theme\Schpulawska\Tresci::class;
+        if (!class_exists($T)) $this->redirect('', 'Nie udało się wczytać kalendarza.');
+
+        $ym = trim((string)($_GET['m'] ?? ''));
+        if (!preg_match('/^\d{4}-\d{2}$/', $ym) || !checkdate((int)substr($ym, 5, 2), 1, (int)substr($ym, 0, 4))) {
+            $ym = date('Y-m');
+        }
+        $y = (int)substr($ym, 0, 4);
+        $m = (int)substr($ym, 5, 2);
+        $first = new \DateTimeImmutable(sprintf('%04d-%02d-01 00:00:00', $y, $m));
+        $last = $first->modify('last day of this month');
+        $off = ((int)$first->format('N')) - 1; // 0=pon … 6=ndz
+        $gridStart = $first->modify('-' . $off . ' days');
+        $totalDays = ($off + (int)$last->format('j')) > 35 ? 42 : 35;
+        $gridEnd = $gridStart->modify('+' . ($totalDays - 1) . ' days')->setTime(23, 59, 59);
+
+        $defs = $T::wydarzeniaDef('mokotow', ['ursynow']);
+        $occ = $T::wystapienia($defs, $gridStart->getTimestamp(), $gridEnd->getTimestamp(), true);
+        $kol = $K::dlaKalendarza($this->grav);
+        $swieta = array_flip((array)($kol['swieta'] ?? []));
+        $ndBg = (string)($kol['nd']['bg'] ?? '#e8eef5');
+        $swBg = (string)($kol['sw']['bg'] ?? '#2f6f4e');
+        $swFg = (string)($kol['sw']['fg'] ?? '#ffffff');
+
+        $byDay = [];
+        $hasUrsynow = false;
+        foreach ($occ as $row) {
+            [$idx, $tsS, $tsE, $st] = $row;
+            $d = $defs[$idx];
+            if (($d['scope'] ?? '') === 'ursynow') $hasUrsynow = true;
+            $day = date('Y-m-d', $tsS);
+            $byDay[$day][] = [
+                'slug' => (string)$d['id'],
+                'title' => (string)$d['title'],
+                'start' => date('H:i', $tsS),
+                'end' => date('H:i', $tsE),
+                'place' => (string)($d['place'] ?? ''),
+                'scope' => (string)($d['scope'] ?? 'razem'),
+                'repeat' => (string)($d['repeat'] ?? 'nie'),
+                'rytm' => (string)($d['rytm'] ?? ''),
+                'status' => (string)$st,
+                'date' => $day,
+                'datePl' => self::dataPl($day),
+            ];
+        }
+
+        $miesM = [1 => 'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
+        $dniK = [1 => 'pon', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'];
+        $miesK = [1 => 'sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+        $prevM = $first->modify('-1 month')->format('Y-m');
+        $nextM = $first->modify('+1 month')->format('Y-m');
+        $todayYmd = date('Y-m-d');
+        $b = $this->h($this->base());
+
+        $o = '<p class="hint">Wszystkie terminy z miesiąca – także cykliczne (↻). Kliknij termin, żeby go odwołać, przywrócić albo przejść do edycji wydarzenia. Kliknij „⋯” przy dniu, żeby dodać wydarzenie z tą datą albo odwołać wszystkie cykliczne tego dnia. Zmiany zapisują się od razu w tych samych polach co „Wyjątki w cyklu”.</p>';
+        $o .= '<section class="card pk-wrap" data-pk-cal data-pk-base="' . $b . '" data-pk-csrf="' . $this->h($this->csrf()) . '" style="--pk-nd:' . $this->h($ndBg) . ';--pk-sw:' . $this->h($swBg) . ';--pk-sw-fg:' . $this->h($swFg) . '">';
+        $o .= '<div class="pk-bar">'
+            . '<h2>' . $this->h($miesM[$m] . ' ' . $y) . '</h2>'
+            . '<div class="pk-nav">'
+            . '<a class="btn small ghost" href="' . $b . '/kalendarz?m=' . $prevM . '" aria-label="Poprzedni miesiąc">‹</a>'
+            . '<a class="btn small ghost" href="' . $b . '/kalendarz">Dziś</a>'
+            . '<a class="btn small ghost" href="' . $b . '/kalendarz?m=' . $nextM . '" aria-label="Następny miesiąc">›</a>'
+            . '<a class="btn small" href="' . $b . '/dodaj/wydarzenie">+ Dodaj wydarzenie</a>'
+            . '<a class="btn small ghost" href="' . $b . '/kalendarz/kolory">Kolory</a>'
+            . '</div></div>';
+
+        // Siatka miesiąca (komputer)
+        $o .= '<div class="pk-grid" role="grid" aria-label="' . $this->h($miesM[$m] . ' ' . $y) . '">';
+        foreach (['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Niedz'] as $dn) $o .= '<div class="pk-dow" role="columnheader">' . $dn . '</div>';
+        $agendaHtml = '';
+        for ($i = 0; $i < $totalDays; $i++) {
+            $cur = $gridStart->modify('+' . $i . ' days');
+            $k = $cur->format('Y-m-d');
+            $inM = (int)$cur->format('n') === $m;
+            $dow = (int)$cur->format('N');
+            $isSw = isset($swieta[$k]);
+            $evs = $byDay[$k] ?? [];
+            $actCyk = count(array_filter($evs, fn($e) => $e['repeat'] !== 'nie' && $e['status'] === ''));
+            $cls = 'pk-day' . (!$inM ? ' out' : '') . ($dow === 7 ? ' nd' : '') . ($isSw ? ' sw' : '') . ($k === $todayYmd ? ' today' : '');
+            $dayLbl = $dniK[$dow] . ', ' . (int)$cur->format('j') . ' ' . $miesK[(int)$cur->format('n')];
+
+            $o .= '<div class="' . $cls . '" data-pk-k="' . $k . '">'
+                . '<div class="pk-dn"><span>' . (int)$cur->format('j') . '</span>'
+                . '<button type="button" class="pk-more" data-pk-day="' . $k . '" data-pk-day-lbl="' . $this->h($dayLbl) . '" data-pk-cyk="' . $actCyk . '" title="Akcje dnia: dodaj wydarzenie lub odwołaj cykliczne" aria-label="Akcje dla ' . $this->h($dayLbl) . '">⋯</button></div>';
+
+            $dayBtns = '';
+            foreach ($evs as $e) {
+                $scCls = $e['scope'] === 'mokotow' ? ' mok' : ($e['scope'] === 'ursynow' ? ' urs' : '');
+                $stCls = $e['status'] === 'pomin' ? ' off' : ($e['status'] === 'zawieszone' ? ' off paused' : '');
+                $scLbl = self::GDZIE[$e['scope']] ?? $e['scope'];
+                $tip = $e['start'] . '–' . $e['end'] . ' ' . $e['title']
+                    . ($e['place'] !== '' ? ' · ' . $e['place'] : '')
+                    . ' · ' . $scLbl
+                    . ($e['status'] === 'pomin' ? ' (ODWOŁANY)' : ($e['status'] === 'zawieszone' ? ' (ZAWIESZONY)' : ''));
+                $json = $this->h(json_encode($e + ['scopeLbl' => $scLbl], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                $cykIc = $e['repeat'] !== 'nie' ? '<span aria-hidden="true">↻ </span>' : '';
+                $dayBtns .= '<button type="button" class="pk-oc' . $scCls . $stCls . '" data-pk-ev="' . $json . '" data-pk-slug="' . $this->h($e['slug']) . '" data-pk-date="' . $k . '" data-pk-status="' . $this->h($e['status']) . '" title="' . $this->h($tip) . '">'
+                    . $cykIc . '<b>' . $this->h($e['start']) . '</b> ' . $this->h($e['title']) . '</button>';
+            }
+            $o .= $dayBtns . '</div>';
+
+            if ($inM && $evs) {
+                $agendaHtml .= '<div class="pk-ag-d' . ($isSw ? ' sw' : ($dow === 7 ? ' nd' : '')) . ($k === $todayYmd ? ' today' : '') . '" data-pk-k="' . $k . '">'
+                    . '<div class="pk-ag-h"><strong>' . $this->h($dayLbl) . '</strong>'
+                    . '<button type="button" class="pk-more" data-pk-day="' . $k . '" data-pk-day-lbl="' . $this->h($dayLbl) . '" data-pk-cyk="' . $actCyk . '" aria-label="Akcje dla ' . $this->h($dayLbl) . '">⋯</button></div>'
+                    . '<div class="pk-ag-list">' . $dayBtns . '</div></div>';
+            }
+        }
+        $o .= '</div>';
+
+        // Widok mobilny: lista dzień po dniu (≤700 px)
+        $o .= '<div class="pk-agenda" aria-label="Lista wydarzeń miesiąca">'
+            . ($agendaHtml !== '' ? $agendaHtml : '<p class="hint">Brak wydarzeń w tym miesiącu.</p>')
+            . '</div>';
+
+        // Legenda
+        $o .= '<div class="pk-leg">'
+            . '<span><i class="pk-li raz"></i>wspólne</span>'
+            . '<span><i class="pk-li mok"></i>tylko Mokotów</span>'
+            . ($hasUrsynow ? '<span><i class="pk-li urs"></i>tylko Ursynów</span>' : '')
+            . '<span><i class="pk-li off"></i><s>odwołany termin</s></span>'
+            . '<span><i class="pk-li nd"></i>niedziela</span>'
+            . '<span><i class="pk-li sw"></i>święta</span>'
+            . '<span>↻ cykliczne</span>'
+            . '<span>⋯ akcje dnia</span>'
+            . '</div>';
+
+        $o .= '<div class="pk-pop" id="pk-pop" role="dialog" aria-modal="false" hidden></div>';
+        $o .= '<div class="pk-dim" id="pk-dim" hidden></div>';
+        $o .= '<div class="pk-sheet" id="pk-sheet" role="dialog" aria-modal="true" hidden></div>';
+        $o .= '<div class="pk-toast" id="pk-toast" role="status" aria-live="polite" hidden></div>';
+        $o .= '</section>';
+        $this->render('Kalendarz miesiąca', $o);
+    }
+
+    /** t463u: akcje AJAX z kalendarza miesiąca (odwołanie/przywrócenie pojedynczego terminu albo całego dnia). */
+    private function calendarAction(string $method): void
+    {
+        $json = function (array $data, int $code = 200): void {
+            http_response_code($code);
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store, private');
+            echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        };
+        if ($method !== 'POST' || !$this->checkCsrf()) $json(['ok' => false, 'err' => 'Sesja wygasła – odśwież stronę i spróbuj ponownie.'], 403);
+        $op = trim((string)($_POST['op'] ?? ''));
+        $data = trim((string)($_POST['data'] ?? ''));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) || !checkdate((int)substr($data, 5, 2), (int)substr($data, 8, 2), (int)substr($data, 0, 4))) {
+            $json(['ok' => false, 'err' => 'Nieprawidłowa data.'], 400);
+        }
+
+        $zmienPomin = function (string $slug, string $data, bool $dodaj): ?string {
+            $file = $this->itemFile('wydarzenie', $slug);
+            if (!$file) return null;
+            [$h, $c] = $this->readMd($file);
+            if (($h['powtarzaj'] ?? 'nie') === 'nie') return null;
+            $pomin = $this->listaDat($h['pomin'] ?? []);
+            $ma = in_array($data, $pomin, true);
+            if ($dodaj && !$ma) $pomin = $this->listaDat(array_merge($pomin, [$data]));
+            elseif (!$dodaj && $ma) $pomin = array_values(array_filter($pomin, fn($d) => $d !== $data));
+            else return (string)($h['title'] ?? $slug);
+            if ($pomin) $h['pomin'] = array_map(fn($d) => ['data' => $d], $pomin);
+            else unset($h['pomin']);
+            $this->writeMd($file, $h, $c);
+            return (string)($h['title'] ?? $slug);
+        };
+
+        if ($op === 'odwolaj' || $op === 'przywroc') {
+            $slug = trim((string)($_POST['slug'] ?? ''));
+            if ($slug === '') $json(['ok' => false, 'err' => 'Brak wydarzenia.'], 400);
+            $dodaj = $op === 'odwolaj';
+            $tyt = $zmienPomin($slug, $data, $dodaj);
+            if ($tyt === null) $json(['ok' => false, 'err' => 'Nie znaleziono cyklicznego wydarzenia.'], 404);
+            $json([
+                'ok' => true,
+                'status' => $dodaj ? 'pomin' : '',
+                'slugs' => [$slug],
+                'data' => $data,
+                'msg' => ($dodaj ? 'Odwołano: ' : 'Przywrócono: ') . $tyt . ', ' . self::dataPl($data),
+                'undo' => ['op' => $dodaj ? 'przywroc' : 'odwolaj', 'slug' => $slug, 'data' => $data],
+            ]);
+        }
+
+        if ($op === 'odwolaj_dzien') {
+            $this->wyroznienieKlasy();
+            $this->kolorKal();
+            $fW = GRAV_ROOT . '/user/themes/schpulawska/classes/Wybor.php';
+            if (!class_exists(Wybor::class) && is_file($fW)) require_once $fW;
+            $T = \Grav\Theme\Schpulawska\Tresci::class;
+            $defs = $T::wydarzeniaDef('mokotow', ['ursynow']);
+            $ts0 = strtotime($data . ' 00:00:00');
+            $ts1 = strtotime($data . ' 23:59:59');
+            $occ = $T::wystapienia($defs, $ts0, $ts1, false);
+            $slugs = [];
+            foreach ($occ as [$idx, $s]) {
+                $d = $defs[$idx];
+                if (($d['repeat'] ?? 'nie') !== 'nie' && date('Y-m-d', $s) === $data) $slugs[$d['id']] = true;
+            }
+            $slugs = array_keys($slugs);
+            if (!$slugs) $json(['ok' => true, 'slugs' => [], 'data' => $data, 'msg' => 'Tego dnia nie ma aktywnych wydarzeń cyklicznych.']);
+            $this->ciszaCache = true;
+            foreach ($slugs as $sl) $zmienPomin($sl, $data, true);
+            $this->ciszaCache = false;
+            $this->clearAllCache('standard');
+            $n = count($slugs);
+            $json([
+                'ok' => true,
+                'status' => 'pomin',
+                'slugs' => $slugs,
+                'data' => $data,
+                'msg' => 'Odwołano ' . $n . ' ' . ($n === 1 ? 'wydarzenie cykliczne' : ($n < 5 ? 'wydarzenia cykliczne' : 'wydarzeń cyklicznych')) . ' (' . self::dataPl($data) . ').',
+                'undo' => ['op' => 'przywroc_dzien', 'slugs' => implode(',', $slugs), 'data' => $data],
+            ]);
+        }
+
+        if ($op === 'przywroc_dzien') {
+            $slugs = array_values(array_filter(array_map('trim', explode(',', (string)($_POST['slugs'] ?? '')))));
+            if (!$slugs) $json(['ok' => false, 'err' => 'Brak listy wydarzeń.'], 400);
+            $this->ciszaCache = true;
+            foreach ($slugs as $sl) $zmienPomin($sl, $data, false);
+            $this->ciszaCache = false;
+            $this->clearAllCache('standard');
+            $n = count($slugs);
+            $json([
+                'ok' => true,
+                'status' => '',
+                'slugs' => $slugs,
+                'data' => $data,
+                'msg' => 'Przywrócono ' . $n . ' ' . ($n === 1 ? 'termin' : ($n < 5 ? 'terminy' : 'terminów')) . ' (' . self::dataPl($data) . ').',
+            ]);
+        }
+
+        $json(['ok' => false, 'err' => 'Nieznana akcja.'], 400);
+    }
+
     private function kolorFieldDef(string $name, string $nameBrak, string $cur, string $def): string
     {
         return $this->kolorField($name, $nameBrak, $cur === $def ? '' : $cur, true, $def);
@@ -627,7 +872,8 @@ class PanelPlugin extends Plugin
             . '<section class="dash-group" aria-labelledby="dg-kal"><h2 id="dg-kal">Kalendarz i aktualności</h2><div class="tiles tiles-3">'
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie albo stała inicjatywa; na górze strony Kalendarz i w Aktualnościach</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
-            . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Tło niedziel (jasnoniebieskie) i świąt (zieleń); wyróżnienie wydarzenia w jego edycji</small></a>'
+            . '<a class="tile t1" href="' . $b . '/kalendarz"><span class="ic">📅</span><b>Kalendarz miesiąca</b><small>Wszystkie terminy na siatce; odwołaj pojedynczy termin jednym kliknięciem</small></a>'
+            . '<a class="tile t5" href="' . $b . '/kalendarz/kolory"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Tło niedziel (jasnoniebieskie) i świąt (zieleń); wyróżnienie wydarzenia w jego edycji</small></a>'
             . '</div></section>'
             . '<section class="dash-group" aria-labelledby="dg-kaz"><h2 id="dg-kaz">Kazania</h2><div class="tiles tiles-1">'
             . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Kazania i serie nauczań</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
@@ -654,7 +900,7 @@ class PanelPlugin extends Plugin
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
             if ($type === 'aktualnosc') { $lists .= '<div id="sekcja-aktualnosci">' . $this->newsSection($t, $items, $me, $mode) . '</div>'; continue; }
             $lists .= '<section class="list" id="sekcja-' . $this->h($type) . '" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
-            if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Kolory niedziel i świąt w kalendarzu →</a></p>';
+            if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Zobacz w kalendarzu →</a> · <a href="' . $b . '/kalendarz/kolory">Kolory niedziel i świąt →</a></p>';
             if ($type === 'wydarzenie') $lists .= $this->eventTrashHtml();
             $lists .= $this->bulkTagToolbar($type, '');
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');
@@ -1119,6 +1365,7 @@ class PanelPlugin extends Plugin
         if ($slug && !$file) { $this->redirect('', ''); }
         [$h, $content] = $file ? $this->readMd($file) : [[], ''];
         if (!$file && $type === 'aktualnosc' && ($_GET['rodzaj'] ?? '') === 'dzialanie') $h['rodzaj'] = 'dzialanie';
+        if (!$file && $type === 'wydarzenie' && $method !== 'POST' && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['data'] ?? ''))) $h['poczatek'] = (string)$_GET['data'] . ' ';
         $loaded = true; // $content to surowa treść pliku; po POST – już HTML z formularza
         $errors = [];
         if ($method === 'POST') {
@@ -3674,7 +3921,7 @@ class PanelPlugin extends Plugin
         $cur = function (array $prefixes) use ($b, $path): string {
             foreach ($prefixes as $px) {
                 $full = rtrim($b . $px, '/');
-                if ($path === $full || ($px !== '' && str_starts_with($path, $full . '/'))) return ' aria-current="page"';
+                if ($path === $full || ($px !== '' && $px !== '/kalendarz' && str_starts_with($path, $full . '/'))) return ' aria-current="page"';
             }
             return '';
         };
@@ -3684,8 +3931,9 @@ class PanelPlugin extends Plugin
         return '<nav class="panel-nav" aria-label="Sekcje panelu"><div class="panel-nav-in">'
             . '<div class="pnav-grp"><span class="pnav-lbl">Kalendarz i aktualności</span><div class="pnav-btns">'
             . $lnk('/#sekcja-aktualnosci', 'Aktualności', ['/dodaj/aktualnosc', '/edytuj/aktualnosc'])
-            . $lnk('/#sekcja-wydarzenie', 'Kalendarz', ['/dodaj/wydarzenie', '/edytuj/wydarzenie'])
-            . $lnk('/kalendarz', 'Kolory', ['/kalendarz'])
+            . $lnk('/#sekcja-wydarzenie', 'Wydarzenia', ['/dodaj/wydarzenie', '/edytuj/wydarzenie'])
+            . $lnk('/kalendarz', 'Kalendarz', ['/kalendarz'])
+            . $lnk('/kalendarz/kolory', 'Kolory', ['/kalendarz/kolory'])
             . '</div></div>'
             . '<div class="pnav-grp"><span class="pnav-lbl">Kazania</span><div class="pnav-btns">'
             . $lnk('/kazania', 'Kazania i serie', ['/kazania', '/dodaj/seria', '/edytuj/seria'])
@@ -4166,6 +4414,7 @@ class PanelPlugin extends Plugin
             . '<div class="wyj-row"><label class="vh" for="zakoncz_od">Data zakończenia cyklu</label><input id="zakoncz_od" type="date" name="zakoncz_od">';
         $x .= '</div></div>';
         $x .= '<p class="hint wyj-zapisz"><b>Zmiany w tej sekcji zapisują się razem z formularzem</b> – kliknij „Zapisz zmiany” na dole.</p>';
+        $x .= '<p class="hint">To samo możesz wyklikać szybciej w zakładce <a href="' . $this->h($this->base()) . '/kalendarz">Kalendarz</a> – bez wchodzenia w edycję wydarzenia.</p>';
         return $this->formCard('wyjatki', 'Wyjątki w cyklu', 'Odwołaj jeden termin, zawieś spotkania na jakiś czas albo zakończ cykl od wybranej daty.', '#b2462e', $x, '✋');
     }
 

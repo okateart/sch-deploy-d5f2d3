@@ -1934,19 +1934,26 @@ class Tresci
         return self::$memo[$mk] = $out;
     }
 
-    /** Wystąpienia wydarzeń w przedziale [od, do] (znaczniki czasu). */
-    public static function wystapienia(array $defs, int $from, int $to): array
+    /** Wystąpienia wydarzeń w przedziale [od, do] (znaczniki czasu).
+     *  Gdy $zOdwolanymi = true (kalendarz w panelu), zwraca też terminy odwołane/zawieszone jako [$i, $start, $end, $status]. */
+    public static function wystapienia(array $defs, int $from, int $to, bool $zOdwolanymi = false): array
     {
         $occ = [];
         foreach ($defs as $i => $d) {
             $start = $d['start'];
             $rep = $d['repeat'];
             $days = array_values(array_unique(array_map('intval', $d['days'] ?? [])));
-            $okSkip = function ($t) use ($d) {
+            $statusOf = function ($t) use ($d): string {
                 $day = date('Y-m-d', $t);
-                if (!empty($d['skip'][$day])) return false;
-                foreach ((array)($d['pauzy'] ?? []) as [$od, $doo]) if ($day >= $od && $day <= $doo) return false;
-                return true;
+                if (!empty($d['skip'][$day])) return 'pomin';
+                foreach ((array)($d['pauzy'] ?? []) as [$od, $doo]) if ($day >= $od && $day <= $doo) return 'zawieszone';
+                return '';
+            };
+            $push = function ($t) use (&$occ, $i, $d, $from, $zOdwolanymi, $statusOf) {
+                if ($t + $d['dur'] < $from) return;
+                $st = $statusOf($t);
+                if (!$zOdwolanymi) { if ($st === '') $occ[] = [$i, $t, $t + $d['dur']]; }
+                else $occ[] = [$i, $t, $t + $d['dur'], $st];
             };
             if (in_array($rep, ['tydzien', '2tygodnie'], true) && count($days) > 0) {
                 // kilka dni w tygodniu: tydzień (lub co drugi) od poniedziałku tygodnia pierwszego terminu
@@ -1961,7 +1968,7 @@ class Tresci
                     foreach ($days as $n) {
                         $t = strtotime('+' . ($n - 1) . ' days', $weekMon);
                         if ($t < $start || $t > min($until, $to)) continue;
-                        if ($t + $d['dur'] >= $from && $okSkip($t)) $occ[] = [$i, $t, $t + $d['dur']];
+                        $push($t);
                     }
                 }
                 continue;
@@ -1971,7 +1978,7 @@ class Tresci
             $until = $d['until'] ?? ($step ? $to : $t);
             $guard = 0;
             while ($t <= min($until, $to) && $guard++ < 2000) {
-                if ($t + $d['dur'] >= $from && $okSkip($t)) $occ[] = [$i, $t, $t + $d['dur']];
+                $push($t);
                 if (!$step) break;
                 $t = strtotime($step, $t);
             }

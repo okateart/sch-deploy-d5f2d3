@@ -1872,3 +1872,157 @@ document.addEventListener('click', function (e) {
     Object.keys(d).forEach(function (k) { var r = document.getElementById('filtr_' + k); if (!r) return; r.value = d[k]; r.dispatchEvent(new Event('input', { bubbles: true })); });
   });
 })();
+
+/* t463u: Kalendarz miesiąca w panelu – popover (desktop), dolny panel (telefon), akcje AJAX + Cofnij */
+(function () {
+  var wrap = document.querySelector('[data-pk-cal]');
+  if (!wrap) return;
+  var base = wrap.getAttribute('data-pk-base') || '/panel';
+  var csrf = wrap.getAttribute('data-pk-csrf') || '';
+  var pop = document.getElementById('pk-pop');
+  var dim = document.getElementById('pk-dim');
+  var sheet = document.getElementById('pk-sheet');
+  var toast = document.getElementById('pk-toast');
+  var activeBtn = null;
+  var toastTimer = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isMobile() { return window.matchMedia('(max-width: 700px)').matches; }
+
+  function closeAll() {
+    if (pop) pop.hidden = true;
+    if (dim) dim.hidden = true;
+    if (sheet) sheet.hidden = true;
+    if (activeBtn) { activeBtn.classList.remove('is-sel'); activeBtn = null; }
+  }
+
+  function showBox(html, anchor) {
+    closeAll();
+    if (anchor) { activeBtn = anchor; anchor.classList.add('is-sel'); }
+    if (isMobile()) {
+      sheet.innerHTML = '<button type="button" class="pk-x" data-pk-close aria-label="Zamknij">×</button>' + html;
+      dim.hidden = false; sheet.hidden = false;
+      return;
+    }
+    pop.innerHTML = '<button type="button" class="pk-x" data-pk-close aria-label="Zamknij">×</button>' + html;
+    pop.hidden = false;
+    var wr = wrap.getBoundingClientRect();
+    var ar = anchor.getBoundingClientRect();
+    var pw = pop.offsetWidth || 300;
+    var left = ar.left - wr.left;
+    if (left + pw > wr.width - 10) left = Math.max(8, wr.width - pw - 10);
+    var ph = pop.offsetHeight || 220;
+    var top = (ar.bottom + ph + 12 > window.innerHeight && ar.top - wr.top > ph + 12) ? (ar.top - wr.top - ph - 6) : (ar.bottom - wr.top + 6);
+    pop.style.left = Math.max(8, Math.round(left)) + 'px';
+    pop.style.top = Math.max(8, Math.round(top)) + 'px';
+  }
+
+  function showToast(msg, undo) {
+    if (toastTimer) clearTimeout(toastTimer);
+    toast.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-pk-undo>Cofnij</button>' : '');
+    toast.hidden = false;
+    if (undo) {
+      var ub = toast.querySelector('[data-pk-undo]');
+      if (ub) ub.addEventListener('click', function () { runAction(undo, true); });
+    }
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 9000);
+  }
+
+  function syncDom(slugs, date, status) {
+    slugs.forEach(function (slug) {
+      wrap.querySelectorAll('.pk-oc[data-pk-slug="' + CSS.escape(slug) + '"][data-pk-date="' + CSS.escape(date) + '"]').forEach(function (b) {
+        b.setAttribute('data-pk-status', status);
+        b.classList.toggle('off', status !== '');
+        try {
+          var ev = JSON.parse(b.getAttribute('data-pk-ev') || '{}');
+          ev.status = status;
+          b.setAttribute('data-pk-ev', JSON.stringify(ev));
+        } catch (e) {}
+      });
+    });
+    // przelicz licznik aktywnych cyklicznych dla tego dnia
+    var dayBtns = wrap.querySelectorAll('.pk-grid .pk-day[data-pk-k="' + CSS.escape(date) + '"] .pk-oc');
+    var n = 0;
+    dayBtns.forEach(function (b) {
+      try { var ev = JSON.parse(b.getAttribute('data-pk-ev') || '{}'); if (ev.repeat !== 'nie' && !ev.status) n++; } catch (e) {}
+    });
+    wrap.querySelectorAll('.pk-more[data-pk-day="' + CSS.escape(date) + '"]').forEach(function (m) { m.setAttribute('data-pk-cyk', String(n)); });
+  }
+
+  function runAction(payload, isUndo) {
+    var fd = new FormData();
+    fd.append('_t', csrf);
+    Object.keys(payload).forEach(function (k) { fd.append(k, payload[k]); });
+    fetch(base + '/kalendarz/akcja', { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) { showToast((res && res.err) || 'Nie udało się zapisać zmiany.', null); return; }
+        closeAll();
+        if (res.slugs && res.slugs.length) syncDom(res.slugs, res.data, res.status || '');
+        showToast(res.msg || 'Zapisano.', isUndo ? null : res.undo);
+      })
+      .catch(function () { showToast('Błąd połączenia przy zapisie.', null); });
+  }
+
+  wrap.addEventListener('click', function (e) {
+    if (e.target.closest('[data-pk-close]')) { closeAll(); return; }
+    var oc = e.target.closest('.pk-oc');
+    if (oc) {
+      var ev = {};
+      try { ev = JSON.parse(oc.getAttribute('data-pk-ev') || '{}'); } catch (err) {}
+      var isCyk = ev.repeat && ev.repeat !== 'nie';
+      var st = ev.status || '';
+      var meta = [ev.datePl, ev.place, ev.scopeLbl].filter(Boolean).join(' · ');
+      var html = '<h4>' + esc(ev.title) + ' · ' + esc(ev.start) + '–' + esc(ev.end) + '</h4>'
+        + '<p>' + esc(meta) + (isCyk ? '<br>cykliczne: ' + esc(ev.rytm || 'powtarzane') : '<br>wydarzenie jednorazowe') + '</p>';
+      if (isCyk) {
+        if (st === '') {
+          html += '<button type="button" class="pk-act pr" data-pk-op="odwolaj" data-slug="' + esc(ev.slug) + '" data-date="' + esc(ev.date) + '">✕ Odwołaj tylko ten termin</button>';
+          html += '<button type="button" class="pk-act" disabled>↺ Przywróć (termin jest aktywny)</button>';
+        } else if (st === 'pomin') {
+          html += '<button type="button" class="pk-act pr" data-pk-op="przywroc" data-slug="' + esc(ev.slug) + '" data-date="' + esc(ev.date) + '">↺ Przywróć ten termin</button>';
+        } else {
+          html += '<p><b>Ten termin jest w okresie zawieszenia.</b> Zmień zakres zawieszenia w edycji wydarzenia.</p>';
+        }
+      }
+      html += '<a class="pk-act" href="' + esc(base + '/edytuj/wydarzenie/' + encodeURIComponent(ev.slug)) + '">✎ Edytuj całe wydarzenie</a>';
+      showBox(html, oc);
+      return;
+    }
+    var more = e.target.closest('.pk-more');
+    if (more) {
+      var d = more.getAttribute('data-pk-day');
+      var lbl = more.getAttribute('data-pk-day-lbl') || d;
+      var cyk = parseInt(more.getAttribute('data-pk-cyk') || '0', 10);
+      var html = '<h4>' + esc(lbl) + '</h4>'
+        + '<a class="pk-act pr" href="' + esc(base + '/dodaj/wydarzenie?data=' + encodeURIComponent(d)) + '">+ Dodaj wydarzenie tego dnia</a>';
+      if (cyk > 0) {
+        html += '<button type="button" class="pk-act" data-pk-op="odwolaj_dzien" data-date="' + esc(d) + '" data-cyk="' + cyk + '">✕ Odwołaj wszystkie cykliczne tego dnia (' + cyk + ')</button>';
+      } else {
+        html += '<button type="button" class="pk-act" disabled>Brak aktywnych wydarzeń cyklicznych tego dnia</button>';
+      }
+      showBox(html, more);
+      return;
+    }
+    var act = e.target.closest('[data-pk-op]');
+    if (act) {
+      var op = act.getAttribute('data-pk-op');
+      var date = act.getAttribute('data-date');
+      if (op === 'odwolaj_dzien') {
+        var n = act.getAttribute('data-cyk') || '';
+        if (!window.confirm('Odwołać wszystkie wydarzenia cykliczne tego dnia (' + n + ')? Możesz to od razu cofnąć.')) return;
+        runAction({ op: op, data: date }, false);
+      } else {
+        runAction({ op: op, slug: act.getAttribute('data-slug'), data: date }, false);
+      }
+    }
+  });
+
+  if (dim) dim.addEventListener('click', closeAll);
+  document.addEventListener('click', function (e) {
+    if (!pop || pop.hidden) return;
+    if (e.target.closest('#pk-pop') || e.target.closest('.pk-oc') || e.target.closest('.pk-more')) return;
+    closeAll();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+})();
