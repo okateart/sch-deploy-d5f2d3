@@ -89,7 +89,7 @@ class Schpulawska extends Theme
         $f('sch_odtwarzacz', fn($key) => Tresci::odtwarzacz((string)$key));
         // Statystyki w banerze Nauczania: liczone przy każdym renderowaniu z aktualnych stron (nic na stałe) + Spotify (RSS, cache 24 h)
         $f('sch_nauczanie_stats', function ($key, $podcasts = []) {
-            $r = Statystyki::policz(Tresci::serie((string)$key, false, false));
+            $r = Statystyki::policz(Tresci::serie((string)$key));
             $cfg = (array)$this->config->get('themes.schpulawska.spotify', []);
             foreach ((array)$podcasts as $p) {
                 $l = (string)($p['link'] ?? '');
@@ -105,8 +105,10 @@ class Schpulawska extends Theme
         // Slajdy z faktami: fakty z widocznych kazań wideo + losowe (przy każdym wczytaniu strony) okładki serii z kolorem dominującym.
         // Prawdziwe okładki mają pierwszeństwo przed wygenerowanymi (okladka_auto); okładki nie powtarzają się, dopóki starcza serii.
         $f('sch_baner_fakty', function ($key, $pomin = '') {
-            $serie = Tresci::serie((string)$key, false, false);
+            // t448u: te same dane co reszta strony (z YouTube/Spotify i korektami z panelu), żeby slajdy zgadzały się z kartą najnowszego kazania
+            $serie = Tresci::serie((string)$key);
             $fakty = Statystyki::fakty($serie, null, (string)$pomin ?: null);
+            $byId = []; foreach ($serie as $s) $byId[$s['id']] = $s;
             $prawdziwe = []; $auto = [];
             foreach ($serie as $s) {
                 if (empty($s['cover']) || empty($s['kolor'])) continue;
@@ -115,7 +117,15 @@ class Schpulawska extends Theme
             }
             shuffle($prawdziwe); shuffle($auto);
             $pula = array_merge($prawdziwe, $auto);
+            // slajd o konkretnej serii: zawsze jej własna okładka (albo żadna), nigdy losowa z innej serii
+            $wlasne = array_filter(array_map(fn($x) => (string)($x['seria'] ?? ''), $fakty));
+            $pula = array_values(array_filter($pula, fn($c) => !in_array($c['id'], $wlasne, true)));
             foreach ($fakty as &$x) {
+                if (!empty($x['seria'])) {
+                    $c = $byId[$x['seria']] ?? null;
+                    if ($c && !empty($c['cover'])) $x['okladka'] = ['id' => $c['id'], 'url' => $c['cover'], 'tytul' => $c['title'], 'kolor' => $c['kolor'] ?? null];
+                    continue;
+                }
                 if ($pula) {
                     $c = array_shift($pula);
                     $x['okladka'] = ['id' => $c['id'], 'url' => $c['cover'], 'tytul' => $c['title'], 'kolor' => $c['kolor']];

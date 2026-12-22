@@ -54,7 +54,7 @@
               <div class="sl-txt">
                 <p class="eyebrow">Najnowsza seria</p>
                 <h1>{{ s.title }}</h1>
-                {% if f and f.series == s.id %}<p class="sl-sub">Część {{ f.n }}: <b>{{ f.title }}</b><br>{{ f.preacher }} · {{ f.dateText }}</p>{% else %}<p class="sl-sub">{{ s.desc }}</p>{% endif %}
+                {% if f and f.series == s.id %}<p class="sl-sub">Część {{ f.n }}: <b>{{ f.title }}</b><br>{{ f.preacher ? f.preacher ~ ' · ' : '' }}{{ f.dateText }}</p>{% else %}<p class="sl-sub">{{ s.desc }}</p>{% endif %}
                 <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj najnowsze nauczanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}">Zobacz serię</a></div>
               </div>
               <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" tabindex="-1" aria-hidden="true"{% if s.cover %} style="--art:url('{{ s.cover }}')"{% endif %}>{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>

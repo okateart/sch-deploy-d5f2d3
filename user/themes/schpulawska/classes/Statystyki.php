@@ -187,8 +187,12 @@ class Statystyki
                     'sub' => self::liczba($lata[$ymax]) . ' ' . self::pl($lata[$ymax], 'kazanie', 'kazania', 'kazań') . ' w jednym roku – najwięcej w całym archiwum.'] + $baza;
         }
 
+        // „Najnowsza seria” tylko gdy to naprawdę seria z najnowszym kazaniem; gdy pokazuje ją już pierwszy slajd – nie powtarzamy (i nie podstawiamy innej)
         if ($najn && $najn['s']['id'] !== $pominSerie) {
             $ostE = null; foreach ((array)$najn['s']['sermons'] as $e) if (($e['kind'] ?? '') === 'video' && (!$ostE || (string)$e['date'] > (string)$ostE['date'])) $ostE = $e;
+            if (!$ostE || ($ostE['dateText'] ?? '') === '') $najn = null;
+        }
+        if ($najn && $najn['s']['id'] !== $pominSerie) {
             $f[] = ['id' => 'najnowsza', 'eyebrow' => 'Najnowsza seria', 'big' => $najn['s']['title'], 'unit' => '',
                     'sub' => 'Ostatnie kazanie: ' . ($ostE['dateText'] ?? '') . (($ostE['preacher'] ?? '') !== '' ? ' · ' . $ostE['preacher'] : '') . '.', 'seria' => $najn['s']['id'], 'btn' => ['Zobacz serię', null]];
         }
