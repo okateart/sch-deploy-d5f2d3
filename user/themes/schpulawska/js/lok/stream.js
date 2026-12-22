@@ -62,9 +62,22 @@
       else document.documentElement.removeAttribute('data-live');
     }
   }
+  /* Split-flap (audyt 12/2026): statyczna góra = NOWA cyfra, statyczny dół = STARA aż do końca opadania;
+     klapka górna (stara) opada do -90°, potem klapka dolna (nowa) opada z 90° do 0 i przykrywa stary dół.
+     Dolna połowa nigdy nie jest pusta. Szybkie zmiany: poprzednia animacja jest najpierw domykana. */
+  function half(cls, ch) { return '<span class="flap-half ' + cls + '"><i>' + ch + '</i></span>'; }
   function flapHtml(ch) {
     ch = String(ch);
-    return '<span class="flap-ch" data-ch="' + ch + '"><span class="flap-half flap-top">' + ch + '</span><span class="flap-half flap-bot"><i>' + ch + '</i></span></span>';
+    return '<span class="flap-ch" data-ch="' + ch + '">' + half('flap-top st-top', ch) + half('flap-bot st-bot', ch) + '</span>';
+  }
+  function flapFinish(node) {
+    if (node._flapT) { window.clearTimeout(node._flapT); node._flapT = 0; }
+    var ch = node.getAttribute('data-ch');
+    node.querySelector('.st-top i').textContent = ch;
+    node.querySelector('.st-bot i').textContent = ch;
+    var f = node.querySelectorAll('.fl');
+    for (var k = 0; k < f.length; k++) f[k].parentNode.removeChild(f[k]);
+    node.classList.remove('is-flip');
   }
   function setFlap(el, v) {
     v = String(v);
@@ -76,21 +89,19 @@
       return;
     }
     var nodes = el.querySelectorAll('.flap-ch');
+    var animate = !reduced && !document.hidden;
     for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].getAttribute('data-ch') === v.charAt(i)) continue;
-      nodes[i].setAttribute('data-ch', v.charAt(i));
-      var top = nodes[i].querySelector('.flap-top');
-      var bot = nodes[i].querySelector('.flap-bot i');
-      if (reduced) { top.textContent = v.charAt(i); bot.textContent = v.charAt(i); }
-      else {
-        bot.textContent = v.charAt(i);
-        nodes[i].classList.remove('is-flip');
-        void nodes[i].offsetWidth;
-        nodes[i].classList.add('is-flip');
-        (function (node, ch, t) {
-          window.setTimeout(function () { t.textContent = ch; node.classList.remove('is-flip'); }, 450);
-        })(nodes[i], v.charAt(i), top);
-      }
+      var node = nodes[i], nw = v.charAt(i);
+      if (node.classList.contains('is-flip')) flapFinish(node);
+      var old = node.getAttribute('data-ch');
+      if (old === nw) continue;
+      node.setAttribute('data-ch', nw);
+      if (!animate) { flapFinish(node); continue; }
+      node.querySelector('.st-top i').textContent = nw;   // pod spodem: nowa góra
+      node.insertAdjacentHTML('beforeend', half('flap-top fl fl-top', old) + half('flap-bot fl fl-bot', nw));
+      void node.offsetWidth;
+      node.classList.add('is-flip');
+      node._flapT = window.setTimeout((function (n) { return function () { n._flapT = 0; flapFinish(n); }; })(node), 620);
     }
     el.setAttribute('data-val', v);
   }
