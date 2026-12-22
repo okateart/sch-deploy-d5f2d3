@@ -1983,6 +1983,31 @@ class PanelPlugin extends Plugin
             $H['tytul_wyrozniony'] = $in('hero_tytul_wyrozniony', 60);
             $H['opis'] = $ml('hero_opis', 400);
             $H['przycisk_dojazd'] = $in('hero_przycisk_dojazd', 40);
+            // audyt 12/2026: duży napis (2 linie) / grafika + przełączniki widoczności
+            $NP = (array)($H['napis'] ?? []);
+            foreach (['l1', 'l2'] as $n) {
+                $L = (array)($NP[$n] ?? []);
+                $L['tekst'] = $in('hn_' . $n . '_tekst', 80);
+                $rz = (string)($_POST['hn_' . $n . '_rozmiar'] ?? ''); $L['rozmiar'] = in_array($rz, ['S', 'M', 'L', 'XL', 'XXL'], true) ? $rz : '';
+                $kr = (string)($_POST['hn_' . $n . '_kroj'] ?? ''); $L['kroj'] = in_array($kr, ['montserrat', 'lato', 'serif', 'system'], true) ? $kr : '';
+                $wg = (string)($_POST['hn_' . $n . '_waga'] ?? ''); $L['waga'] = in_array($wg, ['400', '600', '700', '800'], true) ? $wg : '';
+                $L['wielkie'] = $flag('hn_' . $n . '_wielkie') ? '1' : '0';
+                $kl = (string)($_POST['hn_' . $n . '_kolor'] ?? ''); $L['kolor'] = preg_match('/^#[0-9a-fA-F]{6}$/', $kl) ? strtoupper($kl) : '';
+                $NP[$n] = $L;
+            }
+            $wn = (string)($_POST['hn_wyrownanie'] ?? 'left'); $NP['wyrownanie'] = in_array($wn, ['center', 'right'], true) ? $wn : 'left';
+            $NP['grafika_wl'] = $flag('hn_grafika_wl');
+            $NP['grafika_alt'] = $in('hn_grafika_alt', 160);
+            $NP['grafika_szer'] = max(10, min(100, (int)($_POST['hn_grafika_szer'] ?? 60)));
+            if (!empty($_POST['hn_grafika_usun'])) { $NP['grafika'] = ''; $NP['grafika_wl'] = false; }
+            try { $gf = $this->upload('hn_grafika', dirname($file)); if ($gf !== '') { $NP['grafika'] = $gf; $NP['grafika_wl'] = true; } } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+            $H['napis'] = $NP;
+            foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) $H[$pk] = $flag('hero_' . $pk);
+            $H['ogladaj_tekst'] = $in('hero_ogladaj_tekst', 40);
+            $H['ogladaj_link'] = $in('hero_ogladaj_link', 300);
+            $H['dojazd_link'] = $in('hero_dojazd_link', 300);
+            foreach (['ogladaj_styl', 'dojazd_styl'] as $sk) { $sv = (string)($_POST['hero_' . $sk] ?? ''); $H[$sk] = in_array($sv, ['brand', 'ghost'], true) ? $sv : ''; }
+            foreach (['ogladaj_link', 'dojazd_link'] as $lk) if (preg_match('/^\s*(javascript|data|vbscript):/i', $H[$lk])) $H[$lk] = '';
             $H['zdjecie_opis'] = $in('hero_zdjecie_opis', 160);
             foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
                 $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
@@ -2000,7 +2025,6 @@ class PanelPlugin extends Plugin
                 if ($link === '') unset($H['fakty'][$i]['link']);
                 else $H['fakty'][$i]['link'] = $link;
             }
-            if ($H['tytul'] === '' && $H['tytul_wyrozniony'] === '') $errors[] = 'Wpisz hasło na górze strony (pierwszą lub drugą część).';
             $h['hero'] = $H;
             $S = (array)($h['sekcje'] ?? []);
             foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) if (array_key_exists('sekcje_' . $k, $_POST)) $S[$k] = in_array($k, ['kazania_opis', 'aktualnosci_opis'], true) ? $ml('sekcje_' . $k, $max) : $in('sekcje_' . $k, $max);
@@ -2075,11 +2099,45 @@ class PanelPlugin extends Plugin
         $blokHtml .= '</ol>';
         $o .= $this->formCard('kolejnosc', 'Kolejność bloków', 'Ustal, w jakiej kolejności i które bloki widać na stronie głównej.', '#6b4f9a', $blokHtml, '☰');
 
-        $haslo = $this->formSub('Teksty', $txt('hero_plakietka', 'Plakietka nad hasłem', $g($H, 'plakietka'), 'Np. „Mokotów”.', 40, 'fld-short')
-            . $txt('hero_tytul', 'Pierwsza część hasła', $g($H, 'tytul'), 'Np. „Zapraszamy na”.', 80)
-            . $txt('hero_tytul_wyrozniony', 'Część wyróżniona kolorem', $g($H, 'tytul_wyrozniony'), 'Np. „Mokotów”.', 60)
-            . $this->emojiField('hero_opis', 'Krótki opis pod hasłem', $g($H, 'opis'), 'Jedno-dwa zdania (zwykły tekst, można dodać emoji).', 3, ' maxlength="400"')
-            . $txt('hero_przycisk_dojazd', 'Napis na przycisku dojazdu', $g($H, 'przycisk_dojazd'), '', 40, 'fld-short'));
+        $NP = (array)($H['napis'] ?? []);
+        $sw = fn(string $id, string $lab, bool $on) => '<div class="fld"><input type="hidden" name="' . $id . '" value="0"><label class="switch"><input type="checkbox" name="' . $id . '" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($lab) . '</span></label></div>';
+        $godz = (string)($h['lokalizacja']['godzina'] ?? ($name === 'ursynow' ? '11:00' : '10:00'));
+        $defs = ['l1' => ['Zapraszamy na Nabożeństwo', 'L', '700', false, '#FFFFFF'], 'l2' => ['NIEDZIELA GODZ. ' . $godz, 'XL', '800', true, '#7CC0F2']];
+        $presety = '<datalist id="hn-kolory"><option value="#FFFFFF"><option value="#E31B1B"><option value="#0A5CA3"><option value="#7CC0F2"></datalist>';
+        $napis = $presety;
+        foreach (['l1' => 'Linia 1', 'l2' => 'Linia 2'] as $n => $nl) {
+            $L = (array)($NP[$n] ?? []); [$dt, $dr, $dw, $du, $dk] = $defs[$n];
+            $kol = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($L['kolor'] ?? '')) ? (string)$L['kolor'] : $dk;
+            $napis .= $this->formSub($nl, $txt('hn_' . $n . '_tekst', 'Tekst', (string)($L['tekst'] ?? ''), 'Puste = „' . $dt . '”.', 80)
+                . '<div class="row2">' . $this->field('hn_' . $n . '_rozmiar', 'Wielkość', $this->selectOpts('hn_' . $n . '_rozmiar', ['S' => 'S – mała', 'M' => 'M', 'L' => 'L', 'XL' => 'XL', 'XXL' => 'XXL – największa'], (string)(($L['rozmiar'] ?? '') ?: $dr)), 'Na telefonie napis zmniejsza się proporcjonalnie.', 'fld-short')
+                . $this->field('hn_' . $n . '_kroj', 'Krój pisma', $this->selectOpts('hn_' . $n . '_kroj', ['montserrat' => 'Montserrat (nagłówki strony)', 'lato' => 'Lato (tekst strony)', 'serif' => 'Szeryfowy (Georgia)', 'system' => 'Systemowy'], (string)(($L['kroj'] ?? '') ?: 'montserrat')), '', 'fld-short')
+                . $this->field('hn_' . $n . '_waga', 'Grubość', $this->selectOpts('hn_' . $n . '_waga', ['400' => 'Normalna', '600' => 'Półgruba', '700' => 'Gruba', '800' => 'Najgrubsza'], (string)(($L['waga'] ?? '') ?: $dw)), '', 'fld-short')
+                . $this->field('hn_' . $n . '_kolor', 'Kolor', '<input type="color" id="hn_' . $n . '_kolor" name="hn_' . $n . '_kolor" list="hn-kolory" value="' . $this->h($kol) . '">', 'Podpowiedzi: biały, czerwony #E31B1B, niebieski #0A5CA3, jasny błękit #7CC0F2.', 'fld-short') . '</div>'
+                . $sw('hn_' . $n . '_wielkie', 'WIELKIE LITERY', isset($L['wielkie']) ? (string)$L['wielkie'] === '1' : $du));
+        }
+        $wn = (string)($NP['wyrownanie'] ?? 'left');
+        $napis .= $this->field('hn_wyrownanie', 'Wyrównanie napisu', $this->selectOpts('hn_wyrownanie', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $wn), '', 'fld-short');
+        $gfn = (string)($NP['grafika'] ?? '');
+        $napis .= $this->formSub('Grafika zamiast napisu', $sw('hn_grafika_wl', 'Pokaż grafikę zamiast napisu', !empty($NP['grafika_wl']) && $gfn !== '')
+            . ($gfn !== '' ? '<p class="hint">Obecna grafika: ' . $this->h($gfn) . '</p>' . $sw('hn_grafika_usun', 'Usuń grafikę', false) : '')
+            . $this->field('hn_grafika', 'Wgraj grafikę (PNG/JPG/WebP)', '<input type="file" id="hn_grafika" name="hn_grafika" accept="image/*">', 'Po wgraniu grafika od razu zastępuje napis. Najlepiej PNG z przezroczystym tłem.')
+            . $txt('hn_grafika_alt', 'Tekst alternatywny grafiki', (string)($NP['grafika_alt'] ?? ''), 'Co jest napisane na grafice (dla niewidomych i Google).', 160)
+            . $this->field('hn_grafika_szer', 'Maks. szerokość grafiki (%)', '<input id="hn_grafika_szer" name="hn_grafika_szer" type="number" min="10" max="100" value="' . $this->h((string)($NP['grafika_szer'] ?? 60)) . '">', '', 'fld-num'));
+        $haslo = $this->formSub('Duży napis', $napis);
+        $haslo .= $this->formSub('Przyciski pod napisem (domyślnie ukryte)',
+            $sw('hero_pokaz_ogladaj', 'Pokaż przycisk „Oglądaj online”', !empty($H['pokaz_ogladaj']))
+            . '<div class="row2">' . $txt('hero_ogladaj_tekst', 'Napis', $g($H, 'ogladaj_tekst'), 'Puste = „Oglądaj online”.', 40) . $txt('hero_ogladaj_link', 'Link', $g($H, 'ogladaj_link'), 'Puste = przewiń do transmisji.', 300)
+            . $this->field('hero_ogladaj_styl', 'Styl', $this->selectOpts('hero_ogladaj_styl', ['brand' => 'Pełny (kolor lokalizacji)', 'ghost' => 'Obrys (przezroczysty)'], $g($H, 'ogladaj_styl') ?: 'brand'), '', 'fld-short') . '</div>'
+            . $sw('hero_pokaz_dojazd', 'Pokaż przycisk dojazdu', !empty($H['pokaz_dojazd']))
+            . '<div class="row2">' . $txt('hero_przycisk_dojazd', 'Napis', $g($H, 'przycisk_dojazd'), 'Puste = „Jak dojechać”.', 40) . $txt('hero_dojazd_link', 'Link', $g($H, 'dojazd_link'), 'Puste = mapa lokalizacji.', 300)
+            . $this->field('hero_dojazd_styl', 'Styl', $this->selectOpts('hero_dojazd_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'dojazd_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
+            . $sw('hero_pokaz_fakty', 'Pokaż kafelki informacyjne (edycja niżej)', !empty($H['pokaz_fakty'])));
+        $haslo .= $this->formSub('Inne elementy (domyślnie ukryte)',
+            $sw('hero_pokaz_plakietka', 'Pokaż plakietkę nad napisem', !empty($H['pokaz_plakietka']))
+            . $txt('hero_plakietka', 'Plakietka', $g($H, 'plakietka'), 'Np. „Mokotów”.', 40, 'fld-short')
+            . $sw('hero_pokaz_opis', 'Pokaż krótki opis pod napisem', !empty($H['pokaz_opis']))
+            . $this->emojiField('hero_opis', 'Krótki opis', $g($H, 'opis'), 'Jedno-dwa zdania.', 3, ' maxlength="400"')
+            . '<input type="hidden" name="hero_tytul" value="' . $this->h($g($H, 'tytul')) . '"><input type="hidden" name="hero_tytul_wyrozniony" value="' . $this->h($g($H, 'tytul_wyrozniony')) . '">');
         $fakty = (array)($H['fakty'] ?? []);
         if ($fakty) {
             $fk = '';
@@ -2095,7 +2153,7 @@ class PanelPlugin extends Plugin
             }
             $haslo .= $this->formSub('Kafelki pod hasłem', $fk);
         }
-        $o .= $this->formCard('haslo', 'Hasło na górze strony', 'Plakietka, hasło, krótki opis i przycisk dojazdu.', '#b2462e', $haslo, '✎');
+        $o .= $this->formCard('haslo', 'Hasło na górze strony', 'Duży dwuliniowy napis (albo grafika) na zdjęciu. Przyciski, kafelki, plakietka i opis są domyślnie ukryte – włączysz je przełącznikami.', '#b2462e', $haslo, '✎');
 
         $tla = (array)($H['tla'] ?? []);
         if (!$tla && $g($H, 'zdjecie') !== '') $tla = [['plik' => $g($H, 'zdjecie'), 'czas' => $H['tlo_czas'] ?? 8, 'punkt' => $H['tlo_punkt'] ?? '45% 40%', 'opis' => $g($H, 'zdjecie_opis')]];

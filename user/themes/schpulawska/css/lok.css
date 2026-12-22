@@ -1272,3 +1272,11 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 
 /* audyt 12/2026: pod stopką nie prześwituje tło strony (krótkie strony, margines na dole) */
 html { background: var(--foot); }
+
+/* audyt 12/2026: duży napis w hero (2 linie lub grafika), styl z panelu */
+.hero h1.hero-napis { max-width: none; margin: 0; line-height: 1.02; letter-spacing: -.01em; text-shadow: 0 .15rem 1.6rem rgba(0,0,0,.45); }
+.hero-napis .hn { display: block; overflow-wrap: anywhere; }
+.hero-napis .hn-l2 { margin-top: .12em; letter-spacing: .01em; }
+.hero-napis.wyr-center { text-align: center; } .hero-napis.wyr-right { text-align: right; }
+.hero-napis .hero-graf { display: inline-block; width: 100%; height: auto; }
+.hero-napis + .hero-lead, .hero-napis + .hero-actions { margin-top: 1.2rem; }

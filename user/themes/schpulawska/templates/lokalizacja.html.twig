@@ -85,13 +85,34 @@
     <section class="hero{{ hero_joined ? ' hero-joined' : '' }}" aria-labelledby="h-hero"{% if hero_slides %} style="--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}')"{% endif %}>
       {% if not hero_joined %}{{ hero_bg|raw }}{% endif %}
       <div class="hero-in">
-        <span class="badge">{{ H.plakietka ?? LOK.nazwa }}</span>
-        <h1 id="h-hero">{{ H.tytul }}{% if H.tytul_wyrozniony %} <em>{{ H.tytul_wyrozniony }}</em>{% endif %}</h1>
-        {% if H.opis %}<p class="hero-lead">{{ H.opis|nl2br }}</p>{% endif %}
+        {# audyt 12/2026: w hero tylko duży napis (2 linie) albo grafika; plakietka, opis, przyciski i kafelki domyślnie ukryte (włączane w panelu) #}
+        {% set NP = H.napis ?? {} %}
+        {% set rozm = { S: 'clamp(1.1rem, 3vw, 1.8rem)', M: 'clamp(1.3rem, 4.2vw, 2.5rem)', L: 'clamp(1.25rem, 5.4vw, 3.4rem)', XL: 'clamp(1.5rem, 6.2vw, 4.6rem)', XXL: 'clamp(1.7rem, 7.4vw, 6rem)' } %}
+        {% set kroje = { montserrat: 'var(--display)', lato: 'var(--sans)', serif: 'Georgia, \'Times New Roman\', serif', system: 'system-ui, -apple-system, \'Segoe UI\', sans-serif' } %}
+        {% set d1 = { tekst: 'Zapraszamy na Nabożeństwo', rozmiar: 'L', kroj: 'montserrat', waga: '700', wielkie: false, kolor: '#FFFFFF' } %}
+        {% set d2 = { tekst: (LOK.dzien ?? 'Niedziela')|upper ~ ' GODZ. ' ~ (LOK.godzina ?? '10:00'), rozmiar: 'XL', kroj: 'montserrat', waga: '800', wielkie: true, kolor: '#7CC0F2' } %}
+        {% set wyr_n = (NP.wyrownanie ?? 'left') in ['center', 'right'] ? NP.wyrownanie : 'left' %}
+        {% set graf = (NP.grafika_wl ?? false) and (NP.grafika ?? '') != '' ? sch_img(loc, NP.grafika) : '' %}
+        {% if H.pokaz_plakietka ?? false %}<span class="badge"{% if H.plakietka_kolor ?? '' matches '/^#[0-9a-fA-F]{6}$/' %} style="background:{{ H.plakietka_kolor }}"{% endif %}>{{ H.plakietka ?? LOK.nazwa }}</span>{% endif %}
+        <h1 id="h-hero" class="hero-napis wyr-{{ wyr_n }}">
+          {% if graf %}
+            <img class="hero-graf" src="{{ graf }}" alt="{{ NP.grafika_alt ?? (d1.tekst ~ ' – ' ~ d2.tekst) }}" style="max-width:{{ max(10, min(100, (NP.grafika_szer ?? 60)|number_format(0, '', ''))) }}%">
+          {% else %}
+            {% for n, d in { l1: d1, l2: d2 } %}
+              {% set c = d|merge((NP[n] ?? {})|filter(v => v is not null and v != '')) %}
+              {% set kol = c.kolor matches '/^#[0-9a-fA-F]{6}$/' ? c.kolor : d.kolor %}
+              <span class="hn hn-{{ n }}" style="font-size:{{ rozm[c.rozmiar] ?? rozm[d.rozmiar] }};font-family:{{ kroje[c.kroj] ?? kroje.montserrat }};font-weight:{{ c.waga in ['400','600','700','800'] ? c.waga : d.waga }};color:{{ kol }};text-transform:{{ (c.wielkie is same as(true) or c.wielkie == '1') ? 'uppercase' : 'none' }}">{{ c.tekst }}</span>
+            {% endfor %}
+          {% endif %}
+        </h1>
+        {% if (H.pokaz_opis ?? false) and H.opis %}<p class="hero-lead">{{ H.opis|nl2br }}</p>{% endif %}
+        {% if (H.pokaz_ogladaj ?? false) or (H.pokaz_dojazd ?? false) %}
         <div class="hero-actions">
-          <a class="btn btn-brand btn-watch" href="#transmisja"><span class="live-dot" aria-hidden="true"></span><span class="w-off">Oglądaj online</span><span class="w-on">NA ŻYWO — oglądaj</span></a>
-          <a class="btn btn-ghost" href="{{ LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd ?? 'Jak dojechać' }}</a>
+          {% if H.pokaz_ogladaj ?? false %}<a class="btn {{ (H.ogladaj_styl ?? 'brand') == 'ghost' ? 'btn-ghost' : 'btn-brand' }} btn-watch" href="{{ (H.ogladaj_link ?? '')|trim ?: '#transmisja' }}"><span class="live-dot" aria-hidden="true"></span><span class="w-off">{{ H.ogladaj_tekst ?? 'Oglądaj online' }}</span><span class="w-on">NA ŻYWO — oglądaj</span></a>{% endif %}
+          {% if H.pokaz_dojazd ?? false %}<a class="btn {{ (H.dojazd_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }}" href="{{ (H.dojazd_link ?? '')|trim ?: LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd ?? 'Jak dojechać' }}</a>{% endif %}
         </div>
+        {% endif %}
+        {% if H.pokaz_fakty ?? false %}
         <ul class="facts">
           {% for f in H.fakty ?? [] %}
           {% set href = (f.link ?? '')|trim %}
@@ -101,6 +122,7 @@
           <li{% if href %} class="has-link"{% endif %}>{% if href %}<a class="fact-link" href="{{ href|e }}">{% endif %}{{ sch_fakt_ikona(f.ikona) }}<div><b>{{ f.tytul }}</b><span>{{ f.opis }}</span></div>{% if href %}<svg class="fact-go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 5h5v5h-2V8.41l-6.3 6.3-1.4-1.42 6.29-6.29H14V5zM7 7h5v2H9v8h8v-3h2v5H7V7z"/></svg></a>{% endif %}</li>
           {% endfor %}
         </ul>
+        {% endif %}
       </div>
     </section>
 
