@@ -1439,3 +1439,18 @@ html:not([data-przyciski="stare"]) .preacher-filter select { border: 2px solid v
 
 /* t458u: okruszki „Kalendarz” prowadzą do #kal-akt / #kal-dzial – odstęp pod przyklejonym menu */
 .kal-akt-head h3[id] { scroll-margin-top: 7rem; }
+
+/* t461u: kropki kalendarza rozróżniane kształtem, nie tylko kolorem (telefon):
+   wspólne = pełna kropka (grafit), tylko ta lokalizacja = pierścień (niebieski), tylko druga = kwadracik. Na ciemnych dniach świąt – te same kształty w kolorze tekstu dnia. */
+.cds { gap: 4px; padding: 0 .15rem .2rem; }
+.cd { width: 8px; height: 8px; box-sizing: border-box; background: var(--ink, #1A1A1A); }
+.cd.sc-own { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.cd.sc-other { background: #3b6aa8; border-radius: 2px; }
+.cal-day.kc .cd { background: var(--kf); }
+.cal-day.kc .cd.sc-own { background: transparent; box-shadow: inset 0 0 0 2px var(--kf); }
+.cds b { font-size: .68rem; font-weight: 800; color: var(--ink, #1A1A1A); }
+.cal-legend .cd { width: 10px; height: 10px; }
+.cal-legend .cd.cd-sq { width: .9rem; height: .9rem; }
+/* paski wydarzeń (komputer) w tych samych kolorach co legenda */
+.cp { border-left-color: var(--ink, #1A1A1A); }
+.cp.sc-own { border-left-color: var(--c); }

@@ -601,11 +601,11 @@ class PanelPlugin extends Plugin
                 $this->redirect('kalendarz', 'Zapisano kolory kalendarza. Zmiana jest już widoczna na stronie.');
             }
         }
-        $o = '<p class="lead">Dni w kalendarzu są wyróżnione zielenią: zwykłe niedziele spokojniejszą, a święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głębszą, świąteczną. Tutaj zmienisz oba kolory. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
+        $o = '<p class="lead">Dni w kalendarzu są wyróżnione kolorem: zwykłe niedziele delikatnym jasnoniebieskim, a święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głęboką, świąteczną zielenią. Tutaj zmienisz oba kolory. Na telefonie wydarzenia są kropkami: pełna = wspólne, pierścień = tylko ta lokalizacja, kwadracik = tylko druga. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $o .= '<form method="post" class="card form form-cards" novalidate>' . $this->tok();
         $akt = ['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta']];
-        $o .= $this->formCard('niedziele', 'Zwykłe niedziele', 'Stonowana zieleń pasująca do ciepłych kolorów strony.', '#7a9a6b', $this->kolorFieldDef('kolor_niedziela', 'brak_niedziela', $akt['niedziela'], $K::DOMYSLNE['niedziela']), '☀');
+        $o .= $this->formCard('niedziele', 'Zwykłe niedziele', 'Delikatny jasnoniebieski (domyślnie) – spokojne tło, na którym dobrze widać kropki i paski wydarzeń.', '#8aa6c4', $this->kolorFieldDef('kolor_niedziela', 'brak_niedziela', $akt['niedziela'], $K::DOMYSLNE['niedziela']), '☀');
         $o .= $this->formCard('swieta', 'Święta: Boże Narodzenie i Wielkanoc', 'Głębsza, świąteczna zieleń.', '#2f6f4e', $this->kolorFieldDef('kolor_swieta', 'brak_swieta', $akt['swieta'], $K::DOMYSLNE['swieta']), '✦');
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz kolory</button> <a class="btn ghost" href="' . $b . '">Wróć na pulpit</a></div></form>';
         $this->render('Kolory kalendarza', $o);
@@ -627,7 +627,7 @@ class PanelPlugin extends Plugin
             . '<section class="dash-group" aria-labelledby="dg-kal"><h2 id="dg-kal">Kalendarz i aktualności</h2><div class="tiles tiles-3">'
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie albo stała inicjatywa; na górze strony Kalendarz i w Aktualnościach</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
-            . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Domyślne zielenie niedziel i świąt; wyróżnienie wydarzenia w jego edycji</small></a>'
+            . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Tło niedziel (jasnoniebieskie) i świąt (zieleń); wyróżnienie wydarzenia w jego edycji</small></a>'
             . '</div></section>'
             . '<section class="dash-group" aria-labelledby="dg-kaz"><h2 id="dg-kaz">Kazania</h2><div class="tiles tiles-1">'
             . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Kazania i serie nauczań</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'

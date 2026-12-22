@@ -136,7 +136,7 @@
         html += '<span class="cps" aria-hidden="true">';
         evs.slice(0, 2).forEach(function (e) { html += '<span class="cp ' + scopeCls(e) + (e.kol ? ' kp' : '') + (e.e < NOW ? ' past' : '') + '"' + (e.kol ? ' style="' + kv(e.kol) + '"' : '') + '><i>' + hm(e) + '</i> ' + esc(e.title) + '</span>'; });
         if (evs.length > 2) html += '<span class="more-ev">+' + (evs.length - 2) + ' więcej</span>';
-        html += '</span><span class="cds" aria-hidden="true">' + evs.slice(0, 4).map(function (e) { return '<span class="cd ' + scopeCls(e) + '"></span>'; }).join('') + (evs.length > 4 ? '<b>+</b>' : '') + '</span>';
+        html += '</span><span class="cds" aria-hidden="true">' + evs.slice(0, 3).map(function (e) { return '<span class="cd ' + scopeCls(e) + '"></span>'; }).join('') + (evs.length > 3 ? '<b>+' + (evs.length - 3) + '</b>' : '') + '</span>';
       }
       html += '</li>';
     }

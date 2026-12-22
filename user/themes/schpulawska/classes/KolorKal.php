@@ -8,7 +8,7 @@ namespace Grav\Theme\Schpulawska;
 class KolorKal
 {
     /** Domyślny stonowany zielony (niedziele) i bardziej świąteczny, głębszy zielony (święta). */
-    public const DOMYSLNE = ['niedziela' => '#dfe8d6', 'swieta' => '#2f6f4e'];
+    public const DOMYSLNE = ['niedziela' => '#e8eef5', 'swieta' => '#2f6f4e'];
     public const CIEMNY = '#2b2623';
     public const PLIK = '90.wspolne/kalendarz-kolory.yaml';
 
