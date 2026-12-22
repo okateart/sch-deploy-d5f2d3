@@ -2,7 +2,7 @@
 {% import 'partials/lok/macros.html.twig' as m %}
         {% set f_yt_thumb = f.video and ('i.ytimg.com' in (f.thumb ?? '')) %}
         {% set f_img = f_yt_thumb ? ('https://i.ytimg.com/vi/' ~ f.video ~ '/maxresdefault.jpg') : f.thumb %}
-        <article class="feat-sermon" data-tip="sermon:{{ f.series }}:{{ f.n }}">
+        <article class="feat-sermon">
           <a class="thumb" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}" aria-label="Obejrzyj: {{ f.title }}">
             <img src="{{ f_img }}" alt=""{% if f_yt_thumb %} onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://i.ytimg.com/vi/{{ f.video }}/hqdefault.jpg';}"{% endif %}>
             <span class="play" aria-hidden="true">{{ m.play() }}</span>
@@ -10,7 +10,7 @@
             {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
           </a>
           <div class="feat-body">
-            <p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}" data-tip="series:{{ f.series }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>
+            <p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>
             <h3><a href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">{{ f.title }}</a></h3>
             <p class="by">{{ f.preacher }}{% if f.preacher and f.dateText %} · {% endif %}{{ f.dateText }}</p>
             {% if f.opis %}<p class="feat-opis">{{ f.opis }}</p>{% endif %}

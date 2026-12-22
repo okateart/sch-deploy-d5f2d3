@@ -37,9 +37,9 @@
                 <p class="eyebrow">{{ x.eyebrow }}</p>
                 <h2 class="sl-fact-h"><span class="sl-big{{ x.big|length > 6 ? ' sl-big-t' : '' }}">{{ x.big }}</span>{% if x.unit %} <span class="sl-unit">{{ x.unit }}</span>{% endif %}</h2>
                 <p class="sl-sub">{{ x.sub }}</p>
-                {% if x.btn ?? null %}<div class="row"><a class="btn btn-primary" href="{{ lnk }}"{% if x.seria ?? false %} data-tip="series:{{ x.seria }}"{% endif %}>{{ x.btn[0] }}</a></div>{% endif %}
+                {% if x.btn ?? null %}<div class="row"><a class="btn btn-primary" href="{{ lnk }}">{{ x.btn[0] }}</a></div>{% endif %}
               </div>
-              {% if ok %}<a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ ok.id|url_encode }}" data-tip="series:{{ ok.id }}" tabindex="-1" aria-hidden="true" style="--art:url('{{ ok.url }}')"><img src="{{ ok.url }}" alt="" width="800" height="800" loading="lazy"></a>{% endif %}
+              {% if ok %}<a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ ok.id|url_encode }}" tabindex="-1" aria-hidden="true" style="--art:url('{{ ok.url }}')"><img src="{{ ok.url }}" alt="" width="800" height="800" loading="lazy"></a>{% endif %}
             {% elseif sl.lib ?? false %}
               <div class="sl-txt">
                 <p class="eyebrow">Biblioteka nauczania</p>
@@ -55,9 +55,9 @@
                 <p class="eyebrow">Najnowsza seria</p>
                 <h1>{{ s.title }}</h1>
                 {% if f and f.series == s.id %}<p class="sl-sub">Część {{ f.n }}: <b>{{ f.title }}</b><br>{{ f.preacher }} · {{ f.dateText }}</p>{% else %}<p class="sl-sub">{{ s.desc }}</p>{% endif %}
-                <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj najnowsze nauczanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}">Zobacz serię</a></div>
+                <div class="row">{% if f and f.series == s.id %}<a class="btn btn-primary" href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">Obejrzyj najnowsze nauczanie</a>{% endif %}<a class="btn btn-ghost" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}">Zobacz serię</a></div>
               </div>
-              <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" data-tip="series:{{ s.id }}" tabindex="-1" aria-hidden="true"{% if s.cover %} style="--art:url('{{ s.cover }}')"{% endif %}>{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>
+              <a class="sl-cover" href="{{ base }}/nauczanie/seria?s={{ s.id|url_encode }}" tabindex="-1" aria-hidden="true"{% if s.cover %} style="--art:url('{{ s.cover }}')"{% endif %}>{% if s.cover %}<img src="{{ s.cover }}" alt="" width="800" height="800">{% endif %}</a>
             {% else %}
               {% set s = byid[sl.seria ?? ''] ?? null %}
               {% set link = sl.przycisk_link ?: (s ? base ~ '/nauczanie/seria?s=' ~ s.id|url_encode : '#serie') %}
@@ -65,7 +65,7 @@
                 <p class="eyebrow">{{ sl.nadtytul }}</p>
                 {% if loop.first %}<h1>{{ sl.tytul }}</h1>{% else %}<h2>{{ sl.tytul }}</h2>{% endif %}
                 <p class="sl-sub">{{ sl.opis }}</p>
-                <div class="row"><a class="btn btn-primary" href="{{ m.href(link, base)|trim }}"{% if s %} data-tip="series:{{ s.id }}"{% endif %}>{{ sl.przycisk_tekst ?: 'Zobacz' }}</a></div>
+                <div class="row"><a class="btn btn-primary" href="{{ m.href(link, base)|trim }}">{{ sl.przycisk_tekst ?: 'Zobacz' }}</a></div>
               </div>
               {% set img = sl.obraz ?? '' ? sch_img(page, sl.obraz) : (s ? s.cover : '') %}
               {% if not img %}{% for x in serie|filter(x => x.cover and x.id != (cur.id ?? '')) %}{% if not img %}{% set img = x.cover %}{% endif %}{% endfor %}{% endif %}
@@ -143,5 +143,4 @@
 {% block scripts %}
   <script src="{{ url('theme://js/lok/tlib.js') }}?v={{ asset_ver('theme://js/lok/tlib.js') }}"></script>
   <script src="{{ url('theme://js/lok/teaching.js') }}?v={{ asset_ver('theme://js/lok/teaching.js') }}"></script>
-  <script src="{{ url('theme://js/lok/tips.js') }}?v={{ asset_ver('theme://js/lok/tips.js') }}"></script>
 {% endblock %}

@@ -174,7 +174,7 @@
     if (e.video) btn += '<button type="button" class="btn btn-primary" data-sch-play="watch" data-id="' + T.esc(id) + '">Obejrzyj</button>';
     if (e.audio) btn += '<button type="button" class="btn btn-line" data-sch-play="listen" data-id="' + T.esc(id) + '">Posłuchaj</button>';
     if (!btn && e.url && e.url !== '#') btn = '<a class="btn btn-line" href="' + T.esc(e.url) + '" rel="noopener" target="_blank">Otwórz nagranie</a>';
-    return '<li class="srow kz-row' + (e.video ? ' is-linked" data-sch-play="watch" data-id="' + T.esc(id) : '') + '" data-tip="sermon:' + T.esc(s.id) + ':' + e.n + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '</span>' +
+    return '<li class="srow kz-row' + (e.video ? ' is-linked" data-sch-play="watch" data-id="' + T.esc(id) : '') + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '</span>' +
       '<div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher || preacher) + '</p><p class="sm">' + meta + '</p><p class="sm kz-sl">' + seria + '</p></div><span class="go">' + btn + '</span></li>';
   }
   function renderPreacher(words) {
@@ -222,7 +222,7 @@
     $('sgrid').innerHTML = part.map(function (s) {
       var h = hit(s, words);
       var badge = s.sample ? '<span class="ex">PRZYKŁAD</span>' : (s.kind === 'pojedyncze' ? '<span class="ex ex-single">Nauczanie bez serii</span>' : '');
-      return '<li class="' + (s.kind === 'pojedyncze' ? 'is-single' : '') + '"><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '" data-tip="series:' + T.esc(s.id) + '"><span class="cover"' + (s.cover ? ' style="--art:url(\'' + T.esc(s.cover) + '\')"' : '') + '>' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + badge + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
+      return '<li class="' + (s.kind === 'pojedyncze' ? 'is-single' : '') + '"><a href="' + window.SCH_LINKS.seria + '?s=' + encodeURIComponent(s.id) + '"><span class="cover"' + (s.cover ? ' style="--art:url(\'' + T.esc(s.cover) + '\')"' : '') + '>' + T.cover(s, true) + '<span class="yc">' + s.year + '</span>' + badge + '</span><span class="sb"><b>' + T.esc(s.title) + '</b><span>' + s.count + ' ' + T.plural(s.count, 'kazanie', 'kazania', 'kazań') + (T.spk(s) ? ' · ' + T.esc(T.spk(s)) : '') + '</span>' + (h ? '<span class="hit">' + T.esc(h) + '</span>' : '') + '</span></a></li>';
     }).join('');
     var nSer = list.filter(function (s) { return s.kind !== 'pojedyncze'; }).length;
     var nSing = list.length - nSer;

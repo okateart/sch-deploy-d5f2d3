@@ -496,33 +496,6 @@ html[data-live] .btn-watch .w-on { display: inline; }
 }
 
 
-/* ===== Dymki (serie i kazania): hover, fokus, dotyk. pointer-events: none — nie zasłaniają kliknięć. ===== */
-.tip {
-  position: fixed; z-index: 260; width: min(22.5rem, calc(100vw - 1.6rem));
-  background: #fff; color: var(--ink);
-  border-radius: var(--btn-radius);
-  border: 1px solid var(--line); border-top: .28rem solid var(--c);
-  box-shadow: 0 .6rem 2rem -.2rem rgba(40,20,10,.28), 0 .15rem .5rem rgba(40,20,10,.08);
-  padding: 1rem 1.15rem 1.05rem;
-  pointer-events: none;
-  opacity: 0; transform: translateY(.35rem);
-  transition: opacity .22s ease, transform .22s cubic-bezier(.2,.7,.2,1);
-  visibility: hidden;
-}
-.tip.is-on { opacity: 1; transform: none; visibility: visible; }
-.tip[data-place="top"].is-on { transform: none; }
-.tip[data-place="top"]:not(.is-on) { transform: translateY(-.35rem); }
-.tip-kicker { font-family: var(--display); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--c-dark); font-weight: 700; margin: 0 0 .3rem; }
-.tip-title { font-family: var(--display); font-weight: 800; font-size: 1.02rem; line-height: 1.25; margin: 0 0 .45rem; }
-.tip-desc { margin: 0; font-size: .95rem; color: #3d3d3d; line-height: 1.45; }
-.tip blockquote { margin: .65rem 0 0; padding: .1rem 0 .1rem .85rem; border-left: 3px solid var(--c2); font-family: 'Libre Baskerville', 'EB Garamond', Georgia, serif; font-style: italic; color: #3d3d3d; font-size: .88rem; line-height: 1.5; }
-.tip-note { margin: .65rem 0 0; font-size: .7rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-family: var(--display); font-weight: 700; }
-.tip::after { content: ""; position: absolute; left: var(--arrow, 50%); width: 0; height: 0; margin-left: -7px; border: 7px solid transparent; }
-.tip[data-place="bottom"]::after { top: -14px; border-bottom-color: #fff; filter: drop-shadow(0 -1px 0 var(--line)); }
-.tip[data-place="top"]::after { bottom: -14px; border-top-color: #fff; filter: drop-shadow(0 1px 0 var(--line)); }
-@media (prefers-reduced-motion: reduce) {
-  .tip { transition: none; transform: none !important; }
-}
 
 /* ---------- Aktualności na stronie głównej: małe karty w karuzeli ---------- */
 .car { position: relative; }
@@ -662,7 +635,6 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .pv-actions .cal-add-sm > summary.btn { min-height: 36px; }
 #evd-add { margin-top: 1rem; }
 .row .cal-add { margin: 0; }
-.tip-meta { margin: 0 0 .3rem; font-size: .8rem; color: #6a6a6a; line-height: 1.35; }
 /* karty karuzeli zawsze widoczne (także kopie pętli), niezależnie od reveal */
 .js .car-slide .rv, .js .car-slide.is-clone, .js .car-slide.is-clone * { opacity: 1 !important; transform: none; }
 .js .car-slide .rv:hover.card, .js .car-slide .rv:hover.news { transform: none; }
