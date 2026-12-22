@@ -1256,6 +1256,7 @@ class Tresci
         $K = self::korekty()['kazania'];
         $eps = null;
         $poTytule = [];
+        $byNormP = null;
         // inne filmy z kanału o tym samym ogólnym tytule (np. pełna transmisja z opisem „Seria #N - Tytuł”, a w playliście skrócony upload z akapitem)
         $kanOp = self::youtubeKanalOpisy();
         foreach (self::youtubeKanalTytuly() as $kv => $kt) {
@@ -1279,10 +1280,17 @@ class Tresci
                         if (trim((string)($k['tytul'] ?? '')) !== '') $s['title'] = trim((string)$k['tytul']);
                         if ((int)($k['nr'] ?? 0) > 0) $s['n'] = (int)$k['nr'];
                         $s['korekta'] = true;
+                        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($k['data'] ?? ''))) { $s['date'] = (string)$k['data']; $s['dateText'] = self::dataPl($s['date']); }
                     }
                 }
                 unset($s['_bezTytulu']);
                 continue;
+            }
+            // t450: data kazania = data nabożeństwa z tytułu („Nabożeństwo niedzielne, 20.12.2026”), a nie data wrzucenia filmu
+            if (preg_match('~(\d{1,2})[./-](\d{1,2})[./-](\d{4})~', $t, $dm) && checkdate((int)$dm[2], (int)$dm[1], (int)$dm[3])
+                && (!empty($s['auto']) || ($s['date'] ?? '') === '')) {
+                $dN = sprintf('%04d-%02d-%02d', $dm[3], $dm[2], $dm[1]);
+                if ($dN !== (string)($s['date'] ?? '')) { $s['datePub'] = (string)($s['date'] ?? ''); $s['date'] = $dN; $s['dateText'] = self::dataPl($dN); }
             }
             if (self::tytulOgolny($t)) {
                 $cand = null;
@@ -1313,10 +1321,20 @@ class Tresci
                     $s['title'] = 'Nabożeństwo niedzielne, ' . date('d.m.Y', strtotime((string)$s['date']));
                 }
             }
+            // film wrzucony po niedzieli: data nabożeństwa z odcinka Spotify o tym samym tytule (1–3 dni wcześniej)
+            if (!empty($s['auto']) && empty($s['datePub']) && ($s['date'] ?? '') !== '' && !self::tytulOgolny((string)$s['title'])) {
+                if ($byNormP === null) { $eps ??= self::podcastEpisodes(); $byNormP = []; foreach ((array)$eps as $e) if (($e['norm'] ?? '') !== '') $byNormP[$e['norm']][] = $e; }
+                $hit = $eps ? (self::dopasujPodcast((string)$s['title'], $eps, $byNormP) ?: self::dopasujPodcast($seriesTitle . ' ' . (string)$s['title'], $eps, $byNormP)) : null;
+                $dP = $hit && !empty($hit['date']) ? date('Y-m-d', strtotime((string)$hit['date'])) : '';
+                $diff = $dP !== '' ? (strtotime((string)$s['date']) - strtotime($dP)) / 86400 : 0;
+                if ($diff >= 1 && $diff <= 3) { $s['datePub'] = (string)$s['date']; $s['date'] = $dP; $s['dateText'] = self::dataPl($dP); }
+            }
             $s['titleAuto'] = (string)$s['title'];
             $s['nAuto'] = (int)($s['n'] ?? 0);
+            $s['dateAuto'] = (string)($s['date'] ?? '');
             $k = $K[self::kluczKazania($slug, $s)] ?? null;
             if (is_array($k)) {
+                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($k['data'] ?? ''))) { $s['date'] = (string)$k['data']; $s['dateText'] = self::dataPl($s['date']); }
                 if (trim((string)($k['tytul'] ?? '')) !== '') $s['title'] = trim((string)$k['tytul']);
                 if ((int)($k['nr'] ?? 0) > 0) $s['n'] = (int)$k['nr'];
                 $s['korekta'] = true;

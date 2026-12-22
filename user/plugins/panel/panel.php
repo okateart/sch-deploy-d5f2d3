@@ -1594,10 +1594,11 @@ class PanelPlugin extends Plugin
                     $in = (array)($_POST['k'][md5($key)] ?? null);
                     if (!$in) continue;
                     $t = trim((string)($in['t'] ?? '')); $n = (int)($in['n'] ?? 0);
+                    $d = trim((string)($in['d'] ?? '')); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d === (string)($x['dateAuto'] ?? '')) $d = '';
                     if ($t === (string)($x['titleAuto'] ?? '')) $t = '';
                     if ($n === (int)($x['nAuto'] ?? 0)) $n = 0;
-                    if ($przywroc === md5($key) || ($t === '' && $n <= 0)) unset($kaz[$key]);
-                    else $kaz[$key] = array_filter(['tytul' => $t, 'nr' => $n > 0 ? $n : null], fn($q) => $q !== '' && $q !== null);
+                    if ($przywroc === md5($key) || ($t === '' && $n <= 0 && $d === '')) unset($kaz[$key]);
+                    else $kaz[$key] = array_filter(['tytul' => $t, 'nr' => $n > 0 ? $n : null, 'data' => $d], fn($q) => $q !== '' && $q !== null);
                 }
             }
             $ok = $T::zapiszKorekty(['kazania' => $kaz, 'serie' => $ser]);
@@ -1618,11 +1619,13 @@ class PanelPlugin extends Plugin
             foreach (array_reverse($s['sermons']) as $x) {
                 $h5 = md5($T::kluczKazania($id, $x));
                 $kk = $K['kazania'][$T::kluczKazania($id, $x)] ?? [];
-                $kt = (string)($kk['tytul'] ?? ''); $kn = (int)($kk['nr'] ?? 0);
-                $o .= '<li class="kaz-item" style="display:grid;grid-template-columns:1fr' . ($poj ? '' : ' 5.5rem') . ' auto;gap:.5rem;align-items:end">'
-                    . '<label>Tytuł kazania <small>' . $this->h(!empty($x['date']) ? $this->plDate((string)$x['date']) : '') . '</small><input type="text" name="k[' . $h5 . '][t]" value="' . $this->h($kt) . '" placeholder="' . $this->h((string)($x['titleAuto'] ?? '')) . '"><small class="hint">Wykryto: ' . $this->h((string)($x['titleAuto'] ?? '')) . '</small></label>'
+                $kt = (string)($kk['tytul'] ?? ''); $kn = (int)($kk['nr'] ?? 0); $kd = (string)($kk['data'] ?? '');
+                $dA = (string)($x['dateAuto'] ?? '');
+                $o .= '<li class="kaz-item" style="display:grid;grid-template-columns:1fr 10rem' . ($poj ? '' : ' 5.5rem') . ' auto;gap:.5rem;align-items:end">'
+                    . '<label>Tytuł kazania<input type="text" name="k[' . $h5 . '][t]" value="' . $this->h($kt) . '" placeholder="' . $this->h((string)($x['titleAuto'] ?? '')) . '"><small class="hint">Wykryto: ' . $this->h((string)($x['titleAuto'] ?? '')) . '</small></label>'
+                    . '<label>Data nabożeństwa<input type="date" name="k[' . $h5 . '][d]" value="' . $this->h($kd !== '' ? $kd : $dA) . '"><small class="hint">Wykryto: ' . $this->h($dA !== '' ? $this->plDate($dA) : '—') . (!empty($x['datePub']) ? ' (film wrzucony ' . $this->h($this->plDate((string)$x['datePub'])) . ')' : '') . '</small></label>'
                     . ($poj ? '<input type="hidden" name="k[' . $h5 . '][n]" value="0">' : '<label>Część<input type="number" min="0" name="k[' . $h5 . '][n]" value="' . ($kn ?: '') . '" placeholder="' . (int)($x['nAuto'] ?? 0) . '"></label>')
-                    . (($kt !== '' || $kn) ? '<button class="btn ghost sm" name="przywroc" value="' . $h5 . '">Przywróć automatyczny</button>' : '<span></span>')
+                    . (($kt !== '' || $kn || $kd !== '') ? '<button class="btn ghost sm" name="przywroc" value="' . $h5 . '">Przywróć automatyczny</button>' : '<span></span>')
                     . '</li>';
             }
             $o .= '</ul></details>';
