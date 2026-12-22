@@ -246,3 +246,6 @@ a { color: inherit; text-underline-offset: .15em; }
 .welcome.wyr-left .lead { margin-left: 0; margin-right: auto; text-align: left; }
 .welcome.wyr-right { text-align: right; }
 .welcome.wyr-right .lead { margin-left: auto; margin-right: 0; text-align: right; }
+
+/* audyt 12/2026: plakietka Ursynowa na niebiesko jak „dwie LOKALIZACJE” (wygrywa z .badge z lok.css) */
+.loc-b .badge { background: var(--b-dark); }
