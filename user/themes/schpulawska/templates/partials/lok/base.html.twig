@@ -263,7 +263,9 @@
         }
         if (target !== sec) target.classList.add('sch-pv-field');
       }
-      target.scrollIntoView({ block: 'center', behavior: d.instant ? 'auto' : 'smooth' });
+      // t425u: przewijaj tylko dokument podglądu – scrollIntoView przewijał też stronę panelu (rodzica)
+      var tr = target.getBoundingClientRect();
+      window.scrollTo({ top: Math.max(0, window.scrollY + tr.top - (window.innerHeight - Math.min(tr.height, window.innerHeight)) / 2), behavior: d.instant ? 'auto' : 'smooth' });
       focTag.textContent = 'Edytujesz: ' + (CARD_LBL[d.card] || 'sekcja');
       var r = sec.getBoundingClientRect();
       focTag.style.top = Math.max(8, Math.min(window.innerHeight - 40, r.top + 8)) + 'px';
