@@ -854,6 +854,10 @@ class Tresci
     private static ?array $ytKanal = null;
 
     /** Opisy filmów z RSS kanału YouTube (videoId => opis), cache user/data/youtube-cache/kanal-opisy.json na 90 min. */
+    private static ?array $ytKanalT = null;
+    /** Tytuły filmów z RSS kanału (vid → tytuł), uzupełniane przy youtubeKanalOpisy(). */
+    public static function youtubeKanalTytuly(): array { self::youtubeKanalOpisy(); return (array)self::$ytKanalT; }
+
     public static function youtubeKanalOpisy(bool $force = false): array
     {
         if (!$force && self::$ytKanal !== null) return self::$ytKanal;
@@ -863,14 +867,15 @@ class Tresci
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
         $file = $dir . '/kanal-opisy.json';
         $c = is_file($file) ? json_decode((string)@file_get_contents($file), true) : null;
-        $fresh = is_array($c) && ($c['k'] ?? '') === $kid && (time() - (int)($c['t'] ?? 0)) < (empty($c['err']) ? 5400 : 900);
-        if (!$force && $fresh) return self::$ytKanal = (array)($c['v'] ?? []);
+        $fresh = is_array($c) && isset($c['n']) && ($c['k'] ?? '') === $kid && (time() - (int)($c['t'] ?? 0)) < (empty($c['err']) ? 5400 : 900);
+        if (!$force && $fresh) { self::$ytKanalT = (array)$c['n']; return self::$ytKanal = (array)($c['v'] ?? []); }
+        self::$ytKanalT = is_array($c) ? (array)($c['n'] ?? []) : [];
         $old = is_array($c) && ($c['k'] ?? '') === $kid ? (array)($c['v'] ?? []) : [];
         return self::$ytKanal = (array)self::withLock($dir, 'kanal-' . $kid, function () use ($kid, $file, $old) {
             $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?channel_id=' . $kid, 4);
-            $map = [];
-            foreach ($xml ? self::parseYoutubeFeed($xml) : [] as $v) $map[(string)$v['video']] = (string)$v['opis'];
-            if ($map) { $map += $old; @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'v' => $map], JSON_UNESCAPED_UNICODE)); return $map; }
+            $map = []; $tyt = [];
+            foreach ($xml ? self::parseYoutubeFeed($xml) : [] as $v) { $map[(string)$v['video']] = (string)$v['opis']; $tyt[(string)$v['video']] = (string)($v['tytul'] ?? ''); }
+            if ($map) { $map += $old; $tyt += self::$ytKanalT; self::$ytKanalT = $tyt; @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'v' => $map, 'n' => $tyt], JSON_UNESCAPED_UNICODE)); return $map; }
             @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
             return $old;
         }, $old);
@@ -1250,8 +1255,35 @@ class Tresci
     {
         $K = self::korekty()['kazania'];
         $eps = null;
+        $poTytule = [];
+        // inne filmy z kanału o tym samym ogólnym tytule (np. pełna transmisja z opisem „Seria #N - Tytuł”, a w playliście skrócony upload z akapitem)
+        $kanOp = self::youtubeKanalOpisy();
+        foreach (self::youtubeKanalTytuly() as $kv => $kt) {
+            if ($kt === '' || !self::tytulOgolny($kt) || empty($kanOp[$kv])) continue;
+            $first = (string)((preg_split('/\R/u', trim(html_entity_decode(strip_tags((string)$kanOp[$kv]), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?: [''])[0]);
+            $c = self::kandydatTytulu($first, $seriesTitle);
+            if ($c) $poTytule[mb_strtolower(trim($kt))] ??= $c;
+        }
+        // ten sam ogólny tytuł (np. drugi upload tego samego nabożeństwa) → tytuł znaleziony przy innym filmie
+        for ($pass = 0; $pass < 2; $pass++)
         foreach ($sermons as &$s) {
             $t = (string)($s['title'] ?? '');
+            if ($pass === 1) {
+                if (!empty($s['_bezTytulu']) && isset($poTytule[$s['_bezTytulu']])) {
+                    [$clean, $speaker, $num] = $poTytule[$s['_bezTytulu']];
+                    $s['title'] = $clean; $s['titleAuto'] = $clean;
+                    if (trim((string)($s['preacher'] ?? '')) === '' && $speaker !== '') $s['preacher'] = $speaker;
+                    if ($num !== null && $num > 0 && !empty($s['auto'])) { $s['n'] = $num; $s['nAuto'] = $num; }
+                    $k = $K[self::kluczKazania($slug, $s)] ?? null;
+                    if (is_array($k)) {
+                        if (trim((string)($k['tytul'] ?? '')) !== '') $s['title'] = trim((string)$k['tytul']);
+                        if ((int)($k['nr'] ?? 0) > 0) $s['n'] = (int)$k['nr'];
+                        $s['korekta'] = true;
+                    }
+                }
+                unset($s['_bezTytulu']);
+                continue;
+            }
             if (self::tytulOgolny($t)) {
                 $cand = null;
                 $vid = (string)($s['video'] ?? '');
@@ -1263,11 +1295,15 @@ class Tresci
                     $first = (string)((preg_split('/\R/u', trim($txt)) ?: [''])[0]);
                     $cand = self::kandydatTytulu($first, $seriesTitle);
                 }
+                $dTyt = preg_match('~(\d{1,2})[./-](\d{1,2})[./-](\d{4})~', $t, $mm) ? sprintf('%04d-%02d-%02d', $mm[3], $mm[2], $mm[1]) : '';
                 if (!$cand && $fetch && ($s['date'] ?? '') !== '') {
                     $eps ??= self::podcastEpisodes();
                     $hit = $eps ? self::dopasujPodcastData((string)$s['date'], $eps) : null;
+                    if ((!$hit || !self::kandydatTytulu((string)($hit['title'] ?? ''), $seriesTitle)) && $dTyt !== '' && $dTyt !== (string)$s['date'] && $eps) $hit = self::dopasujPodcastData($dTyt, $eps);
                     if ($hit) $cand = self::kandydatTytulu((string)($hit['title'] ?? ''), $seriesTitle);
                 }
+                if ($cand && $t !== '') $poTytule[mb_strtolower(trim($t))] ??= $cand;
+                if (!$cand && $t !== '') $s['_bezTytulu'] = mb_strtolower(trim($t));
                 if ($cand) {
                     [$clean, $speaker, $num] = $cand;
                     $s['title'] = $clean;
