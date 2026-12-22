@@ -1736,3 +1736,103 @@ document.addEventListener('click', function (e) {
   h.dispatchEvent(new Event('input', { bubbles: true }));
   h.dispatchEvent(new Event('change', { bubbles: true }));
 });
+
+/* audyt 12/2026: zdjęcia z telefonu – zmniejszanie w przeglądarce przed wysłaniem (orientacja EXIF, max 2560 px),
+   stan i błędy przy samym polu wyboru pliku; ogólny komunikat o zdjęciu przenoszony do pola. Wszystkie pola uploadu obrazów. */
+(function () {
+  var sc = document.querySelector('script[data-upload-max]');
+  var LIMIT = parseInt(sc && sc.getAttribute('data-upload-max'), 10) || 2 * 1048576;
+  var MAXPX = 2560;
+  function mb(n) { return (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function stan(inp) {
+    var s = inp.parentNode.querySelector('.up-stan');
+    if (!s) { s = document.createElement('p'); s.className = 'up-stan'; s.setAttribute('aria-live', 'polite'); inp.insertAdjacentElement('afterend', s); }
+    return s;
+  }
+  function pokaz(inp, txt, typ) { var s = stan(inp); s.textContent = txt; s.className = 'up-stan ' + (typ || ''); }
+  function totalSize(form) {
+    var t = 0; form.querySelectorAll('input[type=file]').forEach(function (i) { for (var k = 0; k < i.files.length; k++) t += i.files[k].size; }); return t;
+  }
+  function jestHeic(f) { return /\.(heic|heif)$/i.test(f.name) || /hei[cf]/i.test(f.type); }
+  function zmniejsz(file) {
+    if (!window.createImageBitmap) return Promise.reject(new Error('brak'));
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+      var s = Math.min(1, MAXPX / Math.max(bmp.width, bmp.height));
+      var w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+      if (bmp.close) bmp.close();
+      var png = /png$/i.test(file.type);
+      var q = 0.85;
+      function enc() {
+        return new Promise(function (res) { c.toBlob(res, png ? 'image/png' : 'image/jpeg', png ? undefined : q); }).then(function (b) {
+          if (b && !png && b.size > LIMIT * 0.9 && q > 0.5) { q -= 0.1; return enc(); }
+          return b;
+        });
+      }
+      return enc().then(function (b) {
+        if (!b) throw new Error('enc');
+        var nm = file.name.replace(/\.(heic|heif|jpe?g|webp|png)$/i, '') + (png ? '.png' : '.jpg');
+        return new File([b], nm, { type: b.type, lastModified: Date.now() });
+      });
+    });
+  }
+  var pending = new WeakMap();
+  document.addEventListener('change', function (e) {
+    var inp = e.target;
+    if (!inp.matches || !inp.matches('input[type=file]') || !inp.files || !inp.files.length) return;
+    if (inp.accept && !/image/.test(inp.accept)) return;
+    var files = Array.prototype.slice.call(inp.files);
+    if (files.some(function (f) { return f._schZm; })) return;
+    pokaz(inp, files.length > 1 ? 'Zmniejszam zdjęcia (' + files.length + ')…' : 'Zmniejszam zdjęcie…', 'praca');
+    var p = Promise.all(files.map(function (f) {
+      if (!/^image\//.test(f.type) && !jestHeic(f)) return Promise.resolve(f);
+      if (/gif$/i.test(f.type) || (f.size < 600 * 1024 && !jestHeic(f))) return Promise.resolve(f);
+      return zmniejsz(f).then(function (n) { n._schZm = true; return n.size < f.size || jestHeic(f) ? n : f; }, function () {
+        if (jestHeic(f)) throw new Error('heic');
+        return f;
+      });
+    })).then(function (out) {
+      try { var dt = new DataTransfer(); out.forEach(function (f) { dt.items.add(f); }); inp.files = dt.files; } catch (err) {}
+      var suma = out.reduce(function (a, f) { return a + f.size; }, 0);
+      var form = inp.form;
+      if (form && totalSize(form) > LIMIT) pokaz(inp, 'Za duże nawet po zmniejszeniu (' + mb(suma) + ', limit serwera ok. ' + mb(LIMIT) + '). Wybierz mniej zdjęć naraz.', 'blad');
+      else pokaz(inp, 'Gotowe: ' + (out.length > 1 ? out.length + ' zdjęć, ' : '') + mb(suma) + '. Zapisz zmiany, żeby wgrać.', 'ok');
+    }).catch(function (err) {
+      pokaz(inp, err && err.message === 'heic' ? 'Ta przeglądarka nie otworzy zdjęcia HEIC z iPhone\'a. Wybierz je w Safari albo ustaw w iPhonie: Ustawienia → Aparat → Formaty → „Najbardziej zgodne”.' : 'Nie udało się przygotować zdjęcia. Spróbuj wybrać je jeszcze raz.', 'blad');
+      try { inp.value = ''; } catch (e2) {}
+    });
+    pending.set(inp, p);
+  }, true);
+  // nie wysyłaj formularza, póki zdjęcia się zmniejszają; blokuj, jeśli przekracza limit
+  document.addEventListener('submit', function (e) {
+    var form = e.target, wait = [];
+    form.querySelectorAll('input[type=file]').forEach(function (i) { var p = pending.get(i); if (p) wait.push(p); });
+    var big = totalSize(form) > LIMIT;
+    if (big) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var inp = Array.prototype.find.call(form.querySelectorAll('input[type=file]'), function (i) { return i.files && i.files.length; });
+      if (inp) { pokaz(inp, 'Razem ' + mb(totalSize(form)) + ' – to więcej niż limit serwera (ok. ' + mb(LIMIT) + '). Wybierz mniej zdjęć naraz.', 'blad'); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return;
+    }
+    if (wait.length && !form._schCzeka) {
+      e.preventDefault(); e.stopImmediatePropagation(); form._schCzeka = true;
+      var sub = e.submitter;
+      Promise.all(wait).catch(function () {}).then(function () { wait.forEach(function () {}); form.querySelectorAll('input[type=file]').forEach(function (i) { pending.delete(i); }); form._schCzeka = false; if (form.requestSubmit) form.requestSubmit(sub || undefined); else form.submit(); });
+    }
+  }, true);
+  // komunikat serwera o zdjęciu: pokaż go przy polu pliku w odpowiedniej karcie
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.querySelector('.msg.err, .flash.err, [role=alert]');
+    if (!box || !/zdj|plik|HEIC|grafik/i.test(box.textContent)) return;
+    var inp = document.querySelector('input[type=file][name="hero_tla[]"]') || document.querySelector('input[type=file]');
+    if (!inp) return;
+    var card = inp.closest('.fcard'); var t = card && card.querySelector('[data-fcard-toggle]');
+    if (t && t.getAttribute('aria-expanded') === 'false') t.click();
+    pokaz(inp, box.textContent.replace(/^\s*Nie zapisano\.?\s*Popraw, proszę:\s*/i, '').trim(), 'blad');
+    var a = document.createElement('a'); a.href = '#'; a.textContent = ' Przejdź do pola zdjęcia ↓';
+    a.addEventListener('click', function (ev) { ev.preventDefault(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    box.appendChild(a);
+    setTimeout(function () { inp.scrollIntoView({ block: 'center' }); }, 300);
+  });
+})();

@@ -275,6 +275,20 @@ class PanelPlugin extends Plugin
         if (!$t) { $t = bin2hex(random_bytes(24)); $this->sset('panel_csrf', $t); }
         return $t;
     }
+    /** audyt 12/2026: najmniejszy z limitów PHP (upload_max_filesize, post_max_size) w bajtach – dla JS zmniejszającego zdjęcia przed wysłaniem. */
+    private function limitUploadu(): int
+    {
+        $b = function (string $v): int { $v = trim($v); if ($v === '' || $v === '-1') return 0; $n = (float)$v; $u = strtolower(substr($v, -1)); return (int)($n * ($u === 'g' ? 1073741824 : ($u === 'm' ? 1048576 : ($u === 'k' ? 1024 : 1)))); };
+        $l = array_filter([$b((string)ini_get('upload_max_filesize')), $b((string)ini_get('post_max_size')), (int)$this->config->get('plugins.panel.max_mb', 12) * 1048576]);
+        return $l ? min($l) : 12582912;
+    }
+
+    /** Wysłane dane przekroczyły post_max_size – PHP wtedy wyrzuca cały formularz (pusty $_POST i $_FILES). */
+    private function postZaDuzy(): bool
+    {
+        return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
+    }
+
     private function checkCsrf(): bool
     {
         $t = (string)($_POST['_t'] ?? '');
@@ -358,6 +372,11 @@ class PanelPlugin extends Plugin
         if (!$this->grav['session']->isStarted()) { try { $this->grav['session']->start(); } catch (\Throwable $e) {} }
         $this->user = $this->currentUser();
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if ($this->postZaDuzy() && $this->user) {
+            $mb = number_format($this->limitUploadu() / 1048576, 1, ',', '');
+            $this->sset('panel_flash_err', 'Nie zapisano: wysłane zdjęcia były za duże dla serwera (limit ok. ' . $mb . ' MB na całe wysłanie). Wybierz zdjęcie jeszcze raz – panel sam je zmniejszy przed wysłaniem.');
+            $this->redirect($sub);
+        }
 
         if (($parts[0] ?? '') === 'wyloguj') {
             if ($method === 'POST' && $this->checkCsrf()) { $this->sset('panel_user', null); $this->sset('panel_csrf', null); }
@@ -935,6 +954,10 @@ class PanelPlugin extends Plugin
         if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE || $f['size'] > $max * 1048576) throw new \DomainException("Zdjęcie jest za duże. Wybierz plik mniejszy niż $max MB.");
         if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new \DomainException('Nie udało się wgrać zdjęcia. Spróbuj jeszcze raz.');
         $info = @getimagesize($f['tmp_name']);
+        $head = (string)@file_get_contents($f['tmp_name'], false, null, 0, 32);
+        if (!$info && (preg_match('/\.(heic|heif)$/i', (string)$f['name']) || preg_match('/ftyp(heic|heix|hevc|mif1|msf1)/', $head))) {
+            throw new \DomainException('To zdjęcie jest w formacie HEIC (iPhone). Wybierz je jeszcze raz w Safari/Chrome – panel zamieni je na JPG – albo w iPhonie: Ustawienia → Aparat → Formaty → „Najbardziej zgodne”.');
+        }
         $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'][$info[2] ?? 0] ?? null;
         if (!$ext) throw new \DomainException('To nie jest zdjęcie, które strona umie pokazać. Wybierz plik JPG, PNG albo WEBP.');
         if (!is_dir($dir)) @mkdir($dir, 0755, true);
@@ -942,8 +965,14 @@ class PanelPlugin extends Plugin
         $dst = $dir . '/' . $name;
         $px = (int)$this->config->get('plugins.panel.max_px', 2000);
         $done = false;
-        if (function_exists('imagecreatefromstring') && ($info[0] > $px || $info[1] > $px) && $ext !== 'gif') {
+        $orient = ($ext === 'jpg' && function_exists('exif_read_data')) ? (int)(@exif_read_data($f['tmp_name'])['Orientation'] ?? 1) : 1;
+        if (function_exists('imagecreatefromstring') && ($info[0] > $px || $info[1] > $px || $orient > 1) && $ext !== 'gif') {
+            $need = (int)($info[0] * $info[1] * 5 * 1.8) + 33554432;
+            $lim = (string)ini_get('memory_limit'); $limB = (int)$lim * (stripos($lim, 'g') !== false ? 1073741824 : (stripos($lim, 'm') !== false ? 1048576 : 1));
+            if ($lim !== '-1' && $limB < $need) @ini_set('memory_limit', (string)min(768, (int)ceil($need / 1048576)) . 'M');
             $im = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
+            if ($im && $orient > 1) { $r = [3 => 180, 6 => -90, 8 => 90][$orient] ?? 0; if ($r) { $t = imagerotate($im, $r, 0); if ($t) { $im = $t; if ($r !== 180) $info = [$info[1], $info[0], $info[2]]; } } }
+            if ($im && $info[0] <= $px && $info[1] <= $px) { $done = imagejpeg($im, $dst, 88); $im = null; }
             if ($im) {
                 $sc = $px / max($info[0], $info[1]);
                 $nw = (int)round($info[0] * $sc); $nh = (int)round($info[1] * $sc);
@@ -3280,20 +3309,22 @@ class PanelPlugin extends Plugin
                 ];
             }
         }
-        // nowe wgrane pliki
+        // nowe wgrane pliki – audyt 12/2026: nowe zdjęcia idą na początek (od razu widoczne jako pierwsze tło)
+        $nowe = [];
         if (!empty($_FILES['hero_tla']['name']) && is_array($_FILES['hero_tla']['name'])) {
             foreach ($_FILES['hero_tla']['name'] as $i => $nm) {
                 $f = ['name' => $nm, 'type' => $_FILES['hero_tla']['type'][$i] ?? '', 'tmp_name' => $_FILES['hero_tla']['tmp_name'][$i] ?? '', 'error' => $_FILES['hero_tla']['error'][$i] ?? UPLOAD_ERR_NO_FILE, 'size' => $_FILES['hero_tla']['size'][$i] ?? 0];
                 try {
                     $saved = $this->uploadOne($f, $dir);
-                    if ($saved !== '') $tla[] = ['plik' => $saved, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
+                    if ($saved !== '') $nowe[] = ['plik' => $saved, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
                 } catch (\DomainException $e) {
                     throw $e;
                 }
             }
         }
         $gal = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), $dir);
-        if ($gal !== '') $tla[] = ['plik' => $gal, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
+        if ($gal !== '') $nowe[] = ['plik' => $gal, 'czas' => $H['tlo_czas'], 'punkt' => '45% 40%', 'opis' => ''];
+        if ($nowe) $tla = array_merge($nowe, $tla);
         if ($tla) {
             $H['tla'] = $tla;
             $H['zdjecie'] = $tla[0]['plik'];
@@ -3509,6 +3540,7 @@ class PanelPlugin extends Plugin
         $assets = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/plugins/panel/assets');
         $ver = (int)@filemtime(__DIR__ . '/assets/panel.css') . (int)@filemtime(__DIR__ . '/assets/panel.js');
         $msgs = '';
+        $fe = $this->sget('panel_flash_err'); if ($fe) { $this->sset('panel_flash_err', null); array_unshift($this->msg, ['err', (string)$fe]); }
         foreach ($this->msg as [$k, $m]) $msgs .= '<p class="msg ' . $k . '" role="' . ($k === 'err' ? 'alert' : 'status') . '">' . $this->h($m) . '</p>';
         $toast = $this->sget('panel_toast'); if ($toast) { $this->sset('panel_toast', null); $msgs .= '<div class="toast" data-toast role="status">' . $this->h((string)$toast) . '</div>'; }
         $hist = ($logged && $this->user && $this->mozeHistorie()) ? '<a class="hist-nav" href="' . $base . '/historia">Historia zmian</a>' : '';
@@ -3522,7 +3554,7 @@ class PanelPlugin extends Plugin
             . '<main class="wrap">' . $home . $this->phoneHint() . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
             . '<footer class="foot"><a href="' . $site . '" target="_blank" rel="noopener">Zobacz stronę Mokotowa</a><span class="foot-sep" aria-hidden="true">·</span><span class="foot-okate">Projekt i wykonanie: <a href="https://okate.art" rel="noopener">OKATE.ART</a></span></footer>'
             . ($this->editor ? '<script src="' . $assets . '/tinymce/tinymce.min.js?v=6.8.5"></script>' : '')
-            . '<script src="' . $assets . '/panel.js?v=' . $ver . '" data-assets="' . $assets . '" data-token="' . $this->h($this->csrf()) . '"></script></body></html>';
+            . '<script src="' . $assets . '/panel.js?v=' . $ver . '" data-assets="' . $assets . '" data-token="' . $this->h($this->csrf()) . '" data-upload-max="' . $this->limitUploadu() . '"></script></body></html>';
     }
 
     /* ---------------------------- galeria ---------------------------- */
