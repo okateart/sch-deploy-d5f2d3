@@ -158,14 +158,18 @@ class Schpulawska extends Theme
         $wg0 = function ($p) { if (!$p) return []; if (is_array($p)) return (array)($p['wyglad'] ?? []); $h = $p->header(); $w = $h instanceof \ArrayAccess ? ($h['wyglad'] ?? null) : (is_object($h) ? ($h->wyglad ?? null) : (((array)$h)['wyglad'] ?? null)); return (array)($w ?? []); };
         $wyglad = function ($loc, $page = null) use ($wg0) { $pw = ($page && $page !== $loc) ? $wg0($page) : []; return $pw ?: $wg0($loc); };
         $f('sch_przyciski', function ($loc = null, $page = null) use ($wyglad) { return ((string)($wyglad($loc, $page)['przyciski'] ?? '')) === 'stare' ? 'stare' : 'obrys'; });
-        // t438u: szerokość górnej części na dużych ekranach (wyglad.szerokosc: ogr|pelna, szer_max, boki: rozmyte|kolor, boki_kolor); brak = ogr + rozmyte
+        // t442u: dwa niezależne ustawienia: zdjęcie na górze (wyglad.zdjecie_szer: pelna|ogr, domyślnie pelna; boki rozmyte|kolor)
+        // i zawartość menu (wyglad.menu_szer: 1280–1920 lub 'pelna', domyślnie 1600). Stary klucz szer_max (t438u) → szerokość menu/zdjęcia.
         $f('sch_szerokosc', function ($loc = null, $page = null) use ($wyglad) {
             $W = $wyglad($loc, $page);
-            if ((string)($W['szerokosc'] ?? '') === 'pelna') return ' data-szer="pelna"';
-            $mx = max(1280, min(1920, (int)($W['szer_max'] ?? 1600) ?: 1600));
+            $num = fn($v) => max(1280, min(1920, (int)$v ?: 1600));
+            $ms = $W['menu_szer'] ?? ($W['szer_max'] ?? 1600);
+            $menuPelna = (string)$ms === 'pelna';
+            $mx = $menuPelna ? 1600 : $num($ms);
+            $zdj = (string)($W['zdjecie_szer'] ?? 'pelna') === 'ogr' ? 'ogr' : 'pelna';
             $kol = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($W['boki_kolor'] ?? '')) ? (string)$W['boki_kolor'] : '';
             $boki = (string)($W['boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte';
-            return ' data-szer="ogr" data-boki="' . $boki . '" style="--top-max:' . $mx . 'px' . ($kol ? ';--boki-kolor:' . $kol : '') . '"';
+            return ' data-szer="' . $zdj . '" data-boki="' . $boki . '" data-menu="' . ($menuPelna ? 'pelna' : 'kol') . '" style="--top-max:' . $mx . 'px;--menu-max:' . $mx . 'px' . ($kol ? ';--boki-kolor:' . $kol : '') . '"';
         });
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));

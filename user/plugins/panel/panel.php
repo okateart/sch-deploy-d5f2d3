@@ -2117,11 +2117,12 @@ class PanelPlugin extends Plugin
             $Wg['paleta'] = $pal;
             $Wg['paralaksa'] = $flag('wyglad_paralaksa');
             if (isset($_POST['wyglad_przyciski'])) $Wg['przyciski'] = $_POST['wyglad_przyciski'] === 'stare' ? 'stare' : 'obrys';
-            if (isset($_POST['wyglad_szerokosc'])) { // t438u
-                $Wg['szerokosc'] = $_POST['wyglad_szerokosc'] === 'pelna' ? 'pelna' : 'ogr';
-                $Wg['szer_max'] = max(1280, min(1920, (int)($_POST['wyglad_szer_max'] ?? 1600) ?: 1600));
+            if (isset($_POST['wyglad_zdjecie_szer'])) { // t442u: zdjęcie na górze i zawartość menu – osobno
+                $Wg['zdjecie_szer'] = $_POST['wyglad_zdjecie_szer'] === 'ogr' ? 'ogr' : 'pelna';
+                $Wg['menu_szer'] = !empty($_POST['wyglad_menu_pelna']) ? 'pelna' : max(1280, min(1920, (int)($_POST['wyglad_menu_szer'] ?? 1600) ?: 1600));
                 $Wg['boki'] = ($_POST['wyglad_boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte';
                 $Wg['boki_kolor'] = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($_POST['wyglad_boki_kolor'] ?? '')) ? (string)$_POST['wyglad_boki_kolor'] : '#222222';
+                unset($Wg['szerokosc'], $Wg['szer_max']);
             }
             $h['wyglad'] = $Wg;
             $Gp = (array)($h['pas_grupy'] ?? []);
@@ -2284,9 +2285,10 @@ class PanelPlugin extends Plugin
         $pcur = (string)($Wg['paleta'] ?? 'a'); if (!isset($pals[$pcur])) $pcur = 'a';
         $o .= $this->formCard('wyglad', 'Wygląd i paleta kolorów', 'Kolory akcentu i efekt paralaksy.', '#3b3a36',
             $this->field('wyglad_paleta', 'Paleta akcentu', $this->selectOpts('wyglad_paleta', $pals, $pcur), 'Czerwień zostaje w logo i przycisku „Oglądaj online”.', 'fld-short')
-            . $this->field('wyglad_szerokosc', 'Szerokość górnej części na dużych ekranach', $this->selectOpts('wyglad_szerokosc', ['ogr' => 'Ograniczona (domyślnie)', 'pelna' => 'Pełna szerokość'], ($Wg['szerokosc'] ?? '') === 'pelna' ? 'pelna' : 'ogr'), 'Menu i duże zdjęcie u góry. Na ekranach szerszych niż ustawiona szerokość zostają wyśrodkowane; na laptopach i telefonach nic się nie zmienia.', 'fld-short')
-            . $this->field('wyglad_szer_max', 'Maksymalna szerokość (px)', '<input id="wyglad_szer_max" name="wyglad_szer_max" type="number" min="1280" max="1920" step="10" value="' . $this->h((string)($Wg['szer_max'] ?? 1600)) . '">', 'Od 1280 do 1920, domyślnie 1600.', 'fld-num')
-            . $this->field('wyglad_boki', 'Tło po bokach', $this->selectOpts('wyglad_boki', ['rozmyte' => 'Rozmyte zdjęcie (domyślnie)', 'kolor' => 'Jednolity kolor'], ($Wg['boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte'), 'Rozmyte zdjęcie zmienia się razem z pokazem zdjęć i ma ten sam filtr.', 'fld-short')
+            . $this->field('wyglad_menu_szer', 'Szerokość zawartości menu (px)', '<input id="wyglad_menu_szer" name="wyglad_menu_szer" type="number" min="1280" max="1920" step="10" value="' . $this->h((string)($Wg['menu_szer'] ?? ($Wg['szer_max'] ?? 1600)) === 'pelna' ? '1600' : (string)($Wg['menu_szer'] ?? ($Wg['szer_max'] ?? 1600))) . '">', 'Biały pasek menu zawsze sięga krawędzi ekranu; logo, linki i przyciski stoją w wyśrodkowanej kolumnie tej szerokości (1280–1920, domyślnie 1600). Na mniejszych ekranach nic się nie zmienia.', 'fld-num')
+            . $this->field('wyglad_menu_pelna', 'Menu na pełną szerokość', '<label class="ch"><input type="checkbox" id="wyglad_menu_pelna" name="wyglad_menu_pelna" value="1"' . ((string)($Wg['menu_szer'] ?? ($Wg['szer_max'] ?? 1600)) === 'pelna' ? ' checked' : '') . '><span>Logo i przyciski przy samych krawędziach ekranu</span></label>', '', 'fld-short')
+            . $this->field('wyglad_zdjecie_szer', 'Szerokość zdjęcia na górze', $this->selectOpts('wyglad_zdjecie_szer', ['pelna' => 'Pełna szerokość (domyślnie)', 'ogr' => 'Ograniczona do szerokości menu'], ($Wg['zdjecie_szer'] ?? '') === 'ogr' ? 'ogr' : 'pelna'), 'Duże zdjęcie z napisem i pas odliczania. Przy „Ograniczonej” na bardzo szerokich ekranach po bokach jest tło wybrane niżej.', 'fld-short')
+            . $this->field('wyglad_boki', 'Tło po bokach (przy ograniczonym zdjęciu)', $this->selectOpts('wyglad_boki', ['rozmyte' => 'Rozmyte zdjęcie (domyślnie)', 'kolor' => 'Jednolity kolor'], ($Wg['boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte'), 'Rozmyte zdjęcie zmienia się razem z pokazem zdjęć i ma ten sam filtr.', 'fld-short')
             . $this->field('wyglad_boki_kolor', 'Kolor po bokach', '<input id="wyglad_boki_kolor" name="wyglad_boki_kolor" type="color" value="' . $this->h(preg_match('/^#[0-9a-fA-F]{6}$/', (string)($Wg['boki_kolor'] ?? '')) ? (string)$Wg['boki_kolor'] : '#222222') . '">', 'Używany przy „Jednolity kolor”.', 'fld-short')
             . $this->field('wyglad_przyciski', 'Styl przycisków', $this->selectOpts('wyglad_przyciski', ['obrys' => 'Obrys jak „Znajdź grupę” (domyślnie)', 'stare' => 'Dotychczasowe (zaokrąglone, kolorowe)'], ($Wg['przyciski'] ?? '') === 'stare' ? 'stare' : 'obrys'), 'Wszystkie przyciski na stronie (oprócz MOKOTÓW/URSYNÓW w menu). Ustawienie Mokotowa obowiązuje też na stronie tytułowej.', 'fld-short')
             . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.'), '◐');

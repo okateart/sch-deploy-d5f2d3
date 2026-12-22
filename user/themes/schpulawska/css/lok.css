@@ -1392,7 +1392,6 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
 }
 
 /* t438u: ograniczona szerokość górnej części na dużych ekranach (nagłówek + hero); po bokach rozmyte zdjęcie albo kolor */
-html[data-szer="ogr"] .top { max-width: var(--top-max, 1600px); margin-inline: auto; }
 html[data-szer="ogr"] .hero-wrap, html[data-szer="ogr"] .hero:not(.hero-joined) { max-width: var(--top-max, 1600px); margin-inline: auto; position: relative; z-index: 1; }
 .hero-boki { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--boki-kolor, var(--foot, #222)); }
 html[data-boki="kolor"] .hero-boki { background: var(--boki-kolor, var(--foot, #222)); }
@@ -1401,3 +1400,6 @@ html[data-boki="kolor"] .hero-boki { background: var(--boki-kolor, var(--foot, #
 .hero-boki img.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .hero-boki img { transition: none; } }
 @media (max-width: 1280px) { .hero-boki { display: none; } }
+
+/* t442u: biały pasek menu na pełną szerokość, zawartość menu w wyśrodkowanej kolumnie (--menu-max) */
+html[data-menu="kol"] .top { padding-inline: max(clamp(.8rem, 2vw, 1.5rem), calc((100% - var(--menu-max, 1600px)) / 2 + clamp(.8rem, 2vw, 1.5rem))); }
