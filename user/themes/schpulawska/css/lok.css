@@ -1326,3 +1326,13 @@ html { background: var(--foot); }
 .hero-in:has(> .hero-napis.wyr-right) > .hero-actions { justify-content: flex-end; }
 .hero-in:has(> .hero-napis.wyr-center) > .hero-lead { margin-inline: auto; text-align: center; }
 .hero-in:has(> .hero-napis.wyr-right) > .hero-lead { margin-left: auto; text-align: right; }
+/* t429u: „Oglądaj online” pulsuje tylko w trakcie transmisji (html[data-live] ustawia js/lok/stream.js) */
+.btn-watch { position: relative; }
+html[data-live] .btn-watch.puls { animation: schPuls 1.8s ease-out infinite; }
+html[data-live] .btn-watch.puls::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid currentColor; opacity: 0; pointer-events: none; animation: schPulsRing 1.8s ease-out infinite; }
+@keyframes schPuls { 0%, 100% { box-shadow: 0 0 0 0 rgba(227,27,27,.55); } 70% { box-shadow: 0 0 0 .9rem rgba(227,27,27,0); } }
+@keyframes schPulsRing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.18, 1.45); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-live] .btn-watch.puls, html[data-live] .btn-watch.puls::after { animation: none; }
+  html[data-live] .btn-watch.puls { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 1.2rem rgba(227,27,27,.7); }
+}

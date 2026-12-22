@@ -136,6 +136,7 @@
     }
     sec.classList.remove('is-hidden');
     sec.removeAttribute('hidden');
+    if (window.SCH_PV_LIVE) { setState('live'); return; } // t429u: podgląd w panelu – „jak w trakcie transmisji”, bez osadzania YouTube
     if (forced || t.live) { setState('live'); embed(); return; }
     setState('wait');
     var s = Math.max(0, Math.floor((t.at - now) / 1000));

@@ -1718,6 +1718,16 @@ document.addEventListener('click', function (e) {
     var c = t.closest('[data-pv-card]');
     if (c) send(c.getAttribute('data-pv-card'), '');
   });
+  // t429u: „Pokaż w podglądzie jak w trakcie transmisji” – stan trzymany w panelu i wysyłany po każdym odświeżeniu podglądu
+  var pvLive = false;
+  function sendLive() { try { if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'sch-pv-live', on: pvLive }, '*'); } catch (e) {} }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pv-live]'); if (!b) return;
+    e.preventDefault(); pvLive = !pvLive; b.setAttribute('aria-pressed', pvLive ? 'true' : 'false');
+    b.textContent = pvLive ? 'Wróć do zwykłego podglądu' : 'Pokaż w podglądzie jak w trakcie transmisji';
+    sendLive(); send('haslo', 'hero_ogladaj_puls');
+  });
+  if (frame) frame.addEventListener('load', function () { if (pvLive) setTimeout(sendLive, 60); });
   if (frame) frame.addEventListener('load', function () {
     if (!last) return;
     var l = last; setTimeout(function () { send(l.card, l.field, true); }, 120);

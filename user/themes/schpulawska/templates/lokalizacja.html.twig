@@ -95,7 +95,7 @@
         {% if (H.pokaz_opis ?? false) and H.opis %}<p class="hero-lead">{{ H.opis|nl2br }}</p>{% endif %}
         {% if (H.pokaz_ogladaj ?? false) or (H.pokaz_dojazd ?? false) %}
         <div class="hero-actions">
-          {% if H.pokaz_ogladaj ?? false %}<a class="btn {{ (H.ogladaj_styl ?? 'brand') == 'ghost' ? 'btn-ghost' : 'btn-brand' }} btn-watch" data-sch-edit="hero_ogladaj" href="{{ (H.ogladaj_link ?? '')|trim ?: '#transmisja' }}"><span class="live-dot" aria-hidden="true"></span><span class="w-off">{{ H.ogladaj_tekst|default('')|trim ?: 'Oglądaj online' }}</span><span class="w-on">NA ŻYWO — oglądaj</span></a>{% endif %}
+          {% if H.pokaz_ogladaj ?? false %}<a class="btn {{ (H.ogladaj_styl ?? 'brand') == 'ghost' ? 'btn-ghost' : 'btn-brand' }} btn-watch{{ (H.ogladaj_puls ?? true) ? ' puls' : '' }}" data-sch-edit="hero_ogladaj" href="{{ (H.ogladaj_link ?? '')|trim ?: '#transmisja' }}"><span class="live-dot" aria-hidden="true"></span><span class="w-off">{{ H.ogladaj_tekst|default('')|trim ?: 'Oglądaj online' }}</span><span class="w-on">NA ŻYWO — oglądaj</span></a>{% endif %}
           {% if H.pokaz_dojazd ?? false %}<a data-sch-edit="hero_dojazd hero_przycisk_dojazd" class="btn {{ (H.dojazd_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }}" href="{{ (H.dojazd_link ?? '')|trim ?: LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd|default('')|trim ?: 'Jak dojechać' }}</a>{% endif %}
         </div>
         {% endif %}

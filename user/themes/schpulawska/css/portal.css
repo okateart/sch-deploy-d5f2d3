@@ -284,3 +284,7 @@ html { background: var(--foot); }
 .zegar-klapki .count b span { display: block; margin: 0; font-size: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
 .zegar-klapki .count b .flap-ch { display: inline-block; }
 .zegar-klapki .count b i { display: block; }
+/* t429u: przycisk YouTube pulsuje tylko w trakcie transmisji (data-state="live" ustawia js/portal.js) */
+.stream[data-state="live"] .stream-live .btn-yt { animation: schPulsP 1.8s ease-out infinite; }
+@keyframes schPulsP { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,59,59,.6); } 70% { box-shadow: 0 0 0 1rem rgba(255,59,59,0); } }
+@media (prefers-reduced-motion: reduce) { .stream[data-state="live"] .stream-live .btn-yt { animation: none; box-shadow: 0 0 0 3px #FF3B3B; } }

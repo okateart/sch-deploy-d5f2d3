@@ -244,6 +244,7 @@
     window.addEventListener('message', function (e) {
       if (e.source !== window.parent) return;
       var d = e.data;
+      if (d && d.type === 'sch-pv-live') { window.SCH_PV_LIVE = !!d.on; if (!d.on) { document.documentElement.removeAttribute('data-live'); var st = document.getElementById('transmisja'); if (st) st.setAttribute('data-state', 'wait'); } return; }
       if (!d || d.type !== 'sch-pv-focus') return;
       clearFocus();
       var sel = CARD_SEL[d.card];

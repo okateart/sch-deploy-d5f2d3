@@ -255,6 +255,7 @@ class Podglad
         foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) if ($heroForm || isset($p['hero_' . $pk])) $H[$pk] = !empty($p['hero_' . $pk]);
         if ($heroForm) {
             $H['ogladaj_tekst'] = $in('hero_ogladaj_tekst', 40);
+            if (array_key_exists('hero_ogladaj_puls', $p)) $H['ogladaj_puls'] = !empty($p['hero_ogladaj_puls']);
             foreach (['ogladaj_link', 'dojazd_link'] as $lk) { $H[$lk] = $in('hero_' . $lk, 300); if (preg_match('/^\s*(javascript|data|vbscript):/i', $H[$lk])) $H[$lk] = ''; }
             foreach (['ogladaj_styl', 'dojazd_styl'] as $sk) { $sv = (string)($p['hero_' . $sk] ?? ''); $H[$sk] = in_array($sv, ['brand', 'ghost'], true) ? $sv : ''; }
             if (array_key_exists('hero_przycisk_dojazd', $p)) $H['przycisk_dojazd'] = $in('hero_przycisk_dojazd', 40);

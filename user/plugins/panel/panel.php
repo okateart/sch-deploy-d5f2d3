@@ -2057,6 +2057,7 @@ class PanelPlugin extends Plugin
             }
             foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) $H[$pk] = $flag('hero_' . $pk);
             $H['ogladaj_tekst'] = $in('hero_ogladaj_tekst', 40);
+            if (array_key_exists('hero_ogladaj_puls', $_POST)) $H['ogladaj_puls'] = $flag('hero_ogladaj_puls'); // t429u
             $H['ogladaj_link'] = $in('hero_ogladaj_link', 300);
             $H['dojazd_link'] = $in('hero_dojazd_link', 300);
             foreach (['ogladaj_styl', 'dojazd_styl'] as $sk) { $sv = (string)($_POST['hero_' . $sk] ?? ''); $H[$sk] = in_array($sv, ['brand', 'ghost'], true) ? $sv : ''; }
@@ -2160,6 +2161,8 @@ class PanelPlugin extends Plugin
             $sw('hero_pokaz_ogladaj', 'Pokaż przycisk „Oglądaj online”', !empty($H['pokaz_ogladaj']))
             . '<div class="row2">' . $txt('hero_ogladaj_tekst', 'Napis', $g($H, 'ogladaj_tekst'), 'Puste = „Oglądaj online”.', 40) . $txt('hero_ogladaj_link', 'Link', $g($H, 'ogladaj_link'), 'Puste = przewiń do transmisji.', 300)
             . $this->field('hero_ogladaj_styl', 'Styl', $this->selectOpts('hero_ogladaj_styl', ['brand' => 'Pełny (kolor lokalizacji)', 'ghost' => 'Obrys (przezroczysty)'], $g($H, 'ogladaj_styl') ?: 'brand'), '', 'fld-short') . '</div>'
+            . $sw('hero_ogladaj_puls', 'Pulsuj w trakcie transmisji', ($H['ogladaj_puls'] ?? true) !== false)
+            . '<p class="hint">W trakcie transmisji przycisk zmienia napis na „NA ŻYWO — oglądaj” i delikatnie pulsuje; poza transmisją jest spokojny. <button type="button" class="btn small ghost" data-pv-live aria-pressed="false">Pokaż w podglądzie jak w trakcie transmisji</button></p>'
             . $sw('hero_pokaz_dojazd', 'Pokaż przycisk dojazdu', !empty($H['pokaz_dojazd']))
             . '<div class="row2">' . $txt('hero_przycisk_dojazd', 'Napis', $g($H, 'przycisk_dojazd'), 'Puste = „Jak dojechać”.', 40) . $txt('hero_dojazd_link', 'Link', $g($H, 'dojazd_link'), 'Puste = mapa lokalizacji.', 300)
             . $this->field('hero_dojazd_styl', 'Styl', $this->selectOpts('hero_dojazd_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'dojazd_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
