@@ -4258,7 +4258,8 @@ class PanelPlugin extends Plugin
             if ($md['description'] === '') unset($md['description']);
             $nh['metadata'] = $md;
             $W = (array)($P['welcome'] ?? []);
-            foreach (['eyebrow' => 80, 'hello' => 40, 'line_a' => 60, 'line_b' => 60, 'lead' => 400] as $f => $max) {
+            unset($W['eyebrow'], $W['hello']); // audyt 12/2026: te napisy usunięte ze strony
+            foreach (['line_a' => 60, 'line_b' => 60, 'lead' => 400] as $f => $max) {
                 if (array_key_exists('welcome_' . $f, $_POST)) $W[$f] = mb_substr(trim(preg_replace('/[ \t]+/u', ' ', strip_tags((string)$_POST['welcome_' . $f]))), 0, $max);
             }
             // t333: wyrównanie tekstu powitania
@@ -4320,12 +4321,15 @@ class PanelPlugin extends Plugin
         $W = (array)($P['welcome'] ?? []);
         $g = $this->field('tytul', 'Tytuł strony (SEO, w karcie przeglądarki)', '<input id="tytul" name="tytul" value="' . $e($h['title'] ?? '') . '">');
         $g .= $this->field('opis_seo', 'Opis strony (SEO)', '<textarea id="opis_seo" name="opis_seo" rows="2">' . $e(((array)($h['metadata'] ?? []))['description'] ?? '') . '</textarea>');
-        foreach (['eyebrow' => 'Napis nad nagłówkiem', 'hello' => 'Powitanie', 'line_a' => 'Nagłówek – pierwsza część', 'line_b' => 'Nagłówek – druga część (kolorowa)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
-            $g .= $this->field('welcome_' . $f, $lbl, '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($W[$f] ?? '') . '">');
+        $ph = ['line_a' => 'Jeden KOŚCIÓŁ', 'line_b' => 'dwie LOKALIZACJE', 'lead' => ''];
+        foreach (['line_a' => 'Nagłówek – pierwsza linia (czerwona)', 'line_b' => 'Nagłówek – druga linia (niebieska)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
+            $val = (string)($W[$f] ?? '');
+            if (in_array($val, ['Jeden kościół,', 'dwie lokalizacje.'], true)) $val = ''; // stare domyślne = puste (nowa domyślna)
+            $g .= $this->field('welcome_' . $f, $lbl, '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($val) . '"' . ($ph[$f] !== '' ? ' placeholder="' . $e($ph[$f]) . '"' : '') . '>', $ph[$f] !== '' ? 'Puste = „' . $ph[$f] . '”. Wielkość liter jest zachowywana dokładnie tak, jak wpiszesz.' : '');
         }
         // t332: pole „Tekst pod wyborem lokalizacji” usunięte – pasek nie jest już wyświetlany
         $wyr = in_array((string)($W['wyrownanie'] ?? ''), ['left', 'right'], true) ? (string)$W['wyrownanie'] : 'center';
-        $g .= $this->field('welcome_wyrownanie', 'Wyrównanie tekstu powitania', $this->selectOpts('welcome_wyrownanie', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $wyr), 'Dotyczy napisu nad nagłówkiem, „Witaj!”, nagłówka i tekstu pod nim.', 'fld-short');
+        $g .= $this->field('welcome_wyrownanie', 'Wyrównanie tekstu powitania', $this->selectOpts('welcome_wyrownanie', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $wyr), 'Dotyczy dwuliniowego nagłówka i tekstu pod nim.', 'fld-short');
         $o .= $this->formCard('strona', 'Strona i powitanie', 'Tytuł i opis dla wyszukiwarek oraz powitanie nad wyborem lokalizacji.', '#4A433D', $g, '⌂');
         $dir = dirname($this->portalFile());
         $defs = ['mokotow' => ['#E31B1B', '45', '40'], 'ursynow' => ['#0096F8', '55', '50']];

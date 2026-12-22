@@ -17,7 +17,7 @@
 
 {# --- wartości domyślne --- #}
 {% set d_welcome = {
-  eyebrow: 'Społeczność Chrześcijańska Puławska', hello: 'Witaj!', line_a: 'Jeden kościół,', line_b: 'dwie lokalizacje.',
+  line_a: 'Jeden KOŚCIÓŁ', line_b: 'dwie LOKALIZACJE',
   lead: 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'
 } %}
 {% set d_loc = {
@@ -47,7 +47,8 @@
 } %}
 
 {# --- scalenie: niepuste pola z panelu nadpisują domyślne --- #}
-{% set w = d_welcome|merge((P.welcome ?? {})|filter(v => v is not null and v != '')) %}
+{# audyt 12/2026: bez małego napisu i „Witaj!”; stare domyślne hasła z zapisanych danych zastępowane nowymi #}
+{% set w = d_welcome|merge((P.welcome ?? {})|filter((v, k) => v is not null and v != '' and k not in ['eyebrow', 'hello'] and v not in ['Jeden kościół,', 'dwie lokalizacje.'])) %}
 {% set loc_a = d_loc.a|merge((P.mokotow ?? {})|filter(v => v is not null and v != '')) %}
 {% set loc_b = d_loc.b|merge((P.ursynow ?? {})|filter(v => v is not null and v != '')) %}
 {% set locs = [ { cfg: loc_a, raw: (P.mokotow ?? {}) }, { cfg: loc_b, raw: (P.ursynow ?? {}) } ] %}
@@ -105,8 +106,7 @@
     {# t333: wyrównanie tekstu powitania z panelu (portal.welcome.wyrownanie: left|center|right); brak = środek #}
     {% set wyr = (P.welcome.wyrownanie ?? 'center') in ['left', 'right'] ? P.welcome.wyrownanie : 'center' %}
     <section class="welcome{{ wyr != 'center' ? ' wyr-' ~ wyr : '' }}" aria-labelledby="h-welcome" data-wyrownanie="{{ wyr }}">
-      <p class="eyebrow">{{ w.eyebrow }}</p>
-      <h1 id="h-welcome"><span class="hello">{{ w.hello }}</span> <span class="ca">{{ w.line_a }}</span> <span class="cb">{{ w.line_b }}</span></h1>
+      <h1 id="h-welcome"><span class="ca">{{ w.line_a }}</span> <span class="cb">{{ w.line_b }}</span></h1>
       <p class="lead">{{ w.lead|nl2br }}</p>
     </section>
 

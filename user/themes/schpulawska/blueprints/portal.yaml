@@ -24,12 +24,6 @@ form:
               type: section
               title: "Napisy na górze strony"
               underline: true
-            header.portal.welcome.eyebrow:
-              type: text
-              label: "Mały napis nad hasłem"
-            header.portal.welcome.hello:
-              type: text
-              label: "Powitanie (np. „Witaj!”)"
             header.portal.welcome.line_a:
               type: text
               label: "Hasło, pierwsza linia (czerwona)"

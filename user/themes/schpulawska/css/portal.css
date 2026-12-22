@@ -65,6 +65,7 @@ a { color: inherit; text-underline-offset: .15em; }
 .welcome h1 { font-family: var(--display); font-weight: 800; letter-spacing: -.025em; line-height: 1.08; font-size: clamp(2.1rem, 5.6vw, 4rem); margin: 0 0 1rem; }
 .welcome h1 span { display: inline-block; }
 .welcome h1 .hello { display: block; font-size: .5em; font-weight: 700; letter-spacing: 0; color: var(--muted); margin-bottom: .2em; }
+.welcome h1 .ca, .welcome h1 .cb { display: block; }
 .welcome h1 .ca { color: var(--a-dark); }
 .welcome h1 .cb { color: var(--b-dark); }
 .lead { font-size: clamp(1.02rem, 1.7vw, 1.2rem); color: #3D3D3D; margin: 0 auto 1.2rem; max-width: 42rem; }
