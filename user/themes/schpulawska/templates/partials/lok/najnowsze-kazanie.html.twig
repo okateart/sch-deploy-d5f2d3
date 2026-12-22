@@ -12,7 +12,7 @@
           <div class="feat-body">
             {% if (f.seriesKind ?? 'seria') != 'pojedyncze' %}<p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>{% endif %}
             <h3><a href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">{{ f.title }}</a></h3>
-            <p class="by">{{ f.preacher }}{% if f.preacher and f.dateText %} · {% endif %}{{ f.dateText }}</p>
+            {% if f.preacher %}<p class="by">{{ f.preacher }}</p>{% endif %}
             {% if f.opis %}<p class="feat-opis">{{ f.opis }}</p>{% endif %}
             {% if kaz_dop ?? '' %}<p class="feat-dop">{{ kaz_dop|nl2br }}</p>{% endif %}
           </div>
