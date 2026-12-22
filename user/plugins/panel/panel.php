@@ -951,7 +951,14 @@ class PanelPlugin extends Plugin
     {
         if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return '';
         $max = (int)$this->config->get('plugins.panel.max_mb', 12);
-        if ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE || $f['size'] > $max * 1048576) throw new \DomainException("Zdjęcie jest za duże. Wybierz plik mniejszy niż $max MB.");
+        if (is_array($f['error'] ?? null)) throw new \DomainException('Błąd formularza zdjęć (pole wielokrotne). Odśwież panel i spróbuj jeszcze raz.');
+        $err = (int)($f['error'] ?? 0);
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE || $f['size'] > $max * 1048576) {
+            $lim = number_format($this->limitUploadu() / 1048576, 1, ',', '');
+            try { $this->grav['log']->warning('panel upload za duży: ' . json_encode(['plik' => $f['name'] ?? '', 'rozmiar' => $f['size'] ?? 0, 'blad' => $err, 'upload_max_filesize' => ini_get('upload_max_filesize'), 'post_max_size' => ini_get('post_max_size')])); } catch (\Throwable $e) {}
+            $ile = $f['size'] > 0 ? ' (ma ' . number_format($f['size'] / 1048576, 1, ',', '') . ' MB)' : '';
+            throw new \DomainException('Zdjęcie „' . (string)($f['name'] ?? '') . '”' . $ile . ' jest za duże dla serwera – limit to ok. ' . $lim . ' MB (upload_max_filesize=' . ini_get('upload_max_filesize') . ', kod ' . $err . '). Wybierz je jeszcze raz – panel zmniejszy je przed wysłaniem.');
+        }
         if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new \DomainException('Nie udało się wgrać zdjęcia. Spróbuj jeszcze raz.');
         $info = @getimagesize($f['tmp_name']);
         $head = (string)@file_get_contents($f['tmp_name'], false, null, 0, 32);

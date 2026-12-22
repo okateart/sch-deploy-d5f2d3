@@ -1759,14 +1759,18 @@ document.addEventListener('click', function (e) {
     return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
       var s = Math.min(1, MAXPX / Math.max(bmp.width, bmp.height));
       var w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var c = document.createElement('canvas'); c.width = w; c.height = h; // eslint-disable-line
       c.getContext('2d').drawImage(bmp, 0, 0, w, h);
       if (bmp.close) bmp.close();
       var png = /png$/i.test(file.type);
       var q = 0.85;
       function enc() {
         return new Promise(function (res) { c.toBlob(res, png ? 'image/png' : 'image/jpeg', png ? undefined : q); }).then(function (b) {
-          if (b && !png && b.size > LIMIT * 0.9 && q > 0.5) { q -= 0.1; return enc(); }
+          if (b && !png && b.size > LIMIT * 0.9 && q > 0.55) { q -= 0.1; return enc(); }
+          if (b && b.size > LIMIT * 0.9 && c.width > 800) {
+            var c2 = document.createElement('canvas'); c2.width = Math.round(c.width * 0.75); c2.height = Math.round(c.height * 0.75);
+            c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); c = c2; q = 0.8; return enc();
+          }
           return b;
         });
       }
