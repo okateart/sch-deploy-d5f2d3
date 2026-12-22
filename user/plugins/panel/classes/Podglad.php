@@ -250,7 +250,15 @@ class Podglad
             $H['zestawy'] = $zs; $H['zestaw_aktywny'] = $akt; unset($H['napis']);
             if ($pvz !== '') $H['_pv_zestaw'] = $pvz;
         }
-        foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) if (isset($p['hero_' . $pk])) $H[$pk] = !empty($p['hero_' . $pk]);
+        // t427u: podgląd jak zapis – niezaznaczony przełącznik nie jest wysyłany, a napis/link/styl przycisków też muszą trafić do podglądu
+        $heroForm = array_key_exists('hero_ogladaj_tekst', $p);
+        foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) if ($heroForm || isset($p['hero_' . $pk])) $H[$pk] = !empty($p['hero_' . $pk]);
+        if ($heroForm) {
+            $H['ogladaj_tekst'] = $in('hero_ogladaj_tekst', 40);
+            foreach (['ogladaj_link', 'dojazd_link'] as $lk) { $H[$lk] = $in('hero_' . $lk, 300); if (preg_match('/^\s*(javascript|data|vbscript):/i', $H[$lk])) $H[$lk] = ''; }
+            foreach (['ogladaj_styl', 'dojazd_styl'] as $sk) { $sv = (string)($p['hero_' . $sk] ?? ''); $H[$sk] = in_array($sv, ['brand', 'ghost'], true) ? $sv : ''; }
+            if (array_key_exists('hero_przycisk_dojazd', $p)) $H['przycisk_dojazd'] = $in('hero_przycisk_dojazd', 40);
+        }
         $h['hero'] = $H;
         $S = (array)($h['sekcje'] ?? []);
         foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) {

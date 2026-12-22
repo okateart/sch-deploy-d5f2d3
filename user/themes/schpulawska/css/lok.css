@@ -1321,3 +1321,8 @@ html { background: var(--foot); }
 .hero .hero-in { padding-inline: max(var(--pad), calc(var(--hm, 0) * 1vw)); }
 .hero.hp-v-top .hero-in, .hero.hp-v-bottom .hero-in { padding-block: max(clamp(2rem, 6vw, 4rem), calc(var(--hm, 0) * 1vh)) max(clamp(1.8rem, 4vw, 3rem), calc(var(--hm, 0) * 1vh)); }
 @media (max-width: 600px) { .hero .hero-in { padding-inline: max(var(--pad), calc(min(var(--hm, 0), 4) * 1vw)); } }
+/* t427u: przyciski (i opis) pod napisem idą za poziomym położeniem napisu z siatki 3×3 */
+.hero-in:has(> .hero-napis.wyr-center) > .hero-actions { justify-content: center; }
+.hero-in:has(> .hero-napis.wyr-right) > .hero-actions { justify-content: flex-end; }
+.hero-in:has(> .hero-napis.wyr-center) > .hero-lead { margin-inline: auto; text-align: center; }
+.hero-in:has(> .hero-napis.wyr-right) > .hero-lead { margin-left: auto; text-align: right; }
