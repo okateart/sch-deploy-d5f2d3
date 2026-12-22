@@ -1386,3 +1386,5 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
     opacity: 0; animation: hnCaret calc(var(--dl) + var(--sp) + .5s) linear forwards; }
 }
 @keyframes hnCaret { 0%, 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* t437u: linia pod hero zawsze cienka i zanikająca przy krawędziach (także gdy pod hero nie ma pasa transmisji) */
+.hero::after, .hero.hero-joined::after { height: 3px; background: linear-gradient(to right, transparent, var(--c-hi, #7CC0F2) 15%, var(--c-hi, #7CC0F2) 85%, transparent); opacity: .9; }
