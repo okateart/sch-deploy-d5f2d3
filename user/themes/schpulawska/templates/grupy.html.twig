@@ -62,6 +62,21 @@
       </header>
 
       {% if H.dlaczego %}
+      {# t455u: „Pytania” na górze strony, przed „Dlaczego małe grupy” #}
+      <section class="g-sec g-faq" aria-labelledby="h-faq">
+        <div class="wrap">
+          <h2 id="h-faq">Pytania</h2>
+          <div class="g-faq-list">
+            {% for f in H.faq %}
+            <details>
+              <summary>{{ f.pytanie }}</summary>
+              <p>{{ f.odpowiedz|nl2br }}</p>
+            </details>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
       <section class="g-sec g-why" aria-labelledby="h-why">
         <div class="wrap">
           <h2 id="h-why">Dlaczego małe grupy</h2>
@@ -88,40 +103,23 @@
             {%- if obszary_licz['Online'] %} · online {{ obszary_licz['Online'] }}{% endif %}.
             Dwie grupy są wpisane zarówno przy Mokotowie, jak i przy Ursynowie.</p>
 
+          {# t453u: filtry jako cztery rozwijane listy (natywny <select>, dobrze działa na telefonie); liczby w nawiasach i wyłączanie pustych opcji liczy js/lok/grupy.js #}
           <div class="g-filters" role="search" aria-label="Filtruj grupy">
-            <div class="g-fg">
-              <p class="g-fg-l" id="f-obszar">Obszar</p>
-              <button type="button" class="btn btn-line" data-filter="obszar" data-value="" aria-pressed="true" aria-describedby="f-obszar">Wszystkie</button>
-              {% for o in ['Mokotów', 'Ursynów', 'Online'] %}
-              {% if obszary_licz[o] %}
-              <button type="button" class="btn btn-line" data-filter="obszar" data-value="{{ o }}" aria-pressed="false" aria-describedby="f-obszar">{{ o }}</button>
-              {% endif %}
-              {% endfor %}
+            {% for f in [
+              {k: 'obszar', l: 'Obszar', all: 'Wszystkie', opts: ['Mokotów', 'Ursynów', 'Online']|filter(o => obszary_licz[o] ?? 0)},
+              {k: 'dzien', l: 'Dzień', all: 'Wszystkie', opts: dni},
+              {k: 'miejsce', l: 'Miejsce', all: 'Wszystkie', opts: miejsca},
+              {k: 'typ', l: 'Dla kogo', all: 'Wszyscy', opts: typy}
+            ] %}
+            <div class="g-fs">
+              <label class="g-fg-l" for="gf-{{ f.k }}">{{ f.l }}</label>
+              <select id="gf-{{ f.k }}" class="g-sel" data-filter-sel="{{ f.k }}">
+                <option value="">{{ f.all }}</option>
+                {% for o in f.opts %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+              </select>
             </div>
-            <div class="g-fg">
-              <p class="g-fg-l" id="f-dzien">Dzień</p>
-              <button type="button" class="btn btn-line" data-filter="dzien" data-value="" aria-pressed="true" aria-describedby="f-dzien">Wszystkie</button>
-              {% for d in dni %}
-              <button type="button" class="btn btn-line" data-filter="dzien" data-value="{{ d }}" aria-pressed="false" aria-describedby="f-dzien">{{ d }}</button>
-              {% endfor %}
-            </div>
-            <details class="g-more-filters">
-              <summary>Miejsce i dla kogo</summary>
-            <div class="g-fg">
-              <p class="g-fg-l" id="f-miejsce">Miejsce</p>
-              <button type="button" class="btn btn-line" data-filter="miejsce" data-value="" aria-pressed="true" aria-describedby="f-miejsce">Wszystkie</button>
-              {% for m in miejsca %}
-              <button type="button" class="btn btn-line" data-filter="miejsce" data-value="{{ m }}" aria-pressed="false" aria-describedby="f-miejsce">{{ m }}</button>
-              {% endfor %}
-            </div>
-            <div class="g-fg">
-              <p class="g-fg-l" id="f-typ">Dla kogo</p>
-              <button type="button" class="btn btn-line" data-filter="typ" data-value="" aria-pressed="true" aria-describedby="f-typ">Wszyscy</button>
-              {% for t in typy %}
-              <button type="button" class="btn btn-line" data-filter="typ" data-value="{{ t }}" aria-pressed="false" aria-describedby="f-typ">{{ t }}</button>
-              {% endfor %}
-            </div>
-            </details>
+            {% endfor %}
+            <button type="button" class="g-clear" hidden>Wyczyść filtry</button>
           </div>
 
           <p class="g-count" aria-live="polite"></p>
@@ -233,19 +231,6 @@
       </section>
 
       {% if H.faq %}
-      <section class="g-sec g-faq" aria-labelledby="h-faq">
-        <div class="wrap">
-          <h2 id="h-faq">Pytania</h2>
-          <div class="g-faq-list">
-            {% for f in H.faq %}
-            <details>
-              <summary>{{ f.pytanie }}</summary>
-              <p>{{ f.odpowiedz|nl2br }}</p>
-            </details>
-            {% endfor %}
-          </div>
-        </div>
-      </section>
       {% endif %}
     </article>
 {% endblock %}

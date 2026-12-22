@@ -2753,6 +2753,10 @@ class PanelPlugin extends Plugin
         $o .= $this->field('opis', 'Dłuższy opis pod nagłówkiem „Dlaczego małe grupy”', '<textarea id="opis" name="opis" rows="4">' . $this->h((string)($h['opis'] ?? '')) . '</textarea>');
         $o .= $this->field('zaproszenie', 'Zdanie zapraszające przy kontakcie', '<textarea id="zaproszenie" name="zaproszenie" rows="2">' . $this->h((string)($h['zaproszenie'] ?? '')) . '</textarea>');
         $o .= $this->field('pytania_email', 'Adres e-mail do pytań', '<input id="pytania_email" name="pytania_email" type="email" value="' . $this->h((string)($h['pytania_email'] ?? '')) . '">');
+        // t455u: „Pytania” są na górze strony Małe grupy – w panelu też pierwsze
+        $o .= $this->listEditor('faq', 'Pytania i odpowiedzi', (array)($h['faq'] ?? []), [
+            ['pytanie', 'Pytanie'], ['odpowiedz', 'Odpowiedź', 'textarea'],
+        ], 'Na stronie sekcja „Pytania” jest na samej górze, przed „Dlaczego małe grupy”. Odpowiedzi tylko na podstawie istniejącego tekstu.', 'Dodaj pytanie');
         $o .= $this->listEditor('dlaczego', 'Dlaczego warto', (array)($h['dlaczego'] ?? []), [
             ['tytul', 'Nagłówek'], ['tekst', 'Tekst', 'textarea'],
         ], 'Krótkie punkty z istniejącego tekstu strony, bez nowych obietnic.', 'Dodaj punkt');
@@ -2762,9 +2766,6 @@ class PanelPlugin extends Plugin
         $o .= $this->listEditor('kontakty', 'Kontakt do pastorów', (array)($h['kontakty'] ?? []), [
             ['obszar', 'Obszar'], ['osoba', 'Osoba (z tytułem, jak na stronie)'], ['telefon', 'Telefon'], ['email', 'E-mail'],
         ], 'Tylko oficjalne dane z listy (telefon i e-mail pastorów).', 'Dodaj kontakt');
-        $o .= $this->listEditor('faq', 'Pytania i odpowiedzi', (array)($h['faq'] ?? []), [
-            ['pytanie', 'Pytanie'], ['odpowiedz', 'Odpowiedź', 'textarea'],
-        ], 'Odpowiedzi tylko na podstawie istniejącego tekstu.', 'Dodaj pytanie');
         $grupy = (array)($h['grupy'] ?? []);
         $miejsca = [];
         $czestU = [];
