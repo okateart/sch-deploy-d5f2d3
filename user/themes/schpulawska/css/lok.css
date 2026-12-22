@@ -1427,3 +1427,12 @@ html:not([data-przyciski="stare"]) #car-kaz .stile-btn { font-size: .62rem; lett
 .kal-akt-head .sub { margin-bottom: 0; }
 .kal-akt-head + .akt-grid { margin-top: 1rem; margin-bottom: 2.5rem; }
 #kalendarz .cal + h3.sub { margin-top: 2.5rem; }
+
+/* t456u: filtr lat w „Seriach nauczań” w nowym stylu przycisków (obrys 2px, wersaliki 800); wybrany rok wypełniony. „Dotychczasowe” zostawia stary wygląd. */
+html:not([data-przyciski="stare"]) .yr {
+  min-height: 0; padding: .8rem 1.15rem; border-radius: 7px; border: 2px solid var(--ink, #1A1A1A); background: transparent; color: var(--ink, #1A1A1A);
+  font-family: var(--display); font-weight: 800; font-size: .72rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; box-shadow: none; transform: none;
+}
+html:not([data-przyciski="stare"]) .yr:is(:hover, :focus-visible) { background: var(--ink, #1A1A1A); border-color: var(--ink, #1A1A1A); color: #fff; transform: translateY(-1px); }
+html:not([data-przyciski="stare"]) .yr[aria-pressed="true"] { background: var(--ink, #1A1A1A); border-color: var(--ink, #1A1A1A); color: #fff; box-shadow: none; }
+html:not([data-przyciski="stare"]) .preacher-filter select { border: 2px solid var(--ink, #1A1A1A); border-radius: 7px; background-color: transparent; font-weight: 700; }
