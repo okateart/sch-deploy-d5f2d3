@@ -109,7 +109,7 @@
 .pn-h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.04; font-weight: 800; color: #fff; margin: 0 0 .9rem; text-shadow: 0 .1rem 1.4rem rgb(0 0 0 / .35); }
 .pn-lead { max-width: 40rem; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.55; color: #EFEFEF; margin: 0; text-shadow: 0 .05rem .8rem rgb(0 0 0 / .4); }
 
-.pn-nav { position: sticky; top: var(--pn-top, 4.4rem); z-index: 60; background: rgb(229 237 230 / .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); box-shadow: 0 .3rem 1rem -.6rem rgb(40 20 10 / .25); }
+.pn-nav { position: sticky; top: var(--pn-top, 4.4rem); z-index: 60; background: rgb(255 255 255 / .94); /* audyt 12/2026: biały jak menu, wcześniej szałwia */ -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); box-shadow: 0 .3rem 1rem -.6rem rgb(40 20 10 / .25); }
 .pn-nav-in { max-width: 74rem; margin-inline: auto; display: flex; gap: .4rem; padding: .55rem var(--pad); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pn-nav-in::-webkit-scrollbar { display: none; }
 .pn-nav a { flex: none; font-family: var(--display); font-weight: 700; font-size: .8rem; letter-spacing: .04em; color: var(--c-dark); text-decoration: none; padding: .5rem .95rem; border-radius: 999px; border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s; white-space: nowrap; }
