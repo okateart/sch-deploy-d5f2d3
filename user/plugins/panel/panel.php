@@ -4324,7 +4324,7 @@ class PanelPlugin extends Plugin
         $ph = ['line_a' => 'Jeden KOŚCIÓŁ', 'line_b' => 'dwie LOKALIZACJE', 'lead' => "Cieszymy się, że tu zajrzałeś.\nWybierz miejsce, które bardziej Ci odpowiada."];
         foreach (['line_a' => 'Nagłówek – pierwsza linia (czerwona)', 'line_b' => 'Nagłówek – druga linia (niebieska)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
             $val = (string)($W[$f] ?? '');
-            if (in_array($val, ['Jeden kościół,', 'dwie lokalizacje.', 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'], true)) $val = ''; // stare domyślne = puste (nowa domyślna)
+            if (in_array($val, ['Jeden kościół,', 'dwie lokalizacje.', 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'], true) || ($f === 'lead' && (str_contains($val, 'od 1948 roku') || str_contains($val, 'jest Ci bliższe')))) $val = ''; // stare domyślne = puste (nowa domyślna)
             $ctl = $f === 'lead'
                 ? '<textarea id="welcome_lead" name="welcome_lead" rows="3" placeholder="' . $e($ph[$f]) . '">' . $e($val) . '</textarea>'
                 : '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($val) . '" placeholder="' . $e($ph[$f]) . '">';
