@@ -317,6 +317,7 @@ class Podglad
         }
         $Wg = (array)($h['wyglad'] ?? []);
         if (isset($p['wyglad_paleta']) && in_array($p['wyglad_paleta'], ['a', 'b', 'c', 'czerwona'], true)) $Wg['paleta'] = $p['wyglad_paleta'];
+        if (isset($p['wyglad_przyciski'])) $Wg['przyciski'] = $p['wyglad_przyciski'] === 'stare' ? 'stare' : 'obrys'; // t430u
         if (array_key_exists('wyglad_paralaksa', $p)) $Wg['paralaksa'] = !empty($p['wyglad_paralaksa']);
         $h['wyglad'] = $Wg;
         if (array_key_exists('sekcje_kazania_przesuwanie', $p)) $S['kazania_przesuwanie'] = !empty($p['sekcje_kazania_przesuwanie']);

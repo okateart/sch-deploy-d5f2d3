@@ -152,6 +152,8 @@ class Schpulawska extends Theme
         $f('sch_wydarzenia_js', [$this, 'eventsForJs']);
         $f('sch_nadchodzace', fn($loc, $n = 7) => Tresci::najblizszeWydarzenia(Tresci::locKey($loc), Tresci::extraFor($loc), (int)$n));
         $f('sch_paleta', [$this, 'paleta']);
+        // t430u: styl przycisków z „Wygląd całej strony” (portal bierze ustawienie Mokotowa)
+        $f('sch_przyciski', function ($loc = null) { $h = $loc ? (array)$loc->header() : []; return ((string)(((array)($h['wyglad'] ?? []))['przyciski'] ?? '')) === 'stare' ? 'stare' : 'obrys'; });
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {

@@ -9,7 +9,7 @@
 {% set base = loc.url %}
 {% set is_home = page.route == loc.route %}
 <!doctype html>
-<html lang="pl" data-paleta="{{ sch_paleta(loc) }}">
+<html lang="pl" data-paleta="{{ sch_paleta(loc) }}" data-przyciski="{{ sch_przyciski(loc) }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

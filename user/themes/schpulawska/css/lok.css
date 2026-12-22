@@ -1336,3 +1336,24 @@ html[data-live] .btn-watch.puls::after { content: ""; position: absolute; inset:
   html[data-live] .btn-watch.puls, html[data-live] .btn-watch.puls::after { animation: none; }
   html[data-live] .btn-watch.puls { box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 1.2rem rgba(227,27,27,.7); }
 }
+
+/* t430u: jeden styl przycisków jak „Znajdź grupę” (.btn-cc): obrys 2px currentColor, zaokrąglenie 7px, wersaliki 800 .75rem/.14em.
+   Wyjątki: pigułki MOKOTÓW/URSYNÓW w menu, „Wesprzyj” w menu, linki tekstowe, sterowanie karuzeli/kalendarza.
+   Powrót do dawnych: panel → Wygląd całej strony → „Styl przycisków: Dotychczasowe” (html[data-przyciski="stare"]). */
+html:not([data-przyciski="stare"]) :is(.btn, .btn-yt, .kk-btn, .loc .go) {
+  font-family: var(--display); font-weight: 800; font-size: .75rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase;
+  padding: .95rem 1.625rem; min-height: 0; border-radius: 7px; border: 2px solid currentColor; background: transparent;
+  color: var(--ink, #1A1A1A); box-shadow: none; backdrop-filter: none; text-decoration: none; transform: none;
+  transition: background .2s, color .2s, border-color .2s, transform .2s, box-shadow .2s;
+}
+html:not([data-przyciski="stare"]) :is(.btn, .btn-yt, .kk-btn, .loc .go):is(:hover, :focus-visible) { background: var(--ink, #1A1A1A); color: #fff; border-color: var(--ink, #1A1A1A); transform: translateY(-1px); }
+/* „Pełny” (btn-brand/btn-primary) = wypełniony w tym samym kształcie */
+html:not([data-przyciski="stare"]) :is(.btn-brand, .btn-primary) { background: var(--ink, #1A1A1A); color: #fff; border-color: var(--ink, #1A1A1A); }
+/* ciemne tła i zdjęcia: wersja jasna (biały obrys i tekst), hover = białe wypełnienie */
+html:not([data-przyciski="stare"]) :is(.hero, .stream, .duo-dark, #kontakt.about-cc, .loc) :is(.btn, .btn-yt, .kk-btn, .go) { color: #fff; border-color: #fff; background: transparent; }
+html:not([data-przyciski="stare"]) :is(.hero, .stream, .duo-dark, #kontakt.about-cc, .loc) :is(.btn-brand, .btn-primary) { background: #fff; color: #1A1A1A; }
+html:not([data-przyciski="stare"]) :is(.hero, .stream, .duo-dark, #kontakt.about-cc, .loc) :is(.btn, .btn-yt, .kk-btn, .go):is(:hover, :focus-visible),
+html:not([data-przyciski="stare"]) .loc:hover .go { background: #fff; color: #1A1A1A; border-color: #fff; }
+html:not([data-przyciski="stare"]) :is(.btn-yt, .kk-btn) svg { width: 1.15rem; height: 1.15rem; }
+html:not([data-przyciski="stare"]) .loc .go { width: auto; }
+html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: currentColor; }

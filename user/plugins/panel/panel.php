@@ -2100,6 +2100,7 @@ class PanelPlugin extends Plugin
             if (!in_array($pal, ['a', 'b', 'c', 'czerwona'], true)) { $errors[] = 'Wybierz paletę z listy.'; $pal = 'a'; }
             $Wg['paleta'] = $pal;
             $Wg['paralaksa'] = $flag('wyglad_paralaksa');
+            if (isset($_POST['wyglad_przyciski'])) $Wg['przyciski'] = $_POST['wyglad_przyciski'] === 'stare' ? 'stare' : 'obrys';
             $h['wyglad'] = $Wg;
             $Gp = (array)($h['pas_grupy'] ?? []);
             foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) $Gp[$k] = $in('pas_grupy_' . $k, $max);
@@ -2260,6 +2261,7 @@ class PanelPlugin extends Plugin
         $pcur = (string)($Wg['paleta'] ?? 'a'); if (!isset($pals[$pcur])) $pcur = 'a';
         $o .= $this->formCard('wyglad', 'Wygląd i paleta kolorów', 'Kolory akcentu i efekt paralaksy.', '#3b3a36',
             $this->field('wyglad_paleta', 'Paleta akcentu', $this->selectOpts('wyglad_paleta', $pals, $pcur), 'Czerwień zostaje w logo i przycisku „Oglądaj online”.', 'fld-short')
+            . $this->field('wyglad_przyciski', 'Styl przycisków', $this->selectOpts('wyglad_przyciski', ['obrys' => 'Obrys jak „Znajdź grupę” (domyślnie)', 'stare' => 'Dotychczasowe (zaokrąglone, kolorowe)'], ($Wg['przyciski'] ?? '') === 'stare' ? 'stare' : 'obrys'), 'Wszystkie przyciski na stronie (oprócz MOKOTÓW/URSYNÓW w menu). Ustawienie Mokotowa obowiązuje też na stronie tytułowej.', 'fld-short')
             . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.'), '◐');
 
         $o .= $this->formCard('grupy', 'Małe grupy', 'Jasne pasmo ze zdjęciem po prawej, zachęcające do małych grup.', '#6b4f9a',
