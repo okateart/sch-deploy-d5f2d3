@@ -63,6 +63,7 @@
 
       {% if H.dlaczego %}
       {# t455u: „Pytania” na górze strony, przed „Dlaczego małe grupy” #}
+      {% if H.faq %}
       <section class="g-sec g-faq" aria-labelledby="h-faq">
         <div class="wrap">
           <h2 id="h-faq">Pytania</h2>
@@ -76,6 +77,7 @@
           </div>
         </div>
       </section>
+      {% endif %}
 
       <section class="g-sec g-why" aria-labelledby="h-why">
         <div class="wrap">
@@ -230,7 +232,5 @@
         </div>
       </section>
 
-      {% if H.faq %}
-      {% endif %}
     </article>
 {% endblock %}

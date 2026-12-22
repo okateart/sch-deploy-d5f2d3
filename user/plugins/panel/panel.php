@@ -2749,23 +2749,19 @@ class PanelPlugin extends Plugin
 
     private function grupyFormFields(array $h): string
     {
-        $o = '<p class="hint">Listę grup, punkty „dlaczego”, kroki i pytania edytujesz w polach poniżej. Na stronie widać je po zapisaniu. Wpisuj tylko prawdziwe dane — tak jak na oficjalnej liście.</p>';
-        $o .= $this->field('opis', 'Dłuższy opis pod nagłówkiem „Dlaczego małe grupy”', '<textarea id="opis" name="opis" rows="4">' . $this->h((string)($h['opis'] ?? '')) . '</textarea>');
-        $o .= $this->field('zaproszenie', 'Zdanie zapraszające przy kontakcie', '<textarea id="zaproszenie" name="zaproszenie" rows="2">' . $this->h((string)($h['zaproszenie'] ?? '')) . '</textarea>');
-        $o .= $this->field('pytania_email', 'Adres e-mail do pytań', '<input id="pytania_email" name="pytania_email" type="email" value="' . $this->h((string)($h['pytania_email'] ?? '')) . '">');
-        // t455u: „Pytania” są na górze strony Małe grupy – w panelu też pierwsze
-        $o .= $this->listEditor('faq', 'Pytania i odpowiedzi', (array)($h['faq'] ?? []), [
+        // t457u: kolejność i nazwy jak na stronie: Pytania → Dlaczego małe grupy → Lista małych grup → Gdzie się spotykamy → Jak dołączyć → Skontaktuj się i dołącz
+        $sek = fn(string $t, string $hint = '') => '<h3 class="g-ed-sek" style="margin:1.8rem 0 .4rem">' . $this->h($t) . '</h3>' . ($hint !== '' ? '<p class="hint">' . $this->h($hint) . '</p>' : '');
+        $o = '<p class="hint">Sekcje poniżej są w tej samej kolejności i pod tymi samymi nazwami co na stronie. Na stronie widać zmiany po zapisaniu. Wpisuj tylko prawdziwe dane — tak jak na oficjalnej liście.</p>';
+        $o .= $sek('1. Pytania', 'Na samej górze strony, jako rozwijane pytania. Gdy lista jest pusta, sekcji nie ma.');
+        $o .= $this->listEditor('faq', 'Pytania', (array)($h['faq'] ?? []), [
             ['pytanie', 'Pytanie'], ['odpowiedz', 'Odpowiedź', 'textarea'],
-        ], 'Na stronie sekcja „Pytania” jest na samej górze, przed „Dlaczego małe grupy”. Odpowiedzi tylko na podstawie istniejącego tekstu.', 'Dodaj pytanie');
-        $o .= $this->listEditor('dlaczego', 'Dlaczego warto', (array)($h['dlaczego'] ?? []), [
+        ], 'Odpowiedzi tylko na podstawie istniejącego tekstu.', 'Dodaj pytanie');
+        $o .= $sek('2. Dlaczego małe grupy');
+        $o .= $this->field('opis', 'Tekst pod nagłówkiem „Dlaczego małe grupy”', '<textarea id="opis" name="opis" rows="4">' . $this->h((string)($h['opis'] ?? '')) . '</textarea>');
+        $o .= $this->listEditor('dlaczego', 'Kafelki „Dlaczego małe grupy”', (array)($h['dlaczego'] ?? []), [
             ['tytul', 'Nagłówek'], ['tekst', 'Tekst', 'textarea'],
         ], 'Krótkie punkty z istniejącego tekstu strony, bez nowych obietnic.', 'Dodaj punkt');
-        $o .= $this->listEditor('kroki', 'Jak dołączyć', (array)($h['kroki'] ?? []), [
-            ['tytul', 'Nagłówek kroku'], ['tekst', 'Opis', 'textarea'],
-        ], 'Zwykle trzy kroki, zgodne z oficjalnym sposobem zapisu (kontakt z pastorem albo malagrupa@).', 'Dodaj krok');
-        $o .= $this->listEditor('kontakty', 'Kontakt do pastorów', (array)($h['kontakty'] ?? []), [
-            ['obszar', 'Obszar'], ['osoba', 'Osoba (z tytułem, jak na stronie)'], ['telefon', 'Telefon'], ['email', 'E-mail'],
-        ], 'Tylko oficjalne dane z listy (telefon i e-mail pastorów).', 'Dodaj kontakt');
+        $o .= $sek('3. Lista małych grup', 'Nad listą są cztery rozwijane filtry, które budują się same z kart grup: Obszar ← „Gdzie pokazać”, Dzień ← „Dzień tygodnia”, Miejsce ← „Miejsce / dzielnica”, Dla kogo ← „Dla kogo”. Opcje i liczby grup w nawiasach pojawiają się automatycznie. Miejsce wybieraj z listy (albo „Inne…” tylko dla nowego miejsca) i pisz je zawsze tak samo – inaczej „Mokotów” i „Mokotow” będą dwiema osobnymi opcjami filtra.');
         $grupy = (array)($h['grupy'] ?? []);
         $miejsca = [];
         $czestU = [];
@@ -2792,7 +2788,18 @@ class PanelPlugin extends Plugin
             ['czestotliwosc', 'Częstotliwość', 'chips', $czestOpts],
             ['dla_kogo', 'Dla kogo', 'chips', $dkOpts],
             ['obszary', 'Gdzie pokazać', 'obszary'],
-        ], 'Jedna karta na grupę. Dzień, częstotliwość i „dla kogo” można zaznaczyć kilka naraz. Jeśli grupa jest na liście Mokotowa i Ursynowa, zaznacz oba obszary zamiast wpisywać ją dwa razy.', 'Dodaj grupę');
+        ], 'Jedna karta na grupę. Dzień, częstotliwość i „dla kogo” można zaznaczyć kilka naraz – grupa pojawi się wtedy przy każdej zaznaczonej opcji filtra. Jeśli grupa jest na liście Mokotowa i Ursynowa, zaznacz oba obszary zamiast wpisywać ją dwa razy.', 'Dodaj grupę');
+        $o .= $sek('4. Gdzie się spotykamy', 'Ta sekcja nie ma własnych pól: lista miejsc w podziale na obszary tworzy się sama z pól „Miejsce / dzielnica” i „Gdzie pokazać” w kartach grup.');
+        $o .= $sek('5. Jak dołączyć');
+        $o .= $this->listEditor('kroki', 'Jak dołączyć', (array)($h['kroki'] ?? []), [
+            ['tytul', 'Nagłówek kroku'], ['tekst', 'Opis', 'textarea'],
+        ], 'Zwykle trzy kroki, zgodne z oficjalnym sposobem zapisu (kontakt z pastorem albo malagrupa@). Gdy lista jest pusta, sekcji nie ma.', 'Dodaj krok');
+        $o .= $sek('6. Skontaktuj się i dołącz');
+        $o .= $this->field('zaproszenie', 'Zdanie zapraszające (przed adresem e-mail)', '<textarea id="zaproszenie" name="zaproszenie" rows="2">' . $this->h((string)($h['zaproszenie'] ?? '')) . '</textarea>');
+        $o .= $this->field('pytania_email', 'Adres e-mail do pytań (w zdaniu zapraszającym i na dole sekcji)', '<input id="pytania_email" name="pytania_email" type="email" value="' . $this->h((string)($h['pytania_email'] ?? '')) . '">');
+        $o .= $this->listEditor('kontakty', 'Karty pastorów', (array)($h['kontakty'] ?? []), [
+            ['obszar', 'Obszar (nagłówek karty)'], ['osoba', 'Osoba (z tytułem, jak na stronie)'], ['telefon', 'Telefon → przycisk „Zadzwoń”'], ['email', 'E-mail → przycisk „Napisz”'],
+        ], 'Ciemne karty z jasnymi przyciskami. Pusty telefon lub e-mail = brak tego przycisku. Tylko oficjalne dane pastorów.', 'Dodaj kontakt');
         return $o;
     }
 
