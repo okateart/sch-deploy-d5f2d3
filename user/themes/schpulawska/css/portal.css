@@ -88,7 +88,7 @@ a { color: inherit; text-underline-offset: .15em; }
 .loc::before { /* ciemny gradient + barwna poświata lokalizacji */
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
-    linear-gradient(to top, rgba(10,10,10,.92) 0%, rgba(10,10,10,.62) 38%, rgba(10,10,10,.08) 72%),
+    linear-gradient(to top, rgba(10,10,10,.86) 0%, rgba(10,10,10,.5) 36%, rgba(10,10,10,0) 68%), /* t431u: lżej */
     linear-gradient(160deg, var(--c) -30%, transparent 55%);
   mix-blend-mode: normal; opacity: 1; transition: opacity .4s;
 }

@@ -126,6 +126,7 @@ class Schpulawska extends Theme
         });
         $f('sch_hero_zestaw', fn($H, $LOK) => \Grav\Theme\Schpulawska\HeroZestawy::biezacy((array)$H, (array)$LOK));
         $f('sch_hero_html', fn($z, $graf = '') => \Grav\Theme\Schpulawska\HeroZestawy::html((array)$z, (string)$graf));
+        $f('sch_hero_filtr', fn($F, $z = '') => \Grav\Theme\Schpulawska\HeroZestawy::filtrCss((array)$F, (string)$z));
         $f('sch_hero_fonty', fn($z) => \Grav\Theme\Schpulawska\HeroZestawy::fonty((array)$z));
         $f('sch_portal_odliczanie', fn($s, $raw) => \Grav\Theme\Schpulawska\PortalOdliczanie::dane((array)$s, (array)$raw));
         $f('sch_find', fn($route) => $this->grav['pages']->find((string)$route, true));

@@ -1357,3 +1357,19 @@ html:not([data-przyciski="stare"]) .loc:hover .go { background: #fff; color: #1A
 html:not([data-przyciski="stare"]) :is(.btn-yt, .kk-btn) svg { width: 1.15rem; height: 1.15rem; }
 html:not([data-przyciski="stare"]) .loc .go { width: auto; }
 html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: currentColor; }
+
+/* t431u: filtr zdjęć w tle z panelu (--hero-filter, --hero-tint, --hero-overlay, --hd = siła przyciemnienia względem dawnego 55 %) */
+.hero-slide img, .hero-wrap .hero-slide img { filter: var(--hero-filter, sepia(.2) saturate(.92) contrast(1.05) brightness(1.03)); }
+.hero-slides::before { content: ""; position: absolute; inset: 0; background: var(--hero-tint, transparent); pointer-events: none; z-index: 1; }
+.hero-wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(110deg, rgb(var(--c-grad-rgb) / calc(.55 * min(1, var(--hd, 1)))) -10%, transparent 50%),
+    linear-gradient(to bottom, rgba(14,14,14, calc(.10 * var(--hd, 1))) 0%, rgba(14,14,14, calc(.22 * var(--hd, 1))) 24%, rgba(14,14,14, calc(.40 * var(--hd, 1) + .05)) 46%, rgba(14,14,14,.78) 62%, rgba(24,26,28,.93) 76%, rgba(28,30,33,.96) 100%); }
+/* czytelność: gradient tylko po stronie napisu (za położeniem z siatki 3×3) */
+.hero.hero-joined::before { display: block; content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hg-v, none), var(--hg-h, none); }
+.hero.hp-v-bottom { --hg-v: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,.18) 45%, rgba(0,0,0,0) 70%); }
+.hero.hp-v-top { --hg-v: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,.18) 45%, rgba(0,0,0,0) 70%); }
+.hero.hp-v-middle { --hg-v: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(0,0,0,.45), rgba(0,0,0,0) 78%); }
+.hero.hp-h-left { --hg-h: linear-gradient(to right, rgba(0,0,0,.45), rgba(0,0,0,.12) 45%, rgba(0,0,0,0) 65%); }
+.hero.hp-h-right { --hg-h: linear-gradient(to left, rgba(0,0,0,.45), rgba(0,0,0,.12) 45%, rgba(0,0,0,0) 65%); }
+.hero h1.hero-napis { text-shadow: 0 .1rem .35rem rgba(0,0,0,.45), 0 .15rem 1.6rem rgba(0,0,0,.45); }

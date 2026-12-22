@@ -288,6 +288,20 @@ class PanelPlugin extends Plugin
         return $o . '</div>';
     }
 
+    /** t431u: pola „Filtr zdjęcia” (preset + suwaki); działa na cały pokaz zdjęć, zestaw hero może nadpisać preset. */
+    private function filtrPola(array $F): string
+    {
+        $HZ = \Grav\Theme\Schpulawska\HeroZestawy::class;
+        if (!class_exists($HZ)) return '';
+        $f = $HZ::filtr($F);
+        $pre = []; $data = [];
+        foreach ($HZ::FILTRY as $k => $d) { $pre[$k] = $d[0]; $data[$k] = ['p' => $d[1], 'j' => $d[2], 'k' => $d[3], 'n' => $d[4], 'c' => $d[5]]; }
+        $o = '<div data-filtr=\'' . $this->h(json_encode($data)) . '\'>' . $this->field('filtr_preset', 'Gotowy filtr', $this->selectOpts('filtr_preset', $pre, $f['preset']), 'Wybór ustawia suwaki poniżej; potem możesz je dostroić.', 'fld-short');
+        foreach (['p' => ['Przyciemnienie', 0, 80, '%'], 'j' => ['Jasność', 50, 150, '%'], 'k' => ['Kontrast', 50, 160, '%'], 'n' => ['Nasycenie', 0, 200, '%'], 'c' => ['Ciepło (− chłodniej, + cieplej)', -50, 50, '']] as $k => [$l, $min, $max, $u])
+            $o .= '<div class="fld fld-range"><label for="filtr_' . $k . '">' . $l . ': <output data-out="filtr_' . $k . '">' . $f[$k] . $u . '</output></label><input type="range" id="filtr_' . $k . '" name="filtr_' . $k . '" min="' . $min . '" max="' . $max . '" value="' . $f[$k] . '" data-u="' . $u . '"></div>';
+        return $o . '<p class="hint">Działa na wszystkie zdjęcia w tle (bez zmiany plików). Napis zostaje czytelny dzięki cieniowaniu tylko po jego stronie. Zestaw hero może mieć własny gotowy filtr (np. ciepły na Boże Narodzenie).</p></div>';
+    }
+
     private function limitUploadu(): int
     {
         $b = function (string $v): int { $v = trim($v); if ($v === '' || $v === '-1') return 0; $n = (float)$v; $u = strtolower(substr($v, -1)); return (int)($n * ($u === 'g' ? 1073741824 : ($u === 'm' ? 1048576 : ($u === 'k' ? 1024 : 1)))); };
@@ -2209,7 +2223,8 @@ class PanelPlugin extends Plugin
             . $this->formSub('Przejście', $this->field('tlo_efekt', 'Efekt przejścia', $this->selectOpts('tlo_efekt', ['crossfade' => 'Płynne przenikanie', 'zoom' => 'Powolne przybliżanie', 'slide' => 'Przesuwanie', 'none' => 'Bez efektu'], (string)($H['tlo_efekt'] ?? 'crossfade')), '', 'fld-short')
                 . $this->field('tlo_przejscie', 'Czas przejścia (sekundy)', '<input id="tlo_przejscie" name="tlo_przejscie" type="number" min="0.2" max="5" step="0.1" value="' . $this->h((string)($H['tlo_przejscie'] ?? '1.2')) . '">', '', 'fld-num')
                 . $this->field('tlo_czas', 'Domyślny czas zdjęcia (sekundy)', '<input id="tlo_czas" name="tlo_czas" type="number" min="2" max="30" value="' . $this->h((string)($H['tlo_czas'] ?? '8')) . '">', 'Gdy przy zdjęciu nie ustawiono własnego czasu.', 'fld-num')
-                . $this->field('tlo_nakladka', 'Przyciemnienie (0–90)', '<input id="tlo_nakladka" name="tlo_nakladka" type="number" min="0" max="90" value="' . $this->h((string)($H['tlo_nakladka'] ?? '55')) . '">', 'Wyższa wartość = ciemniejsze tło, czytelniejszy tekst.', 'fld-num'));
+                )
+            . $this->formSub('Filtr zdjęcia', $this->filtrPola((array)($H['filtr'] ?? [])));
         $o .= $this->formCard('tlo', 'Zdjęcia w tle', 'Kilka zdjęć, kolejność, czas wyświetlania i efekt przejścia.', '#8a6d1f', $slides, '🖼');
 
         $dniSel = '<select id="tr_dzien" name="tr_dzien">';
@@ -3315,7 +3330,11 @@ class PanelPlugin extends Plugin
         $H['tlo_efekt'] = in_array($ef, ['crossfade', 'zoom', 'slide', 'none'], true) ? $ef : 'crossfade';
         $H['tlo_przejscie'] = max(0.2, min(5, (float)($_POST['tlo_przejscie'] ?? 1.2)));
         $H['tlo_czas'] = max(2, min(30, (int)($_POST['tlo_czas'] ?? 8)));
-        $H['tlo_nakladka'] = max(0, min(90, (int)($_POST['tlo_nakladka'] ?? 55)));
+        if (isset($_POST['filtr_preset'])) { // t431u
+            $F = ['preset' => (string)$_POST['filtr_preset']];
+            foreach (['p', 'j', 'k', 'n', 'c'] as $k) if (isset($_POST['filtr_' . $k])) $F[$k] = (int)$_POST['filtr_' . $k];
+            $H['filtr'] = \Grav\Theme\Schpulawska\HeroZestawy::filtr($F);
+        }
         $pliki = $_POST['tlo_plik'] ?? [];
         $czasy = $_POST['tlo_slajd_czas'] ?? [];
         $punkty = $_POST['tlo_punkt'] ?? [];
@@ -3402,7 +3421,8 @@ class PanelPlugin extends Plugin
                . '</div><div class="zs-row">' . $fld('Położenie napisu na zdjęciu', $this->siatkaPozycji($p, $z['pion'] ?? 'bottom', $z['wyrownanie']))
                . $fld('Wyrównanie linii w napisie', $sel($p . '[tekst_wyr]', ['' => 'Jak położenie', 'left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $z['tekst_wyr'] ?? ''))
                . $fld('Odsunięcie od krawędzi', '<input type="range" min="0" max="20" step="1" name="' . $p . '[margines]" value="' . (int)($z['margines'] ?? 0) . '" oninput="this.nextElementSibling.value=this.value+\' %\'"><output>' . (int)($z['margines'] ?? 0) . ' %</output>')
-               . $chk($p . '[kenburns]', 'Tło: wolne przybliżanie (Ken Burns)', $z['kenburns']) . '</div>';
+               . $chk($p . '[kenburns]', 'Tło: wolne przybliżanie (Ken Burns)', $z['kenburns'])
+               . $fld('Filtr zdjęcia w tym zestawie', $sel($p . '[filtr]', ['' => 'Jak w „Zdjęcia w tle”'] + array_map(fn($d) => $d[0], \Grav\Theme\Schpulawska\HeroZestawy::FILTRY), $z['filtr'] ?? '')) . '</div>';
             foreach ($z['linie'] as $j => $l) {
                 $q = $p . '[l][' . $j . ']';
                 $o .= '<fieldset class="zs-linia"><legend>Linia ' . ($j + 1) . '</legend>'

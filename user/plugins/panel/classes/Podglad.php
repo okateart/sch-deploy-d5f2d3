@@ -371,6 +371,7 @@ class Podglad
             if (isset($p['tlo_przejscie'])) $H['tlo_przejscie'] = max(0.2, min(5, (float)$p['tlo_przejscie']));
             if (isset($p['tlo_czas']) && !is_array($p['tlo_czas'])) $H['tlo_czas'] = max(2, min(30, (int)$p['tlo_czas']));
             if (isset($p['tlo_nakladka'])) $H['tlo_nakladka'] = max(0, min(90, (int)$p['tlo_nakladka']));
+            if (isset($p['filtr_preset']) && class_exists('\\Grav\\Theme\\Schpulawska\\HeroZestawy')) { $F = ['preset' => (string)$p['filtr_preset']]; foreach (['p', 'j', 'k', 'n', 'c'] as $k) if (isset($p['filtr_' . $k])) $F[$k] = (int)$p['filtr_' . $k]; $H['filtr'] = \Grav\Theme\Schpulawska\HeroZestawy::filtr($F); }
             $pliki = $p['tlo_plik'] ?? [];
             $czasy = $p['tlo_slajd_czas'] ?? [];
             $punkty = $p['tlo_punkt'] ?? [];

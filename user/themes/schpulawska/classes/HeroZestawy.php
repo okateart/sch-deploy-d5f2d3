@@ -15,6 +15,32 @@ class HeroZestawy
         'oswald' => ['Oswald (wąski, plakatowy)', 'Oswald, "Arial Narrow", sans-serif', 'Oswald:wght@400;600;700'],
         'georgia' => ['Georgia (systemowy szeryf)', 'Georgia, "Times New Roman", serif', null], 'system' => ['Systemowy', 'system-ui, -apple-system, "Segoe UI", sans-serif', null]];
     public const EFEKTY = ['brak' => 'Bez efektu', 'wejscie' => 'Płynne wejście z dołu', 'litery' => 'Litera po literze', 'maszyna' => 'Pisanie na maszynie', 'polysk' => 'Przesuwający się połysk', 'kometa' => 'Kometa (świetlny ślad)'];
+    /** t431u: filtr zdjęć w tle (CSS filter + nakładki, bez przetwarzania plików). p = przyciemnienie %, j/k/n = jasność/kontrast/nasycenie %, c = ciepło -50..50 */
+    public const FILTRY = ['naturalny' => ['Naturalny', 25, 100, 100, 100, 0], 'jasniejszy' => ['Jaśniejszy', 12, 115, 100, 105, 0], 'cieply' => ['Ciepły', 25, 103, 102, 110, 30],
+        'chlodny' => ['Chłodny', 25, 100, 104, 92, -30], 'cb' => ['Czarno-biały', 25, 105, 112, 0, 0], 'sepia' => ['Sepia', 25, 102, 100, 55, 50], 'kontrast' => ['Kontrastowy', 30, 100, 130, 115, 0]];
+
+    /** Normalizacja ustawień filtra; brak zapisu = „Naturalny” (przyciemnienie 25 %, połowa dawnego 55). */
+    public static function filtr(array $F): array
+    {
+        $pr = isset(self::FILTRY[$F['preset'] ?? '']) ? (string)$F['preset'] : 'naturalny';
+        $d = self::FILTRY[$pr];
+        $o = ['preset' => $pr];
+        foreach (['p' => [1, 0, 80], 'j' => [2, 50, 150], 'k' => [3, 50, 160], 'n' => [4, 0, 200], 'c' => [5, -50, 50]] as $k => [$i, $min, $max])
+            $o[$k] = max($min, min($max, (int)(isset($F[$k]) && $F[$k] !== '' ? $F[$k] : $d[$i])));
+        return $o;
+    }
+
+    /** Zmienne CSS dla .hero-wrap/.hero (zestaw może nadpisać preset). */
+    public static function filtrCss(array $F, string $presetZestawu = ''): string
+    {
+        $f = $presetZestawu !== '' && isset(self::FILTRY[$presetZestawu]) ? self::filtr(['preset' => $presetZestawu]) : self::filtr($F);
+        $c = $f['c'];
+        $sep = round(max(0, 0.2 + ($c > 0 ? $c / 100 : $c / 250)), 3);
+        $flt = 'brightness(' . round($f['j'] / 100 * 1.03, 3) . ') contrast(' . round($f['k'] / 100 * 1.05, 3) . ') saturate(' . round($f['n'] / 100 * 0.92, 3) . ') sepia(' . $sep . ')';
+        $tint = $c < 0 ? 'rgba(70,130,255,' . round(-$c / 50 * 0.22, 3) . ')' : 'rgba(255,150,60,' . round($c / 50 * 0.12, 3) . ')';
+        return '--hero-overlay:' . round($f['p'] / 100, 3) . ';--hero-filter:' . $flt . ';--hero-tint:' . $tint . ';--hd:' . round($f['p'] / 55, 3);
+    }
+
     public const WAGI = ['300' => 'Cienka', '400' => 'Normalna', '600' => 'Półgruba', '700' => 'Gruba', '800' => 'Najgrubsza'];
 
     public static function linia(array $l = []): array
@@ -48,6 +74,7 @@ class HeroZestawy
               'pion' => in_array($z['pion'] ?? '', ['top', 'middle'], true) ? $z['pion'] : 'bottom',
               'tekst_wyr' => in_array($z['tekst_wyr'] ?? '', ['left', 'center', 'right'], true) ? $z['tekst_wyr'] : '',
               'margines' => max(0, min(20, (int)($z['margines'] ?? 0))),
+              'filtr' => isset(self::FILTRY[$z['filtr'] ?? '']) ? (string)$z['filtr'] : '',
               'kenburns' => !empty($z['kenburns']) && $z['kenburns'] !== '0',
               'grafika' => basename((string)($z['grafika'] ?? '')), 'grafika_wl' => !empty($z['grafika_wl']) && $z['grafika_wl'] !== '0',
               'grafika_alt' => mb_substr(trim(strip_tags((string)($z['grafika_alt'] ?? ''))), 0, 160), 'grafika_szer' => max(10, min(100, (int)($z['grafika_szer'] ?? 60))),

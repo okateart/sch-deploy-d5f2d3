@@ -82,8 +82,9 @@
       </div>
     {% endset %}
     {% set ZSk = sch_hero_zestaw(H, LOK) %}
-    {% if hero_joined %}<div class="hero-wrap{{ ZSk.kenburns ? ' fx-kenburns' : '' }}" style="--hero-overlay:{{ hero_nakladka / 100 }}">{{ hero_bg|raw }}{% endif %}
-    <section class="hero{{ hero_joined ? ' hero-joined' : '' }}{{ ZSk.kenburns ? ' fx-kenburns' : '' }} hp-v-{{ ZSk.pion ?? 'bottom' }}" aria-labelledby="h-hero" style="--hm:{{ ZSk.margines ?? 0 }};{% if hero_slides %}--hero-overlay:{{ hero_nakladka / 100 }};--hero-img:url('{{ hero_slides[0].src }}'){% endif %}">
+    {% set hero_flt = sch_hero_filtr(H.filtr ?? {}, ZSk.filtr ?? '') %}
+    {% if hero_joined %}<div class="hero-wrap{{ ZSk.kenburns ? ' fx-kenburns' : '' }}" style="{{ hero_flt }}">{{ hero_bg|raw }}{% endif %}
+    <section class="hero{{ hero_joined ? ' hero-joined' : '' }}{{ ZSk.kenburns ? ' fx-kenburns' : '' }} hp-v-{{ ZSk.pion ?? 'bottom' }} hp-h-{{ ZSk.wyrownanie ?? 'left' }}" aria-labelledby="h-hero" style="--hm:{{ ZSk.margines ?? 0 }};{{ hero_flt }};{% if hero_slides %}--hero-img:url('{{ hero_slides[0].src }}'){% endif %}">
       {% if not hero_joined %}{{ hero_bg|raw }}{% endif %}
       <div class="hero-in">
         {# audyt 12/2026: w hero tylko duży napis (2 linie) albo grafika; plakietka, opis, przyciski i kafelki domyślnie ukryte (włączane w panelu) #}

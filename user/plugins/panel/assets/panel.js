@@ -1859,3 +1859,16 @@ document.addEventListener('click', function (e) {
   function all() { document.querySelectorAll('textarea.zs-tekst').forEach(fit); }
   document.addEventListener('DOMContentLoaded', all); document.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') all(); }, true);
 })();
+
+/* t431u: „Filtr zdjęcia” – gotowy filtr ustawia suwaki, suwaki pokazują wartość */
+(function () {
+  document.addEventListener('input', function (e) {
+    var r = e.target; if (!r.matches || !r.matches('[data-filtr] input[type=range]')) return;
+    var o = document.querySelector('output[data-out="' + r.id + '"]'); if (o) o.textContent = r.value + (r.getAttribute('data-u') || '');
+  });
+  document.addEventListener('change', function (e) {
+    var s = e.target; if (!s.matches || !s.matches('[data-filtr] select[name=filtr_preset]')) return;
+    var box = s.closest('[data-filtr]'), d = {}; try { d = JSON.parse(box.getAttribute('data-filtr'))[s.value] || {}; } catch (x) {}
+    Object.keys(d).forEach(function (k) { var r = document.getElementById('filtr_' + k); if (!r) return; r.value = d[k]; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  });
+})();
