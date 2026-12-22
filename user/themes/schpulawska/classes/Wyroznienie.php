@@ -52,7 +52,7 @@ class Wyroznienie
     }
 
     /** Kolor dominujący obrazka (#rrggbb), liczony raz i zapisany w cache. */
-    public static function dominujacy(string $src, string $fallback = '#e5ede6'): string
+    public static function dominujacy(string $src, string $fallback = '#eaeaea'): string
     {
         if (!is_file($src)) return $fallback;
         $cf = self::cacheDir() . '/' . sha1('dom|' . $src . '|' . filemtime($src) . '|' . filesize($src)) . '.txt';
@@ -81,7 +81,7 @@ class Wyroznienie
      * Średni kolor tła za tekstem: obrazek przeskalowany do 32×18, środkowa część (tam, gdzie po prawej/lewej stronie stoi tekst).
      * Zwraca [r, g, b].
      */
-    public static function sredniKolor(string $src, string $fallbackHex = '#e5ede6'): array
+    public static function sredniKolor(string $src, string $fallbackHex = '#eaeaea'): array
     {
         $fb = self::rgb($fallbackHex);
         if (!is_file($src)) return $fb;
@@ -103,7 +103,7 @@ class Wyroznienie
 
     public static function rgb(string $hex): array
     {
-        $hex = self::hex($hex) ?: '#e5ede6';
+        $hex = self::hex($hex) ?: '#eaeaea';
         return [hexdec(substr($hex, 1, 2)), hexdec(substr($hex, 3, 2)), hexdec(substr($hex, 5, 2))];
     }
 

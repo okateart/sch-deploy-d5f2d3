@@ -560,7 +560,7 @@ class Tresci
         $dir = $dir ?? ($p ? (string)$p->path() : '');
         $imgSrc = $p ? self::imgPath($p, $h['obraz'] ?? '') : '';
         if ($imgSrc === '' && $dir !== '') { $f = basename((string)(is_array($h['obraz'] ?? '') ? '' : ($h['obraz'] ?? ''))); if ($f !== '' && is_file($dir . '/' . $f)) $imgSrc = $dir . '/' . $f; }
-        $auto = $imgSrc !== '' ? Wyroznienie::dominujacy($imgSrc) : '#e5ede6';
+        $auto = $imgSrc !== '' ? Wyroznienie::dominujacy($imgSrc) : '#eaeaea';
         $kolor = Wyroznienie::hex($h['wyroznienie_kolor'] ?? '') ?: $auto;
         $blur = Wyroznienie::rozmycie($h['wyroznienie_rozmycie'] ?? null, $tryb);
         $bg = '';

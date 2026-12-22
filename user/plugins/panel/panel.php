@@ -1350,7 +1350,7 @@ class PanelPlugin extends Plugin
         $this->wyroznienieKlasy();
         $W = '\\Grav\\Theme\\Schpulawska\\Wyroznienie';
         $tryb = $W::tryb($h['wyroznienie_tlo'] ?? '');
-        $auto = '#e5ede6';
+        $auto = '#eaeaea';
         $dir = !empty($h['_dir']) ? (string)$h['_dir'] : '';
         if ($dir !== '') {
             $ob = $h['obraz'] ?? '';
@@ -2163,7 +2163,7 @@ class PanelPlugin extends Plugin
                 . '<div class="switch-row">' . $this->switchField('sekcje_aktualnosci_przesuwanie', 'Przesuwaj aktualności same', !array_key_exists('aktualnosci_przesuwanie', $S) || !empty($S['aktualnosci_przesuwanie']), 'Karuzela działa w pętli, gdy kart jest więcej niż w rzędzie.')
                 . $this->switchField('sekcje_aktualnosci_ukrywaj_po_terminie', 'Ukrywaj po terminie', !array_key_exists('aktualnosci_ukrywaj_po_terminie', $S) || !empty($S['aktualnosci_ukrywaj_po_terminie']), 'Chowa z karuzeli wpisy z datą „Widoczna do”, której dzień już minął.') . '</div>'));
 
-        $pals = ['a' => 'A – ciepły grafit i piaskowe złoto (zalecana)', 'b' => 'B – głęboki granat i teal', 'c' => 'C – stonowana oliwka i szałwia', 'czerwona' => 'Czerwona (dawny wygląd)'];
+        $pals = ['a' => 'A – neutralny grafit (szarości) i piaskowe złoto (zalecana)', 'b' => 'B – głęboki granat i teal', 'c' => 'C – stonowana oliwka i szałwia', 'czerwona' => 'Czerwona (dawny wygląd)'];
         $pcur = (string)($Wg['paleta'] ?? 'a'); if (!isset($pals[$pcur])) $pcur = 'a';
         $o .= $this->formCard('wyglad', 'Wygląd i paleta kolorów', 'Kolory akcentu i efekt paralaksy.', '#3b3a36',
             $this->field('wyglad_paleta', 'Paleta akcentu', $this->selectOpts('wyglad_paleta', $pals, $pcur), 'Czerwień zostaje w logo i przycisku „Oglądaj online”.', 'fld-short')

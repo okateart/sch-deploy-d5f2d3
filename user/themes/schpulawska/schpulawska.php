@@ -187,7 +187,7 @@ class Schpulawska extends Theme
     }
 
     /**
-     * Paleta akcentu strony lokalizacji: a (ciepły grafit + piaskowe złoto, domyślna), b (granat/teal), c (oliwka/szałwia)
+     * Paleta akcentu strony lokalizacji: a (neutralny grafit + piaskowe złoto, domyślna), b (granat/teal), c (oliwka/szałwia)
      * albo czerwona (dawny wygląd). Ustawienie: nagłówek lokalizacji → wyglad.paleta. Podgląd: ?paleta=a|b|c|czerwona,
      * ale tylko na wersji testowej (noindex włączony) albo na localhost – na stronie docelowej parametr jest ignorowany.
      */

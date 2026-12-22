@@ -8,11 +8,11 @@
   linear-gradient(180deg, rgb(47 51 55 / .2) 0%, rgb(47 51 55 / .45) 42%, rgb(47 51 55 / .88) 100%); }
 .g-hero-in { position: relative; z-index: 2; width: 100%; padding: clamp(5.5rem, 10vw, 7.5rem) var(--pad) clamp(2rem, 5vw, 3.2rem); }
 .g-hero-in .wrap { padding-inline: 0; }
-.g-hero .crumbs { color: #d9d2ca; margin-bottom: 1rem; }
-.g-hero .crumbs a { color: #f2eee8; }
+.g-hero .crumbs { color: #D3D3D3; margin-bottom: 1rem; }
+.g-hero .crumbs a { color: #EFEFEF; }
 .g-hero .eyebrow { color: var(--c-hi); }
 .g-hero .page-h1 { color: #fff; margin: 0 0 .8rem; text-shadow: 0 .15rem 1.2rem rgb(47 51 55 / .45); }
-.g-hero .lead { color: #f2eee8; max-width: 40rem; font-size: 1.08rem; margin: 0 0 1.4rem; }
+.g-hero .lead { color: #EFEFEF; max-width: 40rem; font-size: 1.08rem; margin: 0 0 1.4rem; }
 .g-hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
 .g-hero .btn-primary { background: #fff; color: var(--foot); box-shadow: 0 .5rem 1.2rem -.4rem rgb(0 0 0 / .35); }
 .g-hero .btn-primary:hover { background: var(--c-soft); color: var(--foot); }
@@ -75,9 +75,9 @@
 .g-step h3 { font-size: 1.08rem; margin: 0 0 .4rem; }
 .g-step p { margin: 0; color: var(--muted); }
 
-.g-cta { background: var(--foot); color: #f2eee8; }
+.g-cta { background: var(--foot); color: #EFEFEF; }
 .g-cta h2 { color: #fff; }
-.g-cta .g-lead, .g-cta a { color: #f2eee8; }
+.g-cta .g-lead, .g-cta a { color: #EFEFEF; }
 .g-cta a:not(.btn) { text-decoration: underline; text-underline-offset: .15em; }
 .g-cta-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @media (min-width: 800px) { .g-cta-grid { grid-template-columns: 1fr 1fr; } }
