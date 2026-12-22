@@ -1723,3 +1723,16 @@ document.addEventListener('click', function (e) {
     var l = last; setTimeout(function () { send(l.card, l.field, true); }, 120);
   });
 })();
+
+
+/* audyt 12/2026: „Podgląd” zestawu napisów – pokazuje wybrany zestaw w podglądzie bez zapisu */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-zs-podglad]');
+  if (!b) return;
+  var f = b.closest('form'); var h = f && f.querySelector('[data-pv-zestaw]');
+  if (!h) return;
+  h.value = b.getAttribute('data-zs-podglad');
+  document.querySelectorAll('[data-zs-podglad]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+  h.dispatchEvent(new Event('input', { bubbles: true }));
+  h.dispatchEvent(new Event('change', { bubbles: true }));
+});

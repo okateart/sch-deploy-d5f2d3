@@ -579,3 +579,18 @@ body.edycja .savebar{background:var(--bg)}
 .fcard-stan { display: inline-block; margin-left: .5em; padding: .05em .55em; border-radius: 99px; font-size: .72em; font-weight: 700; vertical-align: middle; }
 .fcard-stan.on { background: #e3f2e6; color: #1d6b32; } .fcard-stan.off { background: #ececec; color: #555; }
 .fcard-tit small.fcard-gdzie { display: block; color: #0A5CA3; font-weight: 600; }
+
+/* audyt 12/2026: zestawy napisów hero */
+details.zs { border: 1px solid #d9d9d9; border-radius: .6rem; padding: .5rem .8rem; margin: .6rem 0; background: #fafafa; }
+details.zs[open] { background: #fff; border-color: #0A5CA3; }
+details.zs > summary { cursor: pointer; font-size: 1rem; padding: .2rem 0; }
+.zs-row { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: flex-end; margin: .45rem 0; }
+.zs-f { display: flex; flex-direction: column; gap: .15rem; font-size: .82rem; min-width: 7.5rem; flex: 1 1 7.5rem; }
+.zs-f.w2 { flex: 2 1 14rem; } .zs-f.w3 { flex: 4 1 18rem; }
+.zs-f input:not([type=color]):not([type=file]), .zs-f select { width: 100%; }
+.zs-f input[type=color] { width: 3rem; height: 2.1rem; padding: 0; }
+.zs-chk { font-size: .85rem; display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+fieldset.zs-linia { border: 1px dashed #cfcfcf; border-radius: .5rem; margin: .5rem 0; padding: .3rem .7rem .5rem; }
+fieldset.zs-linia legend { font-weight: 700; font-size: .85rem; color: #0A5CA3; }
+[data-zs-podglad].is-on { background: #0A5CA3; color: #fff; }
+.zs-add { border-top: 1px solid #e3e3e3; padding-top: .6rem; }

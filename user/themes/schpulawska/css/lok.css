@@ -1280,3 +1280,36 @@ html { background: var(--foot); }
 .hero-napis.wyr-center { text-align: center; } .hero-napis.wyr-right { text-align: right; }
 .hero-napis .hero-graf { display: inline-block; width: 100%; height: auto; }
 .hero-napis + .hero-lead, .hero-napis + .hero-actions { margin-top: 1.2rem; }
+
+/* audyt 12/2026: zestawy napisów hero – linie i efekty (prefers-reduced-motion = statycznie) */
+.hero-napis .hn { display: block; position: relative; color: var(--hc); overflow-wrap: anywhere; }
+.hero-napis .hn + .hn { margin-top: .08em; }
+.hero-napis .hn-grad .hn-t, .hero-napis .hn-grad .ch { background: linear-gradient(100deg, var(--hc), var(--hc2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-napis .hn-grad .ch { background-size: calc(var(--n) * 100%) 100%; background-position: calc(var(--k) / max(1, var(--n) - 1) * 100%) 0; }
+.hero-napis .ch { display: inline-block; white-space: pre; }
+.hero-napis .hn-t { display: inline; }
+@media (prefers-reduced-motion: no-preference) {
+  .fx-wejscie { animation: hnRise var(--sp) cubic-bezier(.2,.7,.2,1) var(--dl) both; }
+  .fx-wejscie.fx-rep { animation: hnRiseLoop calc(var(--sp) * 6) ease-in-out var(--dl) infinite; }
+  .fx-litery .ch { animation: hnRise calc(var(--sp) * .6) cubic-bezier(.2,.7,.2,1) calc(var(--dl) + var(--k) * var(--sp) / max(8, var(--n))) both; }
+  .fx-maszyna .ch { animation: hnType .01s steps(1) calc(var(--dl) + var(--k) * var(--sp) / max(6, var(--n))) both; }
+  .fx-maszyna .caret { display: inline-block; width: .06em; height: .9em; margin-left: .05em; vertical-align: -.05em; background: var(--fx); animation: hnBlink 1s steps(1) infinite; }
+  .fx-polysk .hn-t { background: linear-gradient(105deg, var(--hc) 0%, var(--hc2) 38%, var(--fx) 50%, var(--hc2) 62%, var(--hc) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hnShine var(--sp) ease-in-out var(--dl) both; }
+  .fx-polysk.fx-rep .hn-t { animation-iteration-count: infinite; }
+  .fx-kometa { isolation: isolate; }
+  .fx-kometa::after { content: ""; position: absolute; top: 50%; left: 0; width: 38%; height: .09em; min-height: 2px; border-radius: 99px; pointer-events: none; z-index: 1;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fx) 55%, transparent) 70%, var(--fx)); box-shadow: 0 0 .35em .08em var(--fx), 0 0 1.2em .2em color-mix(in srgb, var(--fx) 40%, transparent);
+    filter: blur(.4px); opacity: 0; transform: translate(-40%, -50%) rotate(-4deg); animation: hnComet var(--sp) cubic-bezier(.45,.05,.35,1) var(--dl) both; }
+  .fx-kometa.fx-rep::after { animation-iteration-count: infinite; }
+  .fx-kometa .hn-t { animation: hnRise .9s cubic-bezier(.2,.7,.2,1) var(--dl) both; }
+  .fx-kenburns .hero-slide.on, .fx-kenburns .hero-slides { animation: hnKen 22s ease-in-out infinite alternate; }
+}
+@keyframes hnRise { from { opacity: 0; transform: translateY(.45em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hnRiseLoop { 0% { opacity: 0; transform: translateY(.45em); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-.2em); } }
+@keyframes hnType { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes hnBlink { 50% { opacity: 0; } }
+@keyframes hnShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes hnComet { 0% { opacity: 0; transform: translate(-60%, -50%) rotate(-4deg); } 6% { opacity: 1; } 48% { opacity: 1; } 58%, 100% { opacity: 0; transform: translate(240%, -50%) rotate(-4deg); } }
+@keyframes hnKen { from { transform: scale(1); filter: brightness(.92); } to { transform: scale(1.09); filter: brightness(1.06); } }
+.hero-napis .hn { width: fit-content; max-width: 100%; }
+.hero-napis.wyr-center .hn { margin-inline: auto; } .hero-napis.wyr-right .hn { margin-left: auto; }

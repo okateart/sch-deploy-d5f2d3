@@ -258,7 +258,7 @@
         var cands = document.querySelectorAll('[data-sch-edit]');
         for (var i = 0; i < cands.length; i++) {
           var keys = cands[i].getAttribute('data-sch-edit').split(' ');
-          for (var k = 0; k < keys.length; k++) if (d.field === keys[k] || d.field.indexOf(keys[k] + '_') === 0) { target = cands[i]; break; }
+          for (var k = 0; k < keys.length; k++) if (d.field === keys[k] || d.field.indexOf(keys[k] + '_') === 0 || d.field.indexOf(keys[k] + '[') === 0) { target = cands[i]; break; }
           if (target !== sec) break;
         }
         if (target !== sec) target.classList.add('sch-pv-field');

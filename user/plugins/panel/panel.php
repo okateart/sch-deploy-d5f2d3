@@ -161,7 +161,9 @@ class PanelPlugin extends Plugin
         if ($qs !== '' && !preg_match('/^s=[A-Za-z0-9_-]{1,120}$/', $qs)) { $bypass('query'); return; }
 
         $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? 'default'));
-        $key = sha1($host . '|' . $normPath . '?' . $qs);
+        // audyt 12/2026: data (Europe/Warsaw) w kluczu – po północy zestaw hero z zakresem dat zmienia się bez czekania na odświeżenie kopii
+        $dzien = (new \DateTime('now', new \DateTimeZone('Europe/Warsaw')))->format('Y-m-d');
+        $key = sha1($host . '|' . $normPath . '?' . $qs . '|' . $dzien);
         $dir = $this->htmlCacheDir();
         $file = $dir . '/' . $key . '.html';
         $ttl = 300;        // 5 minut świeżości
@@ -1983,25 +1985,28 @@ class PanelPlugin extends Plugin
             $H['tytul_wyrozniony'] = $in('hero_tytul_wyrozniony', 60);
             $H['opis'] = $ml('hero_opis', 400);
             $H['przycisk_dojazd'] = $in('hero_przycisk_dojazd', 40);
-            // audyt 12/2026: duży napis (2 linie) / grafika + przełączniki widoczności
-            $NP = (array)($H['napis'] ?? []);
-            foreach (['l1', 'l2'] as $n) {
-                $L = (array)($NP[$n] ?? []);
-                $L['tekst'] = $in('hn_' . $n . '_tekst', 80);
-                $rz = (string)($_POST['hn_' . $n . '_rozmiar'] ?? ''); $L['rozmiar'] = in_array($rz, ['S', 'M', 'L', 'XL', 'XXL'], true) ? $rz : '';
-                $kr = (string)($_POST['hn_' . $n . '_kroj'] ?? ''); $L['kroj'] = in_array($kr, ['montserrat', 'lato', 'serif', 'system'], true) ? $kr : '';
-                $wg = (string)($_POST['hn_' . $n . '_waga'] ?? ''); $L['waga'] = in_array($wg, ['400', '600', '700', '800'], true) ? $wg : '';
-                $L['wielkie'] = $flag('hn_' . $n . '_wielkie') ? '1' : '0';
-                $kl = (string)($_POST['hn_' . $n . '_kolor'] ?? ''); $L['kolor'] = preg_match('/^#[0-9a-fA-F]{6}$/', $kl) ? strtoupper($kl) : '';
-                $NP[$n] = $L;
+            // audyt 12/2026: zestawy napisów hero (okazje), migracja w locie ze starego napis.l1/l2
+            if (isset($_POST['zs']) && class_exists(\Grav\Theme\Schpulawska\HeroZestawy::class)) {
+                $HZ = \Grav\Theme\Schpulawska\HeroZestawy::class;
+                $LOKd = (array)($h['lokalizacja'] ?? []);
+                [$zs, $akt] = $HZ::zPost($_POST, $H, $LOKd);
+                foreach ((array)$_POST['zs'] as $i => $zp) {
+                    if (!is_array($zp) || !empty($zp['usun'])) continue;
+                    try {
+                        $gf = $this->uploadOne(isset($_FILES['zs_grafika']['name'][$i]) ? ['name' => $_FILES['zs_grafika']['name'][$i], 'type' => $_FILES['zs_grafika']['type'][$i], 'tmp_name' => $_FILES['zs_grafika']['tmp_name'][$i], 'error' => $_FILES['zs_grafika']['error'][$i], 'size' => $_FILES['zs_grafika']['size'][$i]] : null, dirname($file));
+                    } catch (\DomainException $e) { $errors[] = $e->getMessage(); $gf = ''; }
+                    if ($gf !== '') foreach ($zs as &$zz) if ($zz['id'] === (string)($zp['id'] ?? '')) { $zz['grafika'] = $gf; $zz['grafika_wl'] = true; } unset($zz);
+                }
+                $akcja = (string)($_POST['zs_akcja'] ?? '');
+                if (preg_match('/^dup:(\d+)$/', $akcja, $m) && isset($zs[(int)$m[1]])) { $c = $zs[(int)$m[1]]; $c['id'] = ''; $c['nazwa'] = $c['nazwa'] . ' (kopia)'; $c['od'] = $c['do'] = ''; $zs[] = $HZ::zestaw($c, count($zs)); }
+                if (preg_match('/^linia:(\d+)$/', $akcja, $m) && isset($zs[(int)$m[1]]) && count($zs[(int)$m[1]]['linie']) < 6) $zs[(int)$m[1]]['linie'][] = $HZ::linia(['tekst' => 'Nowa linia']);
+                if (preg_match('/^szablon:([a-z-]+)$/', $akcja, $m)) { $sz = $HZ::szablony((string)($LOKd['godzina'] ?? '10:00'), (string)($LOKd['dzien'] ?? 'Niedziela')); if (isset($sz[$m[1]])) { $c = $sz[$m[1]]; $ids = array_column($zs, 'id'); if (in_array($c['id'], $ids, true)) $c['id'] = ''; $zs[] = $HZ::zestaw($c, count($zs)); } }
+                $H['zestawy'] = $zs;
+                $ids = array_column($zs, 'id');
+                $H['zestaw_aktywny'] = in_array($akt, $ids, true) ? $akt : ($ids[0] ?? '');
+                unset($H['napis']);
+                if ($akcja !== '') $this->zsPoAkcji = true;
             }
-            $wn = (string)($_POST['hn_wyrownanie'] ?? 'left'); $NP['wyrownanie'] = in_array($wn, ['center', 'right'], true) ? $wn : 'left';
-            $NP['grafika_wl'] = $flag('hn_grafika_wl');
-            $NP['grafika_alt'] = $in('hn_grafika_alt', 160);
-            $NP['grafika_szer'] = max(10, min(100, (int)($_POST['hn_grafika_szer'] ?? 60)));
-            if (!empty($_POST['hn_grafika_usun'])) { $NP['grafika'] = ''; $NP['grafika_wl'] = false; }
-            try { $gf = $this->upload('hn_grafika', dirname($file)); if ($gf !== '') { $NP['grafika'] = $gf; $NP['grafika_wl'] = true; } } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
-            $H['napis'] = $NP;
             foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) $H[$pk] = $flag('hero_' . $pk);
             $H['ogladaj_tekst'] = $in('hero_ogladaj_tekst', 40);
             $H['ogladaj_link'] = $in('hero_ogladaj_link', 300);
@@ -2101,31 +2106,8 @@ class PanelPlugin extends Plugin
         $blokHtml .= '</ol>';
         $o .= $this->formCard('kolejnosc', 'Kolejność bloków', 'Ustal, w jakiej kolejności i które bloki widać na stronie głównej.', '#6b4f9a', $blokHtml, '☰');
 
-        $NP = (array)($H['napis'] ?? []);
         $sw = fn(string $id, string $lab, bool $on) => '<div class="fld"><input type="hidden" name="' . $id . '" value="0"><label class="switch"><input type="checkbox" name="' . $id . '" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($lab) . '</span></label></div>';
-        $godz = (string)($h['lokalizacja']['godzina'] ?? ($name === 'ursynow' ? '11:00' : '10:00'));
-        $defs = ['l1' => ['Zapraszamy na Nabożeństwo', 'L', '700', false, '#FFFFFF'], 'l2' => ['NIEDZIELA GODZ. ' . $godz, 'XL', '800', true, '#7CC0F2']];
-        $presety = '<datalist id="hn-kolory"><option value="#FFFFFF"><option value="#E31B1B"><option value="#0A5CA3"><option value="#7CC0F2"></datalist>';
-        $napis = $presety;
-        foreach (['l1' => 'Linia 1', 'l2' => 'Linia 2'] as $n => $nl) {
-            $L = (array)($NP[$n] ?? []); [$dt, $dr, $dw, $du, $dk] = $defs[$n];
-            $kol = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($L['kolor'] ?? '')) ? (string)$L['kolor'] : $dk;
-            $napis .= $this->formSub($nl, $txt('hn_' . $n . '_tekst', 'Tekst', (string)($L['tekst'] ?? ''), 'Puste = „' . $dt . '”.', 80)
-                . '<div class="row2">' . $this->field('hn_' . $n . '_rozmiar', 'Wielkość', $this->selectOpts('hn_' . $n . '_rozmiar', ['S' => 'S – mała', 'M' => 'M', 'L' => 'L', 'XL' => 'XL', 'XXL' => 'XXL – największa'], (string)(($L['rozmiar'] ?? '') ?: $dr)), 'Na telefonie napis zmniejsza się proporcjonalnie.', 'fld-short')
-                . $this->field('hn_' . $n . '_kroj', 'Krój pisma', $this->selectOpts('hn_' . $n . '_kroj', ['montserrat' => 'Montserrat (nagłówki strony)', 'lato' => 'Lato (tekst strony)', 'serif' => 'Szeryfowy (Georgia)', 'system' => 'Systemowy'], (string)(($L['kroj'] ?? '') ?: 'montserrat')), '', 'fld-short')
-                . $this->field('hn_' . $n . '_waga', 'Grubość', $this->selectOpts('hn_' . $n . '_waga', ['400' => 'Normalna', '600' => 'Półgruba', '700' => 'Gruba', '800' => 'Najgrubsza'], (string)(($L['waga'] ?? '') ?: $dw)), '', 'fld-short')
-                . $this->field('hn_' . $n . '_kolor', 'Kolor', '<input type="color" id="hn_' . $n . '_kolor" name="hn_' . $n . '_kolor" list="hn-kolory" value="' . $this->h($kol) . '">', 'Podpowiedzi: biały, czerwony #E31B1B, niebieski #0A5CA3, jasny błękit #7CC0F2.', 'fld-short') . '</div>'
-                . $sw('hn_' . $n . '_wielkie', 'WIELKIE LITERY', isset($L['wielkie']) ? (string)$L['wielkie'] === '1' : $du));
-        }
-        $wn = (string)($NP['wyrownanie'] ?? 'left');
-        $napis .= $this->field('hn_wyrownanie', 'Wyrównanie napisu', $this->selectOpts('hn_wyrownanie', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $wn), '', 'fld-short');
-        $gfn = (string)($NP['grafika'] ?? '');
-        $napis .= $this->formSub('Grafika zamiast napisu', $sw('hn_grafika_wl', 'Pokaż grafikę zamiast napisu', !empty($NP['grafika_wl']) && $gfn !== '')
-            . ($gfn !== '' ? '<p class="hint">Obecna grafika: ' . $this->h($gfn) . '</p>' . $sw('hn_grafika_usun', 'Usuń grafikę', false) : '')
-            . $this->field('hn_grafika', 'Wgraj grafikę (PNG/JPG/WebP)', '<input type="file" id="hn_grafika" name="hn_grafika" accept="image/*">', 'Po wgraniu grafika od razu zastępuje napis. Najlepiej PNG z przezroczystym tłem.')
-            . $txt('hn_grafika_alt', 'Tekst alternatywny grafiki', (string)($NP['grafika_alt'] ?? ''), 'Co jest napisane na grafice (dla niewidomych i Google).', 160)
-            . $this->field('hn_grafika_szer', 'Maks. szerokość grafiki (%)', '<input id="hn_grafika_szer" name="hn_grafika_szer" type="number" min="10" max="100" value="' . $this->h((string)($NP['grafika_szer'] ?? 60)) . '">', '', 'fld-num'));
-        $haslo = $this->formSub('Duży napis', $napis);
+        $haslo = $this->zestawyEdytor($H, (array)($h['lokalizacja'] ?? []), $dir);
         $haslo .= $this->formSub('Przyciski pod napisem (domyślnie ukryte)',
             $sw('hero_pokaz_ogladaj', 'Pokaż przycisk „Oglądaj online”', !empty($H['pokaz_ogladaj']))
             . '<div class="row2">' . $txt('hero_ogladaj_tekst', 'Napis', $g($H, 'ogladaj_tekst'), 'Puste = „Oglądaj online”.', 40) . $txt('hero_ogladaj_link', 'Link', $g($H, 'ogladaj_link'), 'Puste = przewiń do transmisji.', 300)
@@ -3331,6 +3313,68 @@ class PanelPlugin extends Plugin
     private function stylOpt(string $val, string $lab, string $hint, string $cur): string
     {
         return '<label><input type="radio" name="tr_styl" value="' . $this->h($val) . '"' . ($cur === $val ? ' checked' : '') . '> ' . $this->h($lab) . '<small class="hint">' . $this->h($hint) . '</small></label>';
+    }
+
+    private bool $zsPoAkcji = false;
+
+    /** audyt 12/2026: edytor zestawów napisów hero (okazje) */
+    private function zestawyEdytor(array $H, array $LOK, string $dir): string
+    {
+        $HZ = \Grav\Theme\Schpulawska\HeroZestawy::class;
+        $zs = $HZ::zestawy($H, $LOK);
+        $teraz = $HZ::biezacy(array_diff_key($H, ['_pv_zestaw' => 1]), $LOK);
+        $akt = (string)($H['zestaw_aktywny'] ?? ($zs[0]['id'] ?? ''));
+        $e = fn($v) => $this->h((string)$v);
+        $sel = function (string $name, array $opts, string $cur) use ($e) { $o = '<select name="' . $e($name) . '">'; foreach ($opts as $k => $v) $o .= '<option value="' . $e($k) . '"' . ((string)$k === $cur ? ' selected' : '') . '>' . $e(is_array($v) ? $v[0] : $v) . '</option>'; return $o . '</select>'; };
+        $chk = fn(string $name, string $lab, bool $on) => '<label class="zs-chk"><input type="hidden" name="' . $e($name) . '" value="0"><input type="checkbox" name="' . $e($name) . '" value="1"' . ($on ? ' checked' : '') . '> ' . $e($lab) . '</label>';
+        $fld = fn(string $lab, string $ctl, string $cls = '') => '<label class="zs-f ' . $cls . '"><span>' . $e($lab) . '</span>' . $ctl . '</label>';
+        $o = '<p class="hint">Zestaw to komplet napisu na górze strony (linie, kroje, kolory, efekty) na daną okazję. Na stronie jest teraz: <b>' . $e($teraz['nazwa']) . '</b>. '
+           . 'Zestaw z ustawionym okresem „od–do” włącza się sam w tych dniach (sprawdzane codziennie), poza nim działa zestaw oznaczony jako aktywny. „Podgląd” pokazuje zestaw po prawej, bez zapisywania.</p>'
+           . '<input type="hidden" name="pv_zestaw" value="" data-pv-zestaw>';
+        foreach ($zs as $i => $z) {
+            $p = 'zs[' . $i . ']';
+            $stan = $z['id'] === $teraz['id'] ? '<span class="fcard-stan on">na stronie teraz</span>' : '';
+            $o .= '<details class="zs"' . ($z['id'] === $teraz['id'] ? ' open' : '') . ' data-zs="' . $i . '" data-zs-id="' . $e($z['id']) . '"><summary><b>' . $e($z['nazwa']) . '</b>' . $stan
+               . ($z['od'] && $z['do'] ? ' <small>' . $e($z['od']) . ' – ' . $e($z['do']) . ($z['co_roku'] ? ' (co roku)' : '') . '</small>' : '') . '</summary>'
+               . '<input type="hidden" name="' . $p . '[id]" value="' . $e($z['id']) . '">'
+               . '<div class="zs-row">' . $fld('Nazwa zestawu', '<input name="' . $p . '[nazwa]" maxlength="60" value="' . $e($z['nazwa']) . '">', 'w2')
+               . '<label class="zs-chk"><input type="radio" name="zs_aktywny" value="' . $e($z['id']) . '"' . ($z['id'] === $akt ? ' checked' : '') . '> Aktywny (domyślny)</label>'
+               . '<button type="button" class="btn small" data-zs-podglad="' . $e($z['id']) . '">Podgląd</button>'
+               . '<button type="submit" class="btn small ghost" name="zs_akcja" value="dup:' . $i . '">Duplikuj</button>'
+               . $chk($p . '[usun]', 'Usuń zestaw', false) . '</div>'
+               . '<div class="zs-row">' . $fld('Włącz sam od', '<input type="date" name="' . $p . '[od]" value="' . $e($z['od']) . '">') . $fld('do', '<input type="date" name="' . $p . '[do]" value="' . $e($z['do']) . '">')
+               . $chk($p . '[co_roku]', 'co roku w tych dniach', $z['co_roku'])
+               . $fld('Wyrównanie', $sel($p . '[wyrownanie]', ['left' => 'Do lewej', 'center' => 'Do środka', 'right' => 'Do prawej'], $z['wyrownanie']))
+               . $chk($p . '[kenburns]', 'Tło: wolne przybliżanie (Ken Burns)', $z['kenburns']) . '</div>';
+            foreach ($z['linie'] as $j => $l) {
+                $q = $p . '[l][' . $j . ']';
+                $o .= '<fieldset class="zs-linia"><legend>Linia ' . ($j + 1) . '</legend>'
+                    . '<div class="zs-row">' . $fld('Tekst', '<input name="' . $q . '[tekst]" maxlength="120" value="' . $e($l['tekst']) . '">', 'w3') . $chk($q . '[usun]', 'Usuń linię', false) . '</div>'
+                    . '<div class="zs-row">' . $fld('Krój', $sel($q . '[kroj]', $HZ::KROJE, $l['kroj'])) . $fld('Wielkość', $sel($q . '[rozmiar]', array_combine(array_keys($HZ::ROZMIARY), array_keys($HZ::ROZMIARY)), $l['rozmiar']))
+                    . $fld('Grubość', $sel($q . '[waga]', $HZ::WAGI, (string)$l['waga'])) . $chk($q . '[kursywa]', 'Kursywa', $l['kursywa']) . $chk($q . '[wielkie]', 'WIELKIE LITERY', $l['wielkie']) . '</div>'
+                    . '<div class="zs-row">' . $fld('Odstęp liter (em)', '<input type="number" step="0.01" min="-0.08" max="0.4" name="' . $q . '[odstep]" value="' . $e($l['odstep']) . '">')
+                    . $fld('Wysokość linii', '<input type="number" step="0.05" min="0.75" max="1.6" name="' . $q . '[wysokosc]" value="' . $e($l['wysokosc']) . '">')
+                    . $fld('Kolor', '<input type="color" list="hn-kolory" name="' . $q . '[kolor]" value="' . $e($l['kolor']) . '">')
+                    . $fld('Gradient do (puste = bez)', '<input name="' . $q . '[kolor2]" maxlength="7" placeholder="#RRGGBB" value="' . $e($l['kolor2']) . '" pattern="#[0-9a-fA-F]{6}">') . '</div>'
+                    . '<div class="zs-row">' . $fld('Efekt', $sel($q . '[efekt]', $HZ::EFEKTY, $l['efekt']))
+                    . $fld('Czas efektu (s)', '<input type="number" step="0.1" min="0.2" max="12" name="' . $q . '[szybkosc]" value="' . $e($l['szybkosc']) . '">')
+                    . $fld('Opóźnienie (s)', '<input type="number" step="0.1" min="0" max="10" name="' . $q . '[opoznienie]" value="' . $e($l['opoznienie']) . '">')
+                    . $fld('Kolor efektu', '<input type="color" list="hn-kolory" name="' . $q . '[efekt_kolor]" value="' . $e($l['efekt_kolor']) . '">')
+                    . $chk($q . '[powtarzaj]', 'Powtarzaj', $l['powtarzaj']) . '</div></fieldset>';
+            }
+            $o .= '<div class="zs-row">' . (count($z['linie']) < 6 ? '<button type="submit" class="btn small ghost" name="zs_akcja" value="linia:' . $i . '">+ Dodaj linię</button>' : '') . '</div>'
+                . '<fieldset class="zs-linia"><legend>Grafika zamiast napisu</legend><div class="zs-row">'
+                . $chk($p . '[grafika_wl]', 'Pokaż grafikę zamiast napisu', $z['grafika_wl'] && $z['grafika'] !== '')
+                . ($z['grafika'] !== '' ? '<span class="hint">Obecna: ' . $e($z['grafika']) . '</span>' . $chk($p . '[grafika_usun]', 'Usuń grafikę', false) : '')
+                . $fld('Wgraj grafikę', '<input type="file" name="zs_grafika[' . $i . ']" accept="image/*">', 'w2')
+                . $fld('Tekst alternatywny', '<input name="' . $p . '[grafika_alt]" maxlength="160" value="' . $e($z['grafika_alt']) . '">', 'w2')
+                . $fld('Maks. szerokość (%)', '<input type="number" min="10" max="100" name="' . $p . '[grafika_szer]" value="' . $e($z['grafika_szer']) . '">') . '</div></fieldset></details>';
+        }
+        $szab = $HZ::szablony();
+        $o .= '<div class="zs-row zs-add"><span>Dodaj zestaw z gotowego szablonu:</span>';
+        foreach ($szab as $k => $sz) $o .= '<button type="submit" class="btn small ghost" name="zs_akcja" value="szablon:' . $e($k) . '">' . $e($sz['nazwa']) . '</button>';
+        $o .= '</div><datalist id="hn-kolory"><option value="#FFFFFF"><option value="#E31B1B"><option value="#0A5CA3"><option value="#7CC0F2"><option value="#F6E7C1"></datalist>';
+        return $this->formSub('Napis na zdjęciu – zestawy na okazje', $o);
     }
 
     /** audyt 12/2026: karty strony lokalizacji w kolejności sekcji na stronie, z numerem, opisem miejsca i stanem widoczności */

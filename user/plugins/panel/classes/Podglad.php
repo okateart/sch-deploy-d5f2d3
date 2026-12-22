@@ -244,6 +244,13 @@ class Podglad
                 else $H['fakty'][$i]['link'] = $link;
             }
         }
+        $HZ = '\\Grav\\Theme\\Schpulawska\\HeroZestawy';
+        if (isset($p['zs']) && class_exists($HZ)) {
+            [$zs, $akt, $pvz] = $HZ::zPost($p, $H, (array)($h['lokalizacja'] ?? []));
+            $H['zestawy'] = $zs; $H['zestaw_aktywny'] = $akt; unset($H['napis']);
+            if ($pvz !== '') $H['_pv_zestaw'] = $pvz;
+        }
+        foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) if (isset($p['hero_' . $pk])) $H[$pk] = !empty($p['hero_' . $pk]);
         $h['hero'] = $H;
         $S = (array)($h['sekcje'] ?? []);
         foreach (['kazania_tytul' => 60, 'kazania_opis' => 200, 'aktualnosci_tytul' => 60, 'aktualnosci_opis' => 200] as $k => $max) {
