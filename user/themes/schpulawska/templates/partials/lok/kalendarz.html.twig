@@ -1,7 +1,26 @@
 {# Kalendarz: najbliższe wydarzenia (karty) + siatka miesiąca bez zdjęć (zdjęcie i opis w dymku dnia) + filtr lokalizacji + okno szczegółów. Dane: sch_wydarzenia_js(loc). #}
 {% set EV = sch_wydarzenia_js(loc, 2, 8) %}
-        <h3 class="sub first">Najbliższe wydarzenia</h3>
-        <div class="grid g3 snap" id="upcoming" aria-live="polite"></div>
+        {# t445u: na górze kalendarza aktualności (dwie kategorie z panelu: „Aktualności” i „Stałe inicjatywy” – rodzaj: dzialanie); „Najbliższe wydarzenia” pod siatką miesiąca. „Aktualności” zniknęły z menu, strona /aktualnosci działa dalej. #}
+        {% set akt_all = sch_aktualnosci(key) %}
+        {% set MIES = ['STY','LUT','MAR','KWI','MAJ','CZE','LIP','SIE','WRZ','PAŹ','LIS','GRU'] %}
+        {% for grp in [{'id': 'kal-akt', 'tyt': 'Aktualności', 'lista': akt_all|filter(a => a.rodzaj != 'dzialanie')|slice(0, 6), 'cls': ''}, {'id': 'kal-dzial', 'tyt': 'Stałe inicjatywy', 'lista': akt_all|filter(a => a.rodzaj == 'dzialanie'), 'cls': ' dzialanie-card'}] %}
+        {% if grp.lista|length %}
+        <div class="kal-akt-head"><h3 class="sub{{ loop.first ? ' first' : '' }}" id="{{ grp.id }}">{{ grp.tyt }}</h3>{% if loop.first %}<a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>{% endif %}</div>
+        <div class="grid g3 akt-grid" aria-labelledby="{{ grp.id }}">
+          {% for a in grp.lista %}
+          {% set href = base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+          {% set ts = a.data ? a.data|date('U') : null %}
+          <article class="card ev-card akt-card{{ grp.cls }}">
+            <a class="ev-card-hit" href="{{ href }}">
+              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
+              <span class="cb"><b>{{ a.tytul }}</b>{% if a.wstep %}<span class="when">{{ a.wstep|nl2br }}</span>{% endif %}</span>
+            </a>
+            <div class="ev-card-actions"><a class="btn btn-line akt-czytaj" href="{{ href }}">Czytaj<span class="sr-only">: {{ a.tytul }}</span></a></div>
+          </article>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
         <noscript><p>Kalendarz wymaga włączonej obsługi JavaScript. Lista wydarzeń jest też dostępna w <a href="{{ base_url }}/api-feed/wydarzenia.json?lokalizacja={{ key }}">kanale danych</a>.</p></noscript>
 
         <div class="cal" id="cal">
@@ -33,6 +52,9 @@
           <div class="cal-day-panel" id="cal-day" aria-live="polite" hidden></div>
           <div class="cal-pop" id="cal-pop" role="region" aria-label="Wydarzenia dnia" hidden></div>
         </div>
+
+        <h3 class="sub" id="h-upcoming">Najbliższe wydarzenia</h3>
+        <div class="grid g3 snap" id="upcoming" aria-live="polite" aria-labelledby="h-upcoming"></div>
 
         <dialog class="evd" id="evd" aria-labelledby="evd-title">
           <form method="dialog"><button class="evd-x" aria-label="Zamknij">×</button></form>

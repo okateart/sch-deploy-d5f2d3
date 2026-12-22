@@ -1421,3 +1421,9 @@ html:not([data-przyciski="stare"]) .stile-watch { background: #fff; color: #1A1A
 html:not([data-przyciski="stare"]) .stile-btn:is(:hover, :focus-visible) { background: #fff; color: #1A1A1A; }
 html:not([data-przyciski="stare"]) .stile-watch:is(:hover, :focus-visible) { background: transparent; color: #fff; }
 html:not([data-przyciski="stare"]) #car-kaz .stile-btn { font-size: .62rem; letter-spacing: .1em; }
+
+/* t445u: Kalendarz – aktualności i stałe inicjatywy na górze, najbliższe wydarzenia pod miesiącem */
+.kal-akt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.kal-akt-head .sub { margin-bottom: 0; }
+.kal-akt-head + .akt-grid { margin-top: 1rem; margin-bottom: 2.5rem; }
+#kalendarz .cal + h3.sub { margin-top: 2.5rem; }

@@ -625,7 +625,7 @@ class PanelPlugin extends Plugin
         // t353u: czytelne rozdzielenie sekcji: Kalendarz i aktualności, Kazania, Strony, Narzędzia
         $tiles = '<div class="dash-sections">'
             . '<section class="dash-group" aria-labelledby="dg-kal"><h2 id="dg-kal">Kalendarz i aktualności</h2><div class="tiles tiles-3">'
-            . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie ze zdjęciem; możesz je wyróżnić</small></a>'
+            . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie albo stała inicjatywa; na górze strony Kalendarz i w Aktualnościach</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t5" href="' . $b . '/kalendarz"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Domyślne zielenie niedziel i świąt; wyróżnienie wydarzenia w jego edycji</small></a>'
             . '</div></section>'
@@ -778,7 +778,7 @@ class PanelPlugin extends Plugin
         $dzial = array_values(array_filter($items, fn($i) => empty($i['archiwum']) && $jestDz($i)));
         $arch = array_values(array_filter($items, fn($i) => !empty($i['archiwum'])));
         $kosz = $this->trashItems();
-        $tabs = [['aktualne', 'Aktualne', count($live)], ['dzialania', 'Działania', count($dzial)], ['archiwum', 'Archiwum', count($arch)], ['kosz', 'Kosz', count($kosz)]];
+        $tabs = [['aktualne', 'Aktualne', count($live)], ['dzialania', 'Stałe inicjatywy', count($dzial)], ['archiwum', 'Archiwum', count($arch)], ['kosz', 'Kosz', count($kosz)]];
         $o = '<section class="list news-sec" id="aktualnosci-lista"' . ($tab !== 'kosz' ? ' data-bulk' : '') . '><h2>' . $this->h($t['mn']) . '</h2><div class="stabs" role="tablist" aria-label="Filtr aktualności">';
         foreach ($tabs as [$k, $n, $c]) {
             $o .= '<a role="tab" class="stab' . ($tab === $k ? ' on' : '') . '" aria-selected="' . ($tab === $k ? 'true' : 'false') . '" href="' . $b . '/?akt=' . $k . '#aktualnosci-lista" title="' . $this->h($k === 'aktualne' ? 'Pokazywane na stronie' : ($k === 'archiwum' ? 'Ukryte na stronie, zostają w panelu' : 'Usunięte; można przywrócić')) . '">' . $n . ' (' . $c . ')</a>';
@@ -793,9 +793,9 @@ class PanelPlugin extends Plugin
             if ($rest) $o .= '<details><summary>Pozostałe wpisy (' . count($rest) . ')</summary>' . $this->itemList('aktualnosc', array_slice($rest, 0, 60), false) . (count($rest) > 60 ? '<p class="hint">Pokazano 60 najnowszych.</p>' : '') . '</details>';
             $o .= $this->bulkTagBar('aktualnosc', $powrotAkt, 'aktualne');
         } elseif ($tab === 'dzialania') {
-            $o .= '<p class="hint">Stałe inicjatywy i sprawy (np. chrzest, 1,5% podatku). Na stronie są w osobnej sekcji „Działania” pod aktualnościami. <a class="btn small" href="' . $b . '/dodaj/aktualnosc?rodzaj=dzialanie">＋ Dodaj działanie</a></p>';
+            $o .= '<p class="hint">Stałe inicjatywy i sprawy (np. chrzest, 1,5% podatku). Na stronie są w sekcji „Stałe inicjatywy” na stronie Kalendarz (pod aktualnościami, nad kalendarzem) i na podstronie Aktualności. <a class="btn small" href="' . $b . '/dodaj/aktualnosc?rodzaj=dzialanie">＋ Dodaj działanie</a></p>';
             $o .= $this->bulkTagToolbar('aktualnosc', $powrotAkt);
-            $o .= ($dzial ? $this->itemList('aktualnosc', $dzial, $me) : '<p class="hint">Nie ma jeszcze żadnych działań. Użyj „Dodaj działanie” albo zaznacz aktualności i wybierz „Przenieś zaznaczone do Działań”.</p>');
+            $o .= ($dzial ? $this->itemList('aktualnosc', $dzial, $me) : '<p class="hint">Nie ma jeszcze żadnych stałych inicjatyw. Użyj „Dodaj stałą inicjatywę” albo zaznacz aktualności i wybierz „Przenieś zaznaczone do Stałych inicjatyw”.</p>');
             if ($dzial) $o .= $this->bulkTagBar('aktualnosc', $powrotAkt, 'dzialania');
         } elseif ($tab === 'archiwum') {
             $o .= '<p class="hint">Wpisy w archiwum nie pokazują się nigdzie na stronie (ani na głównej, ani w Aktualnościach). Możesz je przywrócić.</p>';
@@ -1281,8 +1281,8 @@ class PanelPlugin extends Plugin
         if ($type === 'aktualnosc') {
             $rodz = (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc';
             $pod .= '<fieldset class="grp rodzaj-fld"><legend>Rodzaj wpisu</legend><div class="rodzaj-opts">'
-                . '<label class="ikon-opt"><input type="radio" name="rodzaj" value="aktualnosc"' . ($rodz === 'aktualnosc' ? ' checked' : '') . '> <span><b>Aktualność</b><small>Ogłoszenie w siatce aktualności na podstronie Aktualności.</small></span></label>'
-                . '<label class="ikon-opt"><input type="radio" name="rodzaj" value="dzialanie"' . ($rodz === 'dzialanie' ? ' checked' : '') . '> <span><b>Działanie</b><small>Stała inicjatywa lub sprawa (np. chrzest, 1,5% podatku) – w sekcji „Działania” pod aktualnościami.</small></span></label>'
+                . '<label class="ikon-opt"><input type="radio" name="rodzaj" value="aktualnosc"' . ($rodz === 'aktualnosc' ? ' checked' : '') . '> <span><b>Aktualność</b><small>Ogłoszenie na górze strony Kalendarz (6 najnowszych) i na podstronie Aktualności.</small></span></label>'
+                . '<label class="ikon-opt"><input type="radio" name="rodzaj" value="dzialanie"' . ($rodz === 'dzialanie' ? ' checked' : '') . '> <span><b>Stała inicjatywa</b><small>Stała inicjatywa lub sprawa (np. chrzest, 1,5% podatku) – w sekcji „Stałe inicjatywy” pod aktualnościami (strona Kalendarz i podstrona Aktualności).</small></span></label>'
                 . '</div></fieldset>';
         }
         $pod .= $this->tagEditor(\Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []), 'tagi', 'Tagi', 'Np. „adwent”, „szkoła niedzielna”. Ułatwiają wyszukanie i grupowe oznaczanie wpisów.', 'wpis-tags')
@@ -3870,7 +3870,7 @@ class PanelPlugin extends Plugin
                 $akcje .= '<button class="btn small ghost" type="submit" name="akcja" value="do_aktualnosci"' . $fa . ' data-bulk-label="Przenieś zaznaczone do Aktualności">Przenieś zaznaczone do Aktualności</button>';
             }
             if ($aktTab !== 'dzialania') {
-                $akcje .= '<button class="btn small ghost" type="submit" name="akcja" value="do_dzialan"' . $fa . ' data-bulk-label="Przenieś zaznaczone do Działań">Przenieś zaznaczone do Działań</button>';
+                $akcje .= '<button class="btn small ghost" type="submit" name="akcja" value="do_dzialan"' . $fa . ' data-bulk-label="Przenieś zaznaczone do Stałych inicjatyw">Przenieś zaznaczone do Stałych inicjatyw</button>';
             }
             $akcje .= '<button class="btn small danger" type="submit" name="akcja" value="usun"' . $fa . ' data-bulk-label="Usuń zaznaczone" data-bulk-usun>Usuń zaznaczone</button></div>';
         }
@@ -3955,10 +3955,10 @@ class PanelPlugin extends Plugin
         $wpisow = fn(int $n) => $n . ' ' . ($n === 1 ? 'wpis' : ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14) ? 'wpisy' : 'wpisów'));
         if ($akcja === 'archiwum') $msg = 'Przeniesiono do archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy nie pokazują się już na stronie.' : '');
         elseif ($akcja === 'przywroc') $msg = 'Przywrócono z archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy znów są na stronie.' : '');
-        elseif ($akcja === 'do_dzialan') $msg = 'Przeniesiono do Działań: ' . $ok . '.' . ($ok ? ' Na stronie są teraz w sekcji „Działania”.' : '');
+        elseif ($akcja === 'do_dzialan') $msg = 'Przeniesiono do Stałych inicjatyw: ' . $ok . '.' . ($ok ? ' Na stronie są teraz w sekcji „Stałe inicjatywy”.' : '');
         elseif ($akcja === 'do_aktualnosci') $msg = 'Przeniesiono do Aktualności: ' . $ok . '.' . ($ok ? ' Na stronie są teraz w siatce aktualności.' : '');
         else $msg = 'Usunięto: ' . $ok . '.' . ($ok ? ' Wpisy są w koszu i można je przywrócić.' : '');
-        if ($bez) $msg .= ' Bez zmian: ' . $wpisow($bez) . ($akcja === 'archiwum' ? ' (już w archiwum).' : ($akcja === 'przywroc' ? ' (nie były w archiwum).' : ($akcja === 'do_dzialan' ? ' (już w Działaniach).' : ($akcja === 'do_aktualnosci' ? ' (już w Aktualnościach).' : ''))));
+        if ($bez) $msg .= ' Bez zmian: ' . $wpisow($bez) . ($akcja === 'archiwum' ? ' (już w archiwum).' : ($akcja === 'przywroc' ? ' (nie były w archiwum).' : ($akcja === 'do_dzialan' ? ' (już w Stałych inicjatywach).' : ($akcja === 'do_aktualnosci' ? ' (już w Aktualnościach).' : ''))));
         if ($pomin) $msg .= ' Pominięto ' . count($pomin) . ': ' . implode('; ', array_slice($pomin, 0, 8)) . (count($pomin) > 8 ? '…' : '') . '.';
         $this->sset('panel_flash', $msg);
         if ($akcja === 'przywroc') $powrot = '/?akt=archiwum#aktualnosci-lista';
