@@ -154,7 +154,19 @@ class Schpulawska extends Theme
         $f('sch_nadchodzace', fn($loc, $n = 7) => Tresci::najblizszeWydarzenia(Tresci::locKey($loc), Tresci::extraFor($loc), (int)$n));
         $f('sch_paleta', [$this, 'paleta']);
         // t430u: styl przycisków z „Wygląd całej strony” (portal bierze ustawienie Mokotowa)
-        $f('sch_przyciski', function ($loc = null) { $h = $loc ? (array)$loc->header() : []; return ((string)(((array)($h['wyglad'] ?? []))['przyciski'] ?? '')) === 'stare' ? 'stare' : 'obrys'; });
+        // t438u: ustawienia „wyglad” – najpierw ze strony (w podglądzie panelu to nagłówek z formularza podglad_L), potem z lokalizacji
+        $wg0 = function ($p) { if (!$p) return []; if (is_array($p)) return (array)($p['wyglad'] ?? []); $h = $p->header(); $w = $h instanceof \ArrayAccess ? ($h['wyglad'] ?? null) : (is_object($h) ? ($h->wyglad ?? null) : (((array)$h)['wyglad'] ?? null)); return (array)($w ?? []); };
+        $wyglad = function ($loc, $page = null) use ($wg0) { $pw = ($page && $page !== $loc) ? $wg0($page) : []; return $pw ?: $wg0($loc); };
+        $f('sch_przyciski', function ($loc = null, $page = null) use ($wyglad) { return ((string)($wyglad($loc, $page)['przyciski'] ?? '')) === 'stare' ? 'stare' : 'obrys'; });
+        // t438u: szerokość górnej części na dużych ekranach (wyglad.szerokosc: ogr|pelna, szer_max, boki: rozmyte|kolor, boki_kolor); brak = ogr + rozmyte
+        $f('sch_szerokosc', function ($loc = null, $page = null) use ($wyglad) {
+            $W = $wyglad($loc, $page);
+            if ((string)($W['szerokosc'] ?? '') === 'pelna') return ' data-szer="pelna"';
+            $mx = max(1280, min(1920, (int)($W['szer_max'] ?? 1600) ?: 1600));
+            $kol = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($W['boki_kolor'] ?? '')) ? (string)$W['boki_kolor'] : '';
+            $boki = (string)($W['boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte';
+            return ' data-szer="ogr" data-boki="' . $boki . '" style="--top-max:' . $mx . 'px' . ($kol ? ';--boki-kolor:' . $kol : '') . '"';
+        });
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {

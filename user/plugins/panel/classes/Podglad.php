@@ -318,6 +318,7 @@ class Podglad
         $Wg = (array)($h['wyglad'] ?? []);
         if (isset($p['wyglad_paleta']) && in_array($p['wyglad_paleta'], ['a', 'b', 'c', 'czerwona'], true)) $Wg['paleta'] = $p['wyglad_paleta'];
         if (isset($p['wyglad_przyciski'])) $Wg['przyciski'] = $p['wyglad_przyciski'] === 'stare' ? 'stare' : 'obrys'; // t430u
+        if (isset($p['wyglad_szerokosc'])) { $Wg['szerokosc'] = $p['wyglad_szerokosc'] === 'pelna' ? 'pelna' : 'ogr'; $Wg['szer_max'] = (int)($p['wyglad_szer_max'] ?? 1600); $Wg['boki'] = ($p['wyglad_boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte'; $Wg['boki_kolor'] = (string)($p['wyglad_boki_kolor'] ?? ''); } // t438u
         if (array_key_exists('wyglad_paralaksa', $p)) $Wg['paralaksa'] = !empty($p['wyglad_paralaksa']);
         $h['wyglad'] = $Wg;
         if (array_key_exists('sekcje_kazania_przesuwanie', $p)) $S['kazania_przesuwanie'] = !empty($p['sekcje_kazania_przesuwanie']);

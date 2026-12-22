@@ -1418,3 +1418,14 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
   .top .give-mini .give-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .top .give-mini .give-ico { display: block; }
 }
+
+/* t438u: ograniczona szerokość górnej części na dużych ekranach (nagłówek + hero); po bokach rozmyte zdjęcie albo kolor */
+html[data-szer="ogr"] .top { max-width: var(--top-max, 1600px); margin-inline: auto; }
+html[data-szer="ogr"] .hero-wrap, html[data-szer="ogr"] .hero:not(.hero-joined) { max-width: var(--top-max, 1600px); margin-inline: auto; position: relative; z-index: 1; }
+.hero-boki { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--boki-kolor, var(--foot, #222)); }
+html[data-boki="kolor"] .hero-boki { background: var(--boki-kolor, var(--foot, #222)); }
+.hero-boki img { position: absolute; inset: -80px; width: calc(100% + 160px); height: calc(100% + 160px); object-fit: cover; opacity: 0; transition: opacity 1.2s ease;
+  filter: var(--boki-flt, none) blur(40px) brightness(.5) saturate(1.1); transform: translateZ(0); }
+.hero-boki img.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero-boki img { transition: none; } }
+@media (max-width: 1280px) { .hero-boki { display: none; } }

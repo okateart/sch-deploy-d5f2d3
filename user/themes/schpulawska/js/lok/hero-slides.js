@@ -55,6 +55,7 @@
       window.setTimeout(function () { if (!cur.classList.contains('on')) cur.classList.remove('is-out'); }, fade * 1000 + 80);
     }
     i = next;
+    try { root.dispatchEvent(new CustomEvent('hero-slide', { bubbles: true, detail: { el: slides[i] } })); } catch (e) {}
     srcOf(slides[(i + 1) % slides.length]);
     window.setTimeout(go, holdOf(slides[i]));
   }
