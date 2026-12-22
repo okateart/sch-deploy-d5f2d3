@@ -257,6 +257,10 @@ class Statystyki
         $now = time();
         if (is_array($c) && ($now - (int)($c['t'] ?? 0)) < (empty($c['err']) ? $ttl : 1800)) return $c['v'] ?? null;
 
+        $old = is_array($c) ? ($c['v'] ?? null) : null;
+        $fh = @fopen(rtrim($cacheDir, '/') . '/.lock-spotify', 'c');
+        if ($fh && !flock($fh, LOCK_EX | LOCK_NB)) { fclose($fh); return $old; }
+        try {
         $rss = (string)($cfg['rss'] ?? ($c['feed'] ?? ''));
         if ($rss === '' && !empty($cfg['apple_id'])) {
             $j = self::http('https://itunes.apple.com/lookup?id=' . rawurlencode((string)$cfg['apple_id']) . '&country=pl', 6);
@@ -279,9 +283,9 @@ class Statystyki
             return $out;
         }
         // błąd: zostaw ostatnie dobre dane i spróbuj ponownie za 30 min
-        $old = is_array($c) ? ($c['v'] ?? null) : null;
         @file_put_contents($file, json_encode(['t' => $now, 'err' => 1, 'feed' => $rss ?: ($c['feed'] ?? ''), 'v' => $old], JSON_UNESCAPED_UNICODE));
         return $old;
+        } finally { if ($fh) { flock($fh, LOCK_UN); fclose($fh); } }
     }
 
     /** Kafelek i linijka o podcaście na podstawie wyniku spotify(). */

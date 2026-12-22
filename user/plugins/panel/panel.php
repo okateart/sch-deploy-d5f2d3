@@ -55,12 +55,15 @@ class PanelPlugin extends Plugin
     private $editor = false; // strona ma pola WYSIWYG → ładujemy TinyMCE
     private $historiaAkcja = null; // nadpisuje typ wpisu w historii (np. przywrócenie)
     private $ciszaCache = false; // zbiorczy zapis: wyczyść cache raz na końcu
+    private ?string $htmlCacheKey = null;
+    private $htmlCacheLock = null;
 
     public static function getSubscribedEvents(): array
     {
         return [
             'onPluginsInitialized' => ['przywrocRedakcje', 10000],
             'onPagesInitialized' => ['onPagesInitialized', 200],
+            'onOutputGenerated' => ['saveHtmlCache', -100],
             PermissionsRegisterEvent::class => ['onRegisterPermissions', 900],
         ];
     }
@@ -71,15 +74,156 @@ class PanelPlugin extends Plugin
         $event->permissions->addActions(PermissionsReader::fromYaml('plugin://panel/permissions.yaml'));
     }
 
-    /** Przywraca treści z /panel nad pliki z Git, zanim Grav wczyta strony (wdrożenie force-remote ich nie rusza: są poza repozytorium). */
+    /** Katalog cache gotowych stron HTML dla gości (czyszczony przy każdym zapisie w /panel). */
+    private function htmlCacheDir(): string
+    {
+        return rtrim((string)$this->grav['locator']->findResource('cache://', true), '/') . '/sch-html';
+    }
+
+    /** Czyści cache Grava + cache gotowych stron HTML + znacznik przywracania redakcji. */
+    private function clearAllCache(string $mode = 'standard'): void
+    {
+        try { $this->grav['cache']->clearCache($mode); } catch (\Throwable $e) {}
+        $dir = $this->htmlCacheDir();
+        if (is_dir($dir)) {
+            foreach (glob($dir . '/*.html') ?: [] as $f) @unlink($f);
+        }
+        $stamp = rtrim((string)$this->grav['locator']->findResource('cache://', true), '/') . '/redakcja-ok.stamp';
+        if (is_file($stamp)) @unlink($stamp);
+    }
+
+    /**
+     * Przywraca treści z /panel nad pliki z Git, zanim Grav wczyta strony, a potem – dla publicznych żądań GET –
+     * serwuje gotowy HTML z krótkiego cache (TTL 5 min + stale-while-revalidate pod blokadą, bez stampede).
+     */
     public function przywrocRedakcje(): void
     {
         if ($this->isAdmin()) return;
-        $n = Redakcja::przywroc($this->grav);
-        $m = 0;
-        try { $m = Migracje::naprawWidocznoscGrup($this->grav); } catch (\Throwable $e) { $m = 0; }
-        if ($n + $m > 0) {
-            try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+
+        // 1) Szybkie sprawdzenie redakcji: pełne skanowanie SHA-256 tylko raz na 60 s albo po wdrożeniu (nowy .git/HEAD / pusty cache)
+        $cacheRoot = rtrim((string)$this->grav['locator']->findResource('cache://', true), '/');
+        $stampFile = $cacheRoot . '/redakcja-ok.stamp';
+        $gitHead = GRAV_ROOT . '/.git/HEAD';
+        $gitSig = is_file($gitHead) ? (string)@filemtime($gitHead) . ':' . (string)@filesize($gitHead) : '0';
+        $needSync = true;
+        if (is_file($stampFile) && (time() - (int)@filemtime($stampFile)) < 60) {
+            if (trim((string)@file_get_contents($stampFile)) === $gitSig) $needSync = false;
+        }
+        if ($needSync) {
+            if (!is_dir($cacheRoot)) @mkdir($cacheRoot, 0775, true);
+            $lf = @fopen($cacheRoot . '/.lock-redakcja', 'c');
+            if (!$lf || flock($lf, LOCK_EX | LOCK_NB)) {
+                try {
+                    $n = Redakcja::przywroc($this->grav);
+                    $m = 0;
+                    try { $m = Migracje::naprawWidocznoscGrup($this->grav); } catch (\Throwable $e) { $m = 0; }
+                    if ($n + $m > 0) $this->clearAllCache('standard');
+                    @file_put_contents($stampFile, $gitSig);
+                } finally {
+                    if ($lf) { flock($lf, LOCK_UN); fclose($lf); }
+                }
+            } elseif ($lf) {
+                fclose($lf);
+            }
+        }
+
+        // 2) Pełnostronicowy cache HTML dla publicznych GET/HEAD (omija Twig, Tresci::serie i ładowanie stron)
+        $this->serveHtmlCache();
+    }
+
+    private function serveHtmlCache(): void
+    {
+        if (PHP_SAPI === 'cli') return;
+        $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if ($method !== 'GET' && $method !== 'HEAD') return;
+        if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') return;
+
+        $reqUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+        $qPos = strpos($reqUri, '?');
+        $path = $qPos === false ? $reqUri : substr($reqUri, 0, $qPos);
+        $qs = $qPos === false ? '' : substr($reqUri, $qPos + 1);
+        $normPath = '/' . trim($path, '/');
+
+        $panelRoute = '/' . trim((string)$this->config->get('plugins.panel.route', '/panel'), '/');
+        foreach ([$panelRoute, '/admin', '/api-feed'] as $skip) {
+            if ($normPath === $skip || str_starts_with($normPath, $skip . '/')) return;
+        }
+        if (str_contains($normPath, '/ics') || str_ends_with($normPath, '.json') || str_ends_with($normPath, '.xml')) return;
+        // Pozwól na cache tylko bez parametrów albo dla /nauczanie/seria?s=<slug>
+        if ($qs !== '' && !preg_match('/^s=[A-Za-z0-9_-]{1,120}$/', $qs)) return;
+
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? 'default'));
+        $key = sha1($host . '|' . $normPath . '?' . $qs);
+        $dir = $this->htmlCacheDir();
+        $file = $dir . '/' . $key . '.html';
+        $ttl = 300;        // 5 minut świeżości
+        $staleMax = 3600;  // do 1 h zapasu przy odświeżaniu przez inny proces (zero stampede)
+
+        if (is_file($file)) {
+            $age = time() - (int)@filemtime($file);
+            if ($age < $ttl) {
+                $this->emitHtmlCache($file, 'HIT', $method === 'HEAD');
+            }
+            if ($age < $staleMax) {
+                if (!is_dir($dir)) @mkdir($dir, 0775, true);
+                $lf = @fopen($dir . '/.lock-' . $key, 'c');
+                if ($lf && !flock($lf, LOCK_EX | LOCK_NB)) {
+                    fclose($lf);
+                    $this->emitHtmlCache($file, 'STALE', $method === 'HEAD');
+                }
+                // Ten jeden proces odświeży stronę i zapisze ją w onOutputGenerated
+                $this->htmlCacheLock = $lf ?: null;
+                $this->htmlCacheKey = $key;
+                if (!headers_sent()) header('X-Sch-Cache: MISS');
+                return;
+            }
+        }
+
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $lf = @fopen($dir . '/.lock-' . $key, 'c');
+        if ($lf && flock($lf, LOCK_EX | LOCK_NB)) {
+            $this->htmlCacheLock = $lf;
+            $this->htmlCacheKey = $key;
+        } elseif ($lf) {
+            fclose($lf);
+        }
+        if (!headers_sent()) header('X-Sch-Cache: MISS');
+    }
+
+    private function emitHtmlCache(string $file, string $state, bool $headOnly): void
+    {
+        if (!headers_sent()) {
+            header('Content-Type: text/html; charset=UTF-8');
+            header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
+            header('X-Sch-Cache: ' . $state);
+        }
+        if (!$headOnly) readfile($file);
+        exit;
+    }
+
+    public function saveHtmlCache(): void
+    {
+        if ($this->htmlCacheKey === null) return;
+        $key = $this->htmlCacheKey;
+        $this->htmlCacheKey = null;
+        try {
+            $code = http_response_code();
+            $out = (string)($this->grav->output ?? '');
+            if (($code === false || $code === 200) && strlen($out) > 200 && stripos($out, '</html>') !== false) {
+                $dir = $this->htmlCacheDir();
+                if (!is_dir($dir)) @mkdir($dir, 0775, true);
+                $file = $dir . '/' . $key . '.html';
+                $tmp = $file . '.tmp.' . getmypid();
+                if (@file_put_contents($tmp, $out) !== false) @rename($tmp, $file);
+                else @unlink($tmp);
+                if (!headers_sent()) header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
+            }
+        } finally {
+            if ($this->htmlCacheLock) {
+                flock($this->htmlCacheLock, LOCK_UN);
+                fclose($this->htmlCacheLock);
+                $this->htmlCacheLock = null;
+            }
         }
     }
 
@@ -380,7 +524,7 @@ class PanelPlugin extends Plugin
                 $tmp = $file . '.tmp' . getmypid();
                 if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
                 Redakcja::chron($this->grav, $file);
-                try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+                $this->clearAllCache('standard');
                 $this->redirect('kalendarz', 'Zapisano kolory kalendarza. Zmiana jest już widoczna na stronie.');
             }
         }
@@ -692,7 +836,7 @@ class PanelPlugin extends Plugin
         if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
         @touch($dir); @touch(dirname($dir));
         Redakcja::chron($this->grav, $file);
-        if (!$this->ciszaCache) { try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {} }
+        if (!$this->ciszaCache) { $this->clearAllCache('standard'); }
         $akcja = $this->historiaAkcja ?: ($nowy ? 'utworzenie' : 'edycja');
         $this->historiaAkcja = null;
         try { Historia::zapisz($this->grav, $this->user, $akcja, $file, $przed, [$header, $content]); } catch (\Throwable $e) {}
@@ -1558,7 +1702,7 @@ class PanelPlugin extends Plugin
                 $this->writeMd($f, $h, $c);
             }
         }
-        try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+        $this->clearAllCache('standard');
         $msg = 'Odświeżono opisy z YouTube i Spotify (sprawdzono ' . (int)$stats['filmy'] . ' filmów i ' . (int)$stats['podcast'] . ' odcinków podcastu'
             . ($filled > 0 ? '; uzupełniono opis w ' . $filled . ' wpisanych nauczaniach' : '') . ').';
         $this->redirect($back, $msg);
@@ -1657,7 +1801,7 @@ class PanelPlugin extends Plugin
             }
             $opts .= '</optgroup>';
         }
-        $o .= $this->field('gem_video', 'Kazanie do transkrypcji', '<select id="gem_video" name="gem_video">' . $opts . '</select>', 'Generowanie 40-minutowego kazania trwa zwykle ok. 30–90 sekund – poczekaj na odświeżenie strony.');
+        $o .= $this->field('gem_video', 'Kazanie do transkrypcji', '<select id="gem_video" name="gem_video">' . $opts . '</select>', 'Generowanie uruchamia się w tle (nie blokuje panelu ani serwera) – odśwież stronę za ok. 1–2 minuty, żeby zobaczyć wynik w statusie powyżej.');
         $o .= '<button class="btn primary" type="submit"' . (!$maKlucz ? ' disabled title="Najpierw zapisz klucz API Gemini powyżej"' : '') . '>Wygeneruj transkrypcję najnowszego brakującego kazania</button></form>';
 
         $o .= '<div class="hint" style="margin-top:1rem;padding:.7rem .9rem;background:rgba(0,0,0,.035);border-radius:6px"><b>CRON w panelu OVH:</b> utwórz zadanie (np. codziennie rano albo w niedzielę wieczorem i w poniedziałek) wskazujące plik:<br><code>www/user/plugins/panel/cron-transkrypcje.php</code></div>';
@@ -1699,22 +1843,54 @@ class PanelPlugin extends Plugin
             return;
         }
         $vid = trim((string)($_POST['gem_video'] ?? ''));
-        $res = $tg->zBlokada(function () use ($tg, $cfg, $vid) {
-            if ($vid === '') {
-                $brak = $tg->znajdzBrakujace(1);
-                if (!$brak) return ['ok' => true, 'msg' => 'Wszystkie kazania z YouTube mają już transkrypcję PL.'];
-                $vid = $brak[0]['video'];
+        if ($vid === '') {
+            $brak = $tg->znajdzBrakujace(1);
+            if (!$brak) { $this->redirect('/kazania', 'Wszystkie kazania z YouTube mają już transkrypcję PL.'); return; }
+            $vid = $brak[0]['video'];
+        }
+        if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $vid)) {
+            $this->redirect('/kazania', 'Nieprawidłowy identyfikator filmu YouTube.');
+            return;
+        }
+        // Uruchom w tle przez PHP CLI (nie blokuje procesów PHP podczas prezentacji / ruchu na stronie)
+        $script = __DIR__ . '/cron-transkrypcje.php';
+        $phpBin = '';
+        if (function_exists('exec') && is_file($script)) {
+            foreach ([PHP_BINARY, '/usr/local/php8.3/bin/php', '/usr/local/php8.2/bin/php', '/usr/bin/php'] as $cand) {
+                if ($cand && !str_contains($cand, 'fpm') && !str_contains($cand, 'cgi') && is_executable($cand)) { $phpBin = $cand; break; }
             }
-            $r = $tg->generujPL($vid);
-            if (!$r['ok']) return ['ok' => false, 'msg' => 'Błąd generowania transkrypcji dla ' . $vid . ': ' . $r['blad']];
-            $tlOk = [];
-            foreach ((array)($cfg['tlumacz_jezyki'] ?? []) as $lang) {
-                $rt = $tg->tlumacz($vid, $lang);
-                if ($rt['ok']) $tlOk[] = strtoupper($lang);
-            }
-            $extra = $tlOk ? ' + tłumaczenia: ' . implode(', ', $tlOk) : '';
-            return ['ok' => true, 'msg' => 'Wygenerowano transkrypcję PL dla ' . $vid . ' (' . $r['akapity'] . ' akapitów, ' . $r['zdania'] . ' zdań, ' . $r['czas_s'] . ' s)' . $extra . '.'];
-        });
+        }
+        if ($phpBin !== '') {
+            $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg($script) . ' --force --video=' . escapeshellarg($vid) . ' > /dev/null 2>&1 &';
+            @exec($cmd);
+            $this->redirect('/kazania', 'Uruchomiono generowanie transkrypcji w tle dla ' . $vid . ' – odśwież stronę za ok. 1–2 minuty, żeby zobaczyć wynik w statusie.');
+            return;
+        }
+        // Zapas gdy exec() jest zablokowane: jeśli dostępny fastcgi_finish_request(), oddaj przeglądarce odpowiedź od razu
+        $work = function () use ($tg, $cfg, $vid) {
+            return $tg->zBlokada(function () use ($tg, $cfg, $vid) {
+                $r = $tg->generujPL($vid);
+                if (!$r['ok']) return ['ok' => false, 'msg' => 'Błąd generowania transkrypcji dla ' . $vid . ': ' . $r['blad']];
+                $tlOk = [];
+                foreach ((array)($cfg['tlumacz_jezyki'] ?? []) as $lang) {
+                    $rt = $tg->tlumacz($vid, $lang);
+                    if ($rt['ok']) $tlOk[] = strtoupper($lang);
+                }
+                $extra = $tlOk ? ' + tłumaczenia: ' . implode(', ', $tlOk) : '';
+                return ['ok' => true, 'msg' => 'Wygenerowano transkrypcję PL dla ' . $vid . ' (' . $r['akapity'] . ' akapitów, ' . $r['zdania'] . ' zdań, ' . $r['czas_s'] . ' s)' . $extra . '.'];
+            });
+        };
+        if (function_exists('fastcgi_finish_request')) {
+            @ignore_user_abort(true);
+            $this->flash('Uruchomiono generowanie transkrypcji w tle dla ' . $vid . ' – odśwież stronę za ok. 1–2 minuty, żeby zobaczyć wynik.');
+            header('Location: ' . $this->base() . '/kazania', true, 303);
+            header('Content-Length: 0');
+            if (function_exists('session_write_close')) @session_write_close();
+            fastcgi_finish_request();
+            $work();
+            exit;
+        }
+        $res = $work();
         $this->redirect('/kazania', (string)($res['msg'] ?? ($res['blad'] ?? 'Zakończono.')));
     }
 
@@ -3419,7 +3595,7 @@ class PanelPlugin extends Plugin
             }
         } finally {
             $this->ciszaCache = false;
-            try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+            $this->clearAllCache('standard');
         }
         $wpisow = fn(int $n) => $n . ' ' . ($n === 1 ? 'wpis' : ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 12 || $n % 100 > 14) ? 'wpisy' : 'wpisów'));
         if ($akcja === 'archiwum') $msg = 'Przeniesiono do archiwum: ' . $ok . '.' . ($ok ? ' Te wpisy nie pokazują się już na stronie.' : '');
@@ -3498,7 +3674,7 @@ class PanelPlugin extends Plugin
             }
         } finally {
             $this->ciszaCache = false;
-            try { $this->grav['cache']->clearCache('standard'); } catch (\Throwable $e) {}
+            $this->clearAllCache('standard');
         }
         $etyk = implode(', ', $tagi);
         if ($akcja === 'dodaj_tag') $msg = $ok ? ('Dodano tag „' . $etyk . '” do ' . $ok . ' ' . ($ok === 1 ? 'wpisu' : 'wpisów') . '.') : 'Żaden zaznaczony wpis nie wymagał zmiany (ten tag już tam był albo wpis pominięto).';
@@ -4085,7 +4261,7 @@ class PanelPlugin extends Plugin
                 $nh['portal'] = $P;
                 $this->historiaAkcja = 'edycja';
                 $this->writeMd($file, $nh, $c);
-                try { $this->grav['cache']->clearCache('all'); } catch (\Throwable $e) {}
+                $this->clearAllCache('all');
                 $this->poZapisie('strona-tytulowa', '', 'Zapisano stronę tytułową.');
             }
             if ($this->chceAjax()) $this->bladJson($errors);

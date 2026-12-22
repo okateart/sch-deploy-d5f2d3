@@ -597,6 +597,24 @@ class Tresci
     /* ======================= KAZANIA ======================= */
 
     /** Pobiera playlistę YouTube z kanału RSS (serwerowo, z pamięcią podręczną). Zwraca listę filmów albo []. */
+    /** Nieblokująca blokada pliku (ochrona przed cache stampede przy dużym ruchu). */
+    private static function withLock(string $dir, string $name, callable $fn, $fallback = null)
+    {
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $fh = @fopen(rtrim($dir, '/') . '/.lock-' . preg_replace('/[^A-Za-z0-9_-]/', '_', $name), 'c');
+        if (!$fh) return $fn();
+        if (!flock($fh, LOCK_EX | LOCK_NB)) {
+            fclose($fh);
+            return $fallback;
+        }
+        try {
+            return $fn();
+        } finally {
+            flock($fh, LOCK_UN);
+            fclose($fh);
+        }
+    }
+
     public static function youtubePlaylist(string $url, bool $force = false): array
     {
         if (!preg_match('~[?&]list=([A-Za-z0-9_-]{10,})~', $url, $m)) return [];
@@ -612,18 +630,20 @@ class Tresci
         if (!$force && is_array($cached) && (int)($cached['ver'] ?? 1) >= 3
             && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 900)) return $cached['v'] ?? [];
 
-        $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($id), 4);
-        $videos = $xml ? self::parseYoutubeFeed($xml) : [];
-        // zapas: RSS YouTube bywa niedostępny (503) – lista ze strony playlisty (InnerTube / ytInitialData)
-        if (!$videos) $videos = self::youtubePlaylistStrona($id);
-        if ($videos) {
-            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'v' => $videos], JSON_UNESCAPED_UNICODE));
-            return $videos;
-        }
-        // błąd: zostaw starą kopię (jeśli była) i zapisz czas próby
         $old = is_array($cached) ? ($cached['v'] ?? []) : [];
-        @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
-        return $old;
+        return (array)self::withLock($dir, 'pl-' . $id, function () use ($id, $file, $old) {
+            $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($id), 4);
+            $videos = $xml ? self::parseYoutubeFeed($xml) : [];
+            // zapas: RSS YouTube bywa niedostępny (503) – lista ze strony playlisty (InnerTube / ytInitialData)
+            if (!$videos) $videos = self::youtubePlaylistStrona($id);
+            if ($videos) {
+                @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'v' => $videos], JSON_UNESCAPED_UNICODE));
+                return $videos;
+            }
+            // błąd: zostaw starą kopię (jeśli była) i zapisz czas próby
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 3, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+            return $old;
+        }, $old);
     }
 
     private const YT_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -749,7 +769,7 @@ class Tresci
 
     /** Cache opisów pojedynczych filmów YouTube (user/data/youtube-cache/opisy.json) + limit żywych zapytań na 1 żądanie strony. */
     private static ?array $ytOpisy = null;
-    private static int $ytWatchBudget = 2;
+    private static int $ytWatchBudget = 0;
 
     private static function ytOpisyPlik(): string
     {
@@ -845,12 +865,14 @@ class Tresci
         $fresh = is_array($c) && ($c['k'] ?? '') === $kid && (time() - (int)($c['t'] ?? 0)) < (empty($c['err']) ? 5400 : 900);
         if (!$force && $fresh) return self::$ytKanal = (array)($c['v'] ?? []);
         $old = is_array($c) && ($c['k'] ?? '') === $kid ? (array)($c['v'] ?? []) : [];
-        $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?channel_id=' . $kid, 4);
-        $map = [];
-        foreach ($xml ? self::parseYoutubeFeed($xml) : [] as $v) $map[(string)$v['video']] = (string)$v['opis'];
-        if ($map) { $map += $old; @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'v' => $map], JSON_UNESCAPED_UNICODE)); return self::$ytKanal = $map; }
-        @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
-        return self::$ytKanal = $old;
+        return self::$ytKanal = (array)self::withLock($dir, 'kanal-' . $kid, function () use ($kid, $file, $old) {
+            $xml = self::httpGet('https://www.youtube.com/feeds/videos.xml?channel_id=' . $kid, 4);
+            $map = [];
+            foreach ($xml ? self::parseYoutubeFeed($xml) : [] as $v) $map[(string)$v['video']] = (string)$v['opis'];
+            if ($map) { $map += $old; @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'v' => $map], JSON_UNESCAPED_UNICODE)); return $map; }
+            @file_put_contents($file, json_encode(['t' => time(), 'k' => $kid, 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+            return $old;
+        }, $old);
     }
 
     private static function httpGet(string $url, int $timeout, string $ua = 'SChPulawska-Grav/1.0', array $headers = [], ?string $post = null): ?string
@@ -928,15 +950,17 @@ class Tresci
             && (time() - (int)($cached['t'] ?? 0)) < (empty($cached['err']) ? $ttl : 1800)) {
             return self::$memo[$mk] = $cached['v'];
         }
-        $xml = self::httpGet(self::PODCAST_RSS, 8);
-        $eps = $xml ? self::parsePodcastEpisodes($xml) : [];
-        if ($eps) {
-            @file_put_contents($file, json_encode(['t' => time(), 'ver' => 5, 'v' => $eps], JSON_UNESCAPED_UNICODE));
-            return self::$memo[$mk] = $eps;
-        }
         $old = (is_array($cached) && isset($cached['v']) && is_array($cached['v'])) ? $cached['v'] : [];
-        @file_put_contents($file, json_encode(['t' => time(), 'ver' => (int)($cached['ver'] ?? 1), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
-        return self::$memo[$mk] = $old;
+        return self::$memo[$mk] = (array)self::withLock($dir, 'podcast-rss', function () use ($file, $old, $cached) {
+            $xml = self::httpGet(self::PODCAST_RSS, 8);
+            $eps = $xml ? self::parsePodcastEpisodes($xml) : [];
+            if ($eps) {
+                @file_put_contents($file, json_encode(['t' => time(), 'ver' => 5, 'v' => $eps], JSON_UNESCAPED_UNICODE));
+                return $eps;
+            }
+            @file_put_contents($file, json_encode(['t' => time(), 'ver' => (int)($cached['ver'] ?? 1), 'err' => 1, 'v' => $old], JSON_UNESCAPED_UNICODE));
+            return $old;
+        }, $old);
     }
 
     public static function parsePodcastEpisodes(string $xml): array
