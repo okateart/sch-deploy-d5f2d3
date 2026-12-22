@@ -1292,7 +1292,7 @@ html { background: var(--foot); }
   .fx-wejscie { animation: hnRise var(--sp) cubic-bezier(.2,.7,.2,1) var(--dl) both; }
   .fx-wejscie.fx-rep { animation: hnRiseLoop calc(var(--sp) * 6) ease-in-out var(--dl) infinite; }
   .fx-litery .ch { animation: hnRise calc(var(--sp) * .6) cubic-bezier(.2,.7,.2,1) calc(var(--dl) + var(--k) * var(--sp) / max(8, var(--n))) both; }
-  .fx-maszyna .ch { animation: hnType .01s steps(1) calc(var(--dl) + var(--k) * var(--sp) / max(6, var(--n))) both; }
+  .fx-maszyna .ch { animation: hnType .01s steps(1) calc(var(--dl) + var(--k) * var(--sp) / max(6, var(--n))) backwards; }
   .fx-maszyna .caret { display: inline-block; width: .06em; height: .9em; margin-left: .05em; vertical-align: -.05em; background: var(--fx); animation: hnBlink 1s steps(1) infinite; }
   .fx-polysk .hn-t { background: linear-gradient(105deg, var(--hc) 0%, var(--hc2) 38%, var(--fx) 50%, var(--hc2) 62%, var(--hc) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hnShine var(--sp) ease-in-out var(--dl) both; }
   .fx-polysk.fx-rep .hn-t { animation-iteration-count: infinite; }
@@ -1306,7 +1306,7 @@ html { background: var(--foot); }
 }
 @keyframes hnRise { from { opacity: 0; transform: translateY(.45em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes hnRiseLoop { 0% { opacity: 0; transform: translateY(.45em); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-.2em); } }
-@keyframes hnType { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes hnType { from, to { visibility: hidden; } }
 @keyframes hnBlink { 50% { opacity: 0; } }
 @keyframes hnShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes hnComet { 0% { opacity: 0; transform: translate(-60%, -50%) rotate(-4deg); } 6% { opacity: 1; } 48% { opacity: 1; } 58%, 100% { opacity: 0; transform: translate(240%, -50%) rotate(-4deg); } }
@@ -1373,3 +1373,9 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
 .hero.hp-h-left { --hg-h: linear-gradient(to right, rgba(0,0,0,.45), rgba(0,0,0,.12) 45%, rgba(0,0,0,0) 65%); }
 .hero.hp-h-right { --hg-h: linear-gradient(to left, rgba(0,0,0,.45), rgba(0,0,0,.12) 45%, rgba(0,0,0,0) 65%); }
 .hero h1.hero-napis { text-shadow: 0 .1rem .35rem rgba(0,0,0,.45), 0 .15rem 1.6rem rgba(0,0,0,.45); }
+
+/* t435u: tekst z background-clip:text (połysk, gradient) – cień spod przezroczystych liter szarzał napis; cień jako drop-shadow */
+.hero h1.hero-napis .hn-grad .hn-t, .hero h1.hero-napis .hn-grad .ch { text-shadow: none; filter: drop-shadow(0 .1rem .5rem rgba(0,0,0,.55)); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1.hero-napis .fx-polysk .hn-t { text-shadow: none; filter: drop-shadow(0 .1rem .5rem rgba(0,0,0,.55)); }
+}
