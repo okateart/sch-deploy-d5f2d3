@@ -764,6 +764,9 @@
   }
 
   document.addEventListener('click', function (ev) {
+    // zwykły link wewnątrz klikalnego wiersza (np. „Seria: …” na liście kaznodziei) prowadzi pod swój adres, nie uruchamia odtwarzacza
+    var lnk = ev.target.closest('a[href]');
+    if (lnk && !lnk.hasAttribute('data-sch-play')) return;
     var a = ev.target.closest('[data-sch-play]');
     if (!a) return;
     var id = a.getAttribute('data-id');
