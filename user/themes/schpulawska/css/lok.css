@@ -1403,3 +1403,21 @@ html[data-boki="kolor"] .hero-boki { background: var(--boki-kolor, var(--foot, #
 
 /* t442u: biały pasek menu na pełną szerokość, zawartość menu w wyśrodkowanej kolumnie (--menu-max) */
 html[data-menu="kol"] .top { padding-inline: max(clamp(.8rem, 2vw, 1.5rem), calc((100% - var(--menu-max, 1600px)) / 2 + clamp(.8rem, 2vw, 1.5rem))); }
+
+/* t444u: przyciski na zdjęciach/miniaturach w nowym stylu (jasny obrys 2px, wersaliki 800, wypełnienie przy najechaniu)
+   + delikatne przyciemnione tło i cień dla czytelności na jasnym kadrze. „Styl przycisków: Dotychczasowe” zostawia stary wygląd. */
+html:not([data-przyciski="stare"]) .watch-tag {
+  background: rgb(20 16 14 / .38); color: #fff; border: 2px solid #fff; border-radius: 7px;
+  font-weight: 800; font-size: .72rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; padding: .7rem 1.15rem;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 .35rem 1.2rem rgb(0 0 0 / .28); text-shadow: 0 1px 2px rgb(0 0 0 / .35);
+  transition: opacity .3s, transform .3s, background .2s, color .2s;
+}
+html:not([data-przyciski="stare"]) .feat-sermon .thumb:is(:hover, :focus-visible) .watch-tag { background: #fff; color: #1A1A1A; text-shadow: none; }
+html:not([data-przyciski="stare"]) .stile-btn {
+  border: 2px solid #fff; border-radius: 7px; background: transparent; color: #fff;
+  font-weight: 800; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s;
+}
+html:not([data-przyciski="stare"]) .stile-watch { background: #fff; color: #1A1A1A; }
+html:not([data-przyciski="stare"]) .stile-btn:is(:hover, :focus-visible) { background: #fff; color: #1A1A1A; }
+html:not([data-przyciski="stare"]) .stile-watch:is(:hover, :focus-visible) { background: transparent; color: #fff; }
+html:not([data-przyciski="stare"]) #car-kaz .stile-btn { font-size: .62rem; letter-spacing: .1em; }
