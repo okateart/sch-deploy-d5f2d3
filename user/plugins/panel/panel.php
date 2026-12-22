@@ -4321,11 +4321,14 @@ class PanelPlugin extends Plugin
         $W = (array)($P['welcome'] ?? []);
         $g = $this->field('tytul', 'Tytuł strony (SEO, w karcie przeglądarki)', '<input id="tytul" name="tytul" value="' . $e($h['title'] ?? '') . '">');
         $g .= $this->field('opis_seo', 'Opis strony (SEO)', '<textarea id="opis_seo" name="opis_seo" rows="2">' . $e(((array)($h['metadata'] ?? []))['description'] ?? '') . '</textarea>');
-        $ph = ['line_a' => 'Jeden KOŚCIÓŁ', 'line_b' => 'dwie LOKALIZACJE', 'lead' => ''];
+        $ph = ['line_a' => 'Jeden KOŚCIÓŁ', 'line_b' => 'dwie LOKALIZACJE', 'lead' => "Cieszymy się, że tu zajrzałeś.\nWybierz miejsce, które bardziej Ci odpowiada."];
         foreach (['line_a' => 'Nagłówek – pierwsza linia (czerwona)', 'line_b' => 'Nagłówek – druga linia (niebieska)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
             $val = (string)($W[$f] ?? '');
-            if (in_array($val, ['Jeden kościół,', 'dwie lokalizacje.'], true)) $val = ''; // stare domyślne = puste (nowa domyślna)
-            $g .= $this->field('welcome_' . $f, $lbl, '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($val) . '"' . ($ph[$f] !== '' ? ' placeholder="' . $e($ph[$f]) . '"' : '') . '>', $ph[$f] !== '' ? 'Puste = „' . $ph[$f] . '”. Wielkość liter jest zachowywana dokładnie tak, jak wpiszesz.' : '');
+            if (in_array($val, ['Jeden kościół,', 'dwie lokalizacje.', 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'], true)) $val = ''; // stare domyślne = puste (nowa domyślna)
+            $ctl = $f === 'lead'
+                ? '<textarea id="welcome_lead" name="welcome_lead" rows="3" placeholder="' . $e($ph[$f]) . '">' . $e($val) . '</textarea>'
+                : '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($val) . '" placeholder="' . $e($ph[$f]) . '">';
+            $g .= $this->field('welcome_' . $f, $lbl, $ctl, $f === 'lead' ? 'Puste = domyślny tekst (dwie linie). Enter = nowa linia na stronie.' : 'Puste = „' . $ph[$f] . '”. Wielkość liter jest zachowywana dokładnie tak, jak wpiszesz.');
         }
         // t332: pole „Tekst pod wyborem lokalizacji” usunięte – pasek nie jest już wyświetlany
         $wyr = in_array((string)($W['wyrownanie'] ?? ''), ['left', 'right'], true) ? (string)$W['wyrownanie'] : 'center';
