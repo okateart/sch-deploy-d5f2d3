@@ -2055,6 +2055,7 @@ class PanelPlugin extends Plugin
             $h['rodzina'] = $R;
             $O = (array)($h['o_nas'] ?? []);
             foreach (['nadtytul' => 60, 'tytul' => 140, 'tekst' => 600] as $k => $max) $O[$k] = $k === 'tekst' ? $ml('o_nas_' . $k, $max) : $in('o_nas_' . $k, $max);
+            if (array_key_exists('o_nas_pokaz_pastorzy', $_POST)) $O['pokaz_pastorzy'] = $flag('o_nas_pokaz_pastorzy');
             $h['o_nas'] = $O;
 
             if (!$errors) {
@@ -2084,7 +2085,8 @@ class PanelPlugin extends Plugin
         $o = '<form method="post" enctype="multipart/form-data" class="form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $o .= '<p class="lead">Strona główna: ' . $this->h($label) . '. Zmiany widać po zapisaniu. Podgląd po prawej odświeża się na bieżąco.</p>';
-        $toc = [['kolejnosc', 'Kolejność bloków'], ['haslo', 'Hasło'], ['tlo', 'Zdjęcia w tle'], ['odliczanie', 'Odliczanie'], ['nauczanie', 'Nauczanie'], ['aktualnosci', 'Aktualności'], ['wyglad', 'Wygląd'], ['grupy', 'Małe grupy'], ['rodzina', 'Dla rodziny'], ['kontakt', 'O nas i kontakt']];
+        // audyt 12/2026: karty w kolejności sekcji na stronie (od góry), z numerami
+        $toc = [['kolejnosc', '0. Kolejność bloków'], ['haslo', '1. Hasło (góra)'], ['tlo', '2. Zdjęcia w tle'], ['odliczanie', '3. Odliczanie'], ['aktualnosci', '4. Aktualności'], ['nauczanie', '5. Nauczanie'], ['grupy', '6. Małe grupy'], ['rodzina', '7. Dla rodziny'], ['kontakt', '8. O nas i kontakt'], ['wyglad', '9. Wygląd całej strony']];
         $o .= $this->formToc($toc);
 
         $bloki = class_exists(\Grav\Theme\Schpulawska\Tresci::class) ? \Grav\Theme\Schpulawska\Tresci::blokiGlownej($h) : [];
@@ -2239,11 +2241,14 @@ class PanelPlugin extends Plugin
             . $this->formSub('Wesprzyj nas', $txt('rodzina_wesprzyj_tytul', 'Nagłówek', $g($R, 'wesprzyj_tytul'), '', 80) . $this->emojiField('rodzina_wesprzyj_opis', 'Opis', $g($R, 'wesprzyj_opis'), '', 3, ' maxlength="400"') . $txt('rodzina_wesprzyj_przycisk', 'Napis na przycisku', $g($R, 'wesprzyj_przycisk'), '', 30, 'fld-short')));
 
         $o .= $this->formCard('kontakt', 'O nas i kontakt', 'Ciemne pasmo: po lewej pokaz slajdów, po prawej opis, godziny i kontakt, pod spodem pastorzy.', '#2f5d62',
-            $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60, 'fld-short')
+            '<p class="hint">Na razie ukryte na stronie. Widoczność pasma włączysz w „Kolejność bloków” (przełącznik „Pokaż” przy „O nas i kontakt”).</p>'
+            . '<div class="fld"><input type="hidden" name="o_nas_pokaz_pastorzy" value="0"><label class="switch"><input type="checkbox" name="o_nas_pokaz_pastorzy" value="1"' . (!empty($O['pokaz_pastorzy']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Pokaż „Nasi pastorzy” pod pasmem</span></label></div>'
+            . $txt('o_nas_nadtytul', 'Mały napis', $g($O, 'nadtytul'), '', 60, 'fld-short')
             . $txt('o_nas_tytul', 'Nagłówek', $g($O, 'tytul'), '', 140)
             . $this->emojiField('o_nas_tekst', 'Tekst', $g($O, 'tekst'), '', 4, ' maxlength="600"')
             . $this->oNasZdjeciaEdytor($O, $dir));
 
+        $o = $this->kartyPoKolei($o, $bloki);
         $o .= $this->saveBar('Zapisz zmiany', $this->base()) . '</form>';
         $this->render('Strona główna: ' . $label, $this->previewShell($o, 'glowna', ['loc' => $name]));
 
@@ -3072,7 +3077,7 @@ class PanelPlugin extends Plugin
             if ($id === 'grupy') { if (!isset($h['pas_grupy']) || !is_array($h['pas_grupy'])) $h['pas_grupy'] = []; $h['pas_grupy']['pokaz'] = $on; }
             if ($id === 'rodzina') { if (!isset($h['rodzina']) || !is_array($h['rodzina'])) $h['rodzina'] = []; $h['rodzina']['pokaz'] = $on; }
         }
-        if ($out) $h['kolejnosc_blokow'] = $out;
+        if ($out) { $h['kolejnosc_blokow'] = $out; $h['audyt_kontakt'] = true; }
     }
     private function zapiszTransmisje(array &$h, callable $in, callable $flag, ?callable $ml = null): void
     {
@@ -3326,6 +3331,28 @@ class PanelPlugin extends Plugin
     private function stylOpt(string $val, string $lab, string $hint, string $cur): string
     {
         return '<label><input type="radio" name="tr_styl" value="' . $this->h($val) . '"' . ($cur === $val ? ' checked' : '') . '> ' . $this->h($lab) . '<small class="hint">' . $this->h($hint) . '</small></label>';
+    }
+
+    /** audyt 12/2026: karty strony lokalizacji w kolejności sekcji na stronie, z numerem, opisem miejsca i stanem widoczności */
+    private function kartyPoKolei(string $o, array $bloki): string
+    {
+        $kol = ['kolejnosc' => [0, null, 'Ustawienia: które pasma widać i w jakiej kolejności'], 'haslo' => [1, 'hero', 'Na stronie: duży napis na zdjęciu na samej górze'], 'tlo' => [2, 'hero', 'Na stronie: zdjęcia za napisem na górze'],
+            'odliczanie' => [3, 'transmisja', 'Na stronie: ciemny pas z licznikiem do transmisji'], 'aktualnosci' => [4, 'aktualnosci', 'Na stronie: pas z aktualnościami i wydarzeniami'], 'nauczanie' => [5, 'kazania', 'Na stronie: najnowsze kazanie'],
+            'grupy' => [6, 'grupy', 'Na stronie: pas „Małe grupy”'], 'rodzina' => [7, 'rodzina', 'Na stronie: „Dla najmłodszych” i „Wesprzyj nas”'], 'kontakt' => [8, 'kontakt', 'Na stronie: ciemne pasmo „O nas i kontakt” i pastorzy'], 'wyglad' => [9, null, 'Dotyczy całej strony (kolory, styl)']];
+        $vis = []; foreach ($bloki as $b) $vis[$b['id']] = !empty($b['pokaz']);
+        $parts = preg_split('/(?=<section class="fcard" id="karta-)/', $o);
+        $head = array_shift($parts); $cards = []; $rest = [];
+        foreach ($parts as $p) {
+            if (!preg_match('/^<section class="fcard" id="karta-([a-z0-9_-]+)"/', $p, $m) || !isset($kol[$m[1]])) { $rest[] = $p; continue; }
+            [$nr, $blok, $gdzie] = $kol[$m[1]];
+            $stan = $blok === null ? '' : ((!empty($vis[$blok])) ? '<span class="fcard-stan on">widoczna</span>' : '<span class="fcard-stan off">ukryta</span>');
+            $p = preg_replace('/<span class="fcard-tit"><b>/', '<span class="fcard-tit"><b><span class="fcard-nr">' . $nr . '</span> ', $p, 1);
+            $p = preg_replace('/<\/b>(<small>)?/', '</b>' . $stan . '<small class="fcard-gdzie">' . $this->h($gdzie) . '</small>$1', $p, 1);
+            $p = str_replace('<section class="fcard" id="karta-' . $m[1] . '"', '<section class="fcard" data-pv-card="' . $m[1] . '" id="karta-' . $m[1] . '"', $p);
+            $cards[$nr] = $p;
+        }
+        ksort($cards);
+        return $head . implode('', $cards) . implode('', $rest);
     }
 
     private function formCard(string $id, string $title, string $desc, string $accent, string $inner, string $icon = '●'): string

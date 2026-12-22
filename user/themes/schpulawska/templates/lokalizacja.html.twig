@@ -96,20 +96,20 @@
         {% if H.pokaz_plakietka ?? false %}<span class="badge"{% if H.plakietka_kolor ?? '' matches '/^#[0-9a-fA-F]{6}$/' %} style="background:{{ H.plakietka_kolor }}"{% endif %}>{{ H.plakietka ?? LOK.nazwa }}</span>{% endif %}
         <h1 id="h-hero" class="hero-napis wyr-{{ wyr_n }}">
           {% if graf %}
-            <img class="hero-graf" src="{{ graf }}" alt="{{ NP.grafika_alt ?? (d1.tekst ~ ' – ' ~ d2.tekst) }}" style="max-width:{{ max(10, min(100, (NP.grafika_szer ?? 60)|number_format(0, '', ''))) }}%">
+            <img class="hero-graf" data-sch-edit="hn_grafika" src="{{ graf }}" alt="{{ NP.grafika_alt ?? (d1.tekst ~ ' – ' ~ d2.tekst) }}" style="max-width:{{ max(10, min(100, (NP.grafika_szer ?? 60)|number_format(0, '', ''))) }}%">
           {% else %}
             {% for n, d in { l1: d1, l2: d2 } %}
               {% set c = d|merge((NP[n] ?? {})|filter(v => v is not null and v != '')) %}
               {% set kol = c.kolor matches '/^#[0-9a-fA-F]{6}$/' ? c.kolor : d.kolor %}
-              <span class="hn hn-{{ n }}" style="font-size:{{ rozm[c.rozmiar] ?? rozm[d.rozmiar] }};font-family:{{ kroje[c.kroj] ?? kroje.montserrat }};font-weight:{{ c.waga in ['400','600','700','800'] ? c.waga : d.waga }};color:{{ kol }};text-transform:{{ (c.wielkie is same as(true) or c.wielkie == '1') ? 'uppercase' : 'none' }}">{{ c.tekst }}</span>
+              <span class="hn hn-{{ n }}" data-sch-edit="hn_{{ n }}" style="font-size:{{ rozm[c.rozmiar] ?? rozm[d.rozmiar] }};font-family:{{ kroje[c.kroj] ?? kroje.montserrat }};font-weight:{{ c.waga in ['400','600','700','800'] ? c.waga : d.waga }};color:{{ kol }};text-transform:{{ (c.wielkie is same as(true) or c.wielkie == '1') ? 'uppercase' : 'none' }}">{{ c.tekst }}</span>
             {% endfor %}
           {% endif %}
         </h1>
         {% if (H.pokaz_opis ?? false) and H.opis %}<p class="hero-lead">{{ H.opis|nl2br }}</p>{% endif %}
         {% if (H.pokaz_ogladaj ?? false) or (H.pokaz_dojazd ?? false) %}
         <div class="hero-actions">
-          {% if H.pokaz_ogladaj ?? false %}<a class="btn {{ (H.ogladaj_styl ?? 'brand') == 'ghost' ? 'btn-ghost' : 'btn-brand' }} btn-watch" href="{{ (H.ogladaj_link ?? '')|trim ?: '#transmisja' }}"><span class="live-dot" aria-hidden="true"></span><span class="w-off">{{ H.ogladaj_tekst ?? 'Oglądaj online' }}</span><span class="w-on">NA ŻYWO — oglądaj</span></a>{% endif %}
-          {% if H.pokaz_dojazd ?? false %}<a class="btn {{ (H.dojazd_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }}" href="{{ (H.dojazd_link ?? '')|trim ?: LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd ?? 'Jak dojechać' }}</a>{% endif %}
+          {% if H.pokaz_ogladaj ?? false %}<a class="btn {{ (H.ogladaj_styl ?? 'brand') == 'ghost' ? 'btn-ghost' : 'btn-brand' }} btn-watch" data-sch-edit="hero_ogladaj" href="{{ (H.ogladaj_link ?? '')|trim ?: '#transmisja' }}"><span class="live-dot" aria-hidden="true"></span><span class="w-off">{{ H.ogladaj_tekst ?? 'Oglądaj online' }}</span><span class="w-on">NA ŻYWO — oglądaj</span></a>{% endif %}
+          {% if H.pokaz_dojazd ?? false %}<a data-sch-edit="hero_dojazd hero_przycisk_dojazd" class="btn {{ (H.dojazd_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }}" href="{{ (H.dojazd_link ?? '')|trim ?: LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd ?? 'Jak dojechać' }}</a>{% endif %}
         </div>
         {% endif %}
         {% if H.pokaz_fakty ?? false %}
@@ -131,7 +131,7 @@
     <section id="transmisja" class="stream styl-{{ TR.styl ?? 'minimalny' }}" aria-labelledby="h-stream" data-channel="{{ TR.kanal }}" data-typ="{{ TR.typ ?? 'tygodniowy' }}" data-day="{{ TR.dzien ?? '0' }}" data-start="{{ TR.od ?? '10:00' }}" data-end="{{ TR.do ?? '12:00' }}" data-jednorazowo="{{ TR.data ?? '' }}" data-po="{{ TR.po_jednorazowym ?? 'tygodniowy' }}" data-styl="{{ TR.styl ?? 'minimalny' }}" data-jednostki="{{ [TR.pokaz_dni ?? true ? 'd' : '', TR.pokaz_godziny ?? true ? 'h' : '', TR.pokaz_minuty ?? true ? 'm' : '', TR.pokaz_sekundy ?? true ? 's' : '']|filter(v => v)|join(',') }}" data-state="wait">
       <div class="stream-in">
         <div class="stream-head">
-          <p class="eyebrow">{{ TR.nadtytul ?? 'Transmisja online' }}</p>
+          <p class="eyebrow" data-sch-edit="tr_nadtytul">{{ TR.nadtytul ?? 'Transmisja online' }}</p>
           <p class="live-pill when-live"><span class="live-dot" aria-hidden="true"></span>NA ŻYWO</p>
           <h2 id="h-stream"><span class="when-wait">{{ TR.tytul_czekanie }}</span><span class="when-live">{{ TR.tytul_na_zywo }}</span></h2>
           <p class="stream-sub"><span class="when-wait">{{ TR.tekst_czekanie|nl2br }}</span><span class="when-live">{{ TR.tekst_na_zywo|nl2br }}</span></p>
@@ -322,7 +322,7 @@
             {% if LOK.mapa %}<p class="about-mapa"><a href="{{ LOK.mapa }}" target="_blank" rel="noopener">Jak dojechać <span aria-hidden="true">→</span></a></p>{% endif %}
           </div>
         </div>
-        {% if O.pastorzy ?? [] %}
+        {% if (O.pokaz_pastorzy ?? false) and (O.pastorzy ?? []) %}
         <div class="about-past">
           <h3 class="pastors-h">{{ O.pastorzy_tytul ?? 'Nasi pastorzy' }}</h3>
           <ul class="pastors-cc">

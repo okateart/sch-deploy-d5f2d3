@@ -573,3 +573,9 @@ body.edycja .savebar{background:var(--bg)}
 .tox .tgal-tab { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px solid #d8cfc3; border-radius: 4px; background: #faf8f5; color: #2f2a24; font-size: 13px; font-weight: 700; cursor: pointer; }
 .tox .tgal-tab[aria-pressed="true"] { background: #2f2a24; border-color: #2f2a24; color: #fff; }
 .tox .tgal-q { width: 100%; box-sizing: border-box; padding: 7px 10px; margin: 0 0 10px; border: 1px solid #cfc7bc; border-radius: 4px; }
+
+/* audyt 12/2026: numer, miejsce i stan karty strony lokalizacji */
+.fcard-nr { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; margin-right: .35em; border-radius: 50%; background: var(--fc-acc, #0A5CA3); color: #fff; font-size: .85em; }
+.fcard-stan { display: inline-block; margin-left: .5em; padding: .05em .55em; border-radius: 99px; font-size: .72em; font-weight: 700; vertical-align: middle; }
+.fcard-stan.on { background: #e3f2e6; color: #1d6b32; } .fcard-stan.off { background: #ececec; color: #555; }
+.fcard-tit small.fcard-gdzie { display: block; color: #0A5CA3; font-weight: 600; }

@@ -163,6 +163,10 @@
     .sch-pv-hover { outline: 3px solid #b2462e !important; outline-offset: -3px !important; cursor: pointer !important; }
     #sch-pv-tip { position: fixed; z-index: 99999; pointer-events: none; background: #2c2926; color: #fff; font: 600 13px/1.3 system-ui, -apple-system, sans-serif; padding: 6px 11px; border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,.32); border-left: 3px solid #7CC0F2; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .12s ease; }
     #sch-pv-tip.on { opacity: 1; }
+    .sch-pv-focus { outline: 4px solid #0A5CA3 !important; outline-offset: -4px !important; box-shadow: inset 0 0 0 9999px rgba(10,92,163,.06), 0 0 0 6px rgba(124,192,240,.45) !important; }
+    .sch-pv-field { outline: 3px dashed #7CC0F2 !important; outline-offset: 4px !important; border-radius: 4px; box-shadow: 0 0 0 8px rgba(124,192,242,.25) !important; }
+    #sch-pv-foctag { position: fixed; left: 12px; z-index: 99999; pointer-events: none; background: #0A5CA3; color: #fff; font: 700 13px/1.3 system-ui, -apple-system, sans-serif; padding: 6px 12px; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.3); opacity: 0; transition: opacity .15s, top .2s; }
+    #sch-pv-foctag.on { opacity: 1; }
   </style>
   <script>
   (function () {
@@ -228,6 +232,44 @@
     }, true);
 
     document.addEventListener('mouseleave', clearHover);
+
+    /* audyt 12/2026: panel → podgląd. Rozwinięta/edytowana karta podświetla swoją sekcję, a pole – swój element (data-sch-edit). */
+    var CARD_SEL = { haslo: 'section.hero', tlo: 'section.hero', odliczanie: '#transmisja', aktualnosci: '#aktualnosci', nauczanie: '#kazania', grupy: '#grupy', rodzina: '#rodzina', kontakt: '#kontakt' };
+    var CARD_LBL = { haslo: 'Hasło na górze strony', tlo: 'Zdjęcia w tle', odliczanie: 'Odliczanie i transmisja', aktualnosci: 'Aktualności', nauczanie: 'Nauczanie', grupy: 'Małe grupy', rodzina: 'Dla rodziny i wsparcie', kontakt: 'O nas i kontakt' };
+    var focTag = document.createElement('div'); focTag.id = 'sch-pv-foctag'; document.body.appendChild(focTag);
+    function clearFocus() {
+      document.querySelectorAll('.sch-pv-focus, .sch-pv-field').forEach(function (x) { x.classList.remove('sch-pv-focus', 'sch-pv-field'); });
+      focTag.classList.remove('on');
+    }
+    window.addEventListener('message', function (e) {
+      if (e.source !== window.parent) return;
+      var d = e.data;
+      if (!d || d.type !== 'sch-pv-focus') return;
+      clearFocus();
+      var sel = CARD_SEL[d.card];
+      var sec = sel ? document.querySelector(sel) : null;
+      if (!sec) {
+        if (d.card && CARD_SEL[d.card]) { focTag.textContent = (CARD_LBL[d.card] || 'Sekcja') + ' – ukryta na stronie'; focTag.style.top = '12px'; focTag.classList.add('on'); }
+        return;
+      }
+      sec.classList.add('sch-pv-focus');
+      var target = sec;
+      if (d.field) {
+        var cands = document.querySelectorAll('[data-sch-edit]');
+        for (var i = 0; i < cands.length; i++) {
+          var keys = cands[i].getAttribute('data-sch-edit').split(' ');
+          for (var k = 0; k < keys.length; k++) if (d.field === keys[k] || d.field.indexOf(keys[k] + '_') === 0) { target = cands[i]; break; }
+          if (target !== sec) break;
+        }
+        if (target !== sec) target.classList.add('sch-pv-field');
+      }
+      target.scrollIntoView({ block: 'center', behavior: d.instant ? 'auto' : 'smooth' });
+      focTag.textContent = 'Edytujesz: ' + (CARD_LBL[d.card] || 'sekcja');
+      var r = sec.getBoundingClientRect();
+      focTag.style.top = Math.max(8, Math.min(window.innerHeight - 40, r.top + 8)) + 'px';
+      focTag.classList.add('on');
+      window.setTimeout(function () { var r2 = sec.getBoundingClientRect(); focTag.style.top = Math.max(8, Math.min(window.innerHeight - 40, r2.top + 8)) + 'px'; }, 450);
+    });
 
     document.addEventListener('click', function (e) {
       var r = resolve(e.target);

@@ -63,7 +63,7 @@ class Tresci
             'kazania' => true,
             'grupy' => !array_key_exists('pokaz', $gp) || !empty($gp['pokaz']),
             'rodzina' => !empty($rd['pokaz']),
-            'kontakt' => true,
+            'kontakt' => false, // audyt 12/2026: pasmo ukryte, włączane w panelu
             'spolecznosc' => true,
         ];
         $out = []; $seen = [];
@@ -71,6 +71,7 @@ class Tresci
             $id = is_array($row) ? (string)($row['id'] ?? '') : (string)$row;
             if (!isset(self::BLOKI_GLOWNEJ[$id]) || isset($seen[$id])) continue;
             $pokaz = is_array($row) && array_key_exists('pokaz', $row) ? !empty($row['pokaz']) : !empty($domyslne[$id]);
+            if ($id === 'kontakt' && empty($h['audyt_kontakt'])) $pokaz = false; // stare zapisy (sprzed audytu) nie przywracają pasma
             $out[] = ['id' => $id, 'pokaz' => $pokaz, 'etykieta' => self::BLOKI_GLOWNEJ[$id]];
             $seen[$id] = true;
         }

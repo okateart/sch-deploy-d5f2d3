@@ -1695,3 +1695,31 @@ document.addEventListener('click', function (e) {
       .catch(function () { btn.disabled = false; if (st) st.textContent = 'Błąd połączenia przy pobieraniu opisu.'; });
   });
 })();
+
+
+/* audyt 12/2026: edytowana karta/pole podświetla odpowiedni element na podglądzie (strona lokalizacji) */
+(function () {
+  var box = document.querySelector('[data-podglad][data-pv-typ="glowna"]');
+  if (!box) return;
+  var frame = box.querySelector('.ed-prev-frame');
+  var last = null;
+  function send(card, field, instant) {
+    last = { type: 'sch-pv-focus', card: card, field: field || '', instant: !!instant };
+    try { if (frame && frame.contentWindow) frame.contentWindow.postMessage(last, '*'); } catch (e) {}
+  }
+  box.addEventListener('focusin', function (e) {
+    var c = e.target.closest('[data-pv-card]');
+    if (!c) return;
+    send(c.getAttribute('data-pv-card'), e.target.name || '');
+  });
+  box.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-fcard-toggle]');
+    if (!t) return;
+    var c = t.closest('[data-pv-card]');
+    if (c) send(c.getAttribute('data-pv-card'), '');
+  });
+  if (frame) frame.addEventListener('load', function () {
+    if (!last) return;
+    var l = last; setTimeout(function () { send(l.card, l.field, true); }, 120);
+  });
+})();
