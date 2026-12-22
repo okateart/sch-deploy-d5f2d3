@@ -96,8 +96,11 @@ class PanelPlugin extends Plugin
      * Przywraca treści z /panel nad pliki z Git, zanim Grav wczyta strony, a potem – dla publicznych żądań GET –
      * serwuje gotowy HTML z krótkiego cache (TTL 5 min + stale-while-revalidate pod blokadą, bez stampede).
      */
+    public const SCH_BUILD = 'perf-2';
+
     public function przywrocRedakcje(): void
     {
+        if (PHP_SAPI !== 'cli' && !headers_sent()) header('X-Sch-Build: ' . self::SCH_BUILD);
         if ($this->isAdmin()) return;
 
         // 1) Szybkie sprawdzenie redakcji: pełne skanowanie SHA-256 tylko raz na 60 s albo po wdrożeniu (nowy .git/HEAD / pusty cache)
@@ -134,8 +137,13 @@ class PanelPlugin extends Plugin
     private function serveHtmlCache(): void
     {
         if (PHP_SAPI === 'cli') return;
+        $bypass = function (string $why) { if (!headers_sent()) header('X-Sch-Cache: BYPASS-' . $why); };
         $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-        if ($method !== 'GET' && $method !== 'HEAD') return;
+        if ($method !== 'GET' && $method !== 'HEAD') { $bypass('method'); return; }
+        // Zalogowany w Gravie (sesja z użytkownikiem) – bez cache. Samo Basic Auth (.htaccess) ani pusta sesja nie wyłączają cache.
+        foreach ($_COOKIE as $ck => $cv) {
+            if (str_starts_with((string)$ck, 'grav-rememberme')) { $bypass('login'); return; }
+        }
         if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') return;
 
         $reqUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
@@ -146,11 +154,11 @@ class PanelPlugin extends Plugin
 
         $panelRoute = '/' . trim((string)$this->config->get('plugins.panel.route', '/panel'), '/');
         foreach ([$panelRoute, '/admin', '/api-feed'] as $skip) {
-            if ($normPath === $skip || str_starts_with($normPath, $skip . '/')) return;
+            if ($normPath === $skip || str_starts_with($normPath, $skip . '/')) { $bypass('route'); return; }
         }
         if (str_contains($normPath, '/ics') || str_ends_with($normPath, '.json') || str_ends_with($normPath, '.xml')) return;
         // Pozwól na cache tylko bez parametrów albo dla /nauczanie/seria?s=<slug>
-        if ($qs !== '' && !preg_match('/^s=[A-Za-z0-9_-]{1,120}$/', $qs)) return;
+        if ($qs !== '' && !preg_match('/^s=[A-Za-z0-9_-]{1,120}$/', $qs)) { $bypass('query'); return; }
 
         $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? 'default'));
         $key = sha1($host . '|' . $normPath . '?' . $qs);
@@ -215,7 +223,7 @@ class PanelPlugin extends Plugin
                 $file = $dir . '/' . $key . '.html';
                 $tmp = $file . '.tmp.' . getmypid();
                 if (@file_put_contents($tmp, $out) !== false) @rename($tmp, $file);
-                else @unlink($tmp);
+                else { @unlink($tmp); if (!headers_sent()) header('X-Sch-Cache-Write: FAIL'); }
                 if (!headers_sent()) header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
             }
         } finally {
