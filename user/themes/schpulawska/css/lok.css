@@ -1397,3 +1397,24 @@ html:not([data-przyciski="stare"]) .hero .btn-watch .live-dot { background: curr
 }
 @keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .hero-slide img { animation: none !important; transform: none !important; } }
+
+/* t440u: kompaktowy „Wesprzyj” w pasku na węższych ekranach (menu pod hamburgerem) */
+.give-mini { display: none; }
+@media (max-width: 1199px) {
+  .top .give-mini { display: inline-flex; width: auto; justify-content: center; gap: .35rem; margin: 0 0 0 auto; min-height: 36px; padding: .35rem .75rem !important; font-family: var(--display); font-weight: 700; font-size: .72rem; text-decoration: none; white-space: nowrap; flex: none; box-shadow: none; }
+  .top .give-mini + .loc-switch { margin-left: .4rem; }
+  .give-mini .give-ico { display: none; }
+}
+@media (max-width: 520px) {
+  .top { gap: .3rem; padding-inline: .6rem; }
+  .top .logo { min-width: 0; flex: 0 1 auto; }
+  .top .logo img { max-width: 100%; width: auto; max-height: 34px; height: auto; }
+  .top .burger { width: 40px; }
+  .top .give-mini { padding: .35rem .55rem !important; }
+  .loc-switch { font-size: .66rem; }
+  .loc-switch a { padding: .35rem .45rem; }
+}
+@media (max-width: 370px) {
+  .top .give-mini .give-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .top .give-mini .give-ico { display: block; }
+}

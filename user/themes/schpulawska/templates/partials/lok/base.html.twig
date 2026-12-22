@@ -120,6 +120,8 @@
       {% endfor %}
     </nav>
 
+    {# t440u: „Wesprzyj” widoczny zawsze – na węższych ekranach (menu schowane pod hamburgerem) kompaktowy obok przełącznika lokalizacji #}
+    {% if wesprzyj|length %}{% set wz = wesprzyj|first %}<a class="btn-give give-mini" href="{{ m.href(wz.adres, base) }}"{{ m.ext(wz.adres) }} aria-label="{{ wz.nazwa }}"><svg class="give-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.4 5c2.1 0 3.4 1.2 4.1 2.3h3C14.2 6.2 15.5 5 17.6 5 21.1 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg><span class="give-txt">{{ wz.nazwa }}</span></a>{% endif %}
     <div class="loc-switch" role="group" aria-label="Wybór lokalizacji">
       {% if key == 'mokotow' %}
       <a class="on" href="{{ base }}" aria-current="page">Mokotów</a>
