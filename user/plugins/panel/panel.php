@@ -165,7 +165,7 @@ class PanelPlugin extends Plugin
         $dir = $this->htmlCacheDir();
         $file = $dir . '/' . $key . '.html';
         $ttl = 300;        // 5 minut świeżości
-        $staleMax = 3600;  // do 1 h zapasu przy odświeżaniu przez inny proces (zero stampede)
+        $staleMax = 86400; // do doby zapasu: stara kopia idzie od razu, odświeżenie po wysłaniu odpowiedzi
 
         if (is_file($file)) {
             $age = time() - (int)@filemtime($file);
@@ -182,7 +182,21 @@ class PanelPlugin extends Plugin
                 // Ten jeden proces odświeży stronę i zapisze ją w onOutputGenerated
                 $this->htmlCacheLock = $lf ?: null;
                 $this->htmlCacheKey = $key;
-                if (!headers_sent()) header('X-Sch-Cache: MISS');
+                if (function_exists('fastcgi_finish_request') && !headers_sent()) {
+                    // Gość dostaje starą kopię natychmiast, render leci już po zamknięciu połączenia
+                    header('Content-Type: text/html; charset=UTF-8');
+                    header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
+                    header('X-Sch-Cache: STALE-REFRESH');
+                    header('X-Sch-Cache-Age: ' . $age);
+                    if ($method !== 'HEAD') readfile($file);
+                    while (ob_get_level() > 0) @ob_end_flush();
+                    flush();
+                    ignore_user_abort(true);
+                    fastcgi_finish_request();
+                    ob_start(static fn() => ''); // reszta wyjścia Grava do kosza
+                    return;
+                }
+                if (!headers_sent()) header('X-Sch-Cache: MISS-REFRESH');
                 return;
             }
         }
@@ -204,6 +218,7 @@ class PanelPlugin extends Plugin
             header('Content-Type: text/html; charset=UTF-8');
             header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
             header('X-Sch-Cache: ' . $state);
+            header('X-Sch-Cache-Age: ' . (time() - (int)@filemtime($file)));
         }
         if (!$headOnly) readfile($file);
         exit;
