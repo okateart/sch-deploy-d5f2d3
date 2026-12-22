@@ -3387,7 +3387,7 @@ class PanelPlugin extends Plugin
             foreach ($z['linie'] as $j => $l) {
                 $q = $p . '[l][' . $j . ']';
                 $o .= '<fieldset class="zs-linia"><legend>Linia ' . ($j + 1) . '</legend>'
-                    . '<div class="zs-row">' . $fld('Tekst', '<input name="' . $q . '[tekst]" maxlength="120" value="' . $e($l['tekst']) . '">', 'w3') . $chk($q . '[usun]', 'Usuń linię', false) . '</div>'
+                    . '<div class="zs-row">' . $fld('Tekst', '<textarea class="zs-tekst" name="' . $q . '[tekst]" rows="1" maxlength="160">' . $e($l['tekst']) . '</textarea><small class="zs-pod">Shift+Enter (lub Enter) = nowy wiersz w tej linii; inny styl → „+ Dodaj linię”.</small>', 'w3') . $chk($q . '[usun]', 'Usuń linię', false) . '</div>'
                     . '<div class="zs-row">' . $fld('Krój', $sel($q . '[kroj]', $HZ::KROJE, $l['kroj'])) . $fld('Wielkość', $sel($q . '[rozmiar]', array_combine(array_keys($HZ::ROZMIARY), array_keys($HZ::ROZMIARY)), $l['rozmiar']))
                     . $fld('Grubość', $sel($q . '[waga]', $HZ::WAGI, (string)$l['waga'])) . $chk($q . '[kursywa]', 'Kursywa', $l['kursywa']) . $chk($q . '[wielkie]', 'WIELKIE LITERY', $l['wielkie']) . '</div>'
                     . '<div class="zs-row">' . $fld('Odstęp liter (em)', '<input type="number" step="0.01" min="-0.08" max="0.4" name="' . $q . '[odstep]" value="' . $e($l['odstep']) . '">')

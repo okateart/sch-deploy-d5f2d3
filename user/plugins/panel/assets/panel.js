@@ -1840,3 +1840,12 @@ document.addEventListener('click', function (e) {
     setTimeout(function () { inp.scrollIntoView({ block: 'center' }); }, 300);
   });
 })();
+
+/* t423u: tekst linii hero – textarea z auto-wysokością; Enter/Shift+Enter = nowy wiersz w tej samej linii */
+(function () {
+  function fit(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+  document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('zs-tekst')) fit(e.target); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('zs-tekst')) e.stopPropagation(); }, true);
+  function all() { document.querySelectorAll('textarea.zs-tekst').forEach(fit); }
+  document.addEventListener('DOMContentLoaded', all); document.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') all(); }, true);
+})();

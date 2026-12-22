@@ -596,3 +596,5 @@ fieldset.zs-linia legend { font-weight: 700; font-size: .85rem; color: #0A5CA3; 
 .zs-add { border-top: 1px solid #e3e3e3; padding-top: .6rem; }
 .up-stan { margin: .35rem 0 0; font-size: .88rem; font-weight: 600; }
 .up-stan.praca { color: #555; } .up-stan.ok { color: #1d6b32; } .up-stan.blad { color: #b10e0e; background: #fdecea; padding: .4rem .6rem; border-radius: .4rem; }
+textarea.zs-tekst { resize: none; overflow: hidden; min-height: 2.5rem; line-height: 1.35; width: 100%; font: inherit; }
+.zs-pod { display: block; margin-top: .25rem; font-size: .8rem; color: #666; }

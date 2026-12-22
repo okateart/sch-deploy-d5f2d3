@@ -22,7 +22,9 @@ class HeroZestawy
         $d = ['tekst' => '', 'kroj' => 'montserrat', 'rozmiar' => 'L', 'waga' => '700', 'kursywa' => false, 'wielkie' => false, 'odstep' => '0', 'wysokosc' => '1.05',
               'kolor' => '#FFFFFF', 'kolor2' => '', 'efekt' => 'wejscie', 'szybkosc' => '0.9', 'opoznienie' => '0', 'efekt_kolor' => '#FFFFFF', 'powtarzaj' => false];
         $o = array_merge($d, array_intersect_key($l, $d));
-        $o['tekst'] = mb_substr(trim(strip_tags((string)$o['tekst'])), 0, 120);
+        // t423u: złamania wiersza w obrębie linii (Shift+Enter/Enter) – maks. 4 wiersze, każdy bez HTML
+        $wiersze = array_values(array_filter(array_map(fn($w) => trim(strip_tags($w)), preg_split('/\r\n|\r|\n/', (string)$o['tekst'])), fn($w) => $w !== ''));
+        $o['tekst'] = mb_substr(implode("\n", array_slice($wiersze, 0, 4)), 0, 160);
         if (!isset(self::KROJE[$o['kroj']])) $o['kroj'] = 'montserrat';
         if (!isset(self::ROZMIARY[$o['rozmiar']])) $o['rozmiar'] = 'L';
         if (!isset(self::WAGI[(string)$o['waga']])) $o['waga'] = '700';
@@ -142,7 +144,7 @@ class HeroZestawy
     {
         $si = (int)($z['_i'] ?? 0);
         if ($z['grafika_wl'] && $grafUrl !== '') {
-            $alt = $z['grafika_alt'] !== '' ? $z['grafika_alt'] : implode(' – ', array_map(fn($l) => $l['tekst'], $z['linie']));
+            $alt = $z['grafika_alt'] !== '' ? $z['grafika_alt'] : implode(' – ', array_map(fn($l) => str_replace("\n", ' ', $l['tekst']), $z['linie']));
             return '<img class="hero-graf" data-sch-edit="zs[' . $si . '][grafika]" src="' . self::e($grafUrl) . '" alt="' . self::e($alt) . '" style="max-width:' . $z['grafika_szer'] . '%">';
         }
         $out = '';
@@ -155,12 +157,16 @@ class HeroZestawy
             $cls = 'hn fx-' . $l['efekt'] . ($l['kolor2'] !== '' ? ' hn-grad' : '') . ($l['powtarzaj'] ? ' fx-rep' : '');
             $txt = $l['tekst'];
             if (in_array($l['efekt'], ['litery', 'maszyna'], true)) {
-                $chars = preg_split('//u', $txt, -1, PREG_SPLIT_NO_EMPTY); $n = count($chars);
-                $in = '<span class="sr-only">' . self::e($txt) . '</span><span aria-hidden="true">';
-                foreach ($chars as $k => $c) $in .= '<span class="ch" style="--k:' . $k . ';--n:' . $n . '">' . ($c === ' ' ? '&nbsp;' : self::e($c)) . '</span>';
+                $chars = preg_split('//u', $txt, -1, PREG_SPLIT_NO_EMPTY); $n = count(array_filter($chars, fn($c) => $c !== "\n"));
+                $in = '<span class="sr-only">' . self::e(str_replace("\n", ' ', $txt)) . '</span><span aria-hidden="true">';
+                $k = 0;
+                foreach ($chars as $c) {
+                    if ($c === "\n") { $in .= '<br>'; continue; }
+                    $in .= '<span class="ch" style="--k:' . $k . ';--n:' . $n . '">' . ($c === ' ' ? '&nbsp;' : self::e($c)) . '</span>'; $k++;
+                }
                 $in .= ($l['efekt'] === 'maszyna' ? '<span class="caret"></span>' : '') . '</span>';
             } else {
-                $in = '<span class="hn-t">' . self::e($txt) . '</span>';
+                $in = '<span class="hn-t">' . implode('<br>', array_map([self::class, 'e'], explode("\n", $txt))) . '</span>';
             }
             $out .= '<span class="' . $cls . '" data-sch-edit="zs[' . $si . '][l][' . $j . ']" style="' . self::e($st) . '">' . $in . '</span>';
         }
