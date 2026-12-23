@@ -21,95 +21,89 @@ class CoRobimy
         return $dir . '/co-robimy.json';
     }
 
+    /** Wersja domyślnego układu. 2 = (t468u–t470u) Najmłodsi + osobne kafelki zamiast grup Dorośli i seniorzy / Modlitwa i pozostałe. */
+    public const WERSJA = 2;
+
+    /** Zdjęcia istniejących podstron (tylko materiały ze strony); 'contain' = logo/plakat bez przycinania. */
+    public const ZDJECIA = [
+        'male-grupy' => ['user/pages/10.mokotow/20.male-grupy/male-grupy-hero.jpg', 'cover'],
+        'poradnia' => ['user/pages/10.mokotow/40.poradnia/Projekt-06-logo-Wytchnienie-03-scaled.jpg', 'contain'],
+        'kobiety' => ['user/pages/10.mokotow/27.wokol-kobiety/logo.png', 'contain'],
+        'nabozenstwa-rodzinne' => ['user/pages/10.mokotow/23.nabozenstwa-rodzinne/ARW00351.jpg', 'cover'],
+        'dla-seniorow' => ['user/pages/10.mokotow/26.dla-seniorow/FB-post_02.jpg', 'contain'],
+        'modlitwa' => ['user/pages/10.mokotow/31.modlitwa/Baner_Modlitwa_Razem.jpg', 'contain'],
+        'szabat' => ['user/pages/10.mokotow/30.szabat/LogoNB.webp', 'contain'],
+        'coffee-house' => ['user/pages/10.mokotow/32.coffee-house/coffee-house.jpg', 'cover'],
+    ];
+
+    private static function kafel(string $id, string $nazwa, string $link, array $podmenu = []): array
+    {
+        [$img, $fit] = self::ZDJECIA[$id] ?? ['', 'cover'];
+        $sub = [];
+        foreach ($podmenu as [$pid, $pn]) $sub[] = ['id' => $pid, 'nazwa' => $pn, 'link' => $pid, 'ukryty' => false];
+        return ['id' => $id, 'nazwa' => $nazwa, 'opis' => '', 'zdjecie' => $img, 'dopasuj' => $fit, 'link' => $link, 'ukryty' => false, 'podmenu' => $sub];
+    }
+
     /** Domyślna lista kafelków z realnych podstron 10.mokotow (zero wymyślonych służb). */
     public static function domyslne(): array
     {
         return [
-            [
-                'id' => 'male-grupy',
-                'nazwa' => 'Małe grupy',
-                'opis' => '',
-                'zdjecie' => 'user/pages/10.mokotow/20.male-grupy/male-grupy-hero.jpg',
-                'link' => 'male-grupy',
-                'ukryty' => false,
-                'podmenu' => [],
-            ],
-            [
-                'id' => 'kurs-alpha',
-                'nazwa' => 'Kurs ALPHA',
-                'opis' => '',
-                'zdjecie' => '',
-                'link' => 'kurs-alpha',
-                'ukryty' => false,
-                'podmenu' => [],
-            ],
-            [
-                'id' => 'poradnia',
-                'nazwa' => 'Poradnia',
-                'opis' => '',
-                'zdjecie' => 'user/pages/10.mokotow/40.poradnia/Projekt-06-logo-Wytchnienie-03-scaled.jpg',
-                'dopasuj' => 'contain',
-                'link' => 'poradnia',
-                'ukryty' => false,
-                'podmenu' => [],
-            ],
-            [
-                'id' => 'kobiety',
-                'nazwa' => 'Kobiety',
-                'opis' => '',
-                'zdjecie' => 'user/pages/10.mokotow/27.wokol-kobiety/logo.png',
-                'dopasuj' => 'contain',
-                'link' => '',
-                'ukryty' => false,
-                'podmenu' => [
-                    ['id' => 'wokol-kobiety', 'nazwa' => 'Wokół kobiety', 'link' => 'wokol-kobiety', 'ukryty' => false],
-                    ['id' => 'sniadanie-z-przeslaniem', 'nazwa' => 'Śniadanie z przesłaniem', 'link' => 'sniadanie-z-przeslaniem', 'ukryty' => false],
-                ],
-            ],
-            [
-                'id' => 'dzieci-i-mlodziez',
-                'nazwa' => 'Dzieci i młodzież',
-                'opis' => '',
-                'zdjecie' => 'user/pages/10.mokotow/23.nabozenstwa-rodzinne/ARW00351.jpg',
-                'link' => 'dzieci-i-mlodziez',
-                'ukryty' => false,
-                'podmenu' => [
-                    ['id' => 'szkola-niedzielna', 'nazwa' => 'Szkoła Niedzielna', 'link' => 'szkola-niedzielna', 'ukryty' => false],
-                    ['id' => 'nabozenstwa-rodzinne', 'nazwa' => 'Nabożeństwa rodzinne', 'link' => 'nabozenstwa-rodzinne', 'ukryty' => false],
-                    ['id' => 'dla-mlodziezy', 'nazwa' => 'Dla młodzieży', 'link' => 'dla-mlodziezy', 'ukryty' => false],
-                    ['id' => 'standardy-ochrony-dzieci', 'nazwa' => 'Standardy Ochrony Dzieci', 'link' => 'standardy-ochrony-dzieci', 'ukryty' => false],
-                ],
-            ],
-            [
-                'id' => 'dorosli-i-seniorzy',
-                'nazwa' => 'Dorośli i seniorzy',
-                'opis' => '',
-                'zdjecie' => 'user/pages/10.mokotow/26.dla-seniorow/FB-post_02.jpg',
-                'dopasuj' => 'contain',
-                'link' => 'dorosli-i-seniorzy',
-                'ukryty' => false,
-                'podmenu' => [
-                    ['id' => 'dla-rodzin', 'nazwa' => 'Dla rodzin', 'link' => 'dla-rodzin', 'ukryty' => false],
-                    ['id' => 'dla-mezczyzn', 'nazwa' => 'Dla mężczyzn', 'link' => 'dla-mezczyzn', 'ukryty' => false],
-                    ['id' => 'dla-seniorow', 'nazwa' => 'Dla seniorów', 'link' => 'dla-seniorow', 'ukryty' => false],
-                ],
-            ],
-            [
-                'id' => 'modlitwa-i-pozostale',
-                'nazwa' => 'Modlitwa i pozostałe',
-                'opis' => '',
-                'zdjecie' => 'user/pages/10.mokotow/31.modlitwa/Baner_Modlitwa_Razem.jpg',
-                'dopasuj' => 'contain',
-                'link' => 'modlitwa-i-pozostale',
-                'ukryty' => false,
-                'podmenu' => [
-                    ['id' => 'modlitwa', 'nazwa' => 'Modlitwa', 'link' => 'modlitwa', 'ukryty' => false],
-                    ['id' => 'szabat', 'nazwa' => 'Szabat w SCh Puławska', 'link' => 'szabat', 'ukryty' => false],
-                    ['id' => 'coffee-house', 'nazwa' => 'Coffee House', 'link' => 'coffee-house', 'ukryty' => false],
-                    ['id' => 'sluzba-miedzynarodowa', 'nazwa' => 'Służba międzynarodowa', 'link' => 'sluzba-miedzynarodowa', 'ukryty' => false],
-                ],
-            ],
+            self::kafel('male-grupy', 'Małe grupy', 'male-grupy'),
+            self::kafel('kurs-alpha', 'Kurs ALPHA', 'kurs-alpha'),
+            self::kafel('poradnia', 'Poradnia', 'poradnia'),
+            self::kafel('kobiety', 'Kobiety', '', [['wokol-kobiety', 'Wokół kobiety'], ['sniadanie-z-przeslaniem', 'Śniadanie z przesłaniem']]),
+            self::kafel('dzieci-i-mlodziez', 'Najmłodsi', 'dzieci-i-mlodziez', [['szkola-niedzielna', 'Szkoła Niedzielna'], ['standardy-ochrony-dzieci', 'Standardy Ochrony Dzieci']]),
+            self::kafel('nabozenstwa-rodzinne', 'Nabożeństwa rodzinne', 'nabozenstwa-rodzinne'),
+            self::kafel('dla-mlodziezy', 'Dla młodzieży', 'dla-mlodziezy'),
+            self::kafel('dla-rodzin', 'Dla rodzin', 'dla-rodzin'),
+            self::kafel('dla-mezczyzn', 'Dla mężczyzn', 'dla-mezczyzn'),
+            self::kafel('dla-seniorow', 'Dla seniorów', 'dla-seniorow'),
+            self::kafel('modlitwa', 'Modlitwa', 'modlitwa'),
+            self::kafel('szabat', 'Szabat w SCh Puławska', 'szabat'),
+            self::kafel('coffee-house', 'Coffee House', 'coffee-house'),
+            self::kafel('sluzba-miedzynarodowa', 'Służba międzynarodowa', 'sluzba-miedzynarodowa'),
         ];
+    }
+
+    /**
+     * Migracja zapisanego pliku z wersji 1 (przy odczycie, bez nadpisywania pliku):
+     * - grupa „Dzieci i młodzież” → „Najmłodsi” (nazwa zmieniana tylko, jeśli nie była edytowana); w podmenu zostają
+     *   Szkoła Niedzielna i Standardy, pozostałe pozycje stają się osobnymi kafelkami tuż za grupą;
+     * - grupy „Dorośli i seniorzy” i „Modlitwa i pozostałe” rozbijane na osobne kafelki z ich pozycji (z zachowaniem ukryć,
+     *   kolejności i nazw nadanych przez redakcję). Inne kafelki i ręczne zmiany zostają bez zmian.
+     */
+    public static function migruj(array $dzialy): array
+    {
+        $tile = function (array $p, bool $grupaUkryta): array {
+            $sl = trim(explode('#', (string)($p['link'] ?? ''))[0], '/');
+            [$img, $fit] = self::ZDJECIA[$sl] ?? ['', 'cover'];
+            return ['id' => (string)($p['id'] ?? $sl), 'nazwa' => (string)($p['nazwa'] ?? ''), 'opis' => '', 'zdjecie' => $img, 'dopasuj' => $fit,
+                'link' => (string)($p['link'] ?? ''), 'ukryty' => !empty($p['ukryty']) || $grupaUkryta, 'podmenu' => []];
+        };
+        $out = [];
+        foreach ($dzialy as $k) {
+            $id = (string)($k['id'] ?? '');
+            $sub = (array)($k['podmenu'] ?? []);
+            if ($id === 'dzieci-i-mlodziez' && $sub) {
+                if (trim((string)($k['nazwa'] ?? '')) === 'Dzieci i młodzież') $k['nazwa'] = 'Najmłodsi';
+                $keep = []; $rest = [];
+                foreach ($sub as $p) {
+                    $sl = trim(explode('#', (string)($p['link'] ?? ''))[0], '/');
+                    if (in_array($sl, ['szkola-niedzielna', 'standardy-ochrony-dzieci'], true)) $keep[] = $p; else $rest[] = $p;
+                }
+                if (($k['zdjecie'] ?? '') === 'user/pages/10.mokotow/23.nabozenstwa-rodzinne/ARW00351.jpg') $k['zdjecie'] = '';
+                $k['podmenu'] = $keep;
+                $out[] = $k;
+                foreach ($rest as $p) $out[] = $tile($p, !empty($k['ukryty']));
+                continue;
+            }
+            if (in_array($id, ['dorosli-i-seniorzy', 'modlitwa-i-pozostale'], true) && $sub) {
+                foreach ($sub as $p) $out[] = $tile($p, !empty($k['ukryty']));
+                continue;
+            }
+            $out[] = $k;
+        }
+        return $out;
     }
 
     /** Zwraca wszystkie kafelki (w tym ukryte – do panelu). */
@@ -120,7 +114,9 @@ class CoRobimy
         if (is_file($f)) {
             $d = json_decode((string)@file_get_contents($f), true);
             if (is_array($d) && isset($d['dzialy']) && is_array($d['dzialy'])) {
-                return self::$memo = array_values(array_map([self::class, 'norm'], $d['dzialy']));
+                $dz = $d['dzialy'];
+                if ((int)($d['wersja'] ?? 1) < self::WERSJA) $dz = self::migruj($dz);
+                return self::$memo = array_values(array_map([self::class, 'norm'], $dz));
             }
         }
         return self::$memo = self::domyslne();
@@ -166,7 +162,7 @@ class CoRobimy
         self::$memo = null;
         $norm = array_values(array_map([self::class, 'norm'], $dzialy));
         $tmp = self::plik() . '.tmp' . getmypid();
-        $json = json_encode(['dzialy' => $norm, 'updated' => date('c')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        $json = json_encode(['wersja' => self::WERSJA, 'dzialy' => $norm, 'updated' => date('c')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
         if (@file_put_contents($tmp, $json, LOCK_EX) === false || !@rename($tmp, self::plik())) {
             @unlink($tmp);
             return false;

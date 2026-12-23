@@ -619,7 +619,7 @@ class PanelPlugin extends Plugin
         $b = $this->base();
         $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
 
-        $o = '<p class="lead">Zarządzaj kafelkami na stronie <a href="/mokotow/co-robimy" target="_blank" rel="noopener">/mokotow/co-robimy ↗</a>. Na komputerze kafelki układają się w 3 kolumnach, na tablecie w 2, a na telefonie w 1. Zdjęcie kafelka najlepiej wgrać w poziomie (proporcja <strong>16:9</strong>, np. 800×450 px); gdy brak zdjęcia, wyświetla się estetyczny kafelek w kolorze motywu.</p>';
+        $o = '<p class="lead">Zarządzaj kafelkami na stronie <a href="/mokotow/co-robimy" target="_blank" rel="noopener">/mokotow/co-robimy ↗</a>. Na dużym ekranie kafelki układają się w 4 kolumnach, na laptopie w 3, na tablecie w 2, a na telefonie w 1. Grupy z podmenu (▼) to obecnie „Kobiety” i „Najmłodsi”; pozostałe służby mają własne kafelki. Pojedynczy kafelek możesz przenieść do grupy, a pozycję grupy – wyciągnąć na osobny kafelek. Zdjęcie kafelka najlepiej wgrać w poziomie (proporcja <strong>16:9</strong>, np. 800×450 px); gdy brak zdjęcia, wyświetla się estetyczny kafelek w kolorze motywu.</p>';
         $o .= '<div class="crp-head">'
             . '<a class="btn" href="' . $b . '/co-robimy/dodaj">＋ Dodaj dział</a>'
             . '<a class="btn ghost" href="/mokotow/co-robimy" target="_blank" rel="noopener">Podgląd strony ↗</a>'
@@ -659,6 +659,7 @@ class PanelPlugin extends Plugin
                     . '<div class="crp-acts">'
                     . '<a class="btn small" href="' . $b . '/co-robimy/edytuj/' . $this->h(rawurlencode($id)) . '">Edytuj</a>'
                     . $editPageLnk
+                    . ($sub ? '' : $this->coRobimyDoGrupy($id, $dzialy, $csrf))
                     . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="toggle"><button class="btn small ghost" type="submit">' . ($uk ? 'Pokaż' : 'Ukryj') . '</button></form>'
                     . '<form method="post" action="' . $b . '/co-robimy/akcja" onsubmit="return confirm(\'Usunąć kafelek „' . $this->h(addslashes((string)$k['nazwa'])) . '” z listy Co robimy? Kopia trafi do kosza panelu; sama podstrona z treścią pozostanie w dziale Strony.\')">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="delete"><button class="btn small danger" type="submit">Usuń</button></form>'
                     . '</div></div>';
@@ -667,6 +668,17 @@ class PanelPlugin extends Plugin
         }
         $o .= '<p class="hint" style="margin-top:1rem">Konfiguracja kafelków zapisuje się w trwałym pliku <code>user/data/redakcja/co-robimy.json</code>. Usunięty kafelek odkłada kopię w koszu panelu (<code>user/data/panel-kosz</code>), a jego podstrona z treścią zostaje bezpieczna w dziale „Strony”.</p>';
         $this->render('Co robimy – działy', $o);
+    }
+
+    /** Mały formularz „Przenieś do grupy” dla pojedynczego kafelka (wybór grupy z podmenu). */
+    private function coRobimyDoGrupy(string $id, array $dzialy, string $csrf): string
+    {
+        $opts = '';
+        foreach ($dzialy as $g) if ((string)$g['id'] !== $id && !empty($g['podmenu'])) $opts .= '<option value="' . $this->h((string)$g['id']) . '">' . $this->h((string)$g['nazwa']) . '</option>';
+        if ($opts === '') return '';
+        return '<form method="post" action="' . $this->base() . '/co-robimy/akcja" class="crp-move">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="to_group">'
+            . '<label class="sr-only" for="grp-' . $this->h($id) . '">Grupa</label><select id="grp-' . $this->h($id) . '" name="grupa">' . $opts . '</select>'
+            . '<button class="btn small ghost" type="submit" title="Kafelek zniknie z siatki i stanie się pozycją podmenu wybranej grupy">Przenieś do grupy</button></form>';
     }
 
     private function coRobimyAdd(string $method): void
@@ -841,7 +853,7 @@ class PanelPlugin extends Plugin
         $sub = (array)($k['podmenu'] ?? []);
         $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
         $o .= '<section class="card" style="margin-top:1.25rem"><h2>Podmenu grupy (' . count($sub) . ')</h2>'
-            . '<p class="hint">Gdy dział ma przynajmniej jedną widoczną pozycję poniżej, staje się kafelkiem grupy ze strzałką ▼ (jak „Kobiety”). Kliknięcie otwiera ciemne podmenu z listą poniższych linków.</p>';
+            . '<p class="hint">Gdy dział ma przynajmniej jedną widoczną pozycję poniżej, staje się kafelkiem grupy ze strzałką ▼ (obecnie tak działają „Kobiety” i „Najmłodsi”). Kliknięcie otwiera ciemne podmenu z listą poniższych linków. „Wyciągnij na osobny kafelek” zamienia pozycję w duży kafelek za grupą; w drugą stronę służy „Przenieś do grupy” na liście działów.</p>';
         if ($sub) {
             $o .= '<div class="crp-list">';
             $sn = count($sub);
@@ -857,6 +869,7 @@ class PanelPlugin extends Plugin
                     . '</div>'
                     . '<div class="crp-info"><strong>' . $this->h((string)$p['nazwa']) . '</strong> <span class="badge">' . $this->h((string)$p['link']) . '</span>' . ($puk ? ' <span class="badge warn">Ukryta</span>' : '') . '</div>'
                     . '<div class="crp-acts">' . $ped
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_extract"><button class="btn small ghost" type="submit" title="Pozycja stanie się osobnym dużym kafelkiem tuż za tą grupą">Wyciągnij na osobny kafelek</button></form>'
                     . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_toggle"><button class="btn small ghost" type="submit">' . ($puk ? 'Pokaż' : 'Ukryj') . '</button></form>'
                     . '<form method="post" action="' . $b . '/co-robimy/akcja" onsubmit="return confirm(\'Usunąć pozycję „' . $this->h(addslashes((string)$p['nazwa'])) . '” z podmenu?\')">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_delete"><button class="btn small danger" type="submit">Usuń</button></form>'
                     . '</div></div>';
@@ -906,6 +919,28 @@ class PanelPlugin extends Plugin
             @file_put_contents($tdir . '/co-robimy-' . preg_replace('/[^a-z0-9_-]/i', '', $id) . '-' . date('Ymd-His') . '.json', json_encode($removed, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
             array_splice($dzialy, $idx, 1);
             $msg = 'Usunięto kafelek „' . $removed['nazwa'] . '” (kopia w koszu panelu).';
+        } elseif ($op === 'to_group') {
+            $gid = (string)($_POST['grupa'] ?? '');
+            $gi = null;
+            foreach ($dzialy as $j => $g) if ((string)$g['id'] === $gid && $j !== $idx) { $gi = $j; break; }
+            if ($gi === null || !empty($dzialy[$idx]['podmenu'])) $this->redirect('co-robimy', 'Nie można przenieść tego kafelka.');
+            $t = $dzialy[$idx];
+            $dzialy[$gi]['podmenu'][] = ['id' => (string)$t['id'], 'nazwa' => (string)$t['nazwa'], 'link' => (string)$t['link'], 'ukryty' => !empty($t['ukryty'])];
+            array_splice($dzialy, $idx, 1);
+            $msg = 'Przeniesiono „' . $t['nazwa'] . '” do podmenu grupy „' . $dzialy[$gi > $idx ? $gi - 1 : $gi]['nazwa'] . '”.';
+        } elseif ($op === 'sub_extract') {
+            $pid = (string)($_POST['pid'] ?? '');
+            $sub = (array)($dzialy[$idx]['podmenu'] ?? []);
+            foreach ($sub as $j => $p) if ((string)$p['id'] === $pid) {
+                $sl = trim(explode('#', (string)$p['link'])[0], '/');
+                $C2 = $this->coRobimyClass();
+                [$img, $fit] = $C2::ZDJECIA[$sl] ?? ['', 'cover'];
+                array_splice($sub, $j, 1);
+                $dzialy[$idx]['podmenu'] = $sub;
+                array_splice($dzialy, $idx + 1, 0, [['id' => (string)$p['id'], 'nazwa' => (string)$p['nazwa'], 'opis' => '', 'zdjecie' => $img, 'dopasuj' => $fit, 'link' => (string)$p['link'], 'ukryty' => !empty($p['ukryty']), 'podmenu' => []]]);
+                $msg = 'Pozycja „' . $p['nazwa'] . '” jest teraz osobnym kafelkiem (za grupą). Zdjęcie dodasz w jego edycji.';
+                break;
+            }
         } elseif (str_starts_with($op, 'sub_')) {
             $ret = 'co-robimy/edytuj/' . rawurlencode($id);
             $sub = (array)($dzialy[$idx]['podmenu'] ?? []);
