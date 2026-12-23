@@ -50,8 +50,14 @@ p { margin: 0 0 1rem; }
 .btn-brand:hover { background: var(--a-dark); color: #fff; }
 .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.7); backdrop-filter: blur(4px); }
 .btn-ghost:hover { background: #fff; color: var(--c-dark); }
-.btn-line { background: #fff; border-color: var(--line); color: var(--ink); }
-.btn-line:hover { border-color: var(--b, #005AA0); color: var(--c-dark); }
+.btn-line { background: #fff; border-color: var(--c, #0A5CA3); color: var(--c-dark, #08487F); }
+.btn-line:hover { background: var(--c-soft, #E8F1FA); border-color: var(--c-dark, #08487F); color: var(--c-dark, #08487F); }
+.btn-soft { background: var(--c-soft, #E8F1FA); border-color: transparent; color: var(--c-dark, #08487F); }
+.btn-soft:hover { background: color-mix(in srgb, var(--c, #0A5CA3) 18%, #fff); color: var(--c-dark, #08487F); }
+.btn-link { background: transparent; border-color: transparent; color: var(--c, #0A5CA3); padding: .35rem .2rem; min-height: 0; box-shadow: none; }
+.btn-link::after { content: " →"; display: inline-block; transition: transform .18s; }
+.btn-link:hover { color: var(--c-dark, #08487F); text-decoration: underline; text-underline-offset: .2em; transform: none; }
+.btn-link:hover::after { transform: translateX(3px); }
 .row { display: flex; flex-wrap: wrap; gap: .7rem; }
 
 /* nagłówek */
@@ -1318,8 +1324,22 @@ html:not([data-przyciski="stare"]) :is(.btn, .btn-yt, .kk-btn, .loc .go) {
   transition: background .2s, color .2s, border-color .2s, transform .2s, box-shadow .2s;
 }
 html:not([data-przyciski="stare"]) :is(.btn, .btn-yt, .kk-btn, .loc .go):is(:hover, :focus-visible) { background: var(--ink, #1A1A1A); color: #fff; border-color: var(--ink, #1A1A1A); transform: translateY(-1px); }
-/* „Pełny” (btn-brand/btn-primary) = wypełniony w tym samym kształcie */
-html:not([data-przyciski="stare"]) :is(.btn-brand, .btn-primary) { background: var(--ink, #1A1A1A); color: #fff; border-color: var(--ink, #1A1A1A); }
+/* „Pełny” (btn-brand/btn-primary) = wypełniony w tym samym kształcie; warianty z edytora: .btn-line, .btn-soft, .btn-link */
+html:not([data-przyciski="stare"]) :is(.btn-brand, .btn-primary, .prose a.btn-primary) { background: var(--btn-bg, #0A5CA3); color: #fff; border-color: var(--btn-bg, #0A5CA3); }
+html:not([data-przyciski="stare"]) :is(.btn-brand, .btn-primary, .prose a.btn-primary):is(:hover, :focus-visible) { background: var(--btn-bg-dark, #084A85); color: #fff; border-color: var(--btn-bg-dark, #084A85); }
+html:not([data-przyciski="stare"]) :is(.btn-line, .prose a.btn-line) { background: #fff; color: var(--c-dark, #08487F); border-color: var(--c, #0A5CA3); }
+html:not([data-przyciski="stare"]) :is(.btn-line, .prose a.btn-line):is(:hover, :focus-visible) { background: var(--c-soft, #E8F1FA); color: var(--c-dark, #08487F); border-color: var(--c-dark, #08487F); }
+html:not([data-przyciski="stare"]) :is(.btn-soft, .prose a.btn-soft) { background: var(--c-soft, #E8F1FA); color: var(--c-dark, #08487F); border-color: transparent; }
+html:not([data-przyciski="stare"]) :is(.btn-soft, .prose a.btn-soft):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c, #0A5CA3) 18%, #fff); color: var(--c-dark, #08487F); border-color: transparent; }
+html:not([data-przyciski="stare"]) :is(.btn-link, .prose a.btn-link) { background: transparent; color: var(--c, #0A5CA3); border-color: transparent; padding: .35rem .15rem; letter-spacing: .04em; text-transform: none; font-size: .92rem; }
+html:not([data-przyciski="stare"]) :is(.btn-link, .prose a.btn-link):is(:hover, :focus-visible) { background: transparent; color: var(--c-dark, #08487F); border-color: transparent; text-decoration: underline; transform: none; }
+/* kompaktowe przyciski w karcie kontaktu (t527u/t528u) */
+html:not([data-przyciski="stare"]) .kk .kk-btn { padding: .42rem .9rem; font-size: .8rem; letter-spacing: .04em; text-transform: none; border-radius: 5px; }
+html:not([data-przyciski="stare"]) .kk .kk-btn-tel { background: var(--btn-bg, #0A5CA3); color: #fff; border-color: var(--btn-bg, #0A5CA3); }
+html:not([data-przyciski="stare"]) .kk .kk-btn-mail { background: transparent; color: var(--c-dark, #08487F); border-color: var(--c, #0A5CA3); }
+html:not([data-przyciski="stare"]) .kk.kk-s-line .kk-btn { background: #fff; color: var(--c-dark, #08487F); border-color: var(--c, #0A5CA3); }
+html:not([data-przyciski="stare"]) .kk.kk-s-soft .kk-btn { background: var(--c-soft, #E8F1FA); color: var(--c-dark, #08487F); border-color: transparent; }
+html:not([data-przyciski="stare"]) .kk.kk-s-link .kk-btn { background: transparent; color: var(--c, #0A5CA3); border-color: transparent; padding: .2rem .1rem; }
 /* ciemne tła i zdjęcia: wersja jasna (biały obrys i tekst), hover = białe wypełnienie */
 html:not([data-przyciski="stare"]) :is(.hero, .stream, .duo-dark, #kontakt.about-cc, .loc, .tb, .kk-ciemna, .g-cta) :is(.btn, .btn-yt, .kk-btn, .go) { color: #fff; border-color: #fff; background: transparent; }
 html:not([data-przyciski="stare"]) :is(.hero, .stream, .duo-dark, #kontakt.about-cc, .loc, .tb, .kk-ciemna, .g-cta) :is(.btn-brand, .btn-primary) { background: #fff; color: #1A1A1A; }

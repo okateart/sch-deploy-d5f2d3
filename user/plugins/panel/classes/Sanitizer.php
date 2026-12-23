@@ -16,7 +16,7 @@ final class Sanitizer
     private const DROP = ['script','style','iframe','object','embed','form','input','button','textarea','select','option','svg','math','link','meta','head','title','noscript','template','base','audio','video','source','canvas','frame','frameset','applet','xml'];
     private const MAP = ['b' => 'strong', 'i' => 'em', 'strike' => 's', 'del' => 's', 'h1' => 'h2', 'h5' => 'h4', 'h6' => 'h4'];
     private const KEEP = ['p','h2','h3','h4','br','hr','strong','em','u','s','sub','sup','ul','ol','li','blockquote','pre','code','table','thead','tbody','tfoot','tr','th','td','a','img','span','div','cite'];
-    private const BTN = ['btn btn-primary', 'btn btn-line', 'btn'];
+    private const BTN = ['btn btn-primary', 'btn btn-line', 'btn btn-soft', 'btn btn-link', 'btn'];
     /** t357u: klasy bloków motywu w treści stron (karty kontaktu kk-*, wesprzyj ws-*, fakty sn-*, kontakt kt-*). */
     private const THEME_CLS = '/^(kk|ws|sn|kt)(-[a-z0-9]+)*$/';
 

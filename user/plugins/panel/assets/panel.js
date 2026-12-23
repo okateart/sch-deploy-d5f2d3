@@ -44,12 +44,12 @@
     'FCE9E7', 'Jasnoróżowy', 'FFF3BF', 'Jasnożółty', 'D3F9D8', 'Jasnozielony', 'D0EBFF', 'Jasnoniebieski', 'E5DBFF', 'Jasnofioletowy', 'F1F3F5', 'Jasnoszary'];
   var CONTENT_CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.7;color:#1a1a1a;margin:12px 14px}' +
     'h2{font-size:1.5em;margin:1.4em 0 .5em}h3{font-size:1.2em;margin:1.2em 0 .4em}h4{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:#b10e0e;margin:1.2em 0 .3em}' +
-    'a{color:#b10e0e}a.btn{display:inline-block;padding:.45em 1.1em;border-radius:999px;text-decoration:none;font-weight:700;border:2px solid #e31b1b;color:#e31b1b}a.btn-primary{background:#e31b1b;color:#fff}' +
+    'a{color:#0A5CA3}a.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:42px;padding:.55em 1.2em;border-radius:.9rem .9rem .9rem .2rem;text-decoration:none;font-weight:700;font-size:.92em;border:2px solid #0A5CA3;color:#08487F;background:#fff}a.btn-primary{background:#0A5CA3;border-color:#0A5CA3;color:#fff}a.btn-line{background:#fff;border-color:#0A5CA3;color:#08487F}a.btn-soft{background:#E8F1FA;border-color:transparent;color:#08487F}a.btn-link{background:transparent;border-color:transparent;color:#0A5CA3;padding:.25em .15em;min-height:0}a.btn-link::after{content:" →"}' +
     'body{display:flow-root}img{max-width:100%;height:auto;border-radius:0}img.img-lewo{float:left;margin:.25em 1.4em .9em 0;max-width:48%}img.img-prawo{float:right;margin:.25em 0 .9em 1.4em;max-width:48%}img.img-srodek{display:block;float:none;margin:1em auto}img.img-maly{width:180px}img.img-sredni{width:280px}img.img-duzy{width:420px}img.img-pelny{width:100%;float:none;margin:1em 0}blockquote{margin:1.2em 0;padding:var(--cyt-pad,.2em 0 .2em 1.2em);border-left:var(--cyt-pasek-gr,3px) solid var(--cyt-pasek,#0A5CA3);background:var(--cyt-tlo,transparent);font-family:var(--cyt-serif,Georgia,"Times New Roman",serif);font-style:var(--cyt-styl,italic);font-size:var(--cyt-rozm,1rem);line-height:1.75;color:var(--cyt-kolor,#2b2b2b);text-align:var(--cyt-wyr,left)}blockquote p{margin:0 0 .5em}blockquote cite{display:block;margin-top:.6em;font-family:system-ui,sans-serif;font-style:var(--cyt-ref-styl,normal);font-weight:700;font-size:.8em;letter-spacing:.12em;text-transform:var(--cyt-ref-tt,uppercase);color:var(--cyt-gold,#0A5CA3)}blockquote cite::before{content:"— "}' +
     'table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9d1c7;padding:.4em .6em}.embed{margin:1em 0}.embed iframe{width:100%;height:300px;border:0;background:#ddd}' +
-    '.kk-siatka{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:1.2em 0}.kk{background:#fff;border:1px solid #e2d9cc;border-left:4px solid #8b6914;border-radius:4px;padding:14px 16px;box-shadow:0 4px 14px -8px rgba(60,40,20,.35)}.kk p{margin:0 0 .35em}' +
-    '.kk-etykieta{font-size:.72em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#8b6914}.kk-osoba{font-weight:800;font-size:1.05em}.kk-dane{font-size:.95em}.kk-dane a{display:block}.kk-akcje{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6em!important}' +
-    'a.kk-btn{display:inline-block;padding:.35em 1em;border-radius:4px;font-weight:700;text-decoration:none;border:2px solid #8b6914;color:#8b6914}a.kk-btn-tel{background:#8b6914;color:#fff}.kk::before{content:"Karta kontaktu";display:block;font-size:10px;color:#a99;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}' +
+    '.kk-siatka{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.5rem),18.75rem));gap:12px;margin:1em 0}.kk{background:#fff;border:1px solid #d6dce2;border-left:4px solid #0A5CA3;border-radius:5px;padding:12px 15px;box-shadow:0 4px 14px -8px rgba(10,40,80,.24)}.kk p{margin:0 0 .3em;line-height:1.45}' +
+    '.kk-etykieta{font-size:.72em;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#0A5CA3}.kk-osoba{font-weight:800;font-size:1.02em;color:#08487F}.kk-dane{font-size:.92em}.kk-dane a{display:block;color:#08487F}.kk-akcje{display:flex;gap:7px;flex-wrap:wrap;margin-top:.6em!important}' +
+    'a.kk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:.3em .85em;border-radius:.55rem .55rem .55rem .15rem;font-weight:700;font-size:.84em;text-decoration:none;border:2px solid #0A5CA3;color:#08487F;background:transparent}a.kk-btn-tel{background:#0A5CA3;color:#fff}.kk.kk-s-line a.kk-btn{background:#fff;color:#08487F;border-color:#0A5CA3}.kk.kk-s-soft a.kk-btn{background:#E8F1FA;color:#08487F;border-color:transparent}.kk.kk-s-link a.kk-btn{background:transparent;color:#0A5CA3;border-color:transparent;padding:.2em .1em;min-height:0}.kk.kk-s-link a.kk-btn::after{content:" →"}.kk::before{content:"Karta kontaktu";display:block;font-size:10px;color:#6c7d8e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}' +
     '.ws-konta,.kt-lok{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:1em 0}.ws-konto,.kt-karta{position:relative;background:#fff;border:1px solid #d0d0d0;border-radius:14px 14px 14px 0;padding:14px 16px 14px 20px;box-shadow:0 8px 18px -12px rgba(60,40,20,.35)}.kt-karta{border-left:5px solid #0A5CA3}.ws-konto p,.kt-karta p{margin:0 0 .2em}' +
     '.ws-etykieta,.kt-etykieta,.kt-biuro-t,.kt-park-t{font-weight:700;font-size:.74em;letter-spacing:.1em;text-transform:uppercase;color:#0A5CA3}.ws-nr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:.7em;padding:.55em .7em;background:#f1f1f1;border-radius:9px 9px 9px 0}.ws-nr-l{flex-basis:100%;font-weight:700;font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:#5c5c5c}.ws-nr-v{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}.ws-kopiuj{border:2px solid #333;background:transparent;border-radius:9px 9px 9px 2px;padding:.2em .8em;font-weight:700}.ws-tytul{font-weight:700;margin-top:.5em!important}' +
     'h2.kt-nazwa{font-size:1.7em;margin:0 0 .3em;font-weight:800}.kt-biuro{margin-top:.8em;padding-top:.7em;border-top:1px solid #d0d0d0}.kk.kk-w-karcie{border:0;box-shadow:none;padding:0;background:transparent;margin-top:.4em}.kk.kk-w-karcie::before{content:none}.kt-nw{white-space:nowrap}' +
@@ -58,9 +58,10 @@
   /* t365u: jedno okno wyboru ze wspólnej galerii (/panel/galeria/lista) dla edytora tekstu.
      Wybrane zdjęcie serwer kopiuje do katalogu strony (jak „Wybierz z galerii”), więc adres działa wszędzie. */
   function galeriaWybierz(ed, up, done) {
-    var listUrl = (document.querySelector('meta[name="panel-base"]') || {}).content;
-    if (!listUrl) listUrl = up.replace(/\/obraz\/.*$/, '');
-    listUrl += '/galeria/lista';
+    var baseUrl = (document.querySelector('meta[name="panel-base"]') || {}).content;
+    if (!baseUrl) baseUrl = up.replace(/\/obraz\/.*$/, '');
+    var listUrl = baseUrl + '/galeria/lista';
+    var uploadUrl = baseUrl + '/galeria/wgraj';
     var dlg = ed.windowManager.open({
       title: 'Wybierz ze wspólnej galerii', size: 'large',
       body: { type: 'panel', items: [{ type: 'htmlpanel', html: '<div class="tgal" data-tgal><p>Wczytuję galerię…</p></div>' }] },
@@ -68,47 +69,88 @@
     });
     var root = document.querySelector('.tox-dialog [data-tgal]');
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    fetch(listUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
-      var z = (j && j.zdjecia) || [];
-      if (!z.length) { root.innerHTML = '<p>Galeria jest pusta. Zdjęcia dodasz w <a href="' + esc(j.adres) + '" target="_blank">Galerii</a>.</p>'; return; }
-      var nZ = 0, nG = 0;
-      z.forEach(function (x) { if (x.kat === 'grafika') nG++; else nZ++; });
-      root.innerHTML = '<div class="tgal-tabs" role="group" aria-label="Podział galerii">'
-        + '<button type="button" class="tgal-tab" data-tgal-kat="" aria-pressed="true">Wszystkie <small>' + z.length + '</small></button>'
-        + '<button type="button" class="tgal-tab" data-tgal-kat="zdjecie" aria-pressed="false">Zdjęcia <small>' + nZ + '</small></button>'
-        + '<button type="button" class="tgal-tab" data-tgal-kat="grafika" aria-pressed="false">Grafiki <small>' + nG + '</small></button>'
-        + '</div><input type="search" class="tgal-q" placeholder="Szukaj po nazwie lub tagu…" aria-label="Szukaj w galerii"><div class="tgal-grid">' + z.map(function (x) {
-        var k = x.kat === 'grafika' ? 'grafika' : 'zdjecie';
-        return '<button type="button" class="tgal-it" data-id="' + esc(x.id) + '" data-kat="' + k + '" data-alt="' + esc(x.nazwa) + '" data-q="' + esc((x.q || x.nazwa + ' ' + (x.tagi || []).join(' ')).toLowerCase()) + '"><img src="' + esc(x.mini) + '" alt="" loading="lazy"><em class="tgal-kat ' + k + '">' + (k === 'grafika' ? 'Grafika' : 'Zdjęcie') + '</em><span>' + esc(x.nazwa) + '</span></button>';
-      }).join('') + '</div>';
-      var q = root.querySelector('.tgal-q'), curKat = '';
-      function filterTgal() {
-        var v = q.value.trim().toLowerCase();
-        root.querySelectorAll('.tgal-it').forEach(function (b) {
-          var okQ = !v || b.getAttribute('data-q').indexOf(v) >= 0;
-          var okK = !curKat || b.getAttribute('data-kat') === curKat;
-          b.hidden = !(okQ && okK);
+    function loadTgal(highlightIds, msg, isErr) {
+      var hi = new Set(highlightIds || []);
+      fetch(listUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
+        var z = (j && j.zdjecia) || [];
+        if (hi.size) {
+          z = z.slice().sort(function (a, b) { return (hi.has(b.id) ? 1 : 0) - (hi.has(a.id) ? 1 : 0); });
+        }
+        var nZ = 0, nG = 0;
+        z.forEach(function (x) { if (x.kat === 'grafika') nG++; else nZ++; });
+        var topHtml = '<div class="tgal-top">'
+          + '<div class="tgal-tabs" role="group" aria-label="Podział galerii">'
+          + '<button type="button" class="tgal-tab" data-tgal-kat="" aria-pressed="true">Wszystkie <small>' + z.length + '</small></button>'
+          + '<button type="button" class="tgal-tab" data-tgal-kat="zdjecie" aria-pressed="false">Zdjęcia <small>' + nZ + '</small></button>'
+          + '<button type="button" class="tgal-tab" data-tgal-kat="grafika" aria-pressed="false">Grafiki <small>' + nG + '</small></button>'
+          + '</div>'
+          + '<button type="button" class="tgal-up-btn" data-tgal-up>＋ Wgraj nową grafikę z dysku</button>'
+          + '<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden data-tgal-file>'
+          + '</div>'
+          + (msg ? '<p class="tgal-up-msg' + (isErr ? ' err' : '') + '" data-tgal-msg>' + esc(msg) + '</p>' : '<p class="tgal-up-msg" data-tgal-msg hidden></p>');
+        if (!z.length) {
+          root.innerHTML = topHtml + '<p>Galeria jest na razie pusta. Kliknij „Wgraj nową grafikę z dysku” powyżej albo otwórz <a href="' + esc(j.adres) + '" target="_blank">Galerię</a>.</p>';
+        } else {
+          root.innerHTML = topHtml + '<input type="search" class="tgal-q" placeholder="Szukaj po nazwie lub tagu…" aria-label="Szukaj w galerii"><div class="tgal-grid">' + z.map(function (x) {
+            var k = x.kat === 'grafika' ? 'grafika' : 'zdjecie';
+            var cls = 'tgal-it' + (hi.has(x.id) ? ' is-new' : '');
+            return '<button type="button" class="' + cls + '" data-id="' + esc(x.id) + '" data-kat="' + k + '" data-alt="' + esc(x.nazwa) + '" data-q="' + esc((x.q || x.nazwa + ' ' + (x.tagi || []).join(' ')).toLowerCase()) + '"><img src="' + esc(x.mini) + '" alt="" loading="lazy"><em class="tgal-kat ' + k + '">' + (k === 'grafika' ? 'Grafika' : 'Zdjęcie') + (hi.has(x.id) ? ' · nowe' : '') + '</em><span>' + esc(x.nazwa) + '</span></button>';
+          }).join('') + '</div>';
+        }
+        var upBtn = root.querySelector('[data-tgal-up]');
+        var upInp = root.querySelector('[data-tgal-file]');
+        var msgEl = root.querySelector('[data-tgal-msg]');
+        if (upBtn && upInp) {
+          upBtn.addEventListener('click', function () { upInp.value = ''; upInp.click(); });
+          upInp.addEventListener('change', function () {
+            if (!upInp.files || !upInp.files.length) return;
+            upBtn.disabled = true; upBtn.textContent = 'Wgrywam do galerii…';
+            var fd = new FormData();
+            fd.append('_t', TOKEN);
+            for (var i = 0; i < upInp.files.length; i++) fd.append('pliki[]', upInp.files[i]);
+            fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+              .then(function (r) { return r.json().then(function (j2) { return { ok: r.ok, j: j2 }; }); })
+              .then(function (res) {
+                if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.blad) || 'Nie udało się wgrać pliku.');
+                var ids = (res.j.dodane || []).map(function (x) { return x.id; });
+                loadTgal(ids, 'Dodano do galerii — kliknij miniaturę poniżej, aby wstawić do treści.', false);
+              })
+              .catch(function (err) {
+                upBtn.disabled = false; upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
+                if (msgEl) { msgEl.hidden = false; msgEl.className = 'tgal-up-msg err'; msgEl.textContent = err.message || 'Nie udało się wgrać pliku.'; }
+              });
+          });
+        }
+        var q = root.querySelector('.tgal-q'), curKat = '';
+        function filterTgal() {
+          if (!q) return;
+          var v = q.value.trim().toLowerCase();
+          root.querySelectorAll('.tgal-it').forEach(function (b) {
+            var okQ = !v || b.getAttribute('data-q').indexOf(v) >= 0;
+            var okK = !curKat || b.getAttribute('data-kat') === curKat;
+            b.hidden = !(okQ && okK);
+          });
+        }
+        if (q) { q.addEventListener('input', filterTgal); q.focus(); }
+        root.querySelectorAll('[data-tgal-kat]').forEach(function (tb) {
+          tb.addEventListener('click', function () {
+            curKat = tb.getAttribute('data-tgal-kat') || '';
+            root.querySelectorAll('[data-tgal-kat]').forEach(function (o) { o.setAttribute('aria-pressed', o === tb ? 'true' : 'false'); });
+            filterTgal();
+          });
         });
-      }
-      q.addEventListener('input', filterTgal);
-      root.querySelectorAll('[data-tgal-kat]').forEach(function (tb) {
-        tb.addEventListener('click', function () {
-          curKat = tb.getAttribute('data-tgal-kat') || '';
-          root.querySelectorAll('[data-tgal-kat]').forEach(function (o) { o.setAttribute('aria-pressed', o === tb ? 'true' : 'false'); });
-          filterTgal();
-        });
-      });
-      root.addEventListener('click', function (e) {
-        var b = e.target.closest('.tgal-it'); if (!b) return;
-        root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = true; }); b.classList.add('on'); b.querySelector('span').textContent = 'Kopiuję…';
-        var fd = new FormData(); fd.append('_t', TOKEN); fd.append('galeria_id', b.getAttribute('data-id'));
-        fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-          if (!r.location) throw new Error(r.error || 'Nie udało się dodać zdjęcia.');
-          dlg.close(); done(r.location, b.getAttribute('data-alt')); markDirty();
-        }).catch(function (err) { ed.notificationManager.open({ text: err.message || 'Nie udało się dodać zdjęcia.', type: 'error', timeout: 5000 }); root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = false; }); });
-      });
-      q.focus();
-    }).catch(function () { root.innerHTML = '<p>Nie udało się wczytać galerii. Odśwież stronę i spróbuj ponownie.</p>'; });
+      }).catch(function () { root.innerHTML = '<p>Nie udało się wczytać galerii. Odśwież stronę i spróbuj ponownie.</p>'; });
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('.tgal-it'); if (!b) return;
+      root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = true; }); b.classList.add('on'); b.querySelector('span').textContent = 'Kopiuję…';
+      var fd = new FormData(); fd.append('_t', TOKEN); fd.append('galeria_id', b.getAttribute('data-id'));
+      fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.location) throw new Error(r.error || 'Nie udało się dodać zdjęcia.');
+        dlg.close(); done(r.location, b.getAttribute('data-alt')); ed.fire('change'); markDirty();
+      }).catch(function (err) { ed.notificationManager.open({ text: err.message || 'Nie udało się dodać zdjęcia.', type: 'error', timeout: 5000 }); root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = false; }); });
+    });
+    loadTgal([], '', false);
   }
 
   function initEditors() {
@@ -153,15 +195,49 @@
         },
         setup: function (ed) {
           ed.on('dirty', markDirty);
+          function openBtnDialog() {
+            var a = ed.dom.getParent(ed.selection.getNode(), 'a');
+            if (!a) { ed.notificationManager.open({ text: 'Najpierw zaznacz tekst i dodaj link (przycisk „Link”), potem kliknij „Przycisk”.', type: 'info', timeout: 5000 }); return; }
+            var cur = 'btn btn-primary';
+            if (ed.dom.hasClass(a, 'btn-line')) cur = 'btn btn-line';
+            else if (ed.dom.hasClass(a, 'btn-soft')) cur = 'btn btn-soft';
+            else if (ed.dom.hasClass(a, 'btn-link')) cur = 'btn btn-link';
+            else if (ed.dom.hasClass(a, 'btn')) cur = 'btn btn-primary';
+            ed.windowManager.open({
+              title: 'Styl przycisku',
+              body: { type: 'panel', items: [
+                { type: 'listbox', name: 'styl', label: 'Wygląd przycisku (zgodny ze stroną)', items: [
+                  { text: 'Domyślny (ze strony – wypełniony)', value: 'btn btn-primary' },
+                  { text: 'Obrys (biały z kolorową ramką)', value: 'btn btn-line' },
+                  { text: 'Jasny / delikatny', value: 'btn btn-soft' },
+                  { text: 'Link ze strzałką →', value: 'btn btn-link' },
+                  { text: 'Zwykły link (usuń wygląd przycisku)', value: '' }
+                ] }
+              ] },
+              initialData: { styl: cur },
+              buttons: [{ type: 'cancel', text: 'Anuluj' }, { type: 'submit', text: 'Zastosuj', buttonType: 'primary' }],
+              onSubmit: function (api) {
+                var st = api.getData().styl || '';
+                ed.undoManager.transact(function () { ed.dom.setAttrib(a, 'class', st || null); });
+                ed.nodeChanged(); ed.fire('change'); markDirty();
+                api.close();
+              }
+            });
+          }
           ed.ui.registry.addToggleButton('przycisk', {
-            text: 'Przycisk', tooltip: 'Zamień zaznaczony link w duży przycisk',
-            onAction: function () {
-              var a = ed.dom.getParent(ed.selection.getNode(), 'a');
-              if (!a) { ed.notificationManager.open({ text: 'Najpierw zaznacz tekst i dodaj link (przycisk „Link”), potem kliknij „Przycisk”.', type: 'info', timeout: 5000 }); return; }
-              ed.undoManager.transact(function () { ed.dom.setAttrib(a, 'class', ed.dom.hasClass(a, 'btn') ? null : 'btn btn-primary'); });
-              ed.nodeChanged();
-            },
+            text: 'Przycisk', tooltip: 'Zamień zaznaczony link w przycisk i wybierz jego styl',
+            onAction: openBtnDialog,
             onSetup: function (api) { var h = function () { api.setActive(!!ed.dom.getParent(ed.selection.getNode(), 'a.btn')); }; ed.on('NodeChange', h); return function () { ed.off('NodeChange', h); }; }
+          });
+          ed.ui.registry.addButton('przycisk_styl', { text: 'Styl przycisku', tooltip: 'Zmień wygląd przycisku', onAction: openBtnDialog });
+          ed.ui.registry.addButton('przycisk_usun', { text: 'Zwykły link', tooltip: 'Usuń styl przycisku (zostaw zwykły link)', onAction: function () {
+            var a = ed.dom.getParent(ed.selection.getNode(), 'a.btn'); if (!a) return;
+            ed.undoManager.transact(function () { ed.dom.setAttrib(a, 'class', null); });
+            ed.nodeChanged(); ed.fire('change'); markDirty();
+          } });
+          ed.ui.registry.addContextToolbar('przycisk_ctx', {
+            predicate: function (n) { return n.nodeName !== 'IMG' && !!ed.dom.getParent(n, 'a.btn'); },
+            items: 'przycisk_styl przycisk_usun', position: 'node', scope: 'node'
           });
           /* t354u: ustawianie położenia i rozmiaru grafik (pasek kontekstowy po kliknięciu w obrazek + okno „Układ grafiki”) */
           var IMG_POS = ['img-lewo', 'img-srodek', 'img-prawo'];
@@ -176,7 +252,7 @@
               IMG_POS.forEach(function (c) { ed.dom.removeClass(img, c); });
               if (cls) ed.dom.addClass(img, cls);
             });
-            ed.nodeChanged();
+            ed.nodeChanged(); ed.fire('change'); markDirty();
           }
           function setImgSize(cls, customW) {
             var img = selImg(); if (!img) return;
@@ -187,7 +263,7 @@
               ed.dom.setAttrib(img, 'height', null);
               if (cls) ed.dom.addClass(img, cls);
             });
-            ed.nodeChanged();
+            ed.nodeChanged(); ed.fire('change'); markDirty();
           }
           function openImgDialog() {
             var img = selImg();
@@ -199,11 +275,11 @@
             ed.windowManager.open({
               title: 'Układ i rozmiar grafiki',
               body: { type: 'panel', items: [
-                { type: 'listbox', name: 'pos', label: 'Położenie względem tekstu', items: [
-                  { text: 'Domyślnie (w kolumnie)', value: '' },
-                  { text: 'Po lewej (tekst po prawej)', value: 'img-lewo' },
-                  { text: 'Po prawej (tekst po lewej)', value: 'img-prawo' },
-                  { text: 'Na środku (nad tekstem)', value: 'img-srodek' }
+                { type: 'listbox', name: 'pos', label: 'Położenie i opływanie tekstu', items: [
+                  { text: 'Domyślnie (w kolumnie, bez opływania)', value: '' },
+                  { text: 'Po lewej (tekst opływa z prawej)', value: 'img-lewo' },
+                  { text: 'Po prawej (tekst opływa z lewej)', value: 'img-prawo' },
+                  { text: 'Na środku (bez opływania)', value: 'img-srodek' }
                 ] },
                 { type: 'listbox', name: 'siz', label: 'Rozmiar grafiki', items: [
                   { text: 'Naturalny / domyślny', value: '' },
@@ -267,15 +343,23 @@
                   { type: 'input', name: 'rola', label: 'Etykieta / rola (np. Duszpasterz Starszego Pokolenia)' },
                   { type: 'input', name: 'osoba', label: 'Imię i nazwisko' },
                   { type: 'input', name: 'tel', label: 'Telefon' },
-                  { type: 'input', name: 'mail', label: 'E-mail' }
+                  { type: 'input', name: 'mail', label: 'E-mail' },
+                  { type: 'listbox', name: 'btnStyl', label: 'Styl przycisków', items: [
+                    { text: 'Domyślny (ze strony)', value: '' },
+                    { text: 'Obrys', value: 'kk-s-line' },
+                    { text: 'Jasny / delikatny', value: 'kk-s-soft' },
+                    { text: 'Link ze strzałką →', value: 'kk-s-link' }
+                  ] }
                 ] },
+                initialData: { btnStyl: '' },
                 buttons: [{ type: 'cancel', text: 'Anuluj' }, { type: 'submit', text: 'Wstaw', buttonType: 'primary' }],
                 onSubmit: function (api) {
                   var d = api.getData(), esc = function (s) { return ed.dom.encode((s || '').trim()); };
                   if (!d.osoba.trim() && !d.tel.trim() && !d.mail.trim()) { ed.notificationManager.open({ text: 'Wpisz przynajmniej imię i nazwisko, telefon lub e-mail.', type: 'error', timeout: 4000 }); return; }
                   var telRaw = (d.tel || '').trim(), telHref = telRaw.replace(/[^0-9+]/g, ''), mail = (d.mail || '').trim();
                   if (telHref && telHref.charAt(0) !== '+' && telHref.length === 9) telHref = '+48' + telHref;
-                  var h = '<div class="kk-siatka"><div class="kk">';
+                  var kkCls = 'kk' + (d.btnStyl ? ' ' + d.btnStyl : '');
+                  var h = '<div class="kk-siatka"><div class="' + kkCls + '">';
                   if (d.rola.trim()) h += '<p class="kk-etykieta">' + esc(d.rola) + '</p>';
                   if (d.osoba.trim()) h += '<p class="kk-osoba">' + esc(d.osoba) + '</p>';
                   if (telRaw || mail) h += '<p class="kk-dane">' + (telRaw ? '<a href="tel:' + esc(telHref) + '">' + esc(telRaw) + '</a>' : '') + (mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : '') + '</p>';
@@ -310,7 +394,7 @@
                   else ed.insertContent(wrapCls ? '<div class="' + wrapCls + '">' + html + '</div><p></p>' : html + '<p></p>');
                 }
               });
-              ed.nodeChanged(); markDirty();
+              ed.nodeChanged(); ed.fire('change'); markDirty();
             }
             function remove(sel, wrapSel) {
               var n = near(sel); if (!n) return;
@@ -319,7 +403,67 @@
                 ed.dom.remove(n);
                 if (w && !w.children.length) ed.dom.remove(w);
               });
-              markDirty();
+              ed.nodeChanged(); ed.fire('change'); markDirty();
+            }
+            function isEmptyNode(el) {
+              if (!el) return false;
+              if (el.nodeType === 3) return !(el.nodeValue || '').replace(/[\s\u00a0]+/g, '');
+              if (el.nodeType !== 1 || el.nodeName !== 'P') return false;
+              if (el.querySelector('img,iframe,table,hr')) return false;
+              return !(el.textContent || '').replace(/[\s\u00a0]+/g, '');
+            }
+            function findPrevWrap(node, o) {
+              if (!o.wrap || !node) return null;
+              var blk = ed.dom.getParent(node, o.sel);
+              if (!blk) return null;
+              var w = ed.dom.getParent(blk, o.wrapSel);
+              var cur = w || blk;
+              var empties = [];
+              var p = cur.previousSibling;
+              while (p && isEmptyNode(p)) { empties.push(p); p = p.previousSibling; }
+              if (!p || p.nodeType !== 1) return null;
+              if (p.matches && (p.matches(o.wrapSel) || p.matches(o.sel))) {
+                return { blk: blk, w: w, prev: p, empties: empties };
+              }
+              return null;
+            }
+            function canDetachBlock(node, o) {
+              if (!o.wrap || !node) return false;
+              var blk = ed.dom.getParent(node, o.sel);
+              var w = blk ? ed.dom.getParent(blk, o.wrapSel) : null;
+              return !!(w && w.children.length > 1);
+            }
+            function mergeWithPrev(o) {
+              var info = findPrevWrap(ed.selection.getNode(), o);
+              if (!info) return;
+              ed.undoManager.transact(function () {
+                info.empties.forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); });
+                var target = info.prev;
+                if (!target.matches(o.wrapSel)) {
+                  var nw = ed.getDoc().createElement('div');
+                  nw.className = o.wrap;
+                  target.parentNode.insertBefore(nw, target);
+                  nw.appendChild(target);
+                  target = nw;
+                }
+                target.appendChild(info.blk);
+                if (info.w && !info.w.children.length) ed.dom.remove(info.w);
+              });
+              ed.selection.select(info.blk); ed.selection.collapse(true);
+              ed.nodeChanged(); ed.fire('change'); markDirty();
+            }
+            function detachFromRow(o) {
+              var blk = near(o.sel);
+              var w = blk ? ed.dom.getParent(blk, o.wrapSel) : null;
+              if (!blk || !w || w.children.length <= 1) return;
+              ed.undoManager.transact(function () {
+                var nw = ed.getDoc().createElement('div');
+                nw.className = o.wrap;
+                w.insertAdjacentElement('afterend', nw);
+                nw.appendChild(blk);
+              });
+              ed.selection.select(blk); ed.selection.collapse(true);
+              ed.nodeChanged(); ed.fire('change'); markDirty();
             }
             function def(o) {
               function open(forceNew) {
@@ -339,9 +483,30 @@
               ed.ui.registry.addButton(o.name, { text: o.text, tooltip: o.tooltip, onAction: function () { open(false); } });
               ed.ui.registry.addButton(o.name + '_ed', { text: 'Edytuj', tooltip: 'Edytuj wszystkie pola tego bloku', onAction: function () { open(false); } });
               ed.ui.registry.addButton(o.name + '_del', { text: 'Usuń', tooltip: 'Usuń ten blok', onAction: function () { remove(o.sel, o.wrapSel); } });
-              var items = o.name + '_ed ' + o.name + '_del';
-              if (o.wrap) { ed.ui.registry.addButton(o.name + '_add', { text: 'Dodaj obok', tooltip: 'Dodaj kolejny taki blok obok', onAction: function () { open(true); } }); items = o.name + '_ed ' + o.name + '_add ' + o.name + '_del'; }
-              ed.ui.registry.addContextToolbar(o.name + '_ctx', { predicate: function (n) { return !!ed.dom.getParent(n, o.sel); }, items: items, position: 'node', scope: 'node' });
+              if (o.wrap) {
+                ed.ui.registry.addButton(o.name + '_add', { text: 'Dodaj obok', tooltip: 'Dodaj kolejny taki blok obok', onAction: function () { open(true); } });
+                ed.ui.registry.addButton(o.name + '_join', { text: 'Przesuń obok poprzedniej', tooltip: 'Przenieś tę ramkę obok poprzedniej ramki w jednym rzędzie', onAction: function () { mergeWithPrev(o); } });
+                ed.ui.registry.addButton(o.name + '_split', { text: 'Odłącz', tooltip: 'Wyjmij tę ramkę z rzędu do osobnego wiersza poniżej', onAction: function () { detachFromRow(o); } });
+                var matchBlk = function (n) { return n.nodeName !== 'IMG' && !!ed.dom.getParent(n, o.sel); };
+                ed.ui.registry.addContextToolbar(o.name + '_ctx_jd', {
+                  predicate: function (n) { return matchBlk(n) && !!findPrevWrap(n, o) && canDetachBlock(n, o); },
+                  items: o.name + '_ed ' + o.name + '_add ' + o.name + '_join ' + o.name + '_split ' + o.name + '_del', position: 'node', scope: 'node'
+                });
+                ed.ui.registry.addContextToolbar(o.name + '_ctx_j', {
+                  predicate: function (n) { return matchBlk(n) && !!findPrevWrap(n, o) && !canDetachBlock(n, o); },
+                  items: o.name + '_ed ' + o.name + '_add ' + o.name + '_join ' + o.name + '_del', position: 'node', scope: 'node'
+                });
+                ed.ui.registry.addContextToolbar(o.name + '_ctx_d', {
+                  predicate: function (n) { return matchBlk(n) && !findPrevWrap(n, o) && canDetachBlock(n, o); },
+                  items: o.name + '_ed ' + o.name + '_add ' + o.name + '_split ' + o.name + '_del', position: 'node', scope: 'node'
+                });
+                ed.ui.registry.addContextToolbar(o.name + '_ctx', {
+                  predicate: function (n) { return matchBlk(n) && !findPrevWrap(n, o) && !canDetachBlock(n, o); },
+                  items: o.name + '_ed ' + o.name + '_add ' + o.name + '_del', position: 'node', scope: 'node'
+                });
+              } else {
+                ed.ui.registry.addContextToolbar(o.name + '_ctx', { predicate: function (n) { return n.nodeName !== 'IMG' && !!ed.dom.getParent(n, o.sel); }, items: o.name + '_ed ' + o.name + '_del', position: 'node', scope: 'node' });
+              }
             }
             /* numer konta: 26 cyfr (PL) lub IBAN, kontrola sumy mod 97 */
             function iban(raw) {
@@ -463,12 +628,23 @@
                 { type: 'input', name: 'rola', label: 'Etykieta / rola' },
                 { type: 'input', name: 'osoba', label: 'Imię i nazwisko' },
                 { type: 'input', name: 'tel', label: 'Telefon' },
-                { type: 'input', name: 'mail', label: 'E-mail' }
+                { type: 'input', name: 'mail', label: 'E-mail' },
+                { type: 'listbox', name: 'btnStyl', label: 'Styl przycisków', items: [
+                  { text: 'Domyślny (ze strony)', value: '' },
+                  { text: 'Obrys', value: 'kk-s-line' },
+                  { text: 'Jasny / delikatny', value: 'kk-s-soft' },
+                  { text: 'Link ze strzałką →', value: 'kk-s-link' }
+                ] }
               ],
-              parse: function (n) { var k = kkParse(n); return { rola: txt(n.querySelector('.kk-etykieta')), osoba: txt(n.querySelector('.kk-osoba')), tel: k.tel, mail: k.mail }; },
+              parse: function (n) {
+                var k = kkParse(n);
+                var bs = n.classList.contains('kk-s-line') ? 'kk-s-line' : (n.classList.contains('kk-s-soft') ? 'kk-s-soft' : (n.classList.contains('kk-s-link') ? 'kk-s-link' : ''));
+                return { rola: txt(n.querySelector('.kk-etykieta')), osoba: txt(n.querySelector('.kk-osoba')), tel: k.tel, mail: k.mail, btnStyl: bs };
+              },
               build: function (d) {
                 if (!d.osoba.trim() && !d.tel.trim() && !d.mail.trim()) return { err: 'Wpisz przynajmniej imię i nazwisko, telefon lub e-mail.' };
-                var h = '<div class="kk">' + (d.rola.trim() ? '<p class="kk-etykieta">' + enc(d.rola) + '</p>' : '') + (d.osoba.trim() ? '<p class="kk-osoba">' + enc(d.osoba) + '</p>' : '');
+                var kkCls = 'kk' + (d.btnStyl ? ' ' + d.btnStyl : '');
+                var h = '<div class="' + kkCls + '">' + (d.rola.trim() ? '<p class="kk-etykieta">' + enc(d.rola) + '</p>' : '') + (d.osoba.trim() ? '<p class="kk-osoba">' + enc(d.osoba) + '</p>' : '');
                 var inner = kkHtml(d.tel, d.mail, 'x', false).replace(/^<div class="x">|<\/div>$/g, '');
                 return { html: h + inner + '</div>' };
               } });
@@ -1106,8 +1282,8 @@ document.addEventListener('change', function (e) {
     fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
       .then(function (html) {
+        frame.onload = function () { applyLocalImage(frame.contentDocument); applyLocalBg(frame.contentDocument); };
         frame.srcdoc = html;
-        frame.addEventListener('load', function once() { frame.removeEventListener('load', once); applyLocalImage(frame.contentDocument); applyLocalBg(frame.contentDocument); }, { once: true });
         setStatus('');
       })
       .catch(function () { setStatus('Nie udało się odświeżyć podglądu. Sprawdź połączenie i spróbuj jeszcze raz.'); });
@@ -1117,14 +1293,20 @@ document.addEventListener('change', function (e) {
   form.addEventListener('input', sched);
   form.addEventListener('change', sched);
   if (window.tinymce) {
-    var hook = function () {
-      var eds = window.tinymce.editors || [];
-      (eds.forEach ? eds : Object.values(eds)).forEach(function (ed) {
-        if (ed && ed.on) ed.on('keyup change undo redo SetContent', sched);
-      });
+    var attachEd = function (ed) {
+      if (!ed || !ed.on || ed._pvHooked) return;
+      ed._pvHooked = true;
+      ed.on('keyup change undo redo SetContent ExecCommand ObjectResized', sched);
     };
-    if (window.tinymce.editors && window.tinymce.editors.length) hook();
-    else document.addEventListener('DOMContentLoaded', function () { setTimeout(hook, 400); });
+    var hookAll = function () {
+      var eds = typeof window.tinymce.get === 'function' ? window.tinymce.get() : (window.tinymce.editors || []);
+      (Array.isArray(eds) ? eds : Object.values(eds || {})).forEach(attachEd);
+    };
+    hookAll();
+    if (typeof window.tinymce.on === 'function') {
+      window.tinymce.on('AddEditor', function (e) { attachEd(e && e.editor); });
+    }
+    setTimeout(hookAll, 400);
   }
   box.querySelectorAll('[data-pv-widok]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -2075,6 +2257,7 @@ document.addEventListener('click', function (e) {
   document.addEventListener('change', function (e) {
     var inp = e.target;
     if (!inp.matches || !inp.matches('input[type=file]') || !inp.files || !inp.files.length) return;
+    if (inp.hasAttribute('data-gal-file') || inp.hasAttribute('data-tgal-file')) return;
     if (inp.accept && !/image/.test(inp.accept)) return;
     var files = Array.prototype.slice.call(inp.files);
     if (files.some(function (f) { return f._schZm; })) return;
@@ -2481,7 +2664,12 @@ document.addEventListener('click', function (e) {
     dlg.innerHTML = '<div class="gal-dlg-in">'
       + '<div class="gal-dlg-head"><h2 id="gal-dlg-title">Wybierz zdjęcie z galerii</h2><button type="button" class="gal-dlg-x" data-gal-close aria-label="Zamknij">×</button></div>'
       + '<div class="gal-dlg-tools">'
-      + '  <div class="tgal-tabs" role="group" aria-label="Podział galerii" data-gal-tabs></div>'
+      + '  <div class="gal-up-row">'
+      + '    <div class="tgal-tabs" role="group" aria-label="Podział galerii" data-gal-tabs></div>'
+      + '    <button type="button" class="gal-up-btn" data-gal-up>＋ Wgraj nową grafikę z dysku</button>'
+      + '    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden data-gal-file>'
+      + '  </div>'
+      + '  <p class="gal-up-msg" data-gal-up-msg hidden></p>'
       + '  <input type="search" class="gal-dlg-q" placeholder="Szukaj po nazwie lub tagu…" aria-label="Szukaj w galerii" data-gal-q>'
       + '  <div class="gal-dlg-tags" data-gal-tags hidden></div>'
       + '</div>'
@@ -2557,15 +2745,55 @@ document.addEventListener('click', function (e) {
     if (typeof d.showModal === 'function') d.showModal();
     else d.setAttribute('open', 'open');
 
-    fetch(panelBase() + '/galeria/lista', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) {
-        allItems = (j && j.zdjecia) || [];
-        var allTags = (j && j.tagi) || [];
-        if (!allItems.length) {
-          bodyEl.innerHTML = '<p class="hint">Galeria jest na razie pusta. Zdjęcia dodasz w <a href="' + esc(j.adres || (panelBase() + '/galeria')) + '" target="_blank">Narzędzia → Galeria</a>.</p>';
-          return;
-        }
+    var upBtn = d.querySelector('[data-gal-up]');
+    var upInp = d.querySelector('[data-gal-file]');
+    var upMsg = d.querySelector('[data-gal-up-msg]');
+    if (upMsg) { upMsg.hidden = true; upMsg.textContent = ''; upMsg.className = 'gal-up-msg'; }
+    if (upBtn && upInp) {
+      upBtn.disabled = false;
+      upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
+      upBtn.onclick = function () { upInp.value = ''; upInp.click(); };
+      upInp.onchange = function () {
+        if (!upInp.files || !upInp.files.length) return;
+        var tok = (document.querySelector('script[data-token]') || {}).dataset && document.querySelector('script[data-token]').dataset.token || (document.querySelector('input[name="_t"]') || {}).value || '';
+        upBtn.disabled = true; upBtn.textContent = 'Wgrywam do galerii…';
+        var fd = new FormData();
+        fd.append('_t', tok);
+        for (var i = 0; i < upInp.files.length; i++) fd.append('pliki[]', upInp.files[i]);
+        fetch(panelBase() + '/galeria/wgraj', { method: 'POST', body: fd, credentials: 'same-origin' })
+          .then(function (r) { return r.json().then(function (j2) { return { ok: r.ok, j: j2 }; }); })
+          .then(function (res) {
+            upBtn.disabled = false; upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
+            if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.blad) || 'Nie udało się wgrać pliku.');
+            var ids = (res.j.dodane || []).map(function (x) { return x.id; });
+            if (ids.length) {
+              if (!isMulti) selectedIds.clear();
+              ids.forEach(function (id) { selectedIds.add(id); });
+            }
+            if (upMsg) { upMsg.hidden = false; upMsg.className = 'gal-up-msg'; upMsg.textContent = 'Dodano do galerii i zaznaczono — kliknij „' + (isMulti ? 'Dodaj wybrane' : 'Użyj tego zdjęcia') + '”.'; }
+            loadModalList(ids);
+          })
+          .catch(function (err) {
+            upBtn.disabled = false; upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
+            if (upMsg) { upMsg.hidden = false; upMsg.className = 'gal-up-msg err'; upMsg.textContent = err.message || 'Nie udało się wgrać pliku.'; }
+          });
+      };
+    }
+
+    function loadModalList(newIds) {
+      var hi = new Set(newIds || []);
+      fetch(panelBase() + '/galeria/lista', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          allItems = (j && j.zdjecia) || [];
+          if (hi.size) {
+            allItems = allItems.slice().sort(function (a, b) { return (hi.has(b.id) ? 1 : 0) - (hi.has(a.id) ? 1 : 0); });
+          }
+          var allTags = (j && j.tagi) || [];
+          if (!allItems.length) {
+            bodyEl.innerHTML = '<p class="hint">Galeria jest na razie pusta. Kliknij „Wgraj nową grafikę z dysku” powyżej albo otwórz <a href="' + esc(j.adres || (panelBase() + '/galeria')) + '" target="_blank">Narzędzia → Galeria</a>.</p>';
+            return;
+          }
         var nZ = 0, nG = 0;
         allItems.forEach(function (x) { if (x.kat === 'grafika') nG++; else nZ++; });
         tabsEl.innerHTML = '<button type="button" class="tgal-tab" data-kat="" aria-pressed="true">Wszystkie <small>' + allItems.length + '</small></button>'
@@ -2653,9 +2881,11 @@ document.addEventListener('click', function (e) {
         updateFooter();
         qEl.focus();
       })
-      .catch(function () {
-        bodyEl.innerHTML = '<p class="msg err">Nie udało się wczytać galerii. Odśwież stronę i spróbuj jeszcze raz.</p>';
-      });
+        .catch(function () {
+          bodyEl.innerHTML = '<p class="msg err">Nie udało się wczytać galerii. Odśwież stronę i spróbuj jeszcze raz.</p>';
+        });
+    }
+    loadModalList([]);
   }
 
   document.addEventListener('click', function (e) {

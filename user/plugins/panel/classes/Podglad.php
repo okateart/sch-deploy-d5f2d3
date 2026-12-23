@@ -442,16 +442,31 @@ class Podglad
             $cur = (string)($h[$headerKey] ?? '');
         }
         if ($cur !== '' && $file && is_file(dirname($file) . '/' . $cur)) {
-            $rel = substr(dirname($file), strlen($this->ctx['pagesRoot']) + 1);
-            return $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', $rel . '/' . $cur)));
+            $rel = $this->relFromPages(dirname($file));
+            if ($rel !== null) return $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', $rel . '/' . $cur)));
         }
         return '';
+    }
+
+    private function relFromPages(string $dir): ?string
+    {
+        $root = rtrim((string)$this->ctx['pagesRoot'], '/');
+        $d = rtrim($dir, '/');
+        if (str_starts_with($d, $root . '/')) return substr($d, strlen($root) + 1);
+        $rRoot = realpath($root);
+        $rDir = realpath($d);
+        if ($rRoot !== false && $rDir !== false && str_starts_with($rDir, $rRoot . '/')) {
+            return substr($rDir, strlen($rRoot) + 1);
+        }
+        return null;
     }
 
     private function sciezkiObrazow(string $html, ?string $dir): string
     {
         if ($dir === null || $html === '') return $html;
-        $prefix = $this->ctx['pagesUrl'] . substr($dir, strlen($this->ctx['pagesRoot']) + 1) . '/';
+        $rel = $this->relFromPages($dir);
+        if ($rel === null) return $html;
+        $prefix = $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', $rel))) . '/';
         return (string)preg_replace_callback('~(<img\b[^>]*?\bsrc=")([^"]+)(")~i', function ($m) use ($prefix) {
             $u = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             if (str_starts_with($u, '/') || str_starts_with($u, 'http') || str_starts_with($u, 'data:') || str_starts_with($u, 'blob:')) return $m[0];

@@ -411,7 +411,7 @@ class PanelPlugin extends Plugin
         if (!$this->user) { $this->loginPage($method); return; }
 
         // miniatury/JSON galerii (ładowane w tle przez poprzednią stronę) nie mogą „zjadać” komunikatu po zapisie
-        $zasob = ($parts[0] ?? '') === 'galeria' && in_array($parts[1] ?? '', ['mini', 'pelny', 'lista', 'kategoria'], true);
+        $zasob = ($parts[0] ?? '') === 'galeria' && in_array($parts[1] ?? '', ['mini', 'pelny', 'lista', 'kategoria', 'wgraj'], true);
         $flash = $zasob ? null : $this->sget('panel_flash'); if ($flash) { $this->msg[] = ['ok', $flash]; $this->sset('panel_flash', null); }
         $a = $parts[0] ?? '';
         try {
@@ -440,6 +440,7 @@ class PanelPlugin extends Plugin
             if ($a === 'galeria' && ($parts[1] ?? '') === 'pelny' && !empty($parts[2])) { $this->galleryFull((string)$parts[2]); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'lista') { $this->galleryJson(); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'kategoria') { $this->galleryKatAjax($method); return; }
+            if ($a === 'galeria' && ($parts[1] ?? '') === 'wgraj') { $this->galleryUploadAjax($method); return; }
             if ($a === 'galeria') { $this->gallery($method); return; }
             if ($a === 'kazanie' && ($parts[1] ?? '') === 'opis') { $this->fetchSermonDescAjax($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
@@ -1906,7 +1907,7 @@ class PanelPlugin extends Plugin
             . ($uploadUrl !== '' ? ' data-upload="' . $this->h($uploadUrl) . '"' : '')
             . ' data-links="' . $this->h((string)json_encode($links, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '">' . $this->h($html) . '</textarea>'
             . '<noscript><p class="hint">Edytor wymaga włączonego JavaScriptu – bez niego widać kod HTML.</p></noscript>'
-            . ($mode === 'full' ? '<p class="hint">Gotowe bloki na pasku: <b>Karta kontaktu</b> (osoba z „Zadzwoń”/„Napisz”), <b>Karta adresowa</b> (miejsce, adres, biuro), <b>Ramka informacyjna</b> (szara ramka z nagłówkiem), <b>Konto do wpłat</b> (numer z przyciskiem „Kopiuj”, sprawdza poprawność numeru) i <b>Cytat biblijny</b> (treść i odnośnik). Kliknij w istniejący blok, a nad nim pojawią się przyciski <b>Edytuj</b>, <b>Dodaj obok</b> i <b>Usuń</b>. Wygląd cytatów zmienisz w Stronie głównej → „9. Wygląd całej strony”.</p>' : '');
+            . ($mode === 'full' ? '<p class="hint">Gotowe bloki na pasku: <b>Karta kontaktu</b> (osoba z „Zadzwoń”/„Napisz”), <b>Karta adresowa</b> (miejsce, adres, biuro), <b>Ramka informacyjna</b> (szara ramka z nagłówkiem), <b>Konto do wpłat</b> (numer z przyciskiem „Kopiuj”, sprawdza poprawność numeru) i <b>Cytat biblijny</b> (treść i odnośnik). Kliknij w istniejący blok, a nad nim pojawią się przyciski <b>Edytuj</b>, <b>Dodaj obok</b>, <b>Przesuń obok poprzedniej</b> (gdy taka sama ramka jest wyżej), <b>Odłącz</b> i <b>Usuń</b>. Kliknij w wstawioną grafikę, żeby ustawić <b>opływanie tekstu</b> (po lewej / po prawej / na środku) i rozmiar, a przycisk <b>Przycisk</b> pozwala wybrać styl linku (domyślny ze strony, obrys, jasny lub link ze strzałką). Wygląd cytatów zmienisz w Stronie głównej → „9. Wygląd całej strony”.</p>' : '');
         return $this->field($id, $label, $ta, $hint);
     }
 
@@ -1933,6 +1934,7 @@ class PanelPlugin extends Plugin
             $gid = (string)($_POST['galeria_id'] ?? '');
             $name = $gid !== '' ? $this->copyFromGallery($gid, $dir) : $this->upload('file', $dir);
             if ($name === '') { $fail($gid !== '' ? 'Nie znaleziono tego zdjęcia w galerii.' : 'Nie wybrano pliku.'); return; }
+            if ($gid === '') $this->dodajPlikDoGalerii($dir . '/' . $name, $name);
             echo json_encode(['location' => $this->pagesUrl() . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir)))) . '/' . rawurlencode($name)], JSON_UNESCAPED_SLASHES);
         } catch (\DomainException $e) { $fail($e->getMessage()); }
     }
@@ -5064,6 +5066,99 @@ class PanelPlugin extends Plugin
             exit;
         }
         echo json_encode(['ok' => true, 'id' => $id, 'kat' => $kat, 'counts' => $G->policzKategorie()], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** Kopiuje plik wgrany w edytorze do wspólnej galerii (90.wspolne/00.galeria), jeśli nie ma go jeszcze w indeksie. */
+    private function dodajPlikDoGalerii(string $srcPath, string $origName): void
+    {
+        if (!is_file($srcPath)) return;
+        try {
+            $G = $this->galeria();
+            $md5 = @md5_file($srcPath);
+            if (!$md5 || $G->istniejeSkrot($md5)) return;
+            $gDir = $this->galleryDir();
+            if (!is_dir($gDir)) @mkdir($gDir, 0755, true);
+            $safe = preg_replace('/[^A-Za-z0-9._-]+/', '-', basename($origName)) ?: basename($srcPath);
+            $dst = $gDir . '/' . $safe;
+            if (is_file($dst)) {
+                if (@md5_file($dst) === $md5) { $G->odswiez(); return; }
+                $safe = pathinfo($safe, PATHINFO_FILENAME) . '-' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . pathinfo($safe, PATHINFO_EXTENSION);
+                $dst = $gDir . '/' . $safe;
+            }
+            if (@copy($srcPath, $dst)) {
+                @chmod($dst, 0644);
+                Redakcja::chron($this->grav, $dst);
+                $G->odswiez();
+            }
+        } catch (Throwable $e) {}
+    }
+
+    /** t523u: POST /panel/galeria/wgraj – wgranie pliku do wspólnej galerii wprost z okna wyboru galerii (AJAX). */
+    private function galleryUploadAjax(string $method): void
+    {
+        while (ob_get_level() > 0) @ob_end_clean();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        if ($method !== 'POST') { http_response_code(405); echo json_encode(['ok' => false, 'blad' => 'Metoda niedozwolona.'], JSON_UNESCAPED_UNICODE); exit; }
+        if (!$this->checkCsrf()) { http_response_code(400); echo json_encode(['ok' => false, 'blad' => 'Formularz był otwarty zbyt długo. Odśwież stronę i spróbuj jeszcze raz.'], JSON_UNESCAPED_UNICODE); exit; }
+        $G = $this->galeria();
+        $dir = $this->galleryDir();
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $files = $this->filesList('pliki');
+        if (!$files) $files = $this->filesList('file');
+        $files = array_values(array_filter($files, fn($f) => ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE));
+        if (!$files) { http_response_code(400); echo json_encode(['ok' => false, 'blad' => 'Wybierz plik (JPG, PNG, WebP lub GIF).'], JSON_UNESCAPED_UNICODE); exit; }
+        $wybKat = trim((string)($_POST['kategoria'] ?? 'auto'));
+        $nowe = []; $dup = 0; $errors = [];
+        foreach ($files as $f) {
+            $nm = (string)($f['name'] ?? '');
+            try {
+                $md5 = (($f['error'] ?? 0) === UPLOAD_ERR_OK && is_file((string)($f['tmp_name'] ?? ''))) ? (string)@md5_file((string)$f['tmp_name']) : '';
+                $ist = $md5 !== '' ? $G->istniejeSkrot($md5) : null;
+                if ($ist) { $nowe[$ist] = true; $dup++; continue; }
+                $saved = $this->uploadOne($f, $dir);
+                if ($saved === '') continue;
+                $hash = (string)@md5_file($dir . '/' . $saved);
+                $sid = substr($hash, 0, 16);
+                $ist2 = $hash !== '' ? $G->istniejeSkrot($hash) : null;
+                if ($ist2 && $ist2 !== $sid) { @unlink($dir . '/' . $saved); $nowe[$ist2] = true; $dup++; continue; }
+                $G->odswiez();
+                if ($md5 !== '') $G->zapamietajOryginal($md5, $sid);
+                $nowe[$sid] = true;
+            } catch (DomainException $e) {
+                $errors[] = ($nm !== '' ? $nm . ': ' : '') . $e->getMessage();
+            }
+        }
+        $G->odswiez();
+        if ($nowe && in_array($wybKat, [Galeria::KAT_ZDJECIE, Galeria::KAT_GRAFIKA], true)) {
+            $G->ustawKategorieWiele(array_keys($nowe), $wybKat);
+        }
+        $dodane = [];
+        foreach (array_keys($nowe) as $id) {
+            $z = $G->znajdz($id);
+            if (!$z) continue;
+            $w = (int)($z['w'] ?? 0); $hh = (int)($z['h'] ?? 0);
+            $dodane[] = [
+                'id' => $z['id'],
+                'nazwa' => (string)$z['etykieta'],
+                'mini' => $this->thumbUrl($z['id']),
+                'pelny' => $this->fullUrl($z['id']),
+                'w' => $w,
+                'h' => $hh,
+                'proporcje' => ($w > 0 && $hh > 0) ? Galeria::proporcje($w, $hh) : '',
+                'rozmiar' => Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0)),
+                'tagi' => array_values((array)$z['tagi']),
+                'kat' => (string)($z['kat'] ?? Galeria::KAT_ZDJECIE),
+                'q' => $this->galleryQ($z),
+            ];
+        }
+        if (!$dodane && $errors) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'blad' => implode(' ', $errors)], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        echo json_encode(['ok' => true, 'dodane' => $dodane, 'duplikaty' => $dup, 'uwagi' => $errors], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
     private function thumbUrl(string $id): string { return $this->base() . '/galeria/mini/' . rawurlencode($id); }

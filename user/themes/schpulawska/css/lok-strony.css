@@ -412,19 +412,30 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .kt-lok, .prose ul.kt-linki { grid-template-columns: minmax(0, 1fr); } }
 .kt-nw { white-space: nowrap; }
 
-/* Wspólna karta kontaktu (partials/lok/kontakt-karta.html.twig) — jasne tło; wariant ciemny: .kk-ciemna lub wewnątrz .g-cta */
-.kk-siatka { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 1rem 0 1.4rem; }
-.kk { background: #fff; border: 1px solid var(--line, #D0D0D0); border-radius: var(--tile-r); box-shadow: 0 .1rem .4rem rgb(60 40 20 / .05), 0 1rem 2rem -1.1rem rgb(60 40 20 / .28);
-  padding: 1.15rem 1.25rem 1.25rem; color: var(--ink); min-width: 0; }
-.prose .kk p, .kk p { margin: 0 0 .35rem; }
-.kk .kk-etykieta { font-family: var(--display); font-weight: 700; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: #0A5CA3; }
-.kk .kk-osoba { font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.3; color: var(--c-dark); margin-bottom: .6rem; overflow-wrap: anywhere; }
-.kk .kk-dane { display: flex; flex-direction: column; gap: .15rem; }
-.prose .kk .kk-dane a, .kk .kk-dane a { color: var(--c-dark); text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; width: fit-content; }
-.kk .kk-akcje { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem !important; }
-.kk .kk-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.2rem; border-radius: var(--btn-radius); font-family: var(--display); font-weight: 700; text-decoration: none !important; border: 2px solid transparent; }
-.prose .kk .kk-btn-tel, .kk .kk-btn-tel { background: var(--btn-bg, var(--c)); color: var(--btn-fg, #fff); }
-.prose .kk .kk-btn-mail, .kk .kk-btn-mail { background: transparent; color: var(--c-dark); border-color: var(--c-dark); }
+/* Wspólna karta kontaktu (partials/lok/kontakt-karta.html.twig) — kompaktowa, spójna z edytorem; wariant ciemny: .kk-ciemna lub wewnątrz .g-cta */
+.kk-siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 18.75rem)); gap: .85rem; margin: 1rem 0 1.3rem; }
+.kk { background: #fff; border: 1px solid var(--line, #D6DCE2); border-left: 4px solid var(--c, #0A5CA3); border-radius: 5px; box-shadow: 0 4px 14px -8px rgb(10 40 80 / .24);
+  padding: .85rem 1rem .95rem 1.05rem; color: var(--ink); min-width: 0; }
+.prose .kk p, .kk p { margin: 0 0 .3rem; line-height: 1.45; }
+.kk .kk-etykieta { font-family: var(--display); font-weight: 700; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--c, #0A5CA3); }
+.kk .kk-osoba { font-family: var(--display); font-weight: 800; font-size: 1.04rem; line-height: 1.28; color: var(--c-dark, #08487F); margin-bottom: .4rem; overflow-wrap: anywhere; }
+.kk .kk-dane { display: flex; flex-direction: column; gap: .12rem; font-size: .92rem; }
+.prose .kk .kk-dane a, .kk .kk-dane a { color: var(--c-dark, #08487F); text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; width: fit-content; }
+.kk .kk-akcje { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem !important; }
+.kk .kk-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: .32rem .85rem; border-radius: var(--btn-radius, .55rem .55rem .55rem .15rem); font-family: var(--display); font-weight: 700; font-size: .84rem; letter-spacing: 0; text-transform: none; text-decoration: none !important; border: 2px solid var(--btn-bg, var(--c, #0A5CA3)); transition: background .18s, color .18s, border-color .18s; }
+.prose .kk .kk-btn-tel, .kk .kk-btn-tel { background: var(--btn-bg, var(--c, #0A5CA3)); color: var(--btn-fg, #fff); }
+.prose .kk .kk-btn-tel:hover, .kk .kk-btn-tel:hover { background: var(--btn-bg-dark, var(--c-dark, #08487F)); border-color: var(--btn-bg-dark, var(--c-dark, #08487F)); color: var(--btn-fg, #fff); }
+.prose .kk .kk-btn-mail, .kk .kk-btn-mail { background: transparent; color: var(--c-dark, #08487F); border-color: var(--c, #0A5CA3); }
+.prose .kk .kk-btn-mail:hover, .kk .kk-btn-mail:hover { background: var(--c-soft, #E8F1FA); }
+/* warianty stylu przycisków w karcie kontaktu (t528u) */
+.kk.kk-s-line .kk-btn-tel, .kk.kk-s-line .kk-btn-mail { background: #fff; color: var(--c-dark, #08487F); border-color: var(--c, #0A5CA3); }
+.kk.kk-s-line .kk-btn-tel:hover, .kk.kk-s-line .kk-btn-mail:hover { background: var(--c-soft, #E8F1FA); }
+.kk.kk-s-soft .kk-btn-tel, .kk.kk-s-soft .kk-btn-mail { background: var(--c-soft, #E8F1FA); color: var(--c-dark, #08487F); border-color: transparent; }
+.kk.kk-s-soft .kk-btn-tel:hover, .kk.kk-s-soft .kk-btn-mail:hover { background: color-mix(in srgb, var(--c, #0A5CA3) 18%, #fff); }
+.kk.kk-s-link .kk-btn-tel, .kk.kk-s-link .kk-btn-mail { background: transparent; color: var(--c, #0A5CA3); border-color: transparent; padding: .2rem .1rem; min-height: 0; }
+.kk.kk-s-link .kk-btn-tel::after, .kk.kk-s-link .kk-btn-mail::after { content: " →"; }
+.kk.kk-s-link .kk-btn-tel:hover, .kk.kk-s-link .kk-btn-mail:hover { text-decoration: underline !important; text-underline-offset: .2em; }
+@media (max-width: 600px) { .kk-siatka { grid-template-columns: minmax(0, 1fr); } }
 .kk-ciemna, .g-cta .kk { background: #3a3f44; border-color: transparent; box-shadow: none; color: #EFEFEF; }
 .kk-ciemna .kk-osoba, .g-cta .kk .kk-osoba { color: #fff; }
 .kk-ciemna .kk-etykieta, .g-cta .kk .kk-etykieta { color: var(--c-hi); }
@@ -458,7 +469,7 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .prose .ws-konto .ws-tytul { margin-top: .6rem; font-weight: 700; }
 .prose .ws-rodo, .prose .ws-rodo em { font-size: .82rem; line-height: 1.55; color: var(--muted); }
 @media (max-width: 760px) { .ws-konta { grid-template-columns: minmax(0, 1fr); } }
-.kk-siatka { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+/* .kk-siatka szerokość zdefiniowana wyżej (kompaktowa maks. 300 px) */
 .ws-nr-v > span { white-space: nowrap; display: inline-block; margin-right: .3em; }
 /* Jasna karta kontaktu w ciemnej sekcji (np. Rada Starszych): kolory jak na jasnym tle */
 .pn-dark .kk:not(.kk-ciemna) .kk-dane a { color: var(--c-dark); }
@@ -513,6 +524,7 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .g-cta .cr-back a { color: #fff; }
 
 /* t354u: układ i rozmiar grafik w treści stron (bez wymuszonej ramki/cienia, responsywne na telefonie) */
+.prose { display: flow-root; }
 .prose img.img-lewo { float: left; margin: .25rem 1.6rem 1rem 0; max-width: 48%; }
 .prose img.img-prawo { float: right; margin: .25rem 0 1rem 1.6rem; max-width: 48%; }
 .prose img.img-srodek { display: block; float: none; margin: 1.2rem auto; }

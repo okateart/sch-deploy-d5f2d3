@@ -826,3 +826,12 @@ body[data-swieta] > *:not(#pn-swieta){position:relative;z-index:1}
 .fld.akt-link{background:#eef4fb;border:1px solid #c9daee;border-radius:10px;padding:.7rem .9rem}
 .fld.akt-link.nowa{background:#eaf6ee;border-color:#bfe0c9}
 .fld.akt-link p{margin:.2rem 0}
+
+/* t523u: przycisk wgrania nowej grafiki z dysku wprost w oknie galerii */
+.gal-up-row, .tgal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.gal-up-btn, .tgal-up-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid var(--acc, #46627a); border-radius: 7px; background: #eef4f8; color: #1f3b52; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+.gal-up-btn:hover, .tgal-up-btn:hover { background: var(--acc, #46627a); color: #fff; }
+.gal-up-btn:disabled, .tgal-up-btn:disabled { opacity: .6; cursor: wait; }
+.gal-up-msg, .tgal-up-msg { font-size: .84rem; margin: 0 0 8px; color: #2b4d2e; }
+.gal-up-msg.err, .tgal-up-msg.err { color: #b10e0e; }
+.tgal-it.is-new, .gal-dlg-it.is-new { border-color: #2b6cb0; box-shadow: 0 0 0 2px rgba(43,108,176,.28); }
