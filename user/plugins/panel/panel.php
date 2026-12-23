@@ -2815,13 +2815,15 @@ class PanelPlugin extends Plugin
                 unset($H['napis']);
                 if ($akcja !== '') $this->zsPoAkcji = true;
             }
-            foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_fakty'] as $pk) $H[$pk] = $flag('hero_' . $pk);
+            foreach (['pokaz_plakietka', 'pokaz_opis', 'pokaz_ogladaj', 'pokaz_dojazd', 'pokaz_odwiedz', 'pokaz_fakty'] as $pk) $H[$pk] = $flag('hero_' . $pk);
+            $H['odwiedz_tekst'] = $in('hero_odwiedz_tekst', 40);
+            $H['odwiedz_link'] = $in('hero_odwiedz_link', 300);
             $H['ogladaj_tekst'] = $in('hero_ogladaj_tekst', 40);
             if (array_key_exists('hero_ogladaj_puls', $_POST)) $H['ogladaj_puls'] = $flag('hero_ogladaj_puls'); // t429u
             $H['ogladaj_link'] = $in('hero_ogladaj_link', 300);
             $H['dojazd_link'] = $in('hero_dojazd_link', 300);
-            foreach (['ogladaj_styl', 'dojazd_styl'] as $sk) { $sv = (string)($_POST['hero_' . $sk] ?? ''); $H[$sk] = in_array($sv, ['brand', 'ghost'], true) ? $sv : ''; }
-            foreach (['ogladaj_link', 'dojazd_link'] as $lk) if (preg_match('/^\s*(javascript|data|vbscript):/i', $H[$lk])) $H[$lk] = '';
+            foreach (['ogladaj_styl', 'dojazd_styl', 'odwiedz_styl'] as $sk) { $sv = (string)($_POST['hero_' . $sk] ?? ''); $H[$sk] = in_array($sv, ['brand', 'ghost'], true) ? $sv : ''; }
+            foreach (['ogladaj_link', 'dojazd_link', 'odwiedz_link'] as $lk) if (preg_match('/^\s*(javascript|data|vbscript):/i', $H[$lk])) $H[$lk] = '';
             $H['zdjecie_opis'] = $in('hero_zdjecie_opis', 160);
             foreach (array_keys((array)($H['fakty'] ?? [])) as $i) {
                 $H['fakty'][$i]['tytul'] = $in('fakt_tytul_' . $i, 80);
@@ -2934,6 +2936,9 @@ class PanelPlugin extends Plugin
             . $sw('hero_pokaz_dojazd', 'Pokaż przycisk dojazdu', !empty($H['pokaz_dojazd']))
             . '<div class="row2">' . $txt('hero_przycisk_dojazd', 'Napis', $g($H, 'przycisk_dojazd'), 'Puste = „Jak dojechać”.', 40) . $txt('hero_dojazd_link', 'Link', $g($H, 'dojazd_link'), 'Puste = mapa lokalizacji.', 300)
             . $this->field('hero_dojazd_styl', 'Styl', $this->selectOpts('hero_dojazd_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'dojazd_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
+            . $sw('hero_pokaz_odwiedz', 'Pokaż przycisk „Odwiedź nas”', ($H['pokaz_odwiedz'] ?? true) !== false)
+            . '<div class="row2">' . $txt('hero_odwiedz_tekst', 'Napis', $g($H, 'odwiedz_tekst'), 'Puste = „Odwiedź nas”.', 40) . $txt('hero_odwiedz_link', 'Link', $g($H, 'odwiedz_link'), 'Puste = podstrona „Odwiedź nas” (/mokotow/odwiedz-nas). Jej treść edytujesz w Strony → Odwiedź nas.', 300)
+            . $this->field('hero_odwiedz_styl', 'Styl', $this->selectOpts('hero_odwiedz_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'odwiedz_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
             . $sw('hero_pokaz_fakty', 'Pokaż kafelki informacyjne (edycja niżej)', !empty($H['pokaz_fakty'])));
         $haslo .= $this->formSub('Inne elementy (domyślnie ukryte)',
             $sw('hero_pokaz_plakietka', 'Pokaż plakietkę nad napisem', !empty($H['pokaz_plakietka']))

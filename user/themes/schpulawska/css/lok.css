@@ -1494,3 +1494,4 @@ html:not([data-przyciski="stare"]) .preacher-filter select { border: 2px solid v
 
 .cr-media.is-contain { background: #fff; padding: .6rem; }
 .cr-media.is-contain img { object-fit: contain; }
+.btn-odwiedz { text-transform: uppercase; letter-spacing: .06em; }
