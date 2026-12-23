@@ -2460,10 +2460,10 @@ class PanelPlugin extends Plugin
             if ($nowa) $this->sset('panel_akt_nowa', null);
             return '<div class="fld akt-link' . ($nowa ? ' nowa' : '') . '" id="do-aktualnosci"><p><b>' . ($nowa ? '✓ Utworzono aktualność' : 'Ta aktualność już istnieje') . ':</b> „' . $this->h((string)($ah['title'] ?? $akt)) . '”. '
                 . '<a href="' . $this->h($this->base()) . '/edytuj/aktualnosc/' . rawurlencode($akt) . '">Otwórz ją w Aktualnościach →</a></p>'
-                . '<p class="hint">Aktualność i wydarzenie są już niezależne: zmiany tutaj nie zmienią aktualności. Wyróżnienie, tło i kolejność ustawisz w jej edycji.</p></div>';
+                . '<p class="hint">Aktualność i wydarzenie są już niezależne: zmiany tutaj nie zmienią aktualności. Wyróżnienie, tło i kolejność ustawisz w jej edycji. Kliknięcie tego wydarzenia w „Nadchodzących wydarzeniach” na stronie głównej otwiera tę aktualność (gdy ją usuniesz lub zarchiwizujesz – otworzy się kalendarz na tym wydarzeniu).</p></div>';
         }
         return '<div class="fld sw" id="do-aktualnosci"><label class="switch"><input type="checkbox" name="dodaj_do_aktualnosci" value="1"' . (!empty($_POST['dodaj_do_aktualnosci']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Dodaj też do Aktualności</span></label>'
-            . '<p class="hint">Przy zapisie utworzy zwykłą aktualność z tytułem, terminem, opisem i zdjęciem tego wydarzenia (data publikacji: dziś). Wyróżnienie i kolory ustawisz potem w Aktualnościach. To jednorazowa kopia – później obie rzeczy edytujesz osobno.</p></div>';
+            . '<p class="hint">Przy zapisie utworzy zwykłą aktualność z tytułem, terminem, opisem i zdjęciem tego wydarzenia (data publikacji: dziś). Wyróżnienie i kolory ustawisz potem w Aktualnościach. To jednorazowa kopia – później obie rzeczy edytujesz osobno. Bez aktualności kliknięcie wydarzenia na stronie głównej otwiera kalendarz na miesiącu tego terminu ze szczegółami wydarzenia.</p></div>';
     }
     private function switchField(string $name, string $label, bool $on, string $hint): string
     {
@@ -2569,6 +2569,8 @@ class PanelPlugin extends Plugin
             'Najlepiej wgraj PNG albo WEBP z przezroczystym tłem (sama postać, wycięta) – wtedy pastor „stoi” na dolnej krawędzi pasa obok cytatu. Zwykłe zdjęcie JPG z tłem wybierz raczej w stylu „w kółku”. Gotowe pliki są w Galerii (szukaj „pastor”).');
         $o .= $this->field('pastor_styl', 'Wygląd zdjęcia', $this->selectOpts('pastor_styl', ['wyciety' => 'Wycięta postać na całą wysokość pasa', 'kolo' => 'Małe zdjęcie w kółku (dawny wygląd)'], $styl), 'Na telefonie wycięta postać pokazuje się pod cytatem.', 'fld-short');
         $o .= $this->switchField('pastor_efekt', 'Cień i światło od góry', ($O['pastor_efekt'] ?? true) !== false, 'Miękki cień pod postacią i delikatna poświata nad głową. Działa przy wyciętej postaci.');
+        $qs = ($O['pastor_cytat_styl'] ?? '') === 'klasyczny' ? 'klasyczny' : 'nowoczesny';
+        $o .= $this->field('pastor_cytat_styl', 'Wygląd cytatu', $this->selectOpts('pastor_cytat_styl', ['nowoczesny' => 'Nowoczesny – prosty krój, kreska akcentowa', 'klasyczny' => 'Klasyczny – kursywa (dawny wygląd)'], $qs), 'Nowoczesny: większy, lekki tekst bez kursywy, cienka kreska po lewej i podpis z wyraźnym nazwiskiem. Klasyczny przywraca poprzedni wygląd.', 'fld-short');
         $o .= '<div class="row2">' . $this->field('pastor_osoba', 'Imię i nazwisko', '<input id="pastor_osoba" name="pastor_osoba" maxlength="80" value="' . $this->h((string)($O['pastor_osoba'] ?? '')) . '">')
             . $this->field('pastor_rola', 'Funkcja', '<input id="pastor_rola" name="pastor_rola" maxlength="80" value="' . $this->h((string)($O['pastor_rola'] ?? '')) . '">') . '</div>';
         $o .= $this->field('pastor_cytat', 'Zaproszenie (cytat)', '<textarea id="pastor_cytat" name="pastor_cytat" rows="4" maxlength="600">' . $this->h((string)($O['pastor_cytat'] ?? '')) . '</textarea>', 'Puste = pas się nie pokaże.');
@@ -3990,6 +3992,7 @@ class PanelPlugin extends Plugin
                 $ps = (string)($_POST['pastor_styl'] ?? 'wyciety');
                 $h['odwiedz']['pastor_styl'] = in_array($ps, ['wyciety', 'kolo'], true) ? $ps : 'wyciety';
                 $h['odwiedz']['pastor_efekt'] = !empty($_POST['pastor_efekt']);
+                $h['odwiedz']['pastor_cytat_styl'] = (string)($_POST['pastor_cytat_styl'] ?? '') === 'klasyczny' ? 'klasyczny' : 'nowoczesny';
                 foreach (['pastor_osoba' => 80, 'pastor_rola' => 80, 'pastor_cytat' => 600] as $pk => $pl) {
                     if (isset($_POST[$pk])) $h['odwiedz'][$pk] = mb_substr(trim(strip_tags((string)$_POST[$pk])), 0, $pl);
                 }

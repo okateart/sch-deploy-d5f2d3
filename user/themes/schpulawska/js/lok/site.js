@@ -335,6 +335,22 @@
   $('cal-prev').addEventListener('click', function () { if (cur > minM) { cur--; closePop(); render(); } });
   $('cal-next').addEventListener('click', function () { if (cur < maxM) { cur++; closePop(); render(); } });
   $('cal-today').addEventListener('click', function () { cur = Math.min(Math.max(nowM, minM), maxM); closePop(); render(); });
+  /* t518u: ?w=<wydarzenie>&d=RRRR-MM-DD (link ze strony głównej) – otwórz miesiąc tego terminu, podświetl dzień i pokaż szczegóły.
+     Brak wydarzenia (usunięte, inna nazwa) – sam miesiąc z daty. */
+  var Q = new URLSearchParams(location.search), qW = Q.get('w'), qD = Q.get('d'), qE = null;
+  if (qD && /^\d{4}-\d{2}-\d{2}$/.test(qD)) {
+    var qm = qD.split('-'), qM = +qm[0] * 12 + (+qm[1] - 1);
+    if (qM >= minM && qM <= maxM) cur = qM;
+    if (qW) for (var qi = 0; qi < idx.length; qi++) if (idx[qi].id === qW && key(idx[qi].d) === qD) { qE = idx[qi]; break; }
+    if (!qE && qW) for (qi = 0; qi < idx.length; qi++) if (idx[qi].id === qW && idx[qi].d >= today) { qE = idx[qi]; break; }
+    if (qE) cur = Math.min(Math.max(qE.d.getFullYear() * 12 + qE.d.getMonth(), minM), maxM);
+  }
   renderUpcoming();
   render();
+  if (qD) {
+    var calBox = $('cal'); if (calBox && calBox.scrollIntoView) calBox.scrollIntoView({ block: 'start' });
+    var qDay = qE ? key(qE.d) : qD, qCell = grid.querySelector('[data-k="' + qDay + '"]') || null;
+    if (qCell) { var qLi = qCell.closest('.cal-day') || qCell; qLi.classList.add('sel'); }
+    if (qE) open(qE);
+  }
 })();

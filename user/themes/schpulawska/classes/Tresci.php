@@ -1972,6 +1972,8 @@ class Tresci
                 'skip' => $skip,
                 'pauzy' => $pauzy,
                 'link' => (string)($h['link'] ?? ''),
+                // t518u: powiązana aktualność (pole „aktualnosc” = slug, zapisywane przez „Dodaj też do Aktualności”)
+                'akt' => (string)($h['aktualnosc'] ?? ''),
                 'kol' => KolorKal::paleta(KolorKal::norm($h['kolor'] ?? '')),
             ];
         }
@@ -2046,6 +2048,9 @@ class Tresci
         $mies = [1 => 'sty', 2 => 'lut', 3 => 'mar', 4 => 'kwi', 5 => 'maj', 6 => 'cze', 7 => 'lip', 8 => 'sie', 9 => 'wrz', 10 => 'paź', 11 => 'lis', 12 => 'gru'];
         $dni = [1 => 'pon.', 2 => 'wt.', 3 => 'śr.', 4 => 'czw.', 5 => 'pt.', 6 => 'sob.', 7 => 'niedz.'];
         $out = [];
+        // t518u: aktualności widoczne na tej stronie (bez archiwum) – link wydarzenia prowadzi do powiązanej aktualności tylko, gdy ona istnieje
+        $aktIds = [];
+        foreach (self::aktualnosci($key) as $a) $aktIds[(string)$a['id']] = 1;
         foreach ($occ as [$i, $s, $e]) {
             if ($e < $dzis) continue;
             $d = $defs[$i];
@@ -2065,6 +2070,8 @@ class Tresci
                 'tytul' => (string)$d['title'],
                 'gdzie' => $scope === 'razem' ? 'Mokotów + Ursynów' : (self::NAZWY[$scope] ?? ''),
                 'miejsce' => (string)($d['place'] ?? ''),
+                'ev_id' => (string)$d['id'],
+                'akt' => ($d['akt'] ?? '') !== '' && isset($aktIds[$d['akt']]) ? (string)$d['akt'] : '',
                 'trwa' => $s <= $now->getTimestamp() && $e >= $now->getTimestamp() && $s < $dzis + 86400,
             ];
             if (count($out) >= $n) break;
