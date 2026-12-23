@@ -18,7 +18,7 @@
 {# --- wartości domyślne --- #}
 {% set d_welcome = {
   line_a: 'Jeden KOŚCIÓŁ', line_b: 'dwie LOKALIZACJE',
-  lead: "Cieszymy się, że tu zajrzałeś.\nWybierz miejsce, które bardziej Ci odpowiada."
+  lead: "Cieszymy się, że tu zajrzałeś/zajrzałaś.\nWybierz miejsce, które bardziej Ci odpowiada."
 } %}
 {% set d_loc = {
   a: { key: 'a', badge: 'Mokotów', title: 'Puławska 114', day: 'Niedziela', hour: '10:00', address: 'ul. Puławska 114, 02-620 Warszawa',
@@ -48,7 +48,7 @@
 
 {# --- scalenie: niepuste pola z panelu nadpisują domyślne --- #}
 {# audyt 12/2026: bez małego napisu i „Witaj!”; stare domyślne hasła z zapisanych danych zastępowane nowymi #}
-{% set w = d_welcome|merge((P.welcome ?? {})|filter((v, k) => v is not null and v != '' and k not in ['eyebrow', 'hello'] and v not in ['Jeden kościół,', 'dwie lokalizacje.', 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'] and not (k == 'lead' and ('od 1948 roku' in v or 'jest Ci bliższe' in v)))) %}
+{% set w = d_welcome|merge((P.welcome ?? {})|filter((v, k) => v is not null and v != '' and k not in ['eyebrow', 'hello'] and v not in ["Cieszymy się, że tu zajrzałeś.\nWybierz miejsce, które bardziej Ci odpowiada.", 'Jeden kościół,', 'dwie lokalizacje.', 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'] and not (k == 'lead' and ('od 1948 roku' in v or 'jest Ci bliższe' in v)))) %}
 {% set loc_a = d_loc.a|merge((P.mokotow ?? {})|filter(v => v is not null and v != '')) %}
 {% set loc_b = d_loc.b|merge((P.ursynow ?? {})|filter(v => v is not null and v != '')) %}
 {% set locs = [ { cfg: loc_a, raw: (P.mokotow ?? {}) }, { cfg: loc_b, raw: (P.ursynow ?? {}) } ] %}

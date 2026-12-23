@@ -1824,7 +1824,8 @@ class PanelPlugin extends Plugin
         $ta = '<textarea id="' . $id . '" name="' . $id . '" class="wysiwyg" rows="' . ($mode === 'full' ? 18 : 6) . '" data-mode="' . $mode . '"'
             . ($uploadUrl !== '' ? ' data-upload="' . $this->h($uploadUrl) . '"' : '')
             . ' data-links="' . $this->h((string)json_encode($links, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '">' . $this->h($html) . '</textarea>'
-            . '<noscript><p class="hint">Edytor wymaga włączonego JavaScriptu – bez niego widać kod HTML.</p></noscript>';
+            . '<noscript><p class="hint">Edytor wymaga włączonego JavaScriptu – bez niego widać kod HTML.</p></noscript>'
+            . ($mode === 'full' ? '<p class="hint">Gotowe bloki na pasku: <b>Karta kontaktu</b> (osoba z „Zadzwoń”/„Napisz”), <b>Karta adresowa</b> (miejsce, adres, biuro), <b>Ramka informacyjna</b> (szara ramka z nagłówkiem), <b>Konto do wpłat</b> (numer z przyciskiem „Kopiuj”, sprawdza poprawność numeru) i <b>Cytat biblijny</b> (treść i odnośnik). Kliknij w istniejący blok, a nad nim pojawią się przyciski <b>Edytuj</b>, <b>Dodaj obok</b> i <b>Usuń</b>. Wygląd cytatów zmienisz w Stronie głównej → „9. Wygląd całej strony”.</p>' : '');
         return $this->field($id, $label, $ta, $hint);
     }
 
@@ -4682,7 +4683,7 @@ class PanelPlugin extends Plugin
         $who = $logged && $this->user ? '<div class="who">' . $hist . '<span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
         $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $this->h($this->wrocUrl()) . '">← Wróć</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
-        echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="panel-base" content="' . $this->h($this->base()) . '">'
+        echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="panel-base" content="' . $this->h($this->base()) . '">' . ($this->editor && class_exists(\Grav\Theme\Schpulawska\Cytat::class) ? '<meta name="cyt-css" content="' . $this->h('body{' . \Grav\Theme\Schpulawska\Cytat::zmienne() . '}') . '">' : '')
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '">'
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . ($logged && $this->user ? $this->clockHtml() : '') . $who . '</header>'
             . ($logged && $this->user ? $this->panelNav() : '')
@@ -5694,14 +5695,15 @@ class PanelPlugin extends Plugin
         $W = (array)($P['welcome'] ?? []);
         $g = $this->field('tytul', 'Tytuł strony (SEO, w karcie przeglądarki)', '<input id="tytul" name="tytul" value="' . $e($h['title'] ?? '') . '">');
         $g .= $this->field('opis_seo', 'Opis strony (SEO)', '<textarea id="opis_seo" name="opis_seo" rows="2">' . $e(((array)($h['metadata'] ?? []))['description'] ?? '') . '</textarea>');
-        $ph = ['line_a' => 'Jeden KOŚCIÓŁ', 'line_b' => 'dwie LOKALIZACJE', 'lead' => "Cieszymy się, że tu zajrzałeś.\nWybierz miejsce, które bardziej Ci odpowiada."];
+        $ph = ['line_a' => 'Jeden KOŚCIÓŁ', 'line_b' => 'dwie LOKALIZACJE', 'lead' => "Cieszymy się, że tu zajrzałeś/zajrzałaś.\nWybierz miejsce, które bardziej Ci odpowiada."];
         foreach (['line_a' => 'Nagłówek – pierwsza linia (czerwona)', 'line_b' => 'Nagłówek – druga linia (niebieska)', 'lead' => 'Tekst pod nagłówkiem'] as $f => $lbl) {
             $val = (string)($W[$f] ?? '');
             if (in_array($val, ['Jeden kościół,', 'dwie lokalizacje.', 'Cieszymy się, że tu zajrzałeś. W Warszawie działamy od 1948 roku, a naszym celem jest przybliżać ludzi do Chrystusa. Wybierz miejsce, które jest Ci bliższe.'], true) || ($f === 'lead' && (str_contains($val, 'od 1948 roku') || str_contains($val, 'jest Ci bliższe')))) $val = ''; // stare domyślne = puste (nowa domyślna)
+            if ($val === '' || ($f === 'lead' && $val === "Cieszymy się, że tu zajrzałeś.\nWybierz miejsce, które bardziej Ci odpowiada.")) $val = $ph[$f]; // t498: pole wypełnione aktualnym tekstem (do edycji), nie samą podpowiedzią
             $ctl = $f === 'lead'
-                ? '<textarea id="welcome_lead" name="welcome_lead" rows="3" placeholder="' . $e($ph[$f]) . '">' . $e($val) . '</textarea>'
-                : '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($val) . '" placeholder="' . $e($ph[$f]) . '">';
-            $g .= $this->field('welcome_' . $f, $lbl, $ctl, $f === 'lead' ? 'Puste = domyślny tekst (dwie linie). Enter = nowa linia na stronie.' : 'Puste = „' . $ph[$f] . '”. Wielkość liter jest zachowywana dokładnie tak, jak wpiszesz.');
+                ? '<textarea id="welcome_lead" name="welcome_lead" rows="3">' . $e($val) . '</textarea>'
+                : '<input id="welcome_' . $f . '" name="welcome_' . $f . '" value="' . $e($val) . '">';
+            $g .= $this->field('welcome_' . $f, $lbl, $ctl, $f === 'lead' ? 'Tekst widoczny na stronie – popraw go tutaj. Enter = nowa linia. Wyczyszczenie pola przywraca tekst domyślny.' : 'Tekst widoczny na stronie. Wielkość liter jest zachowywana dokładnie tak, jak wpiszesz. Wyczyszczenie pola przywraca „' . $ph[$f] . '”.');
         }
         // t332: pole „Tekst pod wyborem lokalizacji” usunięte – pasek nie jest już wyświetlany
         $wyr = in_array((string)($W['wyrownanie'] ?? ''), ['left', 'right'], true) ? (string)$W['wyrownanie'] : 'center';
