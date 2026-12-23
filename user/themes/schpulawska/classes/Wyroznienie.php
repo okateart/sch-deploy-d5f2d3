@@ -119,6 +119,15 @@ class Wyroznienie
         return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
     }
 
+    /** Niebieski akcent czytelny na tle $bg (WCAG AA ≥ 4.5:1): jasny #7CC0F2 na ciemnym, granat #084A85 na jasnym; w razie potrzeby przyciemniany / rozjaśniany. */
+    public static function akcent(array $bg, bool $jasnyTekst): string
+    {
+        $c = $jasnyTekst ? [124, 192, 242] : [8, 74, 133];
+        $cel = $jasnyTekst ? [255, 255, 255] : [0, 0, 0];
+        for ($i = 0; $i < 20 && self::kontrast($bg, $c) < 4.5; $i++) $c = self::mix($c, $cel, 0.15);
+        return sprintf('#%02x%02x%02x', $c[0], $c[1], $c[2]);
+    }
+
     private static function mix(array $c, array $o, float $a): array
     {
         return [(int)round($c[0] * (1 - $a) + $o[0] * $a), (int)round($c[1] * (1 - $a) + $o[1] * $a), (int)round($c[2] * (1 - $a) + $o[2] * $a)];
@@ -155,8 +164,10 @@ class Wyroznienie
             $btnBg = '#2b2622'; $btnFg = '#ffffff';
             $chipBg = 'rgba(255,255,255,.55)'; $chipFg = '#221f1c'; $chipLine = 'rgba(34,31,28,.35)';
         }
+        // t509u: kolor akcentów (eyebrow, linki „Czytaj więcej”, skróty miesięcy) – niebieski z kontrastem ≥ 4.5:1 do tła pasa
+        $acc = self::akcent($eff, $jasnyTekst);
         $ovCss = sprintf('rgba(%d,%d,%d,%.2f)', $ov[0], $ov[1], $ov[2], $overlay);
         return ['fg' => $fg, 'fg2' => $fg2, 'btn_bg' => $btnBg, 'btn_fg' => $btnFg, 'chip_bg' => $chipBg, 'chip_fg' => $chipFg, 'chip_line' => $chipLine,
-            'overlay' => $ovCss, 'kontrast' => round(max(self::kontrast($eff, $dark), self::kontrast($eff, $light)), 2), 'jasny_tekst' => $jasnyTekst];
+            'acc' => $acc, 'overlay' => $ovCss, 'kontrast' => round(max(self::kontrast($eff, $dark), self::kontrast($eff, $light)), 2), 'jasny_tekst' => $jasnyTekst];
     }
 }

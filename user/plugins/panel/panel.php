@@ -2265,7 +2265,7 @@ class PanelPlugin extends Plugin
             return '<label class="ikon-opt"><input type="radio" name="wyroznienie_tlo" value="' . $v . '"' . ($tryb === $v ? ' checked' : '') . ' data-wyr-tryb> <span><b>' . $t . '</b><small>' . $d . '</small></span></label>';
         };
         $o = '<fieldset class="grp wyr-fld" data-wyr><legend>Tło wyróżnienia</legend>'
-            . '<p class="hint">Wszystkie wyróżnione aktualności są na stronie głównej w jednym pasie sekcji Aktualności, jako jednakowe karty w kolumnie, więc widać tylko <b>jedno tło</b>: tło pierwszego wyróżnionego wpisu (według kolejności), który ma własne tło. Jeśli ten wpis go nie ma, liczy się tło innego wyróżnionego, a gdy żaden – domyślne tło sekcji. Po usunięciu grafiki tła liczy się „Wybrany kolor”. Kolory napisów i przycisku dobierają się same, żeby były czytelne.</p>'
+            . '<p class="hint">Wszystkie wyróżnione aktualności są na stronie głównej w jednym pasie sekcji Aktualności, jako jednakowe karty w kolumnie, więc widać tylko <b>jedno tło</b>: tło pierwszego wyróżnionego wpisu (według kolejności), który ma własne tło. Jeśli ten wpis go nie ma, liczy się tło innego wyróżnionego, a gdy żaden – domyślne tło sekcji. Po usunięciu grafiki tła liczy się „Wybrany kolor”. Kolor wybrany ręcznie (także równy kolorowi grafiki) liczy się jako własne tło. Kolory napisów, linków (np. „Czytaj więcej →”, „Cały kalendarz →”) i przycisku dobierają się same do jasnego lub ciemnego tła: na ciemnym jasnoniebieskie, na jasnym granatowe – zawsze czytelne.</p>'
             . '<div class="rodzaj-opts">'
             . $opt('rozmyte', 'Rozmyte tło', 'Ta sama grafika co przy wpisie, rozmyta, na całym pasie.')
             . $opt('kolor', 'Wybrany kolor', 'Jednolity kolor. Na początku kolor dominujący grafiki (' . $this->h($auto) . ').')
@@ -2278,6 +2278,7 @@ class PanelPlugin extends Plugin
         $o .= '<div class="fld kolor-fld" data-wyr-kolor><label for="k-wyroznienie_kolor">Kolor tła</label><span class="klr-row">'
             . '<input type="color" id="k-wyroznienie_kolor" name="wyroznienie_kolor" value="' . $this->h($kolor) . '" aria-label="Wybierz kolor tła wyróżnienia">'
             . '<input type="text" class="klr-hex" name="wyroznienie_kolor_hex" value="' . $this->h($kolor) . '" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Kolor jako #rrggbb" spellcheck="false"></span>'
+            . '<input type="hidden" name="wyroznienie_kolor_wybrany" value="' . (!empty($h['wyroznienie_kolor_wybrany']) ? '1' : '0') . '" data-wyr-wybrany>'
             . '<p class="hint">Kolor dominujący grafiki: <b>' . $this->h($auto) . '</b>. <button type="button" class="btn small ghost" data-wyr-auto="' . $this->h($auto) . '">Użyj koloru grafiki</button></p></div>';
         $o .= '<div class="fld" data-wyr-grafika><label for="tlo_grafika">Grafika tła</label>'
             . '<div class="preview" data-img-preview>'
@@ -2308,6 +2309,9 @@ class PanelPlugin extends Plugin
         if ($W::hex($kol) === '') $kol = trim((string)($_POST['wyroznienie_kolor'] ?? ''));
         $kol = $W::hex($kol);
         if ($kol !== '') $nh['wyroznienie_kolor'] = $kol;
+        // t508u: znacznik „kolor wybrany świadomie” (ustawia go panel.js po wyborze koloru / „Wybrany kolor”)
+        if ($tryb === 'kolor' && ($_POST['wyroznienie_kolor_wybrany'] ?? '') === '1' && $kol !== '') $nh['wyroznienie_kolor_wybrany'] = true;
+        else unset($nh['wyroznienie_kolor_wybrany']);
         if (isset($_POST['wyroznienie_rozmycie']) && is_numeric($_POST['wyroznienie_rozmycie'])) {
             $nh['wyroznienie_rozmycie'] = $W::rozmycie($_POST['wyroznienie_rozmycie'], $tryb);
         }

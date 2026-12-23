@@ -107,6 +107,7 @@ class Podglad
         $kol = trim((string)($p['wyroznienie_kolor_hex'] ?? ''));
         if (\Grav\Theme\Schpulawska\Wyroznienie::hex($kol) === '') $kol = trim((string)($p['wyroznienie_kolor'] ?? ''));
         if ($kol !== '') $h['wyroznienie_kolor'] = $kol;
+        if (isset($p['wyroznienie_kolor_wybrany'])) $h['wyroznienie_kolor_wybrany'] = $p['wyroznienie_kolor_wybrany'] === '1';
         if (!empty($p['usun_zdjecie'])) $h['obraz'] = '';
         if (!empty($p['usun_tlo_grafika'])) $h['wyroznienie_tlo_plik'] = '';
         $page = null;

@@ -1059,12 +1059,12 @@ details.g-faq-x {}
 .akt-link span { transition: transform .2s; }
 .akt-link:hover, .akt-link:focus-visible { text-decoration: underline; text-underline-offset: .3em; }
 .akt-link:hover span { transform: translateX(3px); }
-#aktualnosci.akt-jasne-tlo .akt-link { color: #084A85; }
+
 .feat-band .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; }
 .feat-band .feat-links .akt-link { white-space: nowrap; }
 @media (min-width: 760px) { .feat-band .feat-links { flex-wrap: nowrap; gap: .5rem 1.1rem; } .feat-band .feat-links .akt-link { font-size: .7rem; letter-spacing: .1em; } }
 .feat-band .feat-links .akt-link { color: var(--c-hi, #7CC0F2); }
-#aktualnosci.akt-jasne-tlo .feat-band .feat-links .akt-link { color: #084A85; }
+
 #aktualnosci .akt-split { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem);
   width: min(100% - 2 * var(--pad), 76rem); margin: 0 auto; align-items: start; }
 #aktualnosci .akt-split .akt-main { min-width: 0; }
@@ -1075,7 +1075,7 @@ details.g-faq-x {}
 .akt-nadch { min-width: 0; padding: 1.4rem 0 1.6rem; color: var(--fb-fg, inherit); }
 #aktualnosci .akt-split .akt-nadch { border-left: 1px solid color-mix(in srgb, var(--fb-fg, #fff) 22%, transparent); padding-left: clamp(1.2rem, 2.2vw, 2.2rem); }
 .akt-nadch-h { color: var(--c-hi, #7CC0F2); margin: 0 0 .6rem; }
-#aktualnosci.akt-jasne-tlo .akt-nadch-h { color: #084A85; }
+
 .nadch-lista { list-style: none; margin: 0; padding: 0; }
 .nadch-lista li { border-top: 1px solid color-mix(in srgb, var(--fb-fg, #fff) 16%, transparent); }
 .nadch-lista li:first-child { border-top: 0; }
@@ -1085,7 +1085,7 @@ details.g-faq-x {}
   background: color-mix(in srgb, var(--fb-fg, #fff) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fb-fg, #fff) 22%, transparent); line-height: 1; }
 .nadch-data b { font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
 .nadch-data span { font-family: var(--display); font-weight: 700; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; margin-top: .18rem; color: var(--c-hi, #7CC0F2); }
-#aktualnosci.akt-jasne-tlo .nadch-data span { color: #084A85; }
+
 .nadch-txt { min-width: 0; display: block; }
 .nadch-tytul { display: block; font-family: var(--display); font-weight: 700; font-size: .95rem; line-height: 1.3; overflow-wrap: anywhere; }
 .nadch-meta { display: block; margin-top: .15rem; font-size: .8rem; line-height: 1.35; color: var(--fb-fg2, inherit); }
@@ -1600,3 +1600,9 @@ html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
 
 /* t507u: wyróżnione w kolumnie aktualności bez obramowania/poświaty po najechaniu (poświata zostaje na zwykłych kartach) */
 #aktualnosci .akt-split .feat-band, #aktualnosci .akt-split .feat-band:hover, #aktualnosci .akt-split .feat-band:focus-within { box-shadow: none !important; outline: none; }
+
+/* t509u: akcenty sekcji Aktualności (eyebrow, „Czytaj więcej →”, „Wszystkie aktualności →”, „Cały kalendarz →”, skróty miesięcy) dobierają się do tła pasa.
+   --fb-acc liczy Wyroznienie::akcent (kontrast ≥ 4.5:1). Bez własnego tła pas ma jasne domyślne tło (#EAEAEA), więc granat #084A85 (7.6:1). */
+#aktualnosci { --akt-acc: var(--fb-acc, #084A85); }
+#aktualnosci .akt-link, #aktualnosci .feat-band .feat-links .akt-link, #aktualnosci .akt-nadch-h, #aktualnosci .nadch-data span,
+#aktualnosci .feat-band .eyebrow, #aktualnosci .sec-head .eyebrow { color: var(--akt-acc) !important; }

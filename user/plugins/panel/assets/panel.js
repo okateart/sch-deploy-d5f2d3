@@ -1704,6 +1704,10 @@ document.addEventListener('change', function (e) {
       var b = box.querySelector('[data-wyr-blur]'); if (b) b.hidden = t === 'kolor' || t === 'brak';
       ostrz();
     }
+    /* t508u: znacznik „kolor wybrany świadomie” */
+    var wybEl = box.querySelector('[data-wyr-wybrany]');
+    function wybrany() { return !!wybEl && wybEl.value === '1'; }
+    function oznacz() { if (wybEl) wybEl.value = tryb() === 'kolor' ? '1' : '0'; }
     /* t501u: ostrzeżenie przy tle innym niż domyślne (na żywo i przy zapisanym stanie) */
     function ostrz() {
       var o = box.querySelector('[data-wyr-ostrz]'); if (!o) return;
@@ -1713,7 +1717,7 @@ document.addEventListener('change', function (e) {
       if (t === 'brak') txt = '';
       else if (t === 'rozmyte') txt = 'Rozmyta grafika wpisu zastąpi domyślne tło pasa (kolor grafiki).';
       else if (t === 'grafika') txt = 'Własna grafika zastąpi domyślne tło pasa (kolor grafiki).';
-      else if (k && autoK && k !== autoK) txt = 'Kolor ' + k + ' zastąpi domyślny kolor grafiki (' + autoK + ').';
+      else if (k && autoK && (k !== autoK || wybrany())) txt = k === autoK ? 'Kolor ' + k + ' (kolor grafiki) dostanie cały pas jako tło.' : 'Kolor ' + k + ' zastąpi domyślny kolor grafiki (' + autoK + ').';
       if (txt) txt += ' To tło dostanie cały pas Aktualności na stronie głównej (z listą wydarzeń), jeśli ten wpis jest pierwszym wyróżnionym z własnym tłem. Może gryźć się z grafikami kart. Sprawdź podgląd „Strona główna (na żywo)” przed zapisem.';
       o.hidden = !txt; var s = o.querySelector('[data-wyr-ostrz-txt]'); if (s) s.textContent = txt;
     }
@@ -1730,7 +1734,7 @@ document.addEventListener('change', function (e) {
       if (t === 'brak') return '';
       if (t === 'grafika' && !(usun && usun.checked)) { if (nowa && nowa.files && nowa.files[0]) return 'g:nowa'; var me = (inne.lista || []).filter(function (x) { return x.id === inne.slug; })[0]; return me && me.tryb === 'grafika' ? me.sig : 'g:?'; }
       if (t === 'rozmyte') { var m2 = (inne.lista || []).filter(function (x) { return x.id === inne.slug; })[0]; return m2 && m2.tryb === 'rozmyte' ? m2.sig : 'r:' + inne.slug; }
-      return (k && k !== autoK) ? 'k:' + k : '';
+      return (k && (k !== autoK || wybrany())) ? 'k:' + k : '';
     }
     function konflikt() {
       if (!konf) return;
@@ -1754,7 +1758,7 @@ document.addEventListener('change', function (e) {
       if (x.tryb === 'kolor') {
         if (kop) kop.value = '';
         var r = box.querySelector('input[name="wyroznienie_tlo"][value="kolor"]'); if (r) r.checked = true;
-        if (pick && hex) { pick.value = x.kolor; hex.value = x.kolor; }
+        if (pick && hex) { pick.value = x.kolor; hex.value = x.kolor; } oznacz();
       } else {
         if (kop) kop.value = x.id;
         var r2 = box.querySelector('input[name="wyroznienie_tlo"][value="grafika"]'); if (r2) r2.checked = true;
@@ -1768,6 +1772,7 @@ document.addEventListener('change', function (e) {
     setTimeout(konflikt, 0);
     box.addEventListener('change', function (e) {
       if (e.target.matches('[data-wyr-tryb]')) {
+        oznacz();
         if (!blurTouched && blurIn && !blurIn.dataset.zapisane) { blurIn.value = tryb() === 'rozmyte' ? 24 : 0; }
         upd();
       }
@@ -1779,12 +1784,12 @@ document.addEventListener('change', function (e) {
     var pick = box.querySelector('#k-wyroznienie_kolor');
     var hex = box.querySelector('input[name="wyroznienie_kolor_hex"]');
     if (pick && hex) {
-      pick.addEventListener('input', function () { hex.value = pick.value; hex.dispatchEvent(new Event('change', { bubbles: true })); });
-      hex.addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(hex.value.trim())) pick.value = hex.value.trim(); });
+      pick.addEventListener('input', function () { oznacz(); hex.value = pick.value; hex.dispatchEvent(new Event('change', { bubbles: true })); });
+      hex.addEventListener('input', function () { oznacz(); if (/^#[0-9a-fA-F]{6}$/.test(hex.value.trim())) pick.value = hex.value.trim(); });
     }
     var auto = box.querySelector('[data-wyr-auto]');
     if (auto && pick && hex) auto.addEventListener('click', function () {
-      pick.value = auto.getAttribute('data-wyr-auto'); hex.value = pick.value;
+      oznacz(); pick.value = auto.getAttribute('data-wyr-auto'); hex.value = pick.value;
       hex.dispatchEvent(new Event('change', { bubbles: true }));
     });
     upd();

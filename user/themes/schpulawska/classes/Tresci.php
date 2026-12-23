@@ -626,10 +626,13 @@ class Tresci
         }
         $k = Wyroznienie::kolory($avg, $tryb !== 'kolor');
         $style = '--fb-bg:' . $kolor . ';--fb-fg:' . $k['fg'] . ';--fb-fg2:' . $k['fg2'] . ';--fb-btn-bg:' . $k['btn_bg'] . ';--fb-btn-fg:' . $k['btn_fg']
-            . ';--fb-chip-bg:' . $k['chip_bg'] . ';--fb-chip-fg:' . $k['chip_fg'] . ';--fb-chip-line:' . $k['chip_line'] . ';--fb-ov:' . $k['overlay'] . ';--fb-blur:' . $blur . 'px'
+            . ';--fb-acc:' . $k['acc'] . ';--fb-chip-bg:' . $k['chip_bg'] . ';--fb-chip-fg:' . $k['chip_fg'] . ';--fb-chip-line:' . $k['chip_line'] . ';--fb-ov:' . $k['overlay'] . ';--fb-blur:' . $blur . 'px'
             . ($bg !== '' ? ";--fb-img:url('" . str_replace(["'", '"', '(', ')'], '', $bg) . "')" : '');
         $jawny = Wyroznienie::hex($h['wyroznienie_kolor'] ?? '');
-        $wlasne = !$brak && ($tryb !== 'kolor' || ($jawny !== '' && strtolower($jawny) !== strtolower($auto)));
+        // t508u: kolor wybrany w panelu świadomie (znacznik wyroznienie_kolor_wybrany) jest własnym tłem także wtedy, gdy równa się kolorowi dominującemu grafiki;
+        // stare wpisy bez znacznika: jak dotąd – własny tylko kolor inny niż dominujący
+        $wybrany = !empty($h['wyroznienie_kolor_wybrany']) && $jawny !== '';
+        $wlasne = !$brak && ($tryb !== 'kolor' || $wybrany || ($jawny !== '' && strtolower($jawny) !== strtolower($auto)));
         $sig = !$wlasne ? '' : ($tryb === 'kolor' ? 'k:' . strtolower($kolor) : ($tryb === 'grafika' ? 'g:' . ($tloUrlOverride ?? (($dir !== '' && is_file($dir . '/' . $tloPlik)) ? md5_file($dir . '/' . $tloPlik) : $tloPlik)) : 'r:' . ($imgSrc !== '' ? md5_file($imgSrc) : (string)$obrazUrl)));
         return ['wlasne' => $wlasne, 'sig' => $sig, 'tryb_zapisany' => $brak ? 'brak' : (string)($h['wyroznienie_tlo'] ?? 'kolor'), 'plik' => $tloPlik, 'tryb' => $tryb, 'kolor' => $kolor, 'kolor_auto' => $auto, 'blur' => $blur, 'bg' => $bg, 'style' => $style, 'kontrast' => $k['kontrast'], 'jasny_tekst' => $k['jasny_tekst']];
     }
