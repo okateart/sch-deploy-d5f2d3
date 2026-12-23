@@ -35,7 +35,7 @@
   var KOL = CAL.kol || {}, FEST = {};
   (KOL.swieta || []).forEach(function (x) { FEST[x] = 1; });
   var OKR = KOL.okr || {}, OKD = KOL.okd || {};
-  function kv(p) { return p ? '--kb:' + p.bg + ';--kf:' + p.fg + ';--km:' + p.meta + ';--kl:' + p.line : ''; }
+  function kv(p) { return p ? '--kb:' + p.bg + ';--kf:' + p.fg + ';--km:' + p.meta + ';--kl:' + p.line + (p.img ? ';--ki:url(&quot;' + String(p.img).replace(/["'()\s<>&]/g, encodeURIComponent) + '&quot;);--kio:' + (+p.op || 0) : '') : ''; }
   function kAttr(p, cls) { return p ? ' class="' + cls + ' kc' + (p.ciemne ? ' kc-dark' : '') + '" style="' + kv(p) + '"' : ' class="' + cls + '"'; }
   function dayPal(d, evs) {
     for (var i = 0; i < evs.length; i++) if (evs[i].kol) return evs[i].kol;
@@ -99,7 +99,7 @@
   function open(e) {
     $('evd-img').src = e.img; $('evd-img').alt = '';
     $('evd-title').textContent = e.title;
-    var eb = dlg.querySelector('.evd-b'); if (eb) { eb.className = 'evd-b' + (e.kol ? ' kc' + (e.kol.ciemne ? ' kc-dark' : '') : ''); if (e.kol) eb.setAttribute('style', kv(e.kol)); else eb.removeAttribute('style'); }
+    var eb = dlg.querySelector('.evd-b'); if (eb) { eb.className = 'evd-b' + (e.kol ? ' kc' + (e.kol.ciemne ? ' kc-dark' : '') : ''); if (e.kol) eb.setAttribute('style', kv(e.kol).replace(/&quot;/g, '"')); else eb.removeAttribute('style'); }
     $('evd-when').textContent = dateLong(e) + ', ' + timeRange(e) + ' · ' + e.place;
     var ry = $('evd-rytm'); if (ry) { ry.textContent = e.rytm ? 'Powtarza się: ' + e.rytm : ''; ry.hidden = !e.rytm; }
     $('evd-desc').innerHTML = e.descHtml || ''; // HTML oczyszczony po stronie serwera (biała lista)

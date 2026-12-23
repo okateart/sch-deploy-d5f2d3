@@ -800,6 +800,9 @@ html[data-live] .btn-watch .w-on { display: inline; }
 .pv-b.kc .pv-when { color: var(--km); }
 .pv-b.kc .chip { background: transparent; color: var(--kf); box-shadow: inset 0 0 0 1px var(--kl); }
 .evd-b.kc { background: var(--kb); color: var(--kf); }
+/* t529u/t530u: grafika tła koloru (dni, wydarzenia) – warstwa pod tekstem z regulowanym kryciem; kolor zostaje pod spodem */
+.kc[style*="--ki:"], .cp.kp[style*="--ki:"] { position: relative; isolation: isolate; }
+.kc[style*="--ki:"]::before, .cp.kp[style*="--ki:"]::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background: var(--ki) center / cover no-repeat; opacity: var(--kio, .35); }
 .evd-b.kc .evd-when { color: var(--kf); }
 .evd-b.kc .evd-rytm { color: var(--km); }
 .evd-b.kc .chip { background: transparent; color: var(--kf); box-shadow: inset 0 0 0 1px var(--kl); }

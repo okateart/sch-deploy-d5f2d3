@@ -994,7 +994,7 @@ class PanelPlugin extends Plugin
     }
 
     /** Pole „Wyróżnij kolorem”: próbnik koloru, gotowe próbki w palecie strony, „Domyślny / brak” i podgląd z automatycznym kontrastem. */
-    private function kolorField(string $name, string $nameBrak, string $cur, bool $zBrak = true, string $domyslny = ''): string
+    private function kolorField(string $name, string $nameBrak, string $cur, bool $zBrak = true, string $domyslny = '', ?array $tlo = null): string
     {
         $K = $this->kolorKal();
         $cur = $K::norm($cur);
@@ -1012,9 +1012,50 @@ class PanelPlugin extends Plugin
         }
         $o .= '</details>';
         if ($zBrak) $o .= '<label class="chip-opt klr-none"><input type="checkbox" name="' . $this->h($nameBrak) . '" value="1" data-kolor-none' . ($cur === '' ? ' checked' : '') . '> ' . ($domyslny !== '' ? 'Domyślny kolor strony' : 'Domyślny / brak wyróżnienia') . '</label>';
+        if ($tlo !== null) $o .= $this->kolorTloPole($tlo);
         $o .= '<span class="klr-prev" data-kolor-prev aria-live="polite"><b>Tak będzie wyglądać napis</b><small>Data, godzina i miejsce · automatyczny kontrast</small></span>';
         $o .= '</div>';
         return $o;
+    }
+
+    /** t529u/t530u: grafika tła pod kolorem – z galerii albo z dysku, suwak widoczności 0–100 %, usuwanie. $t = ['k' => klucz pól, 'url' => obecna grafika, 'op' => 0–100, 'opis' => dopisek]. */
+    private function kolorTloPole(array $t): string
+    {
+        $k = preg_replace('/[^a-z0-9_]/', '', strtolower((string)$t['k']));
+        $url = (string)($t['url'] ?? ''); $op = max(0, min(100, (int)($t['op'] ?? 35)));
+        $o = '<div class="fld kt-fld" data-kt>'
+            . '<span class="klr-grp-l">Grafika tła (nieobowiązkowa)</span>'
+            . '<div class="preview preview-sm" data-img-preview>' . ($url !== '' ? '<img src="' . $this->h($url) . '" alt="Obecna grafika tła">' : '<p class="hint">Brak grafiki – tło to sam kolor.</p>') . '</div>'
+            . $this->imagePickerControl('kt_f_' . $k, 'kt_f_' . $k, ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'kt_g_' . $k])
+            . '<label class="kt-op"><span>Widoczność grafiki</span> <input type="range" min="0" max="100" step="5" name="kt_op_' . $k . '" value="' . $op . '" data-kt-op aria-label="Widoczność grafiki tła w procentach"> <output data-kt-op-out>' . $op . '%</output></label>'
+            . ($url !== '' ? '<label class="chip-opt kt-del"><input type="checkbox" name="kt_usun_' . $k . '" value="1" data-kt-del> Usuń grafikę tła przy zapisie</label>' : '')
+            . '<p class="hint">Grafika leży na kolorze: 0% = sam kolor, 100% = pełna grafika. Kontrast napisu jest liczony z koloru, więc przy grafice zależy też od niej – wybierz spokojną grafikę w podobnej jasności co kolor albo zmniejsz widoczność, jeśli napis w podglądzie słabo widać.' . (($t['opis'] ?? '') !== '' ? ' ' . $this->h((string)$t['opis']) : '') . '</p>'
+            . '</div>';
+        return $o;
+    }
+
+    /** Zapis grafiki tła z kolorTloPole: nowa (dysk/galeria) albo dotychczasowa z nową widocznością; null = brak grafiki. Stare pliki zostają na serwerze. */
+    private function zapiszKolorTlo(string $k, string $dir, ?array $stary, array &$errors, string $lab): ?array
+    {
+        $k = preg_replace('/[^a-z0-9_]/', '', strtolower($k));
+        try {
+            $n = $this->upload('kt_f_' . $k, $dir);
+            if ($n === '') $n = $this->copyFromGallery((string)($_POST['kt_g_' . $k] ?? ''), $dir);
+        } catch (\DomainException $e) { $errors[] = $lab . ' – grafika tła: ' . $e->getMessage(); return $stary; }
+        $op = isset($_POST['kt_op_' . $k]) ? max(0, min(100, (int)$_POST['kt_op_' . $k])) : (int)($stary['op'] ?? 35);
+        if ($n !== '') return ['plik' => $n, 'op' => $op];
+        if (!empty($_POST['kt_usun_' . $k]) || !$stary) return null;
+        return ['plik' => $stary['plik'], 'op' => $op];
+    }
+
+    /** Adres URL pliku z katalogu strony (user/pages/…). */
+    private function plikStronyUrl(string $dir, string $name): string
+    {
+        $root = rtrim((string)realpath((string)$this->grav['locator']->findResource('page://', true)), '/');
+        $path = rtrim((string)realpath($dir), '/');
+        if ($name === '' || $root === '' || $path === '' || !str_starts_with($path . '/', $root . '/')) return '';
+        $rel = trim((string)$this->grav['locator']->findResource('page://', false), '/') ?: 'user/pages';
+        return rtrim((string)$this->grav['uri']->rootUrl(false), '/') . '/' . $rel . ($path !== $root ? '/' . substr($path, strlen($root) + 1) : '') . '/' . rawurlencode($name);
     }
 
     /** Domyślne kolory niedziel i świąt (Boże Narodzenie, Wielkanoc) w kalendarzu. */
@@ -1035,6 +1076,9 @@ class PanelPlugin extends Plugin
                 if ($n === '') $errors[] = $lab . ': zły format koloru. Wybierz kolor z palety albo wpisz go jako #rrggbb.';
                 else $cur[$k] = $nowe[$k] = $n;
             }
+            $tloDir = $K::tloDir($this->grav);
+            foreach (['niedziela' => 'Niedziele', 'swieta' => 'Święta'] as $k => $lab) $cur[$k . '_tlo'] = $this->zapiszKolorTlo($k, $tloDir, $cur[$k . '_tlo'] ?? null, $errors, $lab);
+            $stareTla = []; foreach ($cur['okresy'] as $so) $stareTla[$so['id']] = $so['tlo'] ?? null;
             // okresy (Adwent, Post, własne): ręczne daty od–do, kolor, powtarzanie co roku, pokazuj/ukryj, usuń
             $okr = [];
             foreach ((array)($_POST['okr'] ?? []) as $row) {
@@ -1052,7 +1096,9 @@ class PanelPlugin extends Plugin
                 elseif (($od === '') !== ($do === '')) $errors[] = $lab . ': wpisz obie daty – od i do (albo zostaw obie puste, wtedy okres jest nieaktywny).';
                 elseif ($od !== '' && empty($row['co_roku']) && $do < $od) $errors[] = $lab . ': data „do” jest wcześniejsza niż „od”.';
                 if ($typ === 'wlasny' && $nz === '') $nz = 'Okres';
-                $n = $K::normOkres(['id' => (string)($row['id'] ?? ''), 'typ' => $typ, 'nazwa' => $nz, 'od' => $od, 'do' => $do, 'kolor' => $kn, 'co_roku' => !empty($row['co_roku']), 'wl' => !empty($row['wl'])]);
+                $rid = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($row['id'] ?? '')));
+                $tl = $this->zapiszKolorTlo('okr_' . str_replace('-', '_', $rid), $tloDir, $stareTla[$rid] ?? null, $errors, $lab);
+                $n = $K::normOkres(['id' => (string)($row['id'] ?? ''), 'typ' => $typ, 'nazwa' => $nz, 'od' => $od, 'do' => $do, 'kolor' => $kn, 'co_roku' => !empty($row['co_roku']), 'wl' => !empty($row['wl']), 'tlo' => $tl]);
                 if ($n) $okr[] = $n;
             }
             if (($_POST['akcja'] ?? '') === 'dodaj') $okr[] = $K::normOkres(['id' => 'o' . substr(bin2hex(random_bytes(4)), 0, 8), 'typ' => 'wlasny', 'nazwa' => 'Nowy okres', 'kolor' => $K::OKR_DOMYSLNY, 'co_roku' => false, 'wl' => true]);
@@ -1060,7 +1106,8 @@ class PanelPlugin extends Plugin
             if (!$errors) {
                 $dir = dirname($file);
                 if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new \RuntimeException('mkdir ' . $dir);
-                $data = Yaml::dump(['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta'], 'okresy' => array_values($cur['okresy'])], 4, 2);
+                $okZap = array_map(fn($x) => array_filter($x, fn($v) => $v !== null), array_values($cur['okresy']));
+                $data = Yaml::dump(array_filter(['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta'], 'niedziela_tlo' => $cur['niedziela_tlo'] ?? null, 'swieta_tlo' => $cur['swieta_tlo'] ?? null, 'okresy' => $okZap], fn($v) => $v !== null), 4, 2);
                 $tmp = $file . '.tmp' . getmypid();
                 if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
                 Redakcja::chron($this->grav, $file);
@@ -1071,10 +1118,11 @@ class PanelPlugin extends Plugin
         }
         $o = '<p class="lead">Dni w kalendarzu są wyróżnione kolorem: zwykłe niedziele delikatnym jasnoniebieskim, święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głęboką, świąteczną zielenią, a okresy – Adwent, Post i Twoje własne (np. obóz, rekolekcje, wakacje) – kolorem, który im nadasz, w datach, które sam wpiszesz. Kolor widać na stronie kalendarza (komputer i telefon) i w kalendarzu miesiąca w panelu. <b>Gdy kilka kolorów trafia na ten sam dzień, wygrywa:</b> 1) kolor pojedynczego wydarzenia, 2) święta, 3) własne okresy, 4) Adwent i Post, 5) zwykła niedziela. Gdy dwa okresy z tej samej grupy na siebie nachodzą, wygrywa krótszy (przy równej długości – niższy na liście). Na telefonie wydarzenia są kropkami: pełna = wspólne, pierścień = tylko ta lokalizacja, kwadracik = tylko druga. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
-        $o .= '<form method="post" class="card form form-cards" novalidate>' . $this->tok();
+        $o .= '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         $akt = ['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta']];
-        $o .= $this->formCard('niedziele', 'Zwykłe niedziele', 'Delikatny jasnoniebieski (domyślnie) – spokojne tło, na którym dobrze widać kropki i paski wydarzeń.', '#8aa6c4', $this->kolorFieldDef('kolor_niedziela', 'brak_niedziela', $akt['niedziela'], $K::DOMYSLNE['niedziela']), '☀');
-        $o .= $this->formCard('swieta', 'Święta: Boże Narodzenie i Wielkanoc', 'Głębsza, świąteczna zieleń.', '#2f6f4e', $this->kolorFieldDef('kolor_swieta', 'brak_swieta', $akt['swieta'], $K::DOMYSLNE['swieta']), '✦');
+        $ktl = fn(string $k, ?array $t) => ['k' => $k, 'url' => $K::tloUrl($this->grav, $t), 'op' => $t['op'] ?? 35];
+        $o .= $this->formCard('niedziele', 'Zwykłe niedziele', 'Delikatny jasnoniebieski (domyślnie) – spokojne tło, na którym dobrze widać kropki i paski wydarzeń.', '#8aa6c4', $this->kolorFieldDef('kolor_niedziela', 'brak_niedziela', $akt['niedziela'], $K::DOMYSLNE['niedziela'], $ktl('niedziela', $cur['niedziela_tlo'] ?? null)), '☀');
+        $o .= $this->formCard('swieta', 'Święta: Boże Narodzenie i Wielkanoc', 'Głębsza, świąteczna zieleń.', '#2f6f4e', $this->kolorFieldDef('kolor_swieta', 'brak_swieta', $akt['swieta'], $K::DOMYSLNE['swieta'], $ktl('swieta', $cur['swieta_tlo'] ?? null)), '✦');
         $o .= $this->formCard('okresy', 'Okresy: Adwent, Post i własne', 'Daty wpisujesz sam. Puste daty = okres nieaktywny. „Powtarzaj co roku” bierze tylko dzień i miesiąc (rok nie ma znaczenia), np. 29.11–24.12; okres może przechodzić przez Nowy Rok (np. 20.12–6.01).', '#8e6bb3', $this->okresyRows($cur['okresy']), '◐');
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz kolory</button> <a class="btn ghost" href="' . $b . '">Wróć na pulpit</a></div></form>';
         $this->render('Kolory kalendarza', $o);
@@ -1100,7 +1148,7 @@ class PanelPlugin extends Plugin
                 . '<label class="chip-opt"><input type="checkbox" name="' . $q . '[wl]" value="1"' . ($ok['wl'] ? ' checked' : '') . '> Pokazuj w kalendarzu</label>'
                 . ($wl ? '<label class="chip-opt okr-del"><input type="checkbox" name="' . $q . '[usun]" value="1"> Usuń przy zapisie</label>' : '')
                 . '</div>'
-                . $this->kolorField($q . '[kolor]', $q . '[brak]', $ok['kolor'] === $def ? '' : $ok['kolor'], true, $def)
+                . $this->kolorField($q . '[kolor]', $q . '[brak]', $ok['kolor'] === $def ? '' : $ok['kolor'], true, $def, ['k' => 'okr_' . str_replace('-', '_', $ok['id']), 'url' => $K::tloUrl($this->grav, $ok['tlo'] ?? null), 'op' => $ok['tlo']['op'] ?? 35])
                 . '</fieldset>';
         }
         $o .= '<p class="hint">Adwent i Post są zawsze na liście – nie da się ich usunąć, ale możesz je ukryć (odznacz „Pokazuj w kalendarzu”). Własne okresy możesz dodawać bez limitu.</p>';
@@ -1357,9 +1405,9 @@ class PanelPlugin extends Plugin
         $json(['ok' => false, 'err' => 'Nieznana akcja.'], 400);
     }
 
-    private function kolorFieldDef(string $name, string $nameBrak, string $cur, string $def): string
+    private function kolorFieldDef(string $name, string $nameBrak, string $cur, string $def, ?array $tlo = null): string
     {
-        return $this->kolorField($name, $nameBrak, $cur === $def ? '' : $cur, true, $def);
+        return $this->kolorField($name, $nameBrak, $cur === $def ? '' : $cur, true, $def, $tlo);
     }
 
     /* ---------------------------- pulpit ---------------------------- */
@@ -2069,6 +2117,10 @@ class PanelPlugin extends Plugin
                     // nowa okładka = stary kolor dominujący i znacznik „okładka wygenerowana” są nieaktualne (kolor policzy się sam, gdy będzie potrzebny)
                     if ($zmianaObrazu && $type === 'seria') unset($nh['okladka_kolor'], $nh['okladka_auto']);
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+                if (!$errors && $type === 'wydarzenie') {
+                    $kt = $this->zapiszKolorTlo('wyd', dirname($file), $this->kolorKal()::normTlo($nh['kolor_tlo'] ?? null), $errors, 'Wyróżnij kolorem');
+                    if ($kt) $nh['kolor_tlo'] = $kt; else unset($nh['kolor_tlo']);
+                }
                 if (!$errors && $type === 'aktualnosc') {
                     $tb = $this->zapiszTloGrafike(dirname($file), $nh);
                     if ($tb !== '') $errors[] = $tb;
@@ -2150,6 +2202,15 @@ class PanelPlugin extends Plugin
             [$h, $c] = $this->readMd($f);
             if (!empty($h['aktualna'])) { $h['aktualna'] = false; $this->writeMd($f, $h, $c); }
         }
+    }
+
+    /** t530u: grafika tła koloru wydarzenia (pole kolor_tlo w nagłówku wydarzenia). */
+    private function wydTloPole(array $h, string $slug): array
+    {
+        $t = $this->kolorKal()::normTlo($h['kolor_tlo'] ?? null);
+        $f = ($t && $slug !== '') ? $this->itemFile('wydarzenie', $slug) : null;
+        return ['k' => 'wyd', 'url' => $f ? $this->plikStronyUrl(dirname($f), $t['plik']) : '', 'op' => $t['op'] ?? 35,
+            'opis' => 'Grafika widać na pasku wydarzenia w siatce miesiąca i w okienku po kliknięciu. Bez wybranego koloru pod grafiką będzie ciemny grafit.'];
     }
 
     private function itemForm(string $type, array $h, string $content, array $errors, bool $edit, ?string $slug = null): string
@@ -2243,7 +2304,7 @@ class PanelPlugin extends Plugin
             $opis .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
             $opis .= $this->doAktualnosciHtml($h);
             $o .= $this->formCard('opis', 'Opis i zdjęcie', 'Szczegóły, które widać po kliknięciu w kalendarzu.', '#8a6d1f', $opis, '🖼');
-            $o .= $this->formCard('kolor', 'Wyróżnij kolorem', 'Nieobowiązkowe. Kolor tła wydarzenia w kalendarzu; napisy dobiorą się same, żeby były czytelne.', '#2f6f4e', $this->kolorField('kolor', 'kolor_brak', (string)($h['kolor'] ?? '')), '🎨');
+            $o .= $this->formCard('kolor', 'Wyróżnij kolorem', 'Nieobowiązkowe. Kolor tła wydarzenia w kalendarzu; napisy dobiorą się same, żeby były czytelne.', '#2f6f4e', $this->kolorField('kolor', 'kolor_brak', (string)($h['kolor'] ?? ''), true, '', $this->wydTloPole($h, $edit ? (string)$slug : '')), '🎨');
             if ($edit && $rep !== 'nie') $o .= $this->wyjatkiCard($h, (string)($slug ?? ''));
         } else {
             $ser = $this->switchField('aktualna', 'To jest aktualna seria', !empty($h['aktualna']), 'Aktualna seria jest pierwsza w „Nauczaniu” i na banerze. Może być tylko jedna – poprzednia przestanie być aktualna.');

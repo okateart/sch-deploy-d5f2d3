@@ -1859,7 +1859,25 @@ document.addEventListener('change', function (e) {
       var p = pal(c); prev.classList.remove('klr-off');
       prev.style.cssText = 'background:' + p.bg + ';color:' + p.fg + ';border-color:' + p.line;
       var sm = prev.querySelector('small'); sm.style.color = p.meta;
-      sm.textContent = 'Data, godzina i miejsce · tekst ' + (p.fg === '#ffffff' ? 'biały' : 'ciemny') + ' (kontrast ' + p.ratio.toFixed(1).replace('.', ',') + ':1)';
+      sm.textContent = 'Data, godzina i miejsce · tekst ' + (p.fg === '#ffffff' ? 'biały' : 'ciemny') + ' (kontrast ' + p.ratio.toFixed(1).replace('.', ',') + ':1' + (ktImg() ? ', liczony z koloru – przy grafice zależy też od niej' : '') + ')';
+      ktPaint();
+    }
+    // t529u: grafika tła pod kolorem – podgląd na żywo (warstwa z kryciem z suwaka)
+    var kt = box.querySelector('[data-kt]'), ktOp = kt && kt.querySelector('[data-kt-op]'), ktOut = kt && kt.querySelector('[data-kt-op-out]'), ktDel = kt && kt.querySelector('[data-kt-del]');
+    function ktImg() { if (!kt || (ktDel && ktDel.checked)) return ''; var im = kt.querySelector('[data-img-preview] img'); return im ? im.src : ''; }
+    function ktPaint() {
+      if (!kt) return;
+      var src = ktImg(), op = ktOp ? (+ktOp.value || 0) / 100 : .35;
+      if (ktOut) ktOut.textContent = Math.round(op * 100) + '%';
+      prev.classList.toggle('klr-img', !!src && !prev.classList.contains('klr-off'));
+      prev.style.setProperty('--ki', src ? 'url("' + src.replace(/"/g, '%22') + '")' : 'none');
+      prev.style.setProperty('--kio', String(op));
+    }
+    if (kt) {
+      if (ktOp) ktOp.addEventListener('input', function () { paint(); if (typeof markDirty === 'function') markDirty(); });
+      if (ktDel) ktDel.addEventListener('change', paint);
+      var pvEl = kt.querySelector('[data-img-preview]');
+      if (pvEl && window.MutationObserver) new MutationObserver(function () { paint(); }).observe(pvEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     }
     function set(v) { v = (v || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return false; pick.value = v; hex.value = v; if (none) none.checked = false; paint(); if (typeof markDirty === 'function') markDirty(); return true; }
     pick.addEventListener('input', function () { set(pick.value); });

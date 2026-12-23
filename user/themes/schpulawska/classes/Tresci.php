@@ -1974,10 +1974,21 @@ class Tresci
                 'link' => (string)($h['link'] ?? ''),
                 // t518u: powiązana aktualność (pole „aktualnosc” = slug, zapisywane przez „Dodaj też do Aktualności”)
                 'akt' => (string)($h['aktualnosc'] ?? ''),
-                'kol' => KolorKal::paleta(KolorKal::norm($h['kolor'] ?? '')),
+                'kol' => self::kolWydarzenia($p, $h),
             ];
         }
         return self::$memo[$mk] = $out;
+    }
+
+    /** t530u: paleta koloru wydarzenia + opcjonalna grafika tła (kolor_tlo: {plik, op}); grafika bez koloru – pod nią ciemny grafit. */
+    private static function kolWydarzenia(PageInterface $p, array $h): ?array
+    {
+        $t = KolorKal::normTlo($h['kolor_tlo'] ?? null);
+        $c = KolorKal::norm($h['kolor'] ?? '');
+        if ($c === '' && $t) $c = KolorKal::CIEMNY;
+        $pal = KolorKal::paleta($c);
+        if (!$pal || !$t) return $pal;
+        return KolorKal::zTlem($pal, self::imgFit($p, $t['plik'], 1000), $t);
     }
 
     /** Wystąpienia wydarzeń w przedziale [od, do] (znaczniki czasu).

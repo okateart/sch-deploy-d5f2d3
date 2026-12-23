@@ -147,7 +147,8 @@ class KolorKal
         if ($typ === 'adwent') $nazwa = 'Adwent';
         if ($typ === 'post') $nazwa = 'Post';
         return ['id' => $id, 'typ' => $typ, 'nazwa' => $nazwa !== '' ? $nazwa : 'Okres', 'od' => self::data($o['od'] ?? ''), 'do' => self::data($o['do'] ?? ''),
-            'kolor' => self::norm($o['kolor'] ?? '') ?: self::OKR_DOMYSLNY, 'co_roku' => !empty($o['co_roku']), 'wl' => !array_key_exists('wl', $o) || !empty($o['wl'])];
+            'kolor' => self::norm($o['kolor'] ?? '') ?: self::OKR_DOMYSLNY, 'co_roku' => !empty($o['co_roku']), 'wl' => !array_key_exists('wl', $o) || !empty($o['wl']),
+            'tlo' => self::normTlo($o['tlo'] ?? null)];
     }
 
     /** Lista okresów: Adwent i Post zawsze obecne (na początku), potem własne – w kolejności z panelu. */
@@ -212,18 +213,47 @@ class KolorKal
     public static function ustawienia($grav): array
     {
         $o = self::DOMYSLNE;
+        $o['niedziela_tlo'] = $o['swieta_tlo'] = null;
         $o['okresy'] = self::okresy([]);
         try {
             $f = self::plik($grav);
             if (is_file($f)) {
                 $y = \Grav\Common\Yaml::parse((string)file_get_contents($f));
                 if (is_array($y)) {
-                    foreach (['niedziela', 'swieta'] as $k) { $c = self::norm($y[$k] ?? ''); if ($c !== '') $o[$k] = $c; }
+                    foreach (['niedziela', 'swieta'] as $k) { $c = self::norm($y[$k] ?? ''); if ($c !== '') $o[$k] = $c; $o[$k . '_tlo'] = self::normTlo($y[$k . '_tlo'] ?? null); }
                     $o['okresy'] = self::okresy($y);
                 }
             }
         } catch (\Throwable $e) {}
         return $o;
+    }
+
+    /** t529u: grafika tła koloru: ['plik' => nazwa pliku, 'op' => 0–100 (krycie grafiki)] albo null (brak = jak dotąd). */
+    public static function normTlo($t): ?array
+    {
+        if (!is_array($t)) return null;
+        $p = basename(str_replace("\\", '/', (string)($t['plik'] ?? '')));
+        if ($p === '' || !preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|webp|gif)$/i', $p)) return null;
+        $op = isset($t['op']) ? (int)$t['op'] : 35;
+        return ['plik' => $p, 'op' => max(0, min(100, $op))];
+    }
+
+    /** Katalog i adres URL grafik tła dni (obok pliku kolorów: 90.wspolne/). */
+    public static function tloDir($grav): string { return dirname(self::plik($grav)); }
+    public static function tloUrl($grav, ?array $t): string
+    {
+        if (!$t) return '';
+        $rel = trim((string)$grav['locator']->findResource('page://', false), '/');
+        $base = rtrim((string)$grav['uri']->rootUrl(false), '/');
+        return $base . '/' . ($rel !== '' ? $rel : 'user/pages') . '/' . dirname(self::PLIK) . '/' . rawurlencode($t['plik']);
+    }
+
+    /** Paleta + grafika tła (img = URL, op = krycie 0–1). Bez grafiki = sama paleta (wstecznie zgodne). */
+    public static function zTlem(?array $pal, string $url, ?array $t): ?array
+    {
+        if (!$pal || !$t || $url === '') return $pal;
+        $pal['img'] = $url; $pal['op'] = round($t['op'] / 100, 2);
+        return $pal;
     }
 
     /** Dane dla JS kalendarza: palety domyślne i lista dat świąt (rok poprzedni … +3 lata). */
@@ -232,12 +262,13 @@ class KolorKal
         $u = self::ustawienia($grav);
         $r = (int)date('Y');
         $okr = [];
-        foreach ($u['okresy'] as $i => $o) $okr[$i] = ['nazwa' => $o['nazwa'], 'pal' => self::paleta($o['kolor'])];
+        foreach ($u['okresy'] as $i => $o) $okr[$i] = ['nazwa' => $o['nazwa'], 'pal' => self::zTlem(self::paleta($o['kolor']), self::tloUrl($grav, $o['tlo'] ?? null), $o['tlo'] ?? null)];
         $dni = self::dniOkresow($u['okresy'], $r - 1, $r + 3);
         $uzyte = array_flip(array_values(array_unique($dni)));
         // do JS tylko okresy, które mają jakieś dni (indeksy zachowane jako klucze obiektu)
         $okr = array_intersect_key($okr, $uzyte);
-        return ['nd' => self::paleta($u['niedziela']), 'sw' => self::paleta($u['swieta']), 'swieta' => self::swieta($r - 1, $r + 3),
+        return ['nd' => self::zTlem(self::paleta($u['niedziela']), self::tloUrl($grav, $u['niedziela_tlo']), $u['niedziela_tlo']),
+            'sw' => self::zTlem(self::paleta($u['swieta']), self::tloUrl($grav, $u['swieta_tlo']), $u['swieta_tlo']), 'swieta' => self::swieta($r - 1, $r + 3),
             'okr' => (object)$okr, 'okd' => (object)$dni];
     }
 }

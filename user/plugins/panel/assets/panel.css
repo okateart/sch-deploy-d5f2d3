@@ -835,3 +835,12 @@ body[data-swieta] > *:not(#pn-swieta){position:relative;z-index:1}
 .gal-up-msg, .tgal-up-msg { font-size: .84rem; margin: 0 0 8px; color: #2b4d2e; }
 .gal-up-msg.err, .tgal-up-msg.err { color: #b10e0e; }
 .tgal-it.is-new, .gal-dlg-it.is-new { border-color: #2b6cb0; box-shadow: 0 0 0 2px rgba(43,108,176,.28); }
+
+/* t529u/t530u: grafika tła pod kolorem (kolory kalendarza, wyróżnienie wydarzenia) */
+.kt-fld{margin:.6rem 0 .4rem;padding:.6rem .7rem;border:1px dashed #c9c1b6;border-radius:10px}
+.kt-fld .preview-sm img{max-height:90px;border-radius:8px}
+.kt-op{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 .2rem;font-weight:600}
+.kt-op input[type=range]{flex:1 1 10rem;max-width:18rem;accent-color:#2f5d62}
+.kt-op output{min-width:3.2em;font-variant-numeric:tabular-nums}
+.klr-prev.klr-img{position:relative;isolation:isolate}
+.klr-prev.klr-img::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ki) center/cover no-repeat;opacity:var(--kio,.35);pointer-events:none}
