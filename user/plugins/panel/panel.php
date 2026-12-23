@@ -2323,6 +2323,41 @@ class PanelPlugin extends Plugin
         return $o . '</div>';
     }
 
+    /** t493u: kafelki „Nasza obecność w internecie” (strona Odwiedź nas). */
+    private function odwMediaPola(array $O): string
+    {
+        $typy = ['fb' => 'Facebook', 'yt' => 'YouTube', 'ig' => 'Instagram', 'sp' => 'Spotify', 'ap' => 'Apple Podcasts', 'www' => 'Inny link'];
+        $o = $this->switchField('odw_pokaz_media', 'Pokaż ten pas', ($O['pokaz_media'] ?? true) !== false, '');
+        $o .= $this->field('odw_media_tytul', 'Nagłówek pasa', '<input id="odw_media_tytul" name="odw_media_tytul" maxlength="120" value="' . $this->h((string)($O['media_tytul'] ?? 'Nasza obecność w internecie')) . '">');
+        $list = array_values((array)($O['media'] ?? []));
+        $list[] = []; $list[] = [];
+        $o .= '<p class="hint">Każdy wiersz to jeden kafelek. „Kolejność” – mniejsza liczba wyżej. Pusty wiersz (bez nazwy i linku) jest pomijany, więc dwa ostatnie służą do dodania nowych kafelków.</p>';
+        foreach ($list as $i => $m) {
+            $m = (array)$m;
+            $o .= '<div class="fsub" style="border:1px solid var(--line,#e2ddd5);border-radius:8px;padding:.6rem .8rem;margin:.5rem 0">'
+                . '<div class="row2">'
+                . $this->field('odw_m_typ_' . $i, 'Rodzaj (ikona)', $this->selectOpts('odw_m_typ[' . $i . ']', $typy, (string)($m['typ'] ?? 'www')), '', 'fld-short')
+                . $this->field('odw_m_kol_' . $i, 'Kolejność', '<input id="odw_m_kol_' . $i . '" name="odw_m_kol[' . $i . ']" type="number" step="1" value="' . (($i + 1) * 10) . '" style="max-width:7em">', '', 'fld-short')
+                . '</div><div class="row2">'
+                . $this->field('odw_m_nazwa_' . $i, 'Nazwa', '<input id="odw_m_nazwa_' . $i . '" name="odw_m_nazwa[' . $i . ']" maxlength="80" value="' . $this->h((string)($m['nazwa'] ?? '')) . '">')
+                . $this->field('odw_m_opis_' . $i, 'Opis', '<input id="odw_m_opis_' . $i . '" name="odw_m_opis[' . $i . ']" maxlength="160" value="' . $this->h((string)($m['opis'] ?? '')) . '">')
+                . '</div>'
+                . $this->field('odw_m_link_' . $i, 'Link', '<input id="odw_m_link_' . $i . '" name="odw_m_link[' . $i . ']" type="url" inputmode="url" placeholder="https://…" value="' . $this->h((string)($m['link'] ?? '')) . '">')
+                . ($m ? '<label class="inline"><input type="checkbox" name="odw_m_usun[' . $i . ']" value="1"> Usuń ten kafelek</label>' : '')
+                . '</div>';
+        }
+        return $o;
+    }
+
+    /** t493u: ciemny pas z adresem i mapą (strona Odwiedź nas). */
+    private function odwAdresPola(array $O): string
+    {
+        $adr = str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string)($O['adres'] ?? ''));
+        return $this->switchField('odw_pokaz_adres', 'Pokaż ten pas', ($O['pokaz_adres'] ?? true) !== false, '')
+            . $this->field('odw_adres', 'Adres (każda linia osobno)', '<textarea id="odw_adres" name="odw_adres" rows="3">' . $this->h(strip_tags($adr)) . '</textarea>', 'Np. nazwa kościoła w pierwszej linii, ulica w drugiej. To jest tekst tylko tej strony – adres i godziny w nagłówku strony głównej oraz przycisk „Jak dojechać” ustawiasz w zakładce „Strona główna”.')
+            . $this->field('odw_mapa', 'Mapa Google', '<input id="odw_mapa" name="odw_mapa" value="' . $this->h((string)($O['mapa'] ?? '')) . '">', 'W Mapach Google: Udostępnij → „Umieść mapę” → Kopiuj HTML i wklej tutaj (cały kod albo sam link). Puste = bez mapy.');
+    }
+
     /** t490u: pola pasa „Zaproszenie pastora” (strona Odwiedź nas). */
     private function pastorPola(array $O, string $dir): string
     {
@@ -3762,6 +3797,27 @@ class PanelPlugin extends Plugin
                 foreach (['pastor_osoba' => 80, 'pastor_rola' => 80, 'pastor_cytat' => 600] as $pk => $pl) {
                     if (isset($_POST[$pk])) $h['odwiedz'][$pk] = mb_substr(trim(strip_tags((string)$_POST[$pk])), 0, $pl);
                 }
+                // t493u: pozostałe pasy strony (widoczność, internet, adres i mapa)
+                foreach (['pokaz_pastor', 'pokaz_media', 'pokaz_adres'] as $pk) $h['odwiedz'][$pk] = !empty($_POST['odw_' . $pk]);
+                $h['odwiedz']['media_tytul'] = mb_substr(trim(strip_tags((string)($_POST['odw_media_tytul'] ?? ''))), 0, 120);
+                $typy = ['fb', 'yt', 'ig', 'sp', 'ap', 'www'];
+                $rows = [];
+                foreach ((array)($_POST['odw_m_nazwa'] ?? []) as $i => $nz) {
+                    $nz = mb_substr(trim(strip_tags((string)$nz)), 0, 80);
+                    $ln = trim((string)($_POST['odw_m_link'][$i] ?? ''));
+                    if (!empty($_POST['odw_m_usun'][$i]) || ($nz === '' && $ln === '')) continue;
+                    if ($ln !== '' && !preg_match('~^(https?://|/)~i', $ln)) $ln = 'https://' . ltrim($ln, '/');
+                    $ty = (string)($_POST['odw_m_typ'][$i] ?? 'www');
+                    $rows[] = ['k' => (float)($_POST['odw_m_kol'][$i] ?? $i), 'i' => $i, 'v' => ['typ' => in_array($ty, $typy, true) ? $ty : 'www', 'nazwa' => $nz, 'opis' => mb_substr(trim(strip_tags((string)($_POST['odw_m_opis'][$i] ?? ''))), 0, 160), 'link' => mb_substr($ln, 0, 400)]];
+                }
+                usort($rows, fn($a, $b) => [$a['k'], $a['i']] <=> [$b['k'], $b['i']]);
+                $h['odwiedz']['media'] = array_column($rows, 'v');
+                $adr = preg_split('/\r?\n/', trim(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string)($_POST['odw_adres'] ?? '')))));
+                $h['odwiedz']['adres'] = implode('<br>', array_filter(array_map(fn($x) => mb_substr(trim($x), 0, 160), $adr), 'strlen'));
+                $mapa = trim((string)($_POST['odw_mapa'] ?? ''));
+                if (preg_match('~src=["\']([^"\']+)~i', $mapa, $mm)) $mapa = html_entity_decode($mm[1]);
+                if ($mapa !== '' && !preg_match('~^https://(www\.)?(google\.[a-z.]+/maps|maps\.google\.[a-z.]+)/~i', $mapa)) { $errors[] = 'Mapa: wklej link „Umieść mapę” z Map Google (adres zaczyna się od https://www.google.com/maps/embed…) albo cały kod <iframe>.'; }
+                else $h['odwiedz']['mapa'] = $mapa;
             }
             if (!$errors) {
                 try { $this->zapiszGalerieStrony($h, dirname($file)); } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
@@ -3780,7 +3836,7 @@ class PanelPlugin extends Plugin
         $toc = [['naglowek', 'Nagłówek']];
         if ($grupyPage) $toc[] = ['grupy', 'Lista grup'];
         $toc[] = ['tresc', 'Treść i zdjęcie'];
-        if (is_array($h['odwiedz'] ?? null)) $toc[] = ['pastor', 'Zaproszenie pastora'];
+        if (is_array($h['odwiedz'] ?? null)) { $toc[] = ['pastor', 'Zaproszenie pastora']; $toc[] = ['internet', 'Internet']; $toc[] = ['adres', 'Adres i mapa']; }
         $toc[] = ['galeria-strony', 'Galeria zdjęć'];
         $o .= $this->formToc($toc);
         $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
@@ -3798,9 +3854,14 @@ class PanelPlugin extends Plugin
         if ($grupyPage) $o .= $this->formCard('grupy', 'Lista grup', 'Poszczególne grupy: nazwa, opis i dane kontaktowe.', '#6b4f9a', $this->grupyFormFields($h), '◎');
         $h['_dir'] = dirname($file);
         $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Główny tekst strony i zdjęcie pod tytułem.', '#8a6d1f',
-            $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, (!empty($h['odwiedz']) ? 'Pod tą treścią strona sama dokłada pasy: cytat pastora, kafelki „Nasza obecność w internecie” oraz adres z mapą (ustawienia strony, pole „odwiedz”) – nie wklejaj ich tutaj. ' : '') . 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
+            $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, (!empty($h['odwiedz']) ? 'Pod tą treścią strona sama dokłada pasy: cytat pastora, kafelki „Nasza obecność w internecie” oraz adres z mapą – edytujesz je niżej w kartach „Zaproszenie pastora”, „Nasza obecność w internecie” i „Adres i mapa”, nie wklejaj ich tutaj. ' : '') . 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
             . $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)'), '🖼');
-        if (is_array($h['odwiedz'] ?? null)) $o .= $this->formCard('pastor', 'Zaproszenie pastora', 'Ciemny pas z cytatem i zdjęciem pastora pod treścią strony.', '#3a3a3a', $this->pastorPola($h['odwiedz'], dirname($file)), '☺');
+        if (is_array($h['odwiedz'] ?? null)) {
+            $O = $h['odwiedz'];
+            $o .= $this->formCard('pastor', 'Zaproszenie pastora', 'Ciemny pas z cytatem i zdjęciem pastora pod treścią strony.', '#3a3a3a', $this->switchField('odw_pokaz_pastor', 'Pokaż ten pas', ($O['pokaz_pastor'] ?? true) !== false, '') . $this->pastorPola($O, dirname($file)), '☺');
+            $o .= $this->formCard('internet', 'Nasza obecność w internecie', 'Kafelki z linkami do Facebooka, YouTube, Instagrama, podcastów itd.', '#2f5d62', $this->odwMediaPola($O), '↗');
+            $o .= $this->formCard('adres', 'Adres i mapa', 'Ciemny pas na dole strony: adres i mapa Google.', '#1f2a33', $this->odwAdresPola($O), '⌖');
+        }
         $o .= $this->formCard('galeria-strony', 'Galeria zdjęć', 'Kilka zdjęć na stronie: pokaz slajdów z przejściami albo siatka zdjęć obok siebie.', '#3f6f5a', $this->galeriaStronyEdytor($h, dirname($file)), '▦');
         $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/strony') . '</form>';
         $zbSl = $this->sekcjaZbiorcza(preg_replace('/^\d+\./', '', basename($rel)), $h);

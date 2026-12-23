@@ -2,7 +2,7 @@
 {% set O = h.odwiedz ?? null %}
 {% if O %}
 <div class="prose on-pasy">
-  {% if O.pastor_cytat ?? '' %}
+  {% if (O.pastor_cytat ?? '') and (O.pokaz_pastor ?? true) is not same as(false) %}
   {# t490u: wycięta postać pastora na całą wysokość pasa (cień + światło od góry); pastor_styl: wyciety | kolo.
      Brak pastor_styl = wyciety; stary plik ZbyszekT.png (np. z kopii redakcyjnej) zamieniamy na wyciętą wersję, jeśli jest. #}
   {% set pStyl = O.pastor_styl ?? 'wyciety' %}
@@ -18,16 +18,16 @@
     <blockquote class="on-pastor-q"><p>{{ O.pastor_cytat }}</p><footer><strong>{{ O.pastor_osoba }}</strong><span>{{ O.pastor_rola }}</span></footer></blockquote>
   </div></div>
   {% endif %}
-  {% if (O.media ?? [])|length %}
+  {% if (O.media ?? [])|length and (O.pokaz_media ?? true) is not same as(false) %}
   <div class="wrap narrow on-media">
     <h2>{{ O.media_tytul ?? 'Nasza obecność w internecie' }}</h2>
     <div class="on-social">
-      {% set ic = {fb: 'f', yt: '▶', ig: '◎', sp: '♫', ap: '🎙'} %}
+      {% set ic = {fb: 'f', yt: '▶', ig: '◎', sp: '♫', ap: '🎙', www: '↗'} %}
       {% for s in O.media %}<a class="on-s on-s-{{ s.typ }}" href="{{ s.link }}" target="_blank" rel="noopener"><span class="on-s-ic" aria-hidden="true">{{ ic[s.typ] ?? '↗' }}</span><span class="on-s-t"><strong>{{ s.nazwa }}</strong><small>{{ s.opis }}</small></span></a>{% endfor %}
     </div>
   </div>
   {% endif %}
-  {% if (O.adres ?? '') or (O.mapa ?? '') %}
+  {% if ((O.adres ?? '') or (O.mapa ?? '')) and (O.pokaz_adres ?? true) is not same as(false) %}
   <div class="on-band on-adres"><div class="on-band-in">
     {% if O.adres ?? '' %}<h4>{{ O.adres|striptags('<br>')|raw }}</h4>{% endif %}
     {% if O.mapa ?? '' %}<div class="embed"><iframe src="{{ O.mapa }}" title="Mapa dojazdu" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{% endif %}
