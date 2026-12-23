@@ -2034,7 +2034,7 @@ class PanelPlugin extends Plugin
         }
         $pod .= $this->tagEditor(\Grav\Plugin\Panel\Galeria::parsujTagi($h['tagi'] ?? []), 'tagi', 'Tagi', 'Np. „adwent”, „szkoła niedzielna”. Ułatwiają wyszukanie i grupowe oznaczanie wpisów.', 'wpis-tags')
             . $this->tagDatalist($this->wszystkieTagiWpisow(), 'wpis-tags');
-        $o .= $this->formCard('podstawy', 'Podstawy', 'Tytuł, miejsce publikacji i tagi.', '#b2462e', $pod, '✎');
+        $o .= $this->formCard('podstawy', 'Podstawy', 'Tytuł, miejsce publikacji i tagi.', '#7a6a9e', $pod, '✎');
         if ($type === 'aktualnosc') {
             $vis = $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
             $vis .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
@@ -2107,7 +2107,7 @@ class PanelPlugin extends Plugin
             $ser .= $this->emojiField('opis_dymek', 'Krótki opis do dymka (nieobowiązkowy)', (string)($h['opis_dymek'] ?? ''), 'Zwykły tekst (można dodać emoji). Pokazuje się po najechaniu na serię. Puste = opis serii bez formatowania.', 2);
             $ser .= $this->field('kaznodzieja', 'Kaznodzieja (nieobowiązkowy)', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja_domyslny') . '">', 'YouTube nie podaje kaznodziei. Wpisz, jeśli w serii mówi głównie jedna osoba.');
             $ser .= $this->imageField($h['okladka'] ?? '', 'seria', $h, 'Okładka serii (najlepiej kwadrat)');
-            $o .= $this->formCard('seria', 'Seria nauczań', 'Czy to aktualna seria, opis, kaznodzieja i okładka.', '#b2462e', $ser, '▶');
+            $o .= $this->formCard('seria', 'Seria nauczań', 'Czy to aktualna seria, opis, kaznodzieja i okładka.', '#7a6a9e', $ser, '▶');
         }
         if ($type === 'wydarzenie' && $edit && $slug) {
             $cykl = ($h['powtarzaj'] ?? 'nie') !== 'nie';
@@ -2492,7 +2492,7 @@ class PanelPlugin extends Plugin
     {
         $b = $this->h($this->base());
         $ks = array_values((array)($h['kazania'] ?? []));
-        $o = '<section class="fcard" id="karta-nauczania" style="margin-top:1.2rem;--fc:#b2462e"><div class="fcard-h"><span class="fcard-ic" aria-hidden="true">▶</span><div><h2>Nauczania i opisy</h2><p class="fcard-sub">Edytuj wpisane nauczania tej serii albo dociągnij opisy z YouTube i Spotify (np. gdy opis został dopisany później).</p></div></div><div class="fcard-b">';
+        $o = '<section class="fcard" id="karta-nauczania" style="margin-top:1.2rem;--fc:#7a6a9e"><div class="fcard-h"><span class="fcard-ic" aria-hidden="true">▶</span><div><h2>Nauczania i opisy</h2><p class="fcard-sub">Edytuj wpisane nauczania tej serii albo dociągnij opisy z YouTube i Spotify (np. gdy opis został dopisany później).</p></div></div><div class="fcard-b">';
         $o .= '<div class="kaz-bar" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem">'
             . '<button class="btn primary" type="submit" formaction="' . $b . '/kazania/dociagnij-opisy" formmethod="post" formnovalidate name="seria" value="' . $this->h($slug) . '">Dociągnij opisy z YouTube i Spotify</button>'
             . '<a class="btn ghost" href="' . $b . '/kazanie?seria=' . rawurlencode($slug) . '">＋ Dodaj nauczanie do tej serii</a></div>';
@@ -2561,7 +2561,7 @@ class PanelPlugin extends Plugin
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $o .= $this->formToc([['nauczanie', 'Nauczanie']]);
         $fetchBtn = '<div class="kaz-fetch-row"><button type="button" class="btn ghost sm" data-fetch-opis="' . $b . '/kazanie/opis">Pobierz opis z YouTube / Spotify</button><span class="hint" data-fetch-status></span></div>';
-        $o .= $this->formCard('nauczanie', 'Nowe nauczanie', 'Dodaj jedno nauczanie do wybranej serii.', '#b2462e',
+        $o .= $this->formCard('nauczanie', 'Nowe nauczanie', 'Dodaj jedno nauczanie do wybranej serii.', '#7a6a9e',
             $this->field('seria', 'Seria', $opt, 'Nie ma serii na liście? Najpierw dodaj nową serię.')
             . $this->field('tytul', 'Tytuł nauczania', '<input id="tytul" name="tytul" required value="' . $this->h($in('tytul')) . '">')
             . $this->field('kaznodzieja', 'Kaznodzieja', '<input id="kaznodzieja" name="kaznodzieja" placeholder="np. Pastor Zbyszek Tarkowski" value="' . $this->h($in('kaznodzieja')) . '">')
@@ -2619,7 +2619,7 @@ class PanelPlugin extends Plugin
             . '<input type="hidden" id="seria" value="' . $this->h($slug) . '">';
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $fetchBtn = '<div class="kaz-fetch-row"><button type="button" class="btn ghost sm" data-fetch-opis="' . $b . '/kazanie/opis">Pobierz opis z YouTube / Spotify</button><span class="hint" data-fetch-status></span></div>';
-        $o .= $this->formCard('nauczanie', 'Edycja nauczania #' . $nr, 'Seria: ' . (string)($h['title'] ?? $slug), '#b2462e',
+        $o .= $this->formCard('nauczanie', 'Edycja nauczania #' . $nr, 'Seria: ' . (string)($h['title'] ?? $slug), '#7a6a9e',
             $this->field('tytul', 'Tytuł nauczania', '<input id="tytul" name="tytul" required value="' . $v('tytul') . '">')
             . $this->field('kaznodzieja', 'Kaznodzieja', '<input id="kaznodzieja" name="kaznodzieja" value="' . $v('kaznodzieja') . '">')
             . $this->field('data', 'Data nauczania', '<input id="data" name="data" type="date" value="' . $v('data') . '">', '', 'fld-short')
@@ -3180,7 +3180,7 @@ class PanelPlugin extends Plugin
             }
             $haslo .= $this->formSub('Kafelki pod hasłem', $fk);
         }
-        $o .= $this->formCard('haslo', 'Hasło na górze strony', 'Duży dwuliniowy napis (albo grafika) na zdjęciu. Przyciski, kafelki, plakietka i opis są domyślnie ukryte – włączysz je przełącznikami.', '#b2462e', $haslo, '✎');
+        $o .= $this->formCard('haslo', 'Hasło na górze strony', 'Duży dwuliniowy napis (albo grafika) na zdjęciu. Przyciski, kafelki, plakietka i opis są domyślnie ukryte – włączysz je przełącznikami.', '#7a6a9e', $haslo, '✎');
 
         $tla = (array)($H['tla'] ?? []);
         if (!$tla && $g($H, 'zdjecie') !== '') $tla = [['plik' => $g($H, 'zdjecie'), 'czas' => $H['tlo_czas'] ?? 8, 'punkt' => $H['tlo_punkt'] ?? '45% 40%', 'opis' => $g($H, 'zdjecie_opis')]];
@@ -3238,7 +3238,7 @@ class PanelPlugin extends Plugin
                 . '</div><div class="clk-demo" data-clk-demo data-styl="' . $this->h($styl) . '" hidden></div>');
         $o .= $this->formCard('odliczanie', 'Odliczanie i transmisja', 'Do czego liczy zegar, teksty, przycisk i wygląd cyfr.', '#2f5d62', $odl, '⏱');
 
-        $o .= $this->formCard('nauczanie', 'Najnowsze kazanie', 'Sekcja z najnowszym kazaniem: nazwa serii z numerem części, tytuł, mówca, pełny opis (pobierany automatycznie z YouTube lub Spotify) i linki.', '#b2462e',
+        $o .= $this->formCard('nauczanie', 'Najnowsze kazanie', 'Sekcja z najnowszym kazaniem: nazwa serii z numerem części, tytuł, mówca, pełny opis (pobierany automatycznie z YouTube lub Spotify) i linki.', '#7a6a9e',
             $this->formSub('Teksty', $this->emojiField('sekcje_kazania_opis', 'Krótki dopisek (nieobowiązkowy)', $g($S, 'kazania_opis'), 'Zostaw puste – pod tytułem wyświetla się pełny opis kazania z YouTube lub Spotify. Wpisany dopisek pojawi się małym drukiem pod opisem.', 2, ' maxlength="200"'))
             . $this->formSub('Karuzela', $this->field('sekcje_kazania_liczba', 'Ile ostatnich nauczań w karuzeli', '<input id="sekcje_kazania_liczba" name="sekcje_kazania_liczba" type="number" min="1" max="16" inputmode="numeric" value="' . $this->h($g($S, 'kazania_liczba') !== '' ? $g($S, 'kazania_liczba') : '8') . '">', 'Od 1 do 16 (domyślnie 8). Najnowsze nauczanie jest pokazane osobno nad karuzelą i nie liczy się do tej liczby.', 'fld-num')
                 . $this->switchField('sekcje_kazania_przesuwanie', 'Przesuwaj nauczania same', !array_key_exists('kazania_przesuwanie', $S) || !empty($S['kazania_przesuwanie']), 'Karuzela przesuwa się sama w pętli. Odwiedzający może przesuwać ręcznie i wstrzymać przesuwanie.')), '▶');
@@ -3843,7 +3843,7 @@ class PanelPlugin extends Plugin
         if (is_array($h['odwiedz'] ?? null)) { $toc[] = ['pastor', 'Zaproszenie pastora']; $toc[] = ['internet', 'Internet']; $toc[] = ['adres', 'Adres i mapa']; }
         $toc[] = ['galeria-strony', 'Galeria zdjęć'];
         $o .= $this->formToc($toc);
-        $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
+        $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#7a6a9e',
             $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">')
             . '<input type="hidden" name="naglowek_tlo_pole" value="1">'
             . $this->switchField('naglowek_tlo', 'Zdjęcie jako tło nagłówka (jak „Poznaj nas”)', ($h['naglowek'] ?? '') === 'tlo', 'Zdjęcie strony wypełnia całą szerokość u góry, przyciemnione, z okruszkami, nadtytułem i tytułem na zdjęciu. Wymień je w polu „Zdjęcie” tej strony (najlepiej poziome, min. 1920×800 px). Wyłączone = zdjęcie pod tytułem.')
@@ -5197,7 +5197,7 @@ class PanelPlugin extends Plugin
         $x .= '</div></div>';
         $x .= '<p class="hint wyj-zapisz"><b>Zmiany w tej sekcji zapisują się razem z formularzem</b> – kliknij „Zapisz zmiany” na dole.</p>';
         $x .= '<p class="hint">To samo możesz wyklikać szybciej w zakładce <a href="' . $this->h($this->base()) . '/kalendarz">Kalendarz</a> – bez wchodzenia w edycję wydarzenia.</p>';
-        return $this->formCard('wyjatki', 'Wyjątki w cyklu', 'Odwołaj jeden termin, zawieś spotkania na jakiś czas albo zakończ cykl od wybranej daty.', '#b2462e', $x, '✋');
+        return $this->formCard('wyjatki', 'Wyjątki w cyklu', 'Odwołaj jeden termin, zawieś spotkania na jakiś czas albo zakończ cykl od wybranej daty.', '#7a6a9e', $x, '✋');
     }
 
     /** Zapis wyjątków z formularza (tylko gdy formularz zawierał sekcję wyjątków). */
@@ -5798,7 +5798,7 @@ class PanelPlugin extends Plugin
             $x .= '<div class="fld"><label for="' . $k . '_kolor">Kolor zabarwienia</label><input id="' . $k . '_kolor" name="' . $k . '_kolor" type="color" value="' . $this->h($kol !== '' ? $kol : $defs[$k][0]) . '"> <span class="hint">Domyślnie ' . $defs[$k][0] . '.</span>';
             if ($kol !== '') $x .= '<label class="inline"><input type="checkbox" name="' . $k . '_kolor_domyslny" value="1"> Przywróć domyślny kolor</label>';
             $x .= '</div>';
-            $o .= $this->formCard($k, $nazwa, 'Połówka „' . $nazwa . '” na stronie tytułowej.', $k === 'mokotow' ? '#B10E0E' : '#0A5CA3', $x, $k === 'mokotow' ? '🔴' : '🔵');
+            $o .= $this->formCard($k, $nazwa, 'Połówka „' . $nazwa . '” na stronie tytułowej.', $k === 'mokotow' ? '#b9707a' : '#5f86a6', $x, $k === 'mokotow' ? '🔴' : '🔵');
         }
         $o .= $this->formCard('odliczanie', 'Odliczanie do transmisji', 'Ciemny pas z zegarem pod wyborem lokalizacji: napisy wokół zegara, termin i wygląd.', '#2f5d62', $this->portalOdliczanieForm((array)($P['stream'] ?? [])), '⏱');
         $pokS = (($P['stream']['pokaz'] ?? '1') !== '0');

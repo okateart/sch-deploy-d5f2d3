@@ -1810,7 +1810,7 @@ document.addEventListener('click', function (e) {
           ed.selection.collapse(true);
           hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
           var prevOut = hit.style.outline;
-          hit.style.outline = '3px solid #b2462e';
+          hit.style.outline = '3px solid #7a9bb5';
           setTimeout(function () { hit.style.outline = prevOut; }, 1600);
         } catch (e) {}
         return;
