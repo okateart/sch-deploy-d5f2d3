@@ -1644,3 +1644,7 @@ html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
 #aktualnosci::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 2; pointer-events: none;
   background: linear-gradient(to right, transparent, var(--c-hi, #7CC0F2) 15%, var(--c-hi, #7CC0F2) 85%, transparent); opacity: .9;
   box-shadow: 0 -.35rem 1.1rem -.2rem color-mix(in srgb, var(--c-hi, #7CC0F2) 45%, transparent); }
+
+/* t531u: filtr „Kaznodzieja” – lok-teaching.css nadpisywał tło skrótem `background`, przez co strzałka powielała się we wzorek po najechaniu */
+html body .preacher-filter select { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231A1A1A' stroke-width='2.2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px 8px; border: 2px solid var(--ink, #1A1A1A); color: var(--ink, #1A1A1A); }
+html body .preacher-filter select:hover, html body .preacher-filter select:not(:has(option[value=""]:checked)) { background-color: var(--ink, #1A1A1A); color: #fff; border-color: var(--ink, #1A1A1A); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2.2'/%3E%3C/svg%3E"); }
