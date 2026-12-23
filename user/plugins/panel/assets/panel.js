@@ -1424,6 +1424,7 @@ document.addEventListener('change', function (e) {
             }
           } catch (err) {}
         }
+        if (j.reload) { window.location.href = j.url || location.href; return; }
         if (hadFiles) {
           try { sessionStorage.setItem('sch-scroll-y', String(y)); } catch (err) {}
           window.location.href = j.url || location.href;

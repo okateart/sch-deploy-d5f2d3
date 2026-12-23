@@ -821,3 +821,8 @@ body[data-swieta] > *:not(#pn-swieta){position:relative;z-index:1}
 .wyr-kolejnosc ol.items { list-style: none; padding: 0; margin: .4rem 0 0; }
 .wyr-kolejnosc li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .45rem 0; border-top: 1px solid rgba(0,0,0,.08); }
 .wyr-kolejnosc .acts { display: flex; gap: .3rem; }
+
+/* t515u: wydarzenie → aktualność */
+.fld.akt-link{background:#eef4fb;border:1px solid #c9daee;border-radius:10px;padding:.7rem .9rem}
+.fld.akt-link.nowa{background:#eaf6ee;border-color:#bfe0c9}
+.fld.akt-link p{margin:.2rem 0}

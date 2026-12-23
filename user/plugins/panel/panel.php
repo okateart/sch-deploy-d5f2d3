@@ -2073,7 +2073,21 @@ class PanelPlugin extends Plugin
                 if (!$errors) {
                     if ($type === 'seria' && !empty($nh['aktualna'])) $this->unsetCurrent($slug);
                     $nh['zmienione_przez'] = $this->user->username;
+                    // t515u: „Dodaj też do Aktualności” – jednorazowa kopia wydarzenia jako zwykła aktualność (znacznik w polu „aktualnosc”)
+                    $nowaAkt = '';
+                    if ($type === 'wydarzenie') {
+                        $powiazana = (string)($nh['aktualnosc'] ?? '');
+                        if ($powiazana !== '' && !$this->itemFile('aktualnosc', $powiazana)) { unset($nh['aktualnosc']); $powiazana = ''; }
+                        if ($powiazana === '' && !empty($_POST['dodaj_do_aktualnosci'])) {
+                            $nowaAkt = $this->aktualnoscZWydarzenia($nh, dirname($file));
+                            $nh['aktualnosc'] = $nowaAkt;
+                        }
+                    }
                     $this->writeMd($file, $nh, $type === 'aktualnosc' ? $content : (string)$content);
+                    if ($nowaAkt !== '') {
+                        $this->sset('panel_akt_nowa', $nowaAkt);
+                        $this->poZapisie('edytuj/' . $type . '/' . $slug, '', 'Zapisano: „' . $title . '” i utworzono aktualność.', ['reload' => true, 'aktualnosc' => $this->base() . '/edytuj/aktualnosc/' . $nowaAkt]);
+                    }
                     $this->poZapisie('edytuj/' . $type . '/' . $slug, '', 'Zapisano: „' . $title . '”. Zmiana jest już widoczna na stronie.');
                 }
             }
@@ -2083,6 +2097,46 @@ class PanelPlugin extends Plugin
         if ($file) $h['_dir'] = dirname($file);
         if ($loaded && $type === 'aktualnosc') $content = $this->editorHtml($file, $content);
         $this->render(($file ? 'Edycja: ' : 'Nowy wpis: ') . $T['nazwa'], $this->itemForm($type, $h, $content, $errors, (bool)$file, $slug));
+    }
+
+    /**
+     * t515u: tworzy zwykłą aktualność z danych wydarzenia – tym samym zapisem co nowa aktualność z panelu
+     * (uniqueSlug + typeDir + saveHtml + writeMd, te same pola nagłówka i domyślne wartości). Bez wyróżnienia i bez tła.
+     * Data publikacji = dziś (jak przy nowej aktualności); termin wydarzenia trafia do pola „Termin wydarzenia”.
+     */
+    private function aktualnoscZWydarzenia(array $ev, string $evDir): string
+    {
+        $T = self::TYPES['aktualnosc'];
+        $title = (string)($ev['title'] ?? 'Wydarzenie');
+        $slug = $this->uniqueSlug('aktualnosc', $this->slugify($title));
+        $dir = $this->typeDir('aktualnosc') . '/' . $slug;
+        $opis = (string)($ev['opis'] ?? '');
+        $html = $opis !== '' ? '<p>' . $opis . '</p>' : '';
+        $link = (string)($ev['link'] ?? '');
+        if ($link !== '' && preg_match('~^https?://~i', $link)) $html .= '<p><a href="' . $this->h($link) . '">Więcej informacji / zapisy</a></p>';
+        $wstep = Sanitizer::plain($opis);
+        if (mb_strlen($wstep) > 300) $wstep = rtrim(mb_substr($wstep, 0, 297)) . '…';
+        $nh = ['title' => $title, 'gdzie' => (string)($ev['gdzie'] ?? 'razem')];
+        if (!empty($ev['tagi'])) $nh['tagi'] = $ev['tagi'];
+        $nh['date'] = date('Y-m-d H:i');
+        $nh['wyroznij'] = false;
+        $nh['na_glownej'] = true;
+        $p = (string)($ev['poczatek'] ?? '');
+        if (($ev['powtarzaj'] ?? 'nie') === 'nie' && preg_match('/^\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}$/', $p)) {
+            $nh['termin'] = $p;
+            if (preg_match('/^\d{1,2}:\d{2}$/', (string)($ev['koniec'] ?? ''))) $nh['termin_koniec'] = (string)$ev['koniec'];
+        }
+        $nh['wstep'] = $wstep;
+        $ob = (string)($ev['obraz'] ?? '');
+        if ($ob !== '' && basename($ob) === $ob && is_file($evDir . '/' . $ob)) {
+            @mkdir($dir, 0775, true);
+            if (@copy($evDir . '/' . $ob, $dir . '/' . $ob)) $nh['obraz'] = $ob;
+        }
+        $nh['z_wydarzenia'] = basename($evDir);
+        $nh['autor'] = $this->user->username;
+        $nh['zmienione_przez'] = $this->user->username;
+        $this->writeMd($dir . '/' . $T['template'] . '.md', $nh, $this->saveHtml($html, $dir));
+        return $slug;
     }
 
     private function unsetCurrent(string $except): void
@@ -2182,6 +2236,7 @@ class PanelPlugin extends Plugin
             $opis = $this->richField('opis', 'Opis', $this->headerHtml((string)($h['opis'] ?? '')), 'Widać go po kliknięciu wydarzenia w kalendarzu.', 'mini');
             $opis .= $this->imageField($h['obraz'] ?? '', 'wydarzenie', $h);
             $opis .= $this->field('link', 'Link (nieobowiązkowy), np. do zapisów', '<input id="link" name="link" type="url" inputmode="url" placeholder="https://…" value="' . $v('link') . '">');
+            $opis .= $this->doAktualnosciHtml($h);
             $o .= $this->formCard('opis', 'Opis i zdjęcie', 'Szczegóły, które widać po kliknięciu w kalendarzu.', '#8a6d1f', $opis, '🖼');
             $o .= $this->formCard('kolor', 'Wyróżnij kolorem', 'Nieobowiązkowe. Kolor tła wydarzenia w kalendarzu; napisy dobiorą się same, żeby były czytelne.', '#2f6f4e', $this->kolorField('kolor', 'kolor_brak', (string)($h['kolor'] ?? '')), '🎨');
             if ($edit && $rep !== 'nie') $o .= $this->wyjatkiCard($h, (string)($slug ?? ''));
@@ -2391,6 +2446,22 @@ class PanelPlugin extends Plugin
         if (is_file($p)) @unlink($p);
     }
 
+    /** t515u: „Dodaj też do Aktualności” w formularzu wydarzenia – checkbox albo link do już utworzonej aktualności. */
+    private function doAktualnosciHtml(array $h): string
+    {
+        $akt = (string)($h['aktualnosc'] ?? '');
+        $af = $akt !== '' ? $this->itemFile('aktualnosc', $akt) : null;
+        if ($af) {
+            [$ah] = $this->readMd($af);
+            $nowa = $this->sget('panel_akt_nowa') === $akt;
+            if ($nowa) $this->sset('panel_akt_nowa', null);
+            return '<div class="fld akt-link' . ($nowa ? ' nowa' : '') . '" id="do-aktualnosci"><p><b>' . ($nowa ? '✓ Utworzono aktualność' : 'Ta aktualność już istnieje') . ':</b> „' . $this->h((string)($ah['title'] ?? $akt)) . '”. '
+                . '<a href="' . $this->h($this->base()) . '/edytuj/aktualnosc/' . rawurlencode($akt) . '">Otwórz ją w Aktualnościach →</a></p>'
+                . '<p class="hint">Aktualność i wydarzenie są już niezależne: zmiany tutaj nie zmienią aktualności. Wyróżnienie, tło i kolejność ustawisz w jej edycji.</p></div>';
+        }
+        return '<div class="fld sw" id="do-aktualnosci"><label class="switch"><input type="checkbox" name="dodaj_do_aktualnosci" value="1"' . (!empty($_POST['dodaj_do_aktualnosci']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Dodaj też do Aktualności</span></label>'
+            . '<p class="hint">Przy zapisie utworzy zwykłą aktualność z tytułem, terminem, opisem i zdjęciem tego wydarzenia (data publikacji: dziś). Wyróżnienie i kolory ustawisz potem w Aktualnościach. To jednorazowa kopia – później obie rzeczy edytujesz osobno.</p></div>';
+    }
     private function switchField(string $name, string $label, bool $on, string $hint): string
     {
         return '<div class="fld sw"><label class="switch"><input type="checkbox" name="' . $name . '" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($label) . '</span></label><p class="hint">' . $this->h($hint) . '</p></div>';
