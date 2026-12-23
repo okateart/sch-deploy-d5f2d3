@@ -997,9 +997,14 @@ class PanelPlugin extends Plugin
         $o = '<div class="fld kolor-fld" data-kolor-box data-kolor-def="' . $this->h($domyslny) . '">';
         $o .= '<span class="klr-row"><input type="color" id="' . $id . '" name="' . $this->h($name) . '" value="' . $this->h($val) . '" data-kolor-pick aria-label="Wybierz kolor">'
             . '<input type="text" class="klr-hex" value="' . $this->h($val) . '" data-kolor-hex maxlength="7" pattern="#[0-9a-fA-F]{6}" inputmode="text" aria-label="Kolor jako #rrggbb" spellcheck="false"></span>';
-        $o .= '<span class="klr-sw" role="group" aria-label="Gotowe kolory">';
-        foreach ($K::PROBKI as $hex => $nazwa) $o .= '<button type="button" class="klr-s" data-kolor-sw="' . $this->h($hex) . '" style="background:' . $this->h($hex) . '" title="' . $this->h($nazwa) . '" aria-label="' . $this->h($nazwa . ' ' . $hex) . '"></button>';
-        $o .= '</span>';
+        $grupy = defined($K . '::PALETA') ? $K::PALETA : ['Gotowe kolory' => $K::PROBKI];
+        $o .= '<details class="klr-pal"><summary>Paleta kolorów (' . array_sum(array_map('count', $grupy)) . ' odcieni) – albo kliknij kwadrat koloru obok, żeby wybrać dowolny</summary>';
+        foreach ($grupy as $gn => $probki) {
+            $o .= '<span class="klr-grp-l">' . $this->h($gn) . '</span><span class="klr-sw" role="group" aria-label="' . $this->h($gn) . '">';
+            foreach ($probki as $hex => $nazwa) $o .= '<button type="button" class="klr-s" data-kolor-sw="' . $this->h($hex) . '" style="background:' . $this->h($hex) . '" title="' . $this->h($nazwa . ' ' . $hex) . '" aria-label="' . $this->h($nazwa . ' ' . $hex) . '"></button>';
+            $o .= '</span>';
+        }
+        $o .= '</details>';
         if ($zBrak) $o .= '<label class="chip-opt klr-none"><input type="checkbox" name="' . $this->h($nameBrak) . '" value="1" data-kolor-none' . ($cur === '' ? ' checked' : '') . '> ' . ($domyslny !== '' ? 'Domyślny kolor strony' : 'Domyślny / brak wyróżnienia') . '</label>';
         $o .= '<span class="klr-prev" data-kolor-prev aria-live="polite"><b>Tak będzie wyglądać napis</b><small>Data, godzina i miejsce · automatyczny kontrast</small></span>';
         $o .= '</div>';
@@ -1024,25 +1029,77 @@ class PanelPlugin extends Plugin
                 if ($n === '') $errors[] = $lab . ': zły format koloru. Wybierz kolor z palety albo wpisz go jako #rrggbb.';
                 else $cur[$k] = $nowe[$k] = $n;
             }
+            // okresy (Adwent, Post, własne): ręczne daty od–do, kolor, powtarzanie co roku, pokazuj/ukryj, usuń
+            $okr = [];
+            foreach ((array)($_POST['okr'] ?? []) as $row) {
+                if (!is_array($row)) continue;
+                $typ = in_array($row['typ'] ?? '', ['adwent', 'post'], true) ? $row['typ'] : 'wlasny';
+                if ($typ === 'wlasny' && !empty($row['usun'])) continue;
+                $def = $typ === 'post' ? $K::OKR_POST : $K::OKR_DOMYSLNY;
+                $kol = trim((string)($row['kolor'] ?? ''));
+                $kn = (!empty($row['brak']) || $kol === '') ? $def : $K::norm($kol);
+                $nz = trim((string)($row['nazwa'] ?? ''));
+                $lab = $typ === 'adwent' ? 'Adwent' : ($typ === 'post' ? 'Post' : ($nz !== '' ? $nz : 'Okres bez nazwy'));
+                if ($kn === '') { $errors[] = $lab . ': zły format koloru. Wybierz kolor z palety albo wpisz go jako #rrggbb.'; $kn = $def; }
+                $od = $K::data($row['od'] ?? ''); $do = $K::data($row['do'] ?? '');
+                if (trim((string)($row['od'] ?? '')) !== '' && $od === '' || trim((string)($row['do'] ?? '')) !== '' && $do === '') $errors[] = $lab . ': niepoprawna data.';
+                elseif (($od === '') !== ($do === '')) $errors[] = $lab . ': wpisz obie daty – od i do (albo zostaw obie puste, wtedy okres jest nieaktywny).';
+                elseif ($od !== '' && empty($row['co_roku']) && $do < $od) $errors[] = $lab . ': data „do” jest wcześniejsza niż „od”.';
+                if ($typ === 'wlasny' && $nz === '') $nz = 'Okres';
+                $n = $K::normOkres(['id' => (string)($row['id'] ?? ''), 'typ' => $typ, 'nazwa' => $nz, 'od' => $od, 'do' => $do, 'kolor' => $kn, 'co_roku' => !empty($row['co_roku']), 'wl' => !empty($row['wl'])]);
+                if ($n) $okr[] = $n;
+            }
+            if (($_POST['akcja'] ?? '') === 'dodaj') $okr[] = $K::normOkres(['id' => 'o' . substr(bin2hex(random_bytes(4)), 0, 8), 'typ' => 'wlasny', 'nazwa' => 'Nowy okres', 'kolor' => $K::OKR_DOMYSLNY, 'co_roku' => false, 'wl' => true]);
+            $cur['okresy'] = $K::okresy(['okresy' => $okr]);
             if (!$errors) {
                 $dir = dirname($file);
                 if (!is_dir($dir) && !@mkdir($dir, 0755, true)) throw new \RuntimeException('mkdir ' . $dir);
-                $data = Yaml::dump(['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta']], 3, 2);
+                $data = Yaml::dump(['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta'], 'okresy' => array_values($cur['okresy'])], 4, 2);
                 $tmp = $file . '.tmp' . getmypid();
                 if (file_put_contents($tmp, $data, LOCK_EX) === false || !@rename($tmp, $file)) { @unlink($tmp); throw new \RuntimeException('zapis ' . $file); }
                 Redakcja::chron($this->grav, $file);
                 $this->clearAllCache('standard');
+                if (($_POST['akcja'] ?? '') === 'dodaj') $this->redirect('kalendarz/kolory#karta-okresy', 'Dodano nowy okres na końcu listy. Wpisz nazwę, daty i kolor, a potem zapisz.');
                 $this->redirect('kalendarz/kolory', 'Zapisano kolory kalendarza. Zmiana jest już widoczna na stronie.');
             }
         }
-        $o = '<p class="lead">Dni w kalendarzu są wyróżnione kolorem: zwykłe niedziele delikatnym jasnoniebieskim, a święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głęboką, świąteczną zielenią. Tutaj zmienisz oba kolory. Na telefonie wydarzenia są kropkami: pełna = wspólne, pierścień = tylko ta lokalizacja, kwadracik = tylko druga. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
+        $o = '<p class="lead">Dni w kalendarzu są wyróżnione kolorem: zwykłe niedziele delikatnym jasnoniebieskim, święta (Boże Narodzenie 24–26 grudnia oraz Wielki Piątek, Niedziela i Poniedziałek Wielkanocny — liczone same dla każdego roku) głęboką, świąteczną zielenią, a okresy – Adwent, Post i Twoje własne (np. obóz, rekolekcje, wakacje) – kolorem, który im nadasz, w datach, które sam wpiszesz. Kolor widać na stronie kalendarza (komputer i telefon) i w kalendarzu miesiąca w panelu. <b>Gdy kilka kolorów trafia na ten sam dzień, wygrywa:</b> 1) kolor pojedynczego wydarzenia, 2) święta, 3) własne okresy, 4) Adwent i Post, 5) zwykła niedziela. Gdy dwa okresy z tej samej grupy na siebie nachodzą, wygrywa krótszy (przy równej długości – niższy na liście). Na telefonie wydarzenia są kropkami: pełna = wspólne, pierścień = tylko ta lokalizacja, kwadracik = tylko druga. Kolor pojedynczego wydarzenia ustawisz w jego edycji, w karcie „Wyróżnij kolorem” — ma pierwszeństwo przed kolorem dnia.</p>';
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $o .= '<form method="post" class="card form form-cards" novalidate>' . $this->tok();
         $akt = ['niedziela' => $cur['niedziela'], 'swieta' => $cur['swieta']];
         $o .= $this->formCard('niedziele', 'Zwykłe niedziele', 'Delikatny jasnoniebieski (domyślnie) – spokojne tło, na którym dobrze widać kropki i paski wydarzeń.', '#8aa6c4', $this->kolorFieldDef('kolor_niedziela', 'brak_niedziela', $akt['niedziela'], $K::DOMYSLNE['niedziela']), '☀');
         $o .= $this->formCard('swieta', 'Święta: Boże Narodzenie i Wielkanoc', 'Głębsza, świąteczna zieleń.', '#2f6f4e', $this->kolorFieldDef('kolor_swieta', 'brak_swieta', $akt['swieta'], $K::DOMYSLNE['swieta']), '✦');
+        $o .= $this->formCard('okresy', 'Okresy: Adwent, Post i własne', 'Daty wpisujesz sam. Puste daty = okres nieaktywny. „Powtarzaj co roku” bierze tylko dzień i miesiąc (rok nie ma znaczenia), np. 29.11–24.12; okres może przechodzić przez Nowy Rok (np. 20.12–6.01).', '#8e6bb3', $this->okresyRows($cur['okresy']), '◐');
         $o .= '<div class="actions"><button class="btn big" type="submit">Zapisz kolory</button> <a class="btn ghost" href="' . $b . '">Wróć na pulpit</a></div></form>';
         $this->render('Kolory kalendarza', $o);
+    }
+
+    /** Wiersze okresów w „Kolory kalendarza”: Adwent i Post (stałe, do wyłączenia) + własne (do usunięcia), przycisk „Dodaj okres”. */
+    private function okresyRows(array $okresy): string
+    {
+        $K = $this->kolorKal();
+        $o = '';
+        foreach (array_values($okresy) as $i => $ok) {
+            $q = 'okr[' . $i . ']'; $wl = $ok['typ'] === 'wlasny';
+            $def = $ok['typ'] === 'post' ? $K::OKR_POST : $K::OKR_DOMYSLNY;
+            $stan = !$ok['wl'] ? 'ukryty' : (($ok['od'] === '' || $ok['do'] === '') ? 'nieaktywny – brak dat' : 'aktywny');
+            $o .= '<fieldset class="okr-row' . (!$ok['wl'] || $ok['od'] === '' ? ' okr-off' : '') . '" data-okr-row><legend>' . $this->h($ok['nazwa']) . ' <small class="okr-st">' . $stan . '</small></legend>'
+                . '<input type="hidden" name="' . $q . '[id]" value="' . $this->h($ok['id']) . '"><input type="hidden" name="' . $q . '[typ]" value="' . $this->h($ok['typ']) . '">'
+                . '<div class="okr-g">'
+                . ($wl ? $this->field('okr' . $i . 'n', 'Nazwa okresu', '<input id="okr' . $i . 'n" name="' . $q . '[nazwa]" maxlength="60" value="' . $this->h($ok['nazwa']) . '">', 'Widać ją w legendzie kalendarza, np. „Obóz młodzieżowy”.') : '')
+                . $this->field('okr' . $i . 'od', 'Od', '<input type="date" id="okr' . $i . 'od" name="' . $q . '[od]" value="' . $this->h($ok['od']) . '">', '', 'fld-short')
+                . $this->field('okr' . $i . 'do', 'Do (włącznie)', '<input type="date" id="okr' . $i . 'do" name="' . $q . '[do]" value="' . $this->h($ok['do']) . '">', '', 'fld-short')
+                . '</div><div class="okr-opts">'
+                . '<label class="chip-opt"><input type="checkbox" name="' . $q . '[co_roku]" value="1"' . ($ok['co_roku'] ? ' checked' : '') . '> Powtarzaj co roku</label>'
+                . '<label class="chip-opt"><input type="checkbox" name="' . $q . '[wl]" value="1"' . ($ok['wl'] ? ' checked' : '') . '> Pokazuj w kalendarzu</label>'
+                . ($wl ? '<label class="chip-opt okr-del"><input type="checkbox" name="' . $q . '[usun]" value="1"> Usuń przy zapisie</label>' : '')
+                . '</div>'
+                . $this->kolorField($q . '[kolor]', $q . '[brak]', $ok['kolor'] === $def ? '' : $ok['kolor'], true, $def)
+                . '</fieldset>';
+        }
+        $o .= '<p class="hint">Adwent i Post są zawsze na liście – nie da się ich usunąć, ale możesz je ukryć (odznacz „Pokazuj w kalendarzu”). Własne okresy możesz dodawać bez limitu.</p>';
+        $o .= '<button class="btn ghost" type="submit" name="akcja" value="dodaj">＋ Dodaj okres</button> <small class="hint">Zapisuje obecne zmiany i dokłada pusty okres na końcu.</small>';
+        return $o;
     }
 
     /** Pole koloru z opcją „przywróć domyślny”: zaznaczony checkbox = kolor fabryczny. */
@@ -1076,6 +1133,7 @@ class PanelPlugin extends Plugin
         $ndBg = (string)($kol['nd']['bg'] ?? '#e8eef5');
         $swBg = (string)($kol['sw']['bg'] ?? '#2f6f4e');
         $swFg = (string)($kol['sw']['fg'] ?? '#ffffff');
+        $okd = (array)($kol['okd'] ?? []); $okr = (array)($kol['okr'] ?? []); $okrMies = [];
 
         $byDay = [];
         $hasUrsynow = false;
@@ -1129,12 +1187,15 @@ class PanelPlugin extends Plugin
             $inM = (int)$cur->format('n') === $m;
             $dow = (int)$cur->format('N');
             $isSw = isset($swieta[$k]);
+            $okI = !$isSw && isset($okd[$k]) && isset($okr[$okd[$k]]) ? $okd[$k] : null;
+            if ($okI !== null && $inM) $okrMies[$okI] = 1;
+            $okSt = $okI !== null ? ' style="--pk-ok:' . $this->h((string)$okr[$okI]['pal']['bg']) . '" title="' . $this->h($okr[$okI]['nazwa']) . '"' : '';
             $evs = $byDay[$k] ?? [];
             $actCyk = count(array_filter($evs, fn($e) => $e['repeat'] !== 'nie' && $e['status'] === ''));
-            $cls = 'pk-day' . (!$inM ? ' out' : '') . ($dow === 7 ? ' nd' : '') . ($isSw ? ' sw' : '') . ($k === $todayYmd ? ' today' : '');
+            $cls = 'pk-day' . (!$inM ? ' out' : '') . ($dow === 7 ? ' nd' : '') . ($isSw ? ' sw' : '') . ($okI !== null ? ' ok' : '') . ($k === $todayYmd ? ' today' : '');
             $dayLbl = $dniK[$dow] . ', ' . (int)$cur->format('j') . ' ' . $miesK[(int)$cur->format('n')];
 
-            $o .= '<div class="' . $cls . '" data-pk-k="' . $k . '">'
+            $o .= '<div class="' . $cls . '" data-pk-k="' . $k . '"' . $okSt . '>'
                 . '<div class="pk-dn"><span>' . (int)$cur->format('j') . '</span>'
                 . '<button type="button" class="pk-more" data-pk-day="' . $k . '" data-pk-day-lbl="' . $this->h($dayLbl) . '" data-pk-cyk="' . $actCyk . '" title="Akcje dnia: dodaj wydarzenie lub odwołaj cykliczne" aria-label="Akcje dla ' . $this->h($dayLbl) . '">⋯</button></div>';
 
@@ -1155,7 +1216,7 @@ class PanelPlugin extends Plugin
             $o .= $dayBtns . '</div>';
 
             if ($inM && $evs) {
-                $agendaHtml .= '<div class="pk-ag-d' . ($isSw ? ' sw' : ($dow === 7 ? ' nd' : '')) . ($k === $todayYmd ? ' today' : '') . '" data-pk-k="' . $k . '">'
+                $agendaHtml .= '<div class="pk-ag-d' . ($isSw ? ' sw' : ($okI !== null ? ' ok' : ($dow === 7 ? ' nd' : ''))) . ($k === $todayYmd ? ' today' : '') . '" data-pk-k="' . $k . '"' . $okSt . '>'
                     . '<div class="pk-ag-h"><strong>' . $this->h($dayLbl) . '</strong>'
                     . '<button type="button" class="pk-more" data-pk-day="' . $k . '" data-pk-day-lbl="' . $this->h($dayLbl) . '" data-pk-cyk="' . $actCyk . '" aria-label="Akcje dla ' . $this->h($dayLbl) . '">⋯</button></div>'
                     . '<div class="pk-ag-list">' . $dayBtns . '</div></div>';
@@ -1176,6 +1237,7 @@ class PanelPlugin extends Plugin
             . '<span><i class="pk-li off"></i><s>odwołany termin</s></span>'
             . '<span><i class="pk-li nd"></i>niedziela</span>'
             . '<span><i class="pk-li sw"></i>święta</span>'
+            . implode('', array_map(fn($i) => '<span><i class="pk-li ok" style="--pk-ok:' . $this->h((string)$okr[$i]['pal']['bg']) . '"></i>' . $this->h($okr[$i]['nazwa']) . '</span>', array_keys($okrMies)))
             . '<span>↻ cykliczne</span>'
             . '<span>⋯ akcje dnia</span>'
             . '</div>';
@@ -1305,7 +1367,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t2" href="' . $b . '/dodaj/aktualnosc"><span class="ic">✎</span><b>Dodaj aktualność</b><small>Ogłoszenie albo stała inicjatywa; na górze strony Kalendarz i w Aktualnościach</small></a>'
             . '<a class="tile t3" href="' . $b . '/dodaj/wydarzenie"><span class="ic">▦</span><b>Dodaj wydarzenie</b><small>Do kalendarza; jednorazowe albo powtarzane</small></a>'
             . '<a class="tile t1" href="' . $b . '/kalendarz"><span class="ic">📅</span><b>Kalendarz miesiąca</b><small>Wszystkie terminy na siatce; odwołaj pojedynczy termin jednym kliknięciem</small></a>'
-            . '<a class="tile t5" href="' . $b . '/kalendarz/kolory"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Tło niedziel (jasnoniebieskie) i świąt (zieleń); wyróżnienie wydarzenia w jego edycji</small></a>'
+            . '<a class="tile t5" href="' . $b . '/kalendarz/kolory"><span class="ic">🎨</span><b>Kolory kalendarza</b><small>Tło niedziel, świąt oraz okresów (Adwent, Post, własne – z datami); wyróżnienie wydarzenia w jego edycji</small></a>'
             . '</div></section>'
             . '<section class="dash-group" aria-labelledby="dg-kaz"><h2 id="dg-kaz">Kazania</h2><div class="tiles tiles-1">'
             . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Kazania i serie nauczań</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
@@ -1333,7 +1395,7 @@ class PanelPlugin extends Plugin
             $rest = array_values(array_filter($items, fn($i) => ($i['autor'] ?? '') !== $me));
             if ($type === 'aktualnosc') { $lists .= '<div id="sekcja-aktualnosci">' . $this->newsSection($t, $items, $me, $mode) . '</div>'; continue; }
             $lists .= '<section class="list" id="sekcja-' . $this->h($type) . '" data-bulk><h2>' . $this->h($t['mn']) . '</h2>';
-            if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Zobacz w kalendarzu →</a> · <a href="' . $b . '/kalendarz/kolory">Kolory niedziel i świąt →</a></p>';
+            if ($type === 'wydarzenie') $lists .= '<p class="hint"><a href="' . $b . '/kalendarz">Zobacz w kalendarzu →</a> · <a href="' . $b . '/kalendarz/kolory">Kolory niedziel, świąt i okresów →</a></p>';
             if ($type === 'wydarzenie') $lists .= $this->eventTrashHtml();
             $lists .= $this->bulkTagToolbar($type, '');
             $lists .= '<h3>Twoje wpisy</h3>' . ($mine ? $this->itemList($type, $mine, true) : '<p class="hint">Nie masz jeszcze własnych wpisów w tej grupie.</p>');

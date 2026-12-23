@@ -1562,3 +1562,6 @@ html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
 @media (prefers-reduced-motion: reduce) {
   :is(.card, .news, .ev-card, .sgrid a, .srow, .kids a, .cr-link, .cr-trigger, .prose .on-s, .car-item, .akt-card, .duo-card, .series a) { transition: none !important; }
 }
+
+.cal-legend .lg-okr { display: contents; }
+.cal-legend .lg-okr[hidden] { display: none; }

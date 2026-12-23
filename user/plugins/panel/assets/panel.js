@@ -336,7 +336,7 @@
       if (!stay) {
         dirty = false;
         var b = e.submitter || form.querySelector('button[type=submit]');
-        if (b && b.tagName === 'BUTTON' && b.getAttribute('name') !== '_wroc') { b.disabled = true; if (!b.dataset.oldlabel) b.dataset.oldlabel = b.textContent; b.textContent = 'Zapisuję…'; }
+        if (b && b.tagName === 'BUTTON' && b.getAttribute('name') !== '_wroc') { if (b === e.submitter && b.name) { var hv = document.createElement('input'); hv.type = 'hidden'; hv.name = b.name; hv.value = b.value; form.appendChild(hv); } b.disabled = true; if (!b.dataset.oldlabel) b.dataset.oldlabel = b.textContent; b.textContent = 'Zapisuję…'; }
       }
     });
     window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });

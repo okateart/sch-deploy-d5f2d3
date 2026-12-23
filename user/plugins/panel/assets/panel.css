@@ -625,6 +625,7 @@ label:has(> input[type=checkbox], > input[type=radio]) { position: relative; }
 .pk-day.out{opacity:.42}
 .pk-day.nd{background:var(--pk-nd,#e8eef5)}
 .pk-day.sw{background:#e4f0e8;background:color-mix(in srgb,var(--pk-sw,#2f6f4e) 16%,#fff)}
+.pk-day.ok,.pk-ag-d.ok,.pk-li.ok{background:var(--pk-ok);background:color-mix(in srgb,var(--pk-ok) 60%,#fff)}
 .pk-day.today{box-shadow:inset 0 0 0 2px var(--acc)}
 .pk-dn{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.82rem;line-height:1;margin-bottom:2px}
 .pk-more{border:0;background:transparent;color:var(--mut);cursor:pointer;font-weight:800;font-size:.95rem;line-height:1;padding:2px 5px;border-radius:5px}
@@ -722,3 +723,18 @@ label:has(> input[type=checkbox], > input[type=radio]) { position: relative; }
 }
 .pnav-grp:has(+ .pnav-admin) { border-right: 0; }
 .pnav-admin { border-left: 1px solid var(--line); padding-left: 12px; }
+
+/* Kolory kalendarza: szeroka paleta w grupach + okresy (Adwent, Post, własne) */
+.klr-pal{flex-basis:100%;margin:.2rem 0}
+.klr-pal>summary{cursor:pointer;font-size:.88rem;color:#5c554d;padding:.3rem 0}
+.klr-pal[open]>summary{margin-bottom:.3rem}
+.klr-grp-l{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:#7a7268;margin:.5rem 0 .25rem}
+.klr-pal .klr-s{width:36px;height:36px}
+.okr-row{border:1px solid #e2ddd5;border-radius:10px;padding:.7rem .9rem .9rem;margin:0 0 .9rem}
+.okr-row>legend{font-weight:700;padding:0 .35rem}
+.okr-st{font-weight:400;color:#7a7268;margin-left:.3rem}
+.okr-off{background:#faf8f5}
+.okr-g{display:flex;flex-wrap:wrap;gap:.2rem 1rem;align-items:flex-end}
+.okr-g input[type=date]{min-width:10.5rem}
+.okr-opts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .5rem}
+.okr-del{color:#a23a2a}

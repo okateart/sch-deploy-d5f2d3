@@ -34,11 +34,13 @@
      Paleta (tło, tekst główny, metadane, obramowania) jest liczona na serwerze z kontrastem WCAG; tu tylko ją stosujemy. */
   var KOL = CAL.kol || {}, FEST = {};
   (KOL.swieta || []).forEach(function (x) { FEST[x] = 1; });
+  var OKR = KOL.okr || {}, OKD = KOL.okd || {};
   function kv(p) { return p ? '--kb:' + p.bg + ';--kf:' + p.fg + ';--km:' + p.meta + ';--kl:' + p.line : ''; }
   function kAttr(p, cls) { return p ? ' class="' + cls + ' kc' + (p.ciemne ? ' kc-dark' : '') + '" style="' + kv(p) + '"' : ' class="' + cls + '"'; }
   function dayPal(d, evs) {
     for (var i = 0; i < evs.length; i++) if (evs[i].kol) return evs[i].kol;
     if (FEST[key(d)] && KOL.sw) return KOL.sw;
+    var oi = OKD[key(d)]; if (oi !== undefined && OKR[oi] && OKR[oi].pal) return OKR[oi].pal; // okresy: Adwent, Post, własne
     if (d.getDay() === 0 && KOL.nd) return KOL.nd;
     return null;
   }
@@ -141,6 +143,11 @@
       html += '</li>';
     }
     $('cal-grid').innerHTML = html;
+    var lo = $('lg-okr'); if (lo) { // legenda okresów widocznych w tym miesiącu
+      var seen = {}, lh = '';
+      for (var dd = 1; dd <= 31; dd++) { var dt = new Date(y, m, dd); if (dt.getMonth() !== m) break; var oi = OKD[key(dt)]; if (oi !== undefined && OKR[oi] && !FEST[key(dt)] && !seen[oi]) { seen[oi] = 1; lh += '<span><i class="cd cd-sq" style="background:' + OKR[oi].pal.bg + '"></i> ' + esc(OKR[oi].nazwa) + '</span>'; } }
+      lo.innerHTML = lh; lo.hidden = !lh;
+    }
     var nn = $('cal-none'); if (nn) { nn.hidden = monthCount() > 0; nn.textContent = 'Brak wydarzeń w tym miesiącu' + (filter !== 'all' ? ' dla wybranego filtra' : '') + '.'; }
   }
 
