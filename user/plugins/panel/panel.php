@@ -3860,7 +3860,7 @@ class PanelPlugin extends Plugin
             $O = $h['odwiedz'];
             $o .= $this->formCard('pastor', 'Zaproszenie pastora', 'Ciemny pas z cytatem i zdjęciem pastora pod treścią strony.', '#3a3a3a', $this->switchField('odw_pokaz_pastor', 'Pokaż ten pas', ($O['pokaz_pastor'] ?? true) !== false, '') . $this->pastorPola($O, dirname($file)), '☺');
             $o .= $this->formCard('internet', 'Nasza obecność w internecie', 'Kafelki z linkami do Facebooka, YouTube, Instagrama, podcastów itd.', '#2f5d62', $this->odwMediaPola($O), '↗');
-            $o .= $this->formCard('adres', 'Adres i mapa', 'Ciemny pas na dole strony: adres i mapa Google.', '#1f2a33', $this->odwAdresPola($O), '⌖');
+            $o .= $this->formCard('adres', 'Adres i mapa', 'Ciemny pas na dole strony: adres i mapa Google.', '#1f2a33', $this->odwAdresPola($O), '⌂');
         }
         $o .= $this->formCard('galeria-strony', 'Galeria zdjęć', 'Kilka zdjęć na stronie: pokaz slajdów z przejściami albo siatka zdjęć obok siebie.', '#3f6f5a', $this->galeriaStronyEdytor($h, dirname($file)), '▦');
         $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/strony') . '</form>';
