@@ -3,6 +3,7 @@ title: Odwiedź nas
 nadtytul: Pierwszy raz u nas
 visible: false
 zdjecie: bann02.jpg
+naglowek: tlo
 ---
 ## Zapoznaj się z tym czego możesz się spodziewać przy pierwszej wizycie.
 

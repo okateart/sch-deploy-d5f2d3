@@ -98,7 +98,7 @@
         <div class="hero-actions">
           {% if H.pokaz_ogladaj ?? false %}<a class="btn {{ (H.ogladaj_styl ?? 'brand') == 'ghost' ? 'btn-ghost' : 'btn-brand' }} btn-watch{{ (H.ogladaj_puls ?? true) ? ' puls' : '' }}" data-sch-edit="hero_ogladaj" href="{{ (H.ogladaj_link ?? '')|trim ?: '#transmisja' }}"><span class="live-dot" aria-hidden="true"></span><span class="w-off">{{ H.ogladaj_tekst|default('')|trim ?: 'Oglądaj online' }}</span><span class="w-on">NA ŻYWO — oglądaj</span></a>{% endif %}
           {# t471u: „Odwiedź nas” – jak przycisk w slajderze starej strony (biały obrys, wersaliki); domyślnie widoczny #}
-          {% if H.pokaz_odwiedz ?? true %}<a data-sch-edit="hero_odwiedz" class="btn {{ (H.odwiedz_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }} btn-odwiedz" href="{{ m.href((H.odwiedz_link ?? '')|trim ?: 'odwiedz-nas', base) }}">{{ H.odwiedz_tekst|default('')|trim ?: 'Poznaj nas' }}</a>{% endif %}
+          {% if H.pokaz_odwiedz ?? true %}<a data-sch-edit="hero_odwiedz" class="btn {{ (H.odwiedz_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }} btn-odwiedz" href="{{ m.href((H.odwiedz_link ?? '')|trim ?: 'odwiedz-nas', base) }}">{{ H.odwiedz_tekst|default('')|trim ?: 'Kim jesteśmy?' }}</a>{% endif %}
           {% if H.pokaz_dojazd ?? false %}<a data-sch-edit="hero_dojazd hero_przycisk_dojazd" class="btn {{ (H.dojazd_styl ?? 'ghost') == 'brand' ? 'btn-brand' : 'btn-ghost' }}" href="{{ (H.dojazd_link ?? '')|trim ?: LOK.mapa }}" rel="noopener">{{ H.przycisk_dojazd|default('')|trim ?: 'Jak dojechać' }}</a>{% endif %}
         </div>
         {% endif %}

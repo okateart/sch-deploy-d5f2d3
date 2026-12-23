@@ -2937,7 +2937,7 @@ class PanelPlugin extends Plugin
             . '<div class="row2">' . $txt('hero_przycisk_dojazd', 'Napis', $g($H, 'przycisk_dojazd'), 'Puste = „Jak dojechać”.', 40) . $txt('hero_dojazd_link', 'Link', $g($H, 'dojazd_link'), 'Puste = mapa lokalizacji.', 300)
             . $this->field('hero_dojazd_styl', 'Styl', $this->selectOpts('hero_dojazd_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'dojazd_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
             . $sw('hero_pokaz_odwiedz', 'Pokaż przycisk „Poznaj nas” (prowadzi do strony Odwiedź nas)', ($H['pokaz_odwiedz'] ?? true) !== false)
-            . '<div class="row2">' . $txt('hero_odwiedz_tekst', 'Napis', $g($H, 'odwiedz_tekst'), 'Puste = „Poznaj nas”.', 40) . $txt('hero_odwiedz_link', 'Link', $g($H, 'odwiedz_link'), 'Puste = podstrona „Odwiedź nas” (/mokotow/odwiedz-nas). Jej treść edytujesz w Strony → Odwiedź nas.', 300)
+            . '<div class="row2">' . $txt('hero_odwiedz_tekst', 'Napis', $g($H, 'odwiedz_tekst'), 'Puste = „Kim jesteśmy?”.', 40) . $txt('hero_odwiedz_link', 'Link', $g($H, 'odwiedz_link'), 'Puste = podstrona „Odwiedź nas” (/mokotow/odwiedz-nas). Jej treść edytujesz w Strony → Odwiedź nas.', 300)
             . $this->field('hero_odwiedz_styl', 'Styl', $this->selectOpts('hero_odwiedz_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'odwiedz_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
             . $sw('hero_pokaz_fakty', 'Pokaż kafelki informacyjne (edycja niżej)', !empty($H['pokaz_fakty'])));
         $haslo .= $this->formSub('Inne elementy (domyślnie ukryte)',
@@ -3538,6 +3538,7 @@ class PanelPlugin extends Plugin
             $h['title'] = $t;
             $h['nadtytul'] = trim((string)($_POST['nadtytul'] ?? ''));
             // t358u: ukrycie dużego tytułu na samej stronie (nazwa zostaje w menu, pasku sekcji i panelu)
+            if (isset($_POST['naglowek_tlo_pole'])) { if (!empty($_POST['naglowek_tlo'])) $h['naglowek'] = 'tlo'; else unset($h['naglowek']); } // t475u
             if (isset($_POST['ukryj_tytul_pole'])) { if (!empty($_POST['ukryj_tytul'])) $h['ukryj_tytul'] = true; else unset($h['ukryj_tytul']); }
             $h['wstep'] = trim((string)($_POST['wstep'] ?? ''));
             if ($h['wstep'] === '') unset($h['wstep']);
@@ -3584,6 +3585,8 @@ class PanelPlugin extends Plugin
         $o .= $this->formToc($toc);
         $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
             $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">')
+            . '<input type="hidden" name="naglowek_tlo_pole" value="1">'
+            . $this->switchField('naglowek_tlo', 'Zdjęcie jako tło nagłówka (jak „Poznaj nas”)', ($h['naglowek'] ?? '') === 'tlo', 'Zdjęcie strony wypełnia całą szerokość u góry, przyciemnione, z okruszkami, nadtytułem i tytułem na zdjęciu. Wymień je w polu „Zdjęcie” tej strony (najlepiej poziome, min. 1920×800 px). Wyłączone = zdjęcie pod tytułem.')
             . '<input type="hidden" name="ukryj_tytul_pole" value="1">'
             . $this->switchField('ukryj_tytul', 'Ukryj tytuł na stronie', !empty($h['ukryj_tytul']), 'Nazwa nadal będzie widoczna w menu, pasku sekcji i panelu — zniknie tylko duży nagłówek na samej stronie, np. gdy wystarczy logo.')
             . $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.', 'fld-short')
