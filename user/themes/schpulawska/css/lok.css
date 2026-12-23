@@ -1545,3 +1545,20 @@ html { overflow-x: clip; }
 .preacher-filter .sel-wrap::after { display: none; }
 .preacher-filter select { width: auto; min-width: 16rem; }
 @media (max-width: 599px) { .preacher-filter select { width: 100%; min-width: 0; } }
+
+/* t480u: kafelki i karty bez podnoszenia przy najechaniu – zamiast tego delikatna poświata w kolorze akcentu i rozjaśnienie obrazka */
+:is(.card, .news, .ev-card, .sgrid a, .srow, .kids a, .art-adj-thumbs .adj-card, .pn-val, .cr-link, .cr-trigger, .prose .on-s, .car-item, .akt-card, .duo-card, .series a) {
+  transition: box-shadow .3s ease, border-color .3s ease, filter .3s ease !important;
+}
+html body :is(.card, .news, .ev-card, .sgrid a, .srow, .kids a, .art-adj-thumbs .adj-card, .pn-val, .cr-link, .cr-trigger, .prose .on-s, .car-item, .akt-card, .duo-card, .series a):is(:hover, :focus-visible),
+html body .js .rv.in:is(.card, .news, .ev-card):hover {
+  transform: none !important;
+  box-shadow: 0 0 0 1px rgb(110 170 230 / .55), 0 0 22px 2px rgb(90 160 235 / .35), 0 6px 18px rgb(0 0 0 / .08) !important;
+}
+html body :is(.card, .news, .ev-card, .sgrid a, .srow, .kids a, .cr-link, .cr-trigger, .car-item, .akt-card):is(:hover, :focus-visible) img,
+html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
+  transform: none !important; filter: brightness(1.08) saturate(1.05); transition: filter .3s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.card, .news, .ev-card, .sgrid a, .srow, .kids a, .cr-link, .cr-trigger, .prose .on-s, .car-item, .akt-card, .duo-card, .series a) { transition: none !important; }
+}
