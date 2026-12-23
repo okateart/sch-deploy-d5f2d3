@@ -429,6 +429,10 @@ class PanelPlugin extends Plugin
             if ($a === 'kalendarz' && ($parts[1] ?? '') === 'kolory') { $this->calendarColors($method); return; }
             if ($a === 'kalendarz' && ($parts[1] ?? '') === 'akcja') { $this->calendarAction($method); return; }
             if ($a === 'kalendarz') { $this->calendarEditor(); return; }
+            if ($a === 'co-robimy' && ($parts[1] ?? '') === 'akcja') { $this->coRobimyAction($method); return; }
+            if ($a === 'co-robimy' && ($parts[1] ?? '') === 'dodaj') { $this->coRobimyAdd($method); return; }
+            if ($a === 'co-robimy' && ($parts[1] ?? '') === 'edytuj' && ($parts[2] ?? '') !== '') { $this->coRobimyEdit($parts[2], $method); return; }
+            if ($a === 'co-robimy') { $this->coRobimyList(); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->newsThumb('wpis', rawurldecode((string)$parts[2])); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini-kosz' && !empty($parts[2])) { $this->newsThumb('kosz', rawurldecode((string)$parts[2])); return; }
@@ -541,6 +545,398 @@ class PanelPlugin extends Plugin
         $o = '<form method="get" class="sortbox" action="' . $this->h($this->base() . ($this->sortPath ?? '')) . '"><label for="sort">Sortuj:</label><select id="sort" name="sort" data-auto="1">';
         foreach (self::SORT as $k => $l) $o .= '<option value="' . $k . '"' . ($mode === $k ? ' selected' : '') . '>' . $this->h($k === 'domyslnie' ? $defaultLabel : $l) . '</option>';
         return $o . '</select><noscript><button class="btn small" type="submit">Pokaż</button></noscript></form>';
+    }
+
+    /* ---------------------------- Co robimy – działy (t467u) ---------------------------- */
+
+    private function coRobimyClass(): string
+    {
+        $cls = '\\Grav\\Theme\\Schpulawska\\CoRobimy';
+        if (!class_exists($cls)) {
+            $f = $this->grav['locator']->findResource('themes://schpulawska/classes/CoRobimy.php', true);
+            if ($f && is_file($f)) require_once $f;
+        }
+        return $cls;
+    }
+
+    /** Mapa istniejących podstron Mokotowa: slug => ['rel' => ..., 'tytul' => ..., 'route' => ...] */
+    private function coRobimyPages(): array
+    {
+        $out = [];
+        foreach ($this->editablePages() as $rel => $p) {
+            if (($p['lok'] ?? '') !== 'mokotow') continue;
+            $sl = preg_replace('/^\d+\./', '', basename($rel));
+            if ($sl === '' || $sl === 'co-robimy') continue;
+            $out[$sl] = ['rel' => $rel, 'tytul' => $p['tytul'], 'route' => $p['route']];
+        }
+        $locDir = $this->pagesRoot() . '/10.mokotow';
+        if (is_dir($locDir)) {
+            foreach ($this->zbiorczeStrony($locDir) as $sl => $tyt) {
+                if (!isset($out[$sl])) $out[$sl] = ['rel' => '', 'tytul' => $tyt . ' (strona zbiorcza)', 'route' => '/mokotow/' . $sl];
+            }
+        }
+        uasort($out, fn($a, $b) => strcasecmp($a['tytul'], $b['tytul']));
+        return $out;
+    }
+
+    /** Tworzy nową podstronę służby w 10.mokotow/NN.<slug>/tresc.md i zwraca ['slug' => ..., 'rel' => ..., 'dir' => ...]. */
+    private function coRobimyCreateSubpage(string $nazwa, string $tresc = '', string $opis = ''): array
+    {
+        $locDir = $this->pagesRoot() . '/10.mokotow';
+        $baseSlug = $this->slugify($nazwa) ?: ('dzial-' . date('His'));
+        $maxNum = 35;
+        $taken = [];
+        foreach (glob($locDir . '/*', GLOB_ONLYDIR) ?: [] as $d) {
+            $bn = basename($d);
+            if (preg_match('/^(\d+)\.(.+)$/', $bn, $m)) {
+                $n = (int)$m[1];
+                if ($n < 49 && $n > $maxNum) $maxNum = $n;
+                $taken[$m[2]] = true;
+            } else {
+                $taken[$bn] = true;
+            }
+        }
+        $slug = $baseSlug;
+        for ($i = 2; isset($taken[$slug]); $i++) $slug = $baseSlug . '-' . $i;
+        $num = min(48, $maxNum + 1);
+        $folder = sprintf('%02d.%s', $num, $slug);
+        while (is_dir($locDir . '/' . $folder)) { $num++; $folder = sprintf('%02d.%s', $num, $slug); }
+        $dir = $locDir . '/' . $folder;
+        if (!@mkdir($dir, 0755, true)) throw new \RuntimeException('Nie udało się utworzyć folderu podstrony.');
+        $header = ['title' => $nazwa, 'nadtytul' => 'Co robimy', 'visible' => false];
+        if ($opis !== '') $header['wstep'] = $opis;
+        $body = trim($tresc) !== '' ? trim($tresc) : ("Tutaj opisz służbę **{$nazwa}** – kiedy się spotykacie, dla kogo jest i jak dołączyć.\n\nTreść możesz w każdej chwili zmienić w panelu (Strony → {$nazwa}).");
+        $this->writeMd($dir . '/tresc.md', $header, $body);
+        $this->clearAllCache();
+        return ['slug' => $slug, 'rel' => '10.mokotow/' . $folder, 'dir' => $dir];
+    }
+
+    private function coRobimyList(): void
+    {
+        $C = $this->coRobimyClass();
+        $dzialy = $C::wszystkie();
+        $pages = $this->coRobimyPages();
+        $b = $this->base();
+        $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
+
+        $o = '<p class="lead">Zarządzaj kafelkami na stronie <a href="/mokotow/co-robimy" target="_blank" rel="noopener">/mokotow/co-robimy ↗</a>. Na komputerze kafelki układają się w 3 kolumnach, na tablecie w 2, a na telefonie w 1. Zdjęcie kafelka najlepiej wgrać w poziomie (proporcja <strong>16:9</strong>, np. 800×450 px); gdy brak zdjęcia, wyświetla się estetyczny kafelek w kolorze motywu.</p>';
+        $o .= '<div class="crp-head">'
+            . '<a class="btn" href="' . $b . '/co-robimy/dodaj">＋ Dodaj dział</a>'
+            . '<a class="btn ghost" href="/mokotow/co-robimy" target="_blank" rel="noopener">Podgląd strony ↗</a>'
+            . '</div>';
+
+        if (!$dzialy) {
+            $o .= '<p class="hint">Brak działów. Kliknij „＋ Dodaj dział”, żeby utworzyć pierwszy kafelek i jego podstronę.</p>';
+        } else {
+            $o .= '<div class="crp-list">';
+            $n = count($dzialy);
+            foreach ($dzialy as $i => $k) {
+                $id = (string)$k['id'];
+                $uk = !empty($k['ukryty']);
+                $sub = (array)($k['podmenu'] ?? []);
+                $img = trim((string)($k['zdjecie'] ?? ''));
+                $thumb = $img !== ''
+                    ? '<img class="crp-thumb" src="/' . $this->h(ltrim($img, '/')) . '" alt="">'
+                    : '<span class="crp-thumb crp-thumb-ph" aria-hidden="true">' . $this->h(mb_substr((string)$k['nazwa'], 0, 2)) . '</span>';
+                $meta = count($sub) > 0
+                    ? '<span class="badge">Grupa · ' . count($sub) . ' poz.</span>'
+                    : '<span class="badge">Kafelek → ' . $this->h((string)($k['link'] ?: 'brak linku')) . '</span>';
+                if ($uk) $meta .= ' <span class="badge warn">Ukryty</span>';
+                $editPageLnk = '';
+                $lk = trim((string)($k['link'] ?? ''), '/');
+                if ($lk !== '' && !empty($pages[$lk]['rel'])) {
+                    $editPageLnk = '<a class="btn small ghost" href="' . $b . '/strona/' . $this->h($pages[$lk]['rel']) . '">Treść strony</a>';
+                }
+                $o .= '<div class="crp-row' . ($uk ? ' is-hidden' : '') . '">'
+                    . '<div class="crp-ord">'
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="up"><button class="btn small ghost" type="submit" aria-label="Przesuń w górę"' . ($i === 0 ? ' disabled' : '') . '>↑</button></form>'
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="down"><button class="btn small ghost" type="submit" aria-label="Przesuń w dół"' . ($i === $n - 1 ? ' disabled' : '') . '>↓</button></form>'
+                    . '</div>'
+                    . $thumb
+                    . '<div class="crp-info"><strong>' . $this->h((string)$k['nazwa']) . '</strong><div class="crp-meta">' . $meta . '</div>'
+                    . ($k['opis'] !== '' ? '<p class="hint" style="margin:.2rem 0 0">' . $this->h((string)$k['opis']) . '</p>' : '')
+                    . '</div>'
+                    . '<div class="crp-acts">'
+                    . '<a class="btn small" href="' . $b . '/co-robimy/edytuj/' . $this->h(rawurlencode($id)) . '">Edytuj</a>'
+                    . $editPageLnk
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="toggle"><button class="btn small ghost" type="submit">' . ($uk ? 'Pokaż' : 'Ukryj') . '</button></form>'
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja" onsubmit="return confirm(\'Usunąć kafelek „' . $this->h(addslashes((string)$k['nazwa'])) . '” z listy Co robimy? Kopia trafi do kosza panelu; sama podstrona z treścią pozostanie w dziale Strony.\')">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="delete"><button class="btn small danger" type="submit">Usuń</button></form>'
+                    . '</div></div>';
+            }
+            $o .= '</div>';
+        }
+        $o .= '<p class="hint" style="margin-top:1rem">Konfiguracja kafelków zapisuje się w trwałym pliku <code>user/data/redakcja/co-robimy.json</code>. Usunięty kafelek odkłada kopię w koszu panelu (<code>user/data/panel-kosz</code>), a jego podstrona z treścią zostaje bezpieczna w dziale „Strony”.</p>';
+        $this->render('Co robimy – działy', $o);
+    }
+
+    private function coRobimyAdd(string $method): void
+    {
+        $C = $this->coRobimyClass();
+        $pages = $this->coRobimyPages();
+        $b = $this->base();
+        $err = '';
+        $vals = ['nazwa' => '', 'opis' => '', 'tryb' => 'nowa', 'istniejacy' => '', 'link_wlasny' => '', 'tresc' => ''];
+
+        if ($method === 'POST') {
+            $this->checkCsrf();
+            $vals['nazwa'] = trim((string)($_POST['nazwa'] ?? ''));
+            $vals['opis'] = trim((string)($_POST['opis'] ?? ''));
+            $vals['tryb'] = (string)($_POST['tryb'] ?? 'nowa');
+            $vals['istniejacy'] = trim((string)($_POST['istniejacy'] ?? ''));
+            $vals['link_wlasny'] = trim((string)($_POST['link_wlasny'] ?? ''));
+            $vals['tresc'] = trim((string)($_POST['tresc'] ?? ''));
+
+            if ($vals['nazwa'] === '') {
+                $err = 'Podaj nazwę działu.';
+            } else {
+                try {
+                    $link = '';
+                    $imgRel = '';
+                    $uploadDir = $this->pagesRoot() . '/10.mokotow/08.co-robimy';
+                    $imgPrefix = 'user/pages/10.mokotow/08.co-robimy/';
+                    if ($vals['tryb'] === 'nowa') {
+                        $created = $this->coRobimyCreateSubpage($vals['nazwa'], $vals['tresc'], $vals['opis']);
+                        $link = $created['slug'];
+                        $uploadDir = $created['dir'];
+                        $imgPrefix = 'user/pages/' . $created['rel'] . '/';
+                    } elseif ($vals['tryb'] === 'istniejaca') {
+                        $link = $vals['istniejacy'] !== '' ? $vals['istniejacy'] : $vals['link_wlasny'];
+                        if ($link === '') throw new \DomainException('Wybierz istniejącą stronę albo wpisz adres linku.');
+                    } // tryb === 'grupa' => link opcjonalny, puste podmenu na start
+
+                    $up = $this->upload('zdjecie', $uploadDir);
+                    if ($up !== '') {
+                        $imgRel = $imgPrefix . $up;
+                        if ($vals['tryb'] === 'nowa' && isset($created)) {
+                            [$h, $body] = $this->readMd($created['dir'] . '/tresc.md');
+                            $h['zdjecie'] = $up;
+                            $this->writeMd($created['dir'] . '/tresc.md', $h, $body);
+                        }
+                    }
+
+                    $dzialy = $C::wszystkie();
+                    $id = $this->slugify($vals['nazwa']) ?: ('dzial-' . date('His'));
+                    $used = array_column($dzialy, 'id');
+                    $baseId = $id;
+                    for ($i = 2; in_array($id, $used, true); $i++) $id = $baseId . '-' . $i;
+                    $dzialy[] = [
+                        'id' => $id,
+                        'nazwa' => $vals['nazwa'],
+                        'opis' => $vals['opis'],
+                        'zdjecie' => $imgRel,
+                        'link' => $link,
+                        'ukryty' => false,
+                        'podmenu' => [],
+                    ];
+                    $C::zapisz($dzialy);
+                    $this->clearAllCache();
+                    if ($vals['tryb'] === 'grupa') {
+                        $this->redirect('co-robimy/edytuj/' . rawurlencode($id), 'Dodano grupę „' . $vals['nazwa'] . '”. Dodaj teraz pozycje do jej podmenu poniżej.');
+                    }
+                    $this->redirect('co-robimy', 'Dodano dział „' . $vals['nazwa'] . '”' . ($vals['tryb'] === 'nowa' ? ' i utworzono jego nową podstronę (/mokotow/' . $link . ').' : '.'));
+                } catch (\Throwable $e) {
+                    $err = $e->getMessage();
+                }
+            }
+        }
+
+        $opts = '<option value="">— wybierz stronę —</option>';
+        foreach ($pages as $sl => $p) {
+            $sel = $vals['istniejacy'] === $sl ? ' selected' : '';
+            $opts .= '<option value="' . $this->h($sl) . '"' . $sel . '>' . $this->h($p['tytul']) . ' (/mokotow/' . $this->h($sl) . ')</option>';
+        }
+        $o = '<p><a class="btn small ghost" href="' . $b . '/co-robimy">← Lista działów</a></p>';
+        if ($err !== '') $o .= '<p class="flash err">' . $this->h($err) . '</p>';
+        $o .= '<form method="post" enctype="multipart/form-data" class="card">' . '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">'
+            . $this->field('nazwa', 'Nazwa działu (na kafelku)', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h($vals['nazwa']) . '">', 'Widoczna pogrubioną czcionką pod zdjęciem kafelka.')
+            . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h($vals['opis']) . '">', 'Jedno krótkie zdanie pod nazwą na kafelku i jako wstęp nowej podstrony (można zostawić puste).')
+            . $this->field('zdjecie', 'Zdjęcie kafelka (opcjonalne)', '<input id="zdjecie" name="zdjecie" type="file" accept="image/*">', 'Najlepiej poziome 16:9 (min. 800×450 px, JPG/PNG/WEBP). Bez zdjęcia pokaże się estetyczny kafelek w kolorze motywu.')
+            . '<fieldset class="fld"><legend>Co ma się otwierać po kliknięciu kafelka?</legend>'
+            . '<label class="rad"><input type="radio" name="tryb" value="nowa"' . ($vals['tryb'] === 'nowa' ? ' checked' : '') . '> <strong>Utwórz nową podstronę służby</strong> (od razu gotowa do edycji w panelu)</label>'
+            . '<label class="rad"><input type="radio" name="tryb" value="istniejaca"' . ($vals['tryb'] === 'istniejaca' ? ' checked' : '') . '> <strong>Połącz z istniejącą stroną</strong> albo wpisz link</label>'
+            . '<label class="rad"><input type="radio" name="tryb" value="grupa"' . ($vals['tryb'] === 'grupa' ? ' checked' : '') . '> <strong>Grupa z rozwijanym podmenu</strong> (np. Kobiety – pozycje dodasz w następnym kroku)</label>'
+            . '</fieldset>'
+            . $this->field('tresc', 'Treść nowej podstrony (tylko gdy tworzysz nową podstronę)', '<textarea id="tresc" name="tresc" rows="5" placeholder="Opisz służbę, termin spotkań, kontakt…">' . $this->h($vals['tresc']) . '</textarea>', 'Możesz zostawić puste – panel wstawi szablon, który później uzupełnisz w dziale Strony.')
+            . $this->field('istniejacy', 'Istniejąca strona (tylko gdy łączysz z istniejącą)', '<select id="istniejacy" name="istniejacy">' . $opts . '</select>')
+            . $this->field('link_wlasny', 'Lub własny adres (np. https://…)', '<input id="link_wlasny" name="link_wlasny" type="text" value="' . $this->h($vals['link_wlasny']) . '">')
+            . '<div class="form-act"><button class="btn" type="submit">Zapisz dział</button> <a class="btn ghost" href="' . $b . '/co-robimy">Anuluj</a></div>'
+            . '</form>';
+        $this->render('Dodaj dział – Co robimy', $o);
+    }
+
+    private function coRobimyEdit(string $id, string $method): void
+    {
+        $C = $this->coRobimyClass();
+        $dzialy = $C::wszystkie();
+        $idx = null;
+        foreach ($dzialy as $i => $k) if ((string)$k['id'] === $id) { $idx = $i; break; }
+        if ($idx === null) $this->redirect('co-robimy', 'Nie znaleziono takiego działu.');
+        $k = $dzialy[$idx];
+        $pages = $this->coRobimyPages();
+        $b = $this->base();
+        $err = '';
+
+        if ($method === 'POST') {
+            $this->checkCsrf();
+            $nazwa = trim((string)($_POST['nazwa'] ?? ''));
+            $opis = trim((string)($_POST['opis'] ?? ''));
+            $linkSel = trim((string)($_POST['link_sel'] ?? ''));
+            $linkWlasny = trim((string)($_POST['link_wlasny'] ?? ''));
+            $ukryty = !empty($_POST['ukryty']);
+            if ($nazwa === '') {
+                $err = 'Nazwa działu nie może być pusta.';
+            } else {
+                try {
+                    $img = (string)$k['zdjecie'];
+                    if (!empty($_POST['usun_zdjecie'])) $img = '';
+                    $up = $this->upload('zdjecie', $this->pagesRoot() . '/10.mokotow/08.co-robimy');
+                    if ($up !== '') $img = 'user/pages/10.mokotow/08.co-robimy/' . $up;
+                    $k['nazwa'] = $nazwa;
+                    $k['opis'] = $opis;
+                    $k['zdjecie'] = $img;
+                    $k['link'] = $linkWlasny !== '' ? $linkWlasny : $linkSel;
+                    $k['ukryty'] = $ukryty;
+                    $dzialy[$idx] = $k;
+                    $C::zapisz($dzialy);
+                    $this->clearAllCache();
+                    $this->redirect('co-robimy/edytuj/' . rawurlencode($id), 'Zapisano zmiany dla działu „' . $nazwa . '”.');
+                } catch (\Throwable $e) {
+                    $err = $e->getMessage();
+                }
+            }
+        }
+
+        $opts = '<option value="">— brak (kafelek tylko rozwija podmenu) —</option>';
+        $knownLink = false;
+        foreach ($pages as $sl => $p) {
+            $sel = ((string)$k['link'] === $sl) ? ' selected' : '';
+            if ($sel) $knownLink = true;
+            $opts .= '<option value="' . $this->h($sl) . '"' . $sel . '>' . $this->h($p['tytul']) . ' (/mokotow/' . $this->h($sl) . ')</option>';
+        }
+        $customLink = (!$knownLink && (string)$k['link'] !== '') ? (string)$k['link'] : '';
+        $imgPrev = $k['zdjecie'] !== ''
+            ? '<div class="crp-prev"><img src="/' . $this->h(ltrim((string)$k['zdjecie'], '/')) . '" alt=""><label><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie (pokaż kafelek zastępczy)</label></div>'
+            : '<p class="hint">Brak zdjęcia – wyświetla się kafelek zastępczy w kolorze motywu.</p>';
+
+        $o = '<p><a class="btn small ghost" href="' . $b . '/co-robimy">← Lista działów</a>';
+        $lk = trim((string)$k['link'], '/');
+        if ($lk !== '' && !empty($pages[$lk]['rel'])) {
+            $o .= ' <a class="btn small ghost" href="' . $b . '/strona/' . $this->h($pages[$lk]['rel']) . '">Edytuj treść tej podstrony →</a>';
+        }
+        $o .= '</p>';
+        if ($err !== '') $o .= '<p class="flash err">' . $this->h($err) . '</p>';
+
+        $o .= '<form method="post" enctype="multipart/form-data" class="card">' . '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">'
+            . '<h2>Ustawienia kafelka</h2>'
+            . $this->field('nazwa', 'Nazwa działu', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h((string)$k['nazwa']) . '">')
+            . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h((string)$k['opis']) . '">')
+            . $this->field('zdjecie', 'Zdjęcie kafelka (16:9, np. 800×450 px)', $imgPrev . '<input id="zdjecie" name="zdjecie" type="file" accept="image/*">')
+            . $this->field('link_sel', 'Strona docelowa (gdy kafelek nie ma podmenu)', '<select id="link_sel" name="link_sel">' . $opts . '</select>', 'Jeśli kafelek ma pozycje w podmenu poniżej, kliknięcie kafelka zawsze rozwija podmenu.')
+            . $this->field('link_wlasny', 'Lub własny adres (np. https://…)', '<input id="link_wlasny" name="link_wlasny" type="text" value="' . $this->h($customLink) . '">')
+            . '<label class="chk"><input type="checkbox" name="ukryty" value="1"' . (!empty($k['ukryty']) ? ' checked' : '') . '> Ukryj ten dział na stronie (zostaje w panelu)</label>'
+            . '<div class="form-act"><button class="btn" type="submit">Zapisz zmiany</button></div>'
+            . '</form>';
+
+        // Podmenu grupy
+        $sub = (array)($k['podmenu'] ?? []);
+        $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
+        $o .= '<section class="card" style="margin-top:1.25rem"><h2>Podmenu grupy (' . count($sub) . ')</h2>'
+            . '<p class="hint">Gdy dział ma przynajmniej jedną widoczną pozycję poniżej, staje się kafelkiem grupy ze strzałką ▼ (jak „Kobiety”). Kliknięcie otwiera ciemne podmenu z listą poniższych linków.</p>';
+        if ($sub) {
+            $o .= '<div class="crp-list">';
+            $sn = count($sub);
+            foreach ($sub as $si => $p) {
+                $pid = (string)$p['id'];
+                $puk = !empty($p['ukryty']);
+                $plk = trim((string)($p['link'] ?? ''), '/');
+                $ped = ($plk !== '' && !empty($pages[$plk]['rel'])) ? '<a class="btn small ghost" href="' . $b . '/strona/' . $this->h($pages[$plk]['rel']) . '">Treść</a>' : '';
+                $o .= '<div class="crp-row' . ($puk ? ' is-hidden' : '') . '">'
+                    . '<div class="crp-ord">'
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_up"><button class="btn small ghost" type="submit"' . ($si === 0 ? ' disabled' : '') . '>↑</button></form>'
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_down"><button class="btn small ghost" type="submit"' . ($si === $sn - 1 ? ' disabled' : '') . '>↓</button></form>'
+                    . '</div>'
+                    . '<div class="crp-info"><strong>' . $this->h((string)$p['nazwa']) . '</strong> <span class="badge">' . $this->h((string)$p['link']) . '</span>' . ($puk ? ' <span class="badge warn">Ukryta</span>' : '') . '</div>'
+                    . '<div class="crp-acts">' . $ped
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_toggle"><button class="btn small ghost" type="submit">' . ($puk ? 'Pokaż' : 'Ukryj') . '</button></form>'
+                    . '<form method="post" action="' . $b . '/co-robimy/akcja" onsubmit="return confirm(\'Usunąć pozycję „' . $this->h(addslashes((string)$p['nazwa'])) . '” z podmenu?\')">' . $csrf . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="pid" value="' . $this->h($pid) . '"><input type="hidden" name="op" value="sub_delete"><button class="btn small danger" type="submit">Usuń</button></form>'
+                    . '</div></div>';
+            }
+            $o .= '</div>';
+        }
+
+        $subOpts = '<option value="">— utwórz nową podstronę —</option>';
+        foreach ($pages as $sl => $p) $subOpts .= '<option value="' . $this->h($sl) . '">' . $this->h($p['tytul']) . ' (/mokotow/' . $this->h($sl) . ')</option>';
+        $o .= '<form method="post" action="' . $b . '/co-robimy/akcja" class="crp-sub-add">' . $csrf
+            . '<input type="hidden" name="id" value="' . $this->h($id) . '"><input type="hidden" name="op" value="sub_add">'
+            . '<h3>＋ Dodaj pozycję podmenu</h3>'
+            . $this->field('sub_nazwa', 'Nazwa pozycji', '<input id="sub_nazwa" name="sub_nazwa" type="text" required maxlength="80" placeholder="np. Kobiecy Piątek">')
+            . $this->field('sub_strona', 'Cel linku', '<select id="sub_strona" name="sub_strona">' . $subOpts . '</select>', 'Zostaw „utwórz nową podstronę”, żeby panel od razu założył nową stronę dla tej służby.')
+            . '<button class="btn small" type="submit">Dodaj do podmenu</button></form></section>';
+
+        $this->render('Edytuj dział: ' . (string)$k['nazwa'], $o);
+    }
+
+    private function coRobimyAction(string $method): void
+    {
+        if ($method !== 'POST') $this->redirect('co-robimy');
+        $this->checkCsrf();
+        $C = $this->coRobimyClass();
+        $dzialy = $C::wszystkie();
+        $id = (string)($_POST['id'] ?? '');
+        $op = (string)($_POST['op'] ?? '');
+        $idx = null;
+        foreach ($dzialy as $i => $k) if ((string)$k['id'] === $id) { $idx = $i; break; }
+        if ($idx === null) $this->redirect('co-robimy', 'Nie znaleziono działu.');
+
+        $msg = 'Zapisano.';
+        $ret = 'co-robimy';
+        if ($op === 'up' && $idx > 0) {
+            [$dzialy[$idx - 1], $dzialy[$idx]] = [$dzialy[$idx], $dzialy[$idx - 1]];
+            $msg = 'Zmieniono kolejność działów.';
+        } elseif ($op === 'down' && $idx < count($dzialy) - 1) {
+            [$dzialy[$idx + 1], $dzialy[$idx]] = [$dzialy[$idx], $dzialy[$idx + 1]];
+            $msg = 'Zmieniono kolejność działów.';
+        } elseif ($op === 'toggle') {
+            $dzialy[$idx]['ukryty'] = empty($dzialy[$idx]['ukryty']);
+            $msg = $dzialy[$idx]['ukryty'] ? 'Ukryto dział „' . $dzialy[$idx]['nazwa'] . '”.' : 'Przywrócono widoczność działu „' . $dzialy[$idx]['nazwa'] . '”.';
+        } elseif ($op === 'delete') {
+            $removed = $dzialy[$idx];
+            $tdir = $this->trashDir();
+            if (!is_dir($tdir)) @mkdir($tdir, 0755, true);
+            @file_put_contents($tdir . '/co-robimy-' . preg_replace('/[^a-z0-9_-]/i', '', $id) . '-' . date('Ymd-His') . '.json', json_encode($removed, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+            array_splice($dzialy, $idx, 1);
+            $msg = 'Usunięto kafelek „' . $removed['nazwa'] . '” (kopia w koszu panelu).';
+        } elseif (str_starts_with($op, 'sub_')) {
+            $ret = 'co-robimy/edytuj/' . rawurlencode($id);
+            $sub = (array)($dzialy[$idx]['podmenu'] ?? []);
+            if ($op === 'sub_add') {
+                $sn = trim((string)($_POST['sub_nazwa'] ?? ''));
+                $sl = trim((string)($_POST['sub_strona'] ?? ''));
+                if ($sn === '') $this->redirect($ret, 'Podaj nazwę pozycji podmenu.');
+                if ($sl === '') {
+                    $created = $this->coRobimyCreateSubpage($sn);
+                    $sl = $created['slug'];
+                    $msg = 'Dodano pozycję „' . $sn . '” i utworzono nową podstronę (/mokotow/' . $sl . ').';
+                } else {
+                    $msg = 'Dodano pozycję „' . $sn . '” do podmenu.';
+                }
+                $sub[] = ['id' => ($this->slugify($sn) ?: 'poz') . '-' . substr(sha1($sn . microtime()), 0, 5), 'nazwa' => $sn, 'link' => $sl, 'ukryty' => false];
+            } else {
+                $pid = (string)($_POST['pid'] ?? '');
+                $pi = null;
+                foreach ($sub as $j => $p) if ((string)$p['id'] === $pid) { $pi = $j; break; }
+                if ($pi !== null) {
+                    if ($op === 'sub_up' && $pi > 0) { [$sub[$pi - 1], $sub[$pi]] = [$sub[$pi], $sub[$pi - 1]]; $msg = 'Zmieniono kolejność w podmenu.'; }
+                    elseif ($op === 'sub_down' && $pi < count($sub) - 1) { [$sub[$pi + 1], $sub[$pi]] = [$sub[$pi], $sub[$pi + 1]]; $msg = 'Zmieniono kolejność w podmenu.'; }
+                    elseif ($op === 'sub_toggle') { $sub[$pi]['ukryty'] = empty($sub[$pi]['ukryty']); $msg = $sub[$pi]['ukryty'] ? 'Ukryto pozycję w podmenu.' : 'Pokazano pozycję w podmenu.'; }
+                    elseif ($op === 'sub_delete') { array_splice($sub, $pi, 1); $msg = 'Usunięto pozycję z podmenu.'; }
+                }
+            }
+            $dzialy[$idx]['podmenu'] = array_values($sub);
+        }
+        $C::zapisz($dzialy);
+        $this->clearAllCache();
+        $this->redirect($ret, $msg);
     }
 
     /* ---------------------------- kolory w kalendarzu ---------------------------- */
@@ -878,7 +1274,8 @@ class PanelPlugin extends Plugin
             . '<section class="dash-group" aria-labelledby="dg-kaz"><h2 id="dg-kaz">Kazania</h2><div class="tiles tiles-1">'
             . '<a class="tile t1" href="' . $b . '/kazania"><span class="ic">▶</span><b>Kazania i serie nauczań</b><small>Nowa seria z playlistą YouTube albo nauczanie do istniejącej serii</small></a>'
             . '</div></section>'
-            . '<section class="dash-group" aria-labelledby="dg-str"><h2 id="dg-str">Strony</h2><div class="tiles tiles-3">'
+            . '<section class="dash-group" aria-labelledby="dg-str"><h2 id="dg-str">Strony</h2><div class="tiles tiles-2">'
+            . '<a class="tile t1" href="' . $b . '/co-robimy"><span class="ic">⊞</span><b>Co robimy – działy</b><small>Kafelki służb i podmenu grup; dodawanie od razu tworzy nową podstronę</small></a>'
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Sekcje Poznaj nas, Dzieci i młodzież, Dorośli i seniorzy, Modlitwa i osobne podstrony</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, sekcje, pokaz slajdów, paleta kolorów</small></a>'
             . '<a class="tile t3" href="' . $b . '/strona-tytulowa"><span class="ic">⌂</span><b>Strona tytułowa</b><small>Wybór lokalizacji na stronie /, połówki Mokotów i Ursynów</small></a>'
@@ -3940,6 +4337,7 @@ class PanelPlugin extends Plugin
             . '</div></div>'
             . '<div class="pnav-grp"><span class="pnav-lbl">Strony</span><div class="pnav-btns">'
             . $lnk('/strona-glowna', 'Strona główna', ['/strona-glowna'])
+            . $lnk('/co-robimy', 'Co robimy', ['/co-robimy'])
             . $lnk('/strony', 'Strony', ['/strony', '/strona'])
             . $lnk('/strona-tytulowa', 'Tytułowa', ['/strona-tytulowa'])
             . '</div></div>'

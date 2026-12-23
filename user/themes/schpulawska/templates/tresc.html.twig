@@ -56,7 +56,7 @@
 {% else %}
     <article class="sec page-art page-{{ page.slug }}{% if page.parent.slug == 'zespol' %} page-profil{% endif %}">
       <div class="wrap narrow">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% endif %} <span aria-current="page">{{ tytul }}</span></nav>
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% elseif page.slug in sch_co_robimy_adresy() %} <a href="{{ base }}/co-robimy">Co robimy</a> ›{% endif %} <span aria-current="page">{{ tytul }}</span></nav>
         {% if h.ukryj_tytul %}
         <h1 class="page-h1 sr-only">{{ tytul }}</h1>
         {% else %}

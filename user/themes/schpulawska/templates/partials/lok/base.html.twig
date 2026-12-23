@@ -56,7 +56,8 @@
       {% set menu_std = [{'nazwa': 'Witamy', 'adres': '', 'rodzaj': 'start'}] %}
       {# t445u: „Aktualności” zdjęte z menu (są teraz na górze strony Kalendarz); strona /aktualnosci działa dalej. Wpis z kopii redakcyjnej menu jest pomijany. #}
       {% for it in menu_src %}{% if (it.nazwa|lower|trim) == 'poznaj nas' %}{% set menu_std = menu_std|merge([it]) %}{% endif %}{% endfor %}
-      {% if co %}{% set menu_std = menu_std|merge([co|merge({'rodzaj': 'rozwijane2'})]) %}{% endif %}
+      {# t467u: „Co robimy” otwiera stronę z kafelkami (/mokotow/co-robimy) zamiast rozwijanego menu – na komputerze i na telefonie #}
+      {% set menu_std = menu_std|merge([{'nazwa': (co.nazwa ?? 'Co robimy'), 'adres': 'co-robimy', 'rodzaj': 'link'}]) %}
       {# 12.2026 (t315u): „Małe grupy” wraca do podmenu „Co robimy” i znika z menu głównego #}
       {% for want in ['nauczanie', 'kalendarz', 'kontakt'] %}
         {% set found = null %}{% for it in menu_src %}{% if found is null and (it.adres|default('')|trim('/')|lower) == want %}{% set found = it %}{% endif %}{% endfor %}
@@ -112,7 +113,8 @@
         {% else %}
           {% set adres_menu = jedna_strona ? 'poznaj-nas' : it.adres %}
           {% set h = m.href(adres_menu, base)|trim %}
-          {% set link_aktywny = h == page.url or ((it.nazwa|lower|trim) == 'poznaj nas' and poznaj_strona and page.url == poznaj_strona.url) or ((it.adres|default('')|trim) == 'nauczanie' and page.url starts with (base ~ '/nauczanie/')) %}
+          {% set cr_sl = page.slug|default('') %}
+          {% set link_aktywny = h == page.url or ((it.nazwa|lower|trim) == 'poznaj nas' and poznaj_strona and page.url == poznaj_strona.url) or ((it.adres|default('')|trim) == 'nauczanie' and page.url starts with (base ~ '/nauczanie/')) or ((it.adres|default('')|trim) == 'co-robimy' and cr_sl in sch_co_robimy_adresy()) %}
           <a href="{{ h }}"{{ m.ext(adres_menu) }}{% if link_aktywny %} aria-current="page"{% endif %}>{{ it.nazwa }}</a>
         {% endif %}
       {% endfor %}

@@ -20,6 +20,7 @@ require_once __DIR__ . '/classes/Profil.php';
 require_once __DIR__ . '/classes/KolorKal.php';
 require_once __DIR__ . '/classes/HeroZestawy.php';
 require_once __DIR__ . '/classes/PortalOdliczanie.php';
+require_once __DIR__ . '/classes/CoRobimy.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -183,6 +184,8 @@ class Schpulawska extends Theme
         });
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));
+        $f('sch_co_robimy', fn() => \Grav\Theme\Schpulawska\CoRobimy::widoczne());
+        $f('sch_co_robimy_adresy', fn() => \Grav\Theme\Schpulawska\CoRobimy::adresy());
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {
             $a = trim((string)$adres);
             $sl = trim($a, '/');

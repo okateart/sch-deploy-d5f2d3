@@ -21,7 +21,7 @@
   <header class="pn-hero">
     {% if tlo_src %}<img class="pn-hero-img" src="{{ tlo_src }}" alt="" style="object-position:{{ tlo_punkt }}" fetchpriority="high">{% endif %}
     <div class="pn-hero-in">
-      <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ page.title }}</span></nav>
+      <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › {% if page.slug in sch_co_robimy_adresy() %}<a href="{{ base }}/co-robimy">Co robimy</a> › {% endif %}<span aria-current="page">{{ page.title }}</span></nav>
       {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
       <h1 class="pn-h1">{{ page.title }}</h1>
       {% if page.header.wstep %}<p class="pn-lead">{{ page.header.wstep|nl2br }}</p>{% endif %}

@@ -673,3 +673,24 @@ label:has(> input[type=checkbox], > input[type=radio]) { position: relative; }
   .pk-agenda{display:flex;flex-direction:column;gap:6px}
   .pk-pop{display:none !important}
 }
+
+/* t467u: Panel „Co robimy – działy” */
+.crp-head { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 1rem; }
+.crp-list { display: flex; flex-direction: column; gap: .6rem; }
+.crp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem .9rem; background: var(--card, #fff); color: var(--ink, #1d1b19); border: 1px solid var(--line, #ddd6cc); border-radius: 10px; }
+.crp-row .hint { color: var(--mut, #5f5a54); }
+.crp-row .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #efeae3; color: var(--ink, #1d1b19); }
+.crp-row .badge.warn { background: #fde8e8; color: var(--err, #a32121); }
+.crp-row.is-hidden { opacity: .62; background: #f6f8fa; }
+.crp-ord { display: flex; flex-direction: column; gap: .25rem; }
+.crp-ord form { margin: 0; }
+.crp-thumb { width: 88px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #d9e1ea; flex-shrink: 0; }
+.crp-thumb-ph { display: inline-flex; align-items: center; justify-content: center; background: #0b57a4; color: #fff; font-weight: 800; font-size: 1rem; }
+.crp-info { flex: 1 1 200px; min-width: 0; }
+.crp-meta { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .25rem; }
+.crp-acts { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.crp-acts form { margin: 0; }
+.crp-prev { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+.crp-prev img { width: 180px; height: 101px; object-fit: cover; border-radius: 8px; border: 1px solid #d9e1ea; }
+.crp-sub-add { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e3e8ee; }
+.rad { display: block; margin: .45rem 0; cursor: pointer; }

@@ -49,7 +49,7 @@
         {% if img %}<img class="g-hero-img" src="{{ img }}" alt="Spotkanie małej grupy przy stole" width="1920" height="1080">{% endif %}
         <div class="g-hero-in">
           <div class="wrap">
-            <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ tytul_strony }}</span></nav>
+            <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/co-robimy">Co robimy</a> › <span aria-current="page">{{ tytul_strony }}</span></nav>
             {% if H.nadtytul %}<p class="eyebrow">{{ H.nadtytul }}</p>{% endif %}
             <h1 class="page-h1">{{ tytul_strony }}</h1>
             {% if H.wstep %}<p class="lead">{{ H.wstep|nl2br }}</p>{% endif %}

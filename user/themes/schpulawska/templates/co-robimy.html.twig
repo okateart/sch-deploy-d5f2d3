@@ -1,0 +1,72 @@
+{% extends 'partials/lok/base.html.twig' %}
+{% set dzialy = sch_co_robimy() %}
+{% macro cr_href(adres, base, key) -%}
+  {% set a = adres|default('')|trim %}
+  {% if a starts with 'http://' or a starts with 'https://' or a starts with 'mailto:' or a starts with 'tel:' %}{{ a }}
+  {% elseif a starts with '/' %}{{ a }}
+  {% else %}{{ base }}/{{ sch_zbiorczy_adres(a, key)|trim('/') }}{% endif %}
+{%- endmacro %}
+{% import _self as cr %}
+{% block content %}
+    <section class="sec cr-sec" id="co-robimy" aria-labelledby="h-cr">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ page.title }}</span></nav>
+        <header class="sec-head">
+          <div>
+            {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
+            <h1 id="h-cr" class="page-h1">{{ page.title }}</h1>
+            {% if page.header.wstep %}<p class="lead">{{ page.header.wstep }}</p>{% endif %}
+          </div>
+        </header>
+
+        {% if dzialy|length %}
+        <div class="cr-grid" data-cr-grid>
+          {% for k in dzialy %}
+            {% set ma_sub = (k.podmenu ?? [])|length > 0 %}
+            {% set img_url = k.zdjecie ? (base_url ~ '/' ~ k.zdjecie|trim('/')) : '' %}
+            {% if ma_sub %}
+            <article class="cr-card is-group" data-cr-group>
+              <button type="button" class="cr-trigger" aria-expanded="false" aria-controls="cr-sub-{{ k.id|e('html_attr') }}">
+                <span class="cr-media{{ k.dopasuj == 'contain' ? ' is-contain' : '' }}">
+                  {% if img_url %}<img src="{{ img_url }}" alt="" loading="lazy" width="800" height="450">
+                  {% else %}<span class="cr-ph" aria-hidden="true"><span>{{ k.nazwa }}</span></span>{% endif %}
+                </span>
+                <span class="cr-bar">
+                  <span class="cr-title">{{ k.nazwa }}</span>
+                  <span class="cr-caret" aria-hidden="true">▼</span>
+                  {% if k.opis %}<span class="cr-desc">{{ k.opis }}</span>{% endif %}
+                </span>
+              </button>
+              <ul class="cr-sub" id="cr-sub-{{ k.id|e('html_attr') }}" hidden>
+                {% for p in k.podmenu %}
+                {% set phref = cr.cr_href(p.link, base, key)|trim %}
+                <li><a href="{{ phref }}"{% if phref starts with 'http' %} target="_blank" rel="noopener"{% endif %}>{{ p.nazwa }}</a></li>
+                {% endfor %}
+              </ul>
+            </article>
+            {% else %}
+            {% set khref = cr.cr_href(k.link, base, key)|trim %}
+            <article class="cr-card">
+              <a class="cr-link" href="{{ khref }}"{% if khref starts with 'http' %} target="_blank" rel="noopener"{% endif %}>
+                <span class="cr-media{{ k.dopasuj == 'contain' ? ' is-contain' : '' }}">
+                  {% if img_url %}<img src="{{ img_url }}" alt="" loading="lazy" width="800" height="450">
+                  {% else %}<span class="cr-ph" aria-hidden="true"><span>{{ k.nazwa }}</span></span>{% endif %}
+                </span>
+                <span class="cr-bar">
+                  <span class="cr-title">{{ k.nazwa }}</span>
+                  {% if k.opis %}<span class="cr-desc">{{ k.opis }}</span>{% endif %}
+                </span>
+              </a>
+            </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="notice">Brak widocznych działów do wyświetlenia.</p>
+        {% endif %}
+      </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url('theme://js/lok/co-robimy.js') }}?v={{ asset_ver('theme://js/lok/co-robimy.js') }}" defer></script>
+{% endblock %}
