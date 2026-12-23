@@ -5,7 +5,9 @@ visible: false
 zdjecie: bann02.jpg
 naglowek: tlo
 odwiedz:
-  pastor_zdjecie: ZbyszekT.png
+  pastor_zdjecie: pastor-zbyszek-tarkowski-wyciety.webp
+  pastor_styl: wyciety
+  pastor_efekt: true
   pastor_osoba: Zbyszek Tarkowski
   pastor_rola: pastor przełożony
   pastor_cytat: 'Jesteśmy ludźmi, którzy na co dzień uczą się i pomagają sobie nawzajem naśladować Chrystusa. Byłoby wspaniale, gdybyśmy mogli robić to razem z Tobą. Zapraszamy!'

@@ -3,8 +3,18 @@
 {% if O %}
 <div class="prose on-pasy">
   {% if O.pastor_cytat ?? '' %}
-  <div class="on-band on-pastor"><div class="on-band-in">
-    {% if O.pastor_zdjecie ?? '' %}<img src="{{ sch_img(page, O.pastor_zdjecie, 440, 440) }}" alt="{{ O.pastor_osoba }}" class="on-pastor-img">{% endif %}
+  {# t490u: wycięta postać pastora na całą wysokość pasa (cień + światło od góry); pastor_styl: wyciety | kolo.
+     Brak pastor_styl = wyciety; stary plik ZbyszekT.png (np. z kopii redakcyjnej) zamieniamy na wyciętą wersję, jeśli jest. #}
+  {% set pStyl = O.pastor_styl ?? 'wyciety' %}
+  {% set pz = O.pastor_zdjecie ?? '' %}
+  {% if pStyl == 'wyciety' and pz == 'ZbyszekT.png' and (O.pastor_styl ?? '') == '' and page.media['pastor-zbyszek-tarkowski-wyciety.webp'] %}{% set pz = 'pastor-zbyszek-tarkowski-wyciety.webp' %}{% endif %}
+  {% set pExt = pz|split('.')|last|lower %}
+  {% set pEfekt = (O.pastor_efekt ?? true) is not same as(false) %}
+  <div class="on-band on-pastor{{ pz and pStyl == 'wyciety' ? ' is-cut' : '' }}{{ pz and pStyl == 'wyciety' and pEfekt ? ' has-fx' : '' }}"><div class="on-band-in">
+    {% if pz and pStyl == 'wyciety' %}
+      {% set pUrl = pExt == 'webp' ? (page.media[pz].url ?? '') : (sch_slide(page, pz, 1100) ?: (page.media[pz].url ?? '')) %}
+      {% if pUrl %}<figure class="on-pastor-fig"><img src="{{ pUrl }}" alt="{{ O.pastor_osoba }}" class="on-pastor-cut" loading="lazy" decoding="async"></figure>{% endif %}
+    {% elseif pz %}<img src="{{ sch_img(page, pz, 440, 440) }}" alt="{{ O.pastor_osoba }}" class="on-pastor-img">{% endif %}
     <blockquote class="on-pastor-q"><p>{{ O.pastor_cytat }}</p><footer><strong>{{ O.pastor_osoba }}</strong><span>{{ O.pastor_rola }}</span></footer></blockquote>
   </div></div>
   {% endif %}

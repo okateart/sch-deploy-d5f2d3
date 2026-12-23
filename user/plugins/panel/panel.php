@@ -2323,6 +2323,30 @@ class PanelPlugin extends Plugin
         return $o . '</div>';
     }
 
+    /** t490u: pola pasa „Zaproszenie pastora” (strona Odwiedź nas). */
+    private function pastorPola(array $O, string $dir): string
+    {
+        $cur = (string)($O['pastor_zdjecie'] ?? '');
+        $prev = '';
+        if ($cur !== '' && is_file($dir . '/' . $cur)) {
+            $rel = substr($dir, strlen($this->pagesRoot()) + 1);
+            $prev = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel . '/' . $cur)));
+        }
+        $styl = in_array($O['pastor_styl'] ?? '', ['wyciety', 'kolo'], true) ? $O['pastor_styl'] : 'wyciety';
+        $o = '<input type="hidden" name="pastor_pole" value="1">';
+        $o .= $this->field('pastor_plik', 'Zdjęcie pastora',
+            '<div class="preview" data-img-preview style="background:repeating-conic-gradient(#ddd 0 25%,#f6f6f6 0 50%) 0 0/18px 18px">' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie pastora" style="max-height:260px;width:auto">' : '') . ($cur !== '' ? '<p class="hint">Obecne: <b>' . $this->h($cur) . '</b></p>' : '<p class="hint">Brak zdjęcia.</p>') . '</div>'
+            . $this->imagePickerControl('pastor_plik', 'pastor_plik', ['accept' => 'image/png,image/webp,image/jpeg', 'galName' => 'pastor_galeria'])
+            . ($cur !== '' ? '<label class="inline"><input type="checkbox" name="pastor_usun" value="1"> Usuń zdjęcie</label>' : ''),
+            'Najlepiej wgraj PNG albo WEBP z przezroczystym tłem (sama postać, wycięta) – wtedy pastor „stoi” na dolnej krawędzi pasa obok cytatu. Zwykłe zdjęcie JPG z tłem wybierz raczej w stylu „w kółku”. Gotowe pliki są w Galerii (szukaj „pastor”).');
+        $o .= $this->field('pastor_styl', 'Wygląd zdjęcia', $this->selectOpts('pastor_styl', ['wyciety' => 'Wycięta postać na całą wysokość pasa', 'kolo' => 'Małe zdjęcie w kółku (dawny wygląd)'], $styl), 'Na telefonie wycięta postać pokazuje się pod cytatem.', 'fld-short');
+        $o .= $this->switchField('pastor_efekt', 'Cień i światło od góry', ($O['pastor_efekt'] ?? true) !== false, 'Miękki cień pod postacią i delikatna poświata nad głową. Działa przy wyciętej postaci.');
+        $o .= '<div class="row2">' . $this->field('pastor_osoba', 'Imię i nazwisko', '<input id="pastor_osoba" name="pastor_osoba" maxlength="80" value="' . $this->h((string)($O['pastor_osoba'] ?? '')) . '">')
+            . $this->field('pastor_rola', 'Funkcja', '<input id="pastor_rola" name="pastor_rola" maxlength="80" value="' . $this->h((string)($O['pastor_rola'] ?? '')) . '">') . '</div>';
+        $o .= $this->field('pastor_cytat', 'Zaproszenie (cytat)', '<textarea id="pastor_cytat" name="pastor_cytat" rows="4" maxlength="600">' . $this->h((string)($O['pastor_cytat'] ?? '')) . '</textarea>', 'Puste = pas się nie pokaże.');
+        return $o;
+    }
+
     private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie'): string
     {
         $cur = is_array($cur) ? (string)reset($cur) : (string)$cur;
@@ -3724,6 +3748,21 @@ class PanelPlugin extends Plugin
                     elseif (!empty($_POST['usun_zdjecie'])) unset($h['zdjecie']);
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
             }
+            // t490u: zdjęcie i cytat pastora na stronie „Odwiedź nas” (nagłówek `odwiedz`)
+            if (!$errors && isset($_POST['pastor_pole']) && is_array($h['odwiedz'] ?? null)) {
+                try {
+                    $pImg = $this->upload('pastor_plik', dirname($file));
+                    if ($pImg === '') $pImg = $this->copyFromGallery((string)($_POST['pastor_galeria'] ?? ''), dirname($file));
+                    if ($pImg !== '') $h['odwiedz']['pastor_zdjecie'] = $pImg;
+                    elseif (!empty($_POST['pastor_usun'])) unset($h['odwiedz']['pastor_zdjecie']);
+                } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
+                $ps = (string)($_POST['pastor_styl'] ?? 'wyciety');
+                $h['odwiedz']['pastor_styl'] = in_array($ps, ['wyciety', 'kolo'], true) ? $ps : 'wyciety';
+                $h['odwiedz']['pastor_efekt'] = !empty($_POST['pastor_efekt']);
+                foreach (['pastor_osoba' => 80, 'pastor_rola' => 80, 'pastor_cytat' => 600] as $pk => $pl) {
+                    if (isset($_POST[$pk])) $h['odwiedz'][$pk] = mb_substr(trim(strip_tags((string)$_POST[$pk])), 0, $pl);
+                }
+            }
             if (!$errors) {
                 try { $this->zapiszGalerieStrony($h, dirname($file)); } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
             }
@@ -3741,6 +3780,7 @@ class PanelPlugin extends Plugin
         $toc = [['naglowek', 'Nagłówek']];
         if ($grupyPage) $toc[] = ['grupy', 'Lista grup'];
         $toc[] = ['tresc', 'Treść i zdjęcie'];
+        if (is_array($h['odwiedz'] ?? null)) $toc[] = ['pastor', 'Zaproszenie pastora'];
         $toc[] = ['galeria-strony', 'Galeria zdjęć'];
         $o .= $this->formToc($toc);
         $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#b2462e',
@@ -3760,6 +3800,7 @@ class PanelPlugin extends Plugin
         $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Główny tekst strony i zdjęcie pod tytułem.', '#8a6d1f',
             $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, (!empty($h['odwiedz']) ? 'Pod tą treścią strona sama dokłada pasy: cytat pastora, kafelki „Nasza obecność w internecie” oraz adres z mapą (ustawienia strony, pole „odwiedz”) – nie wklejaj ich tutaj. ' : '') . 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
             . $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)'), '🖼');
+        if (is_array($h['odwiedz'] ?? null)) $o .= $this->formCard('pastor', 'Zaproszenie pastora', 'Ciemny pas z cytatem i zdjęciem pastora pod treścią strony.', '#3a3a3a', $this->pastorPola($h['odwiedz'], dirname($file)), '☺');
         $o .= $this->formCard('galeria-strony', 'Galeria zdjęć', 'Kilka zdjęć na stronie: pokaz slajdów z przejściami albo siatka zdjęć obok siebie.', '#3f6f5a', $this->galeriaStronyEdytor($h, dirname($file)), '▦');
         $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/strony') . '</form>';
         $zbSl = $this->sekcjaZbiorcza(preg_replace('/^\d+\./', '', basename($rel)), $h);

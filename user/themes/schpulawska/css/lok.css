@@ -1510,6 +1510,23 @@ html:not([data-przyciski="stare"]) .preacher-filter select { border: 2px solid v
 .prose .on-pastor-q footer strong { text-transform: uppercase; letter-spacing: .05em; }
 .prose .on-pastor-q footer span { color: #cfcfcf; }
 @media (max-width: 600px) { .prose .on-pastor .on-band-in { flex-direction: column; text-align: center; } .prose .on-pastor-q footer { align-items: center; } }
+/* t490u: wycięta postać pastora – stoi na dolnej krawędzi pasa, cień i światło od góry */
+.prose .on-pastor.is-cut { position: relative; overflow: hidden; padding-bottom: 0; isolation: isolate; }
+.prose .on-pastor.is-cut.has-fx::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 42% 70% at 30% -8%, rgba(255,255,255,.26), rgba(255,255,255,.08) 45%, transparent 72%); }
+.prose .on-pastor.is-cut .on-band-in { max-width: 1040px; align-items: stretch; gap: clamp(1.5rem, 4vw, 3.5rem); }
+.prose .on-pastor-fig { flex: 0 0 clamp(250px, 36%, 400px); margin: 0; display: flex; align-items: flex-end; justify-content: center; min-height: clamp(320px, 34vw, 460px); }
+.prose .on-pastor-cut { display: block; width: 100%; height: auto; max-height: clamp(340px, 38vw, 500px); object-fit: contain; object-position: bottom center; margin: 0; border-radius: 0; }
+.prose .on-pastor.has-fx .on-pastor-cut { filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+.prose .on-pastor.is-cut .on-pastor-q { align-self: center; padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+@media (max-width: 700px) {
+  .prose .on-pastor.is-cut .on-band-in { flex-direction: column-reverse; align-items: center; text-align: center; gap: 1.25rem; }
+  .prose .on-pastor.is-cut .on-pastor-q { padding-bottom: 0; }
+  .prose .on-pastor.is-cut .on-pastor-q footer { align-items: center; }
+  .prose .on-pastor-fig { flex: none; width: min(78vw, 320px); min-height: 0; }
+  .prose .on-pastor-cut { max-height: 380px; }
+  .prose .on-pastor.is-cut.has-fx::before { background: radial-gradient(ellipse 80% 45% at 50% 100%, rgba(255,255,255,.2), transparent 70%); }
+}
 .prose .on-adres { background: var(--foot, #1f1f1f); }
 .prose .on-adres h4 { color: #fff; margin: 0 0 1.25rem; text-align: center; font-size: 1.1rem; line-height: 1.5; }
 .prose .on-adres .embed { margin: 0; border-radius: 12px; overflow: hidden; }
