@@ -199,6 +199,11 @@ class Schpulawska extends Theme
         });
         $f('sch_podziel', fn($html, $tryb = 'h3') => \Grav\Theme\Schpulawska\Poznaj::podziel((string)$html, (string)$tryb));
         $f('sch_nabozenstwa', fn($html) => \Grav\Theme\Schpulawska\Poznaj::nabozenstwa((string)$html));
+        $f('sch_odtwarzacz_ust', function () {
+            $file = \Grav\Common\Grav::instance()['locator']->findResource('user://data', true) . '/redakcja/odtwarzacz.json';
+            $c = is_file($file) ? (json_decode((string)@file_get_contents($file), true) ?: []) : [];
+            return ['dzwiek' => ($c['dzwiek_przewijania'] ?? true) !== false, 'glosnosc' => max(0, min(1, (float)($c['glosnosc_przewijania'] ?? 0.25)))];
+        });
         $f('sch_co_robimy', fn() => \Grav\Theme\Schpulawska\CoRobimy::widoczne());
         $f('sch_co_robimy_adresy', fn() => \Grav\Theme\Schpulawska\CoRobimy::adresy());
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {

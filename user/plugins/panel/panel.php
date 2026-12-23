@@ -443,6 +443,7 @@ class PanelPlugin extends Plugin
             if ($a === 'kazanie' && ($parts[1] ?? '') === 'opis') { $this->fetchSermonDescAjax($method); return; }
             if ($a === 'kazanie') { $this->addSermon($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'dociagnij-opisy') { $this->refreshSermonDescriptions($method); return; }
+            if ($a === 'kazania' && ($parts[1] ?? '') === 'odtwarzacz-ustawienia') { $this->saveOdtwarzacz($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'transkrypcje-ustawienia') { $this->saveGeminiSettings($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'transkrypcje-generuj') { $this->runGeminiTranscription($method); return; }
             if ($a === 'kazania' && ($parts[1] ?? '') === 'tytuly') { $this->sermonTitles($method); return; }
@@ -2240,6 +2241,7 @@ class PanelPlugin extends Plugin
         $o .= '<section class="card" style="margin-top:1.2rem"><h2>Tytuły kazań i serii</h2>'
             . '<p class="hint">Tytuły rozpoznają się same z YouTube i Spotify (zamiast „Nabożeństwo niedzielne, data” pokazuje się tytuł kazania). Tutaj możesz poprawić tytuł kazania, numer części albo nazwę serii.</p>'
             . '<a class="btn primary" style="margin-top:.75rem" href="' . $b . '/kazania/tytuly">Popraw tytuły</a></section>';
+        $o .= $this->odtwarzaczCard();
         $o .= $this->geminiCard();
         $series = $this->items('seria');
         if ($series) {
@@ -2568,6 +2570,39 @@ class PanelPlugin extends Plugin
 
 
     /** Karta „Automatyczne transkrypcje (Gemini)” na stronie /panel/kazania. */
+    /** t481u: ustawienia odtwarzacza kazań (user/data/redakcja/odtwarzacz.json; brak pliku = dźwięk wł., głośność 25%). */
+    private function odtwarzaczPlik(): string
+    {
+        return rtrim((string)$this->grav['locator']->findResource('user://data', true), '/') . '/redakcja/odtwarzacz.json';
+    }
+
+    private function odtwarzaczCard(): string
+    {
+        $b = $this->h($this->base());
+        $c = json_decode((string)@file_get_contents($this->odtwarzaczPlik()), true) ?: [];
+        $on = ($c['dzwiek_przewijania'] ?? true) !== false;
+        $vol = (int)round(100 * (float)($c['glosnosc_przewijania'] ?? 0.25));
+        return '<section class="card kaz-sync-card" id="odtwarzacz" style="margin-top:1.2rem"><h2>Odtwarzacz kazań</h2>'
+            . '<form method="post" action="' . $b . '/kazania/odtwarzacz-ustawienia">' . $this->tok()
+            . $this->switchField('odt_dzwiek', 'Dźwięk przewijania', $on, 'Przy przyciskach −10 / +10 i przy przeciąganiu paska postępu słychać krótki szum przewijanej taśmy, jak w magnetofonie. Dźwięk jest tworzony w przeglądarce (bez plików), nie przerywa kazania i rusza dopiero po pierwszym kliknięciu odtwarzacza.')
+            . $this->field('odt_glosnosc', 'Głośność dźwięku przewijania', '<div style="display:flex;align-items:center;gap:.8rem;max-width:420px"><input id="odt_glosnosc" name="odt_glosnosc" type="range" min="0" max="100" step="5" value="' . $vol . '" style="flex:1" oninput="document.getElementById(\'odt_gl_out\').textContent=this.value+\'%\'"><output id="odt_gl_out" style="min-width:3.2em;font-weight:600">' . $vol . '%</output></div>', 'Domyślnie 25% – cicho, w tle. 0% = wyciszone.')
+            . '<div class="form-act"><button class="btn" type="submit">Zapisz ustawienia odtwarzacza</button></div></form></section>';
+    }
+
+    private function saveOdtwarzacz(string $method): void
+    {
+        if ($method !== 'POST') { $this->redirect('/kazania'); return; }
+        $this->checkCsrf();
+        $f = $this->odtwarzaczPlik();
+        $c = json_decode((string)@file_get_contents($f), true) ?: [];
+        $c['dzwiek_przewijania'] = !empty($_POST['odt_dzwiek']);
+        $c['glosnosc_przewijania'] = max(0, min(100, (int)($_POST['odt_glosnosc'] ?? 25))) / 100;
+        if (!is_dir(dirname($f))) @mkdir(dirname($f), 0755, true);
+        @file_put_contents($f, json_encode($c, JSON_PRETTY_PRINT), LOCK_EX);
+        $this->clearAllCache();
+        $this->redirect('/kazania', 'Zapisano ustawienia odtwarzacza kazań.');
+    }
+
     private function geminiCard(): string
     {
         $b = $this->h($this->base());

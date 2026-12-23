@@ -385,10 +385,10 @@
       start(q.getAttribute('data-qid'), mode, contextIds);
     });
     var seek = $('.schp-seek', root);
-    seek.addEventListener('input', function () { seekLock = true; $('.schp-tcur', root).textContent = fmt(parseFloat(seek.value) || 0); });
+    seek.addEventListener('input', function () { seekLock = true; if (mode === 'listen') tapeFx.scrub(parseFloat(seek.value) || 0); $('.schp-tcur', root).textContent = fmt(parseFloat(seek.value) || 0); });
     seek.addEventListener('change', function () {
       if (audioEl && mode === 'listen') audioEl.currentTime = clamp(parseFloat(seek.value) || 0, 0, audioEl.duration || 0);
-      seekLock = false;
+      seekLock = false; tapeFx.stop();
     });
     var rateBtn = $('.schp-rate', root);
     var rateMenu = $('.schp-rate-menu', root);
@@ -636,8 +636,66 @@
     if (audioEl.paused) { var p = audioEl.play(); if (p && p.catch) p.catch(function () {}); }
     else audioEl.pause();
   }
+
+  /* t481u: dźwięk przewijania taśmy (Web Audio, syntezowany; bez plików). Osobny AudioContext → nie dotyka <audio> kazania. */
+  var tapeFx = (function () {
+    var cfg = window.SCH_PLAYER_CFG || {}, on = cfg.dzwiek !== false, vol = typeof cfg.glosnosc === 'number' ? cfg.glosnosc : 0.25;
+    var ac = null, noiseBuf = null, scrub = null;
+    window.SCH_TAPE_FX = { nodes: 0, sweeps: 0, scrubs: 0, enabled: on, volume: vol };
+    function ctx() {
+      if (!on || vol <= 0) return null;
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      if (!ac) { try { ac = new C(); } catch (e) { return null; } }
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
+      if (!noiseBuf) {
+        noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+        var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      return ac;
+    }
+    function noise(a) { var n = a.createBufferSource(); n.buffer = noiseBuf; n.loop = true; window.SCH_TAPE_FX.nodes++; return n; }
+    function click(a, t, g) {
+      var o = a.createOscillator(), e = a.createGain(); o.type = 'square'; o.frequency.value = 1400;
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+      o.connect(e); e.connect(a.destination); o.start(t); o.stop(t + 0.04); window.SCH_TAPE_FX.nodes += 2;
+    }
+    function sweep(dir) {
+      var a = ctx(); if (!a) return; var t = a.currentTime, d = 0.5;
+      var n = noise(a), bp = a.createBiquadFilter(), g = a.createGain(), w = a.createOscillator(), wg = a.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 4;
+      var f0 = dir > 0 ? 500 : 2600, f1 = dir > 0 ? 2600 : 500;
+      bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d * 0.8);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * 0.9, t + 0.05); g.gain.setValueAtTime(vol * 0.9, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      w.type = 'sawtooth'; w.frequency.setValueAtTime(dir > 0 ? 180 : 700, t); w.frequency.exponentialRampToValueAtTime(dir > 0 ? 700 : 180, t + d * 0.8); wg.gain.value = 0.05;
+      n.connect(bp); w.connect(wg); wg.connect(bp); bp.connect(g); g.connect(a.destination);
+      n.start(t); w.start(t); n.stop(t + d + 0.05); w.stop(t + d + 0.05);
+      click(a, t, vol * 0.5); click(a, t + d, vol * 0.4);
+      window.SCH_TAPE_FX.nodes += 4; window.SCH_TAPE_FX.sweeps++;
+    }
+    var lastV = null, lastT = 0, stopTimer = 0;
+    function scrubMove(v) {
+      var a = ctx(); if (!a) return; var now = performance.now();
+      if (!scrub) {
+        var n = noise(a), bp = a.createBiquadFilter(), g = a.createGain(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.value = 800; g.gain.value = 0.0001;
+        n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(); scrub = { n: n, bp: bp, g: g }; window.SCH_TAPE_FX.nodes += 2; window.SCH_TAPE_FX.scrubs++;
+        click(a, a.currentTime, vol * 0.4); lastV = v; lastT = now;
+      }
+      var dt = Math.max(16, now - lastT), speed = Math.min(1, Math.abs(v - lastV) / dt * 4); // sekundy taśmy na ms → 0..1
+      var dir = v >= lastV ? 1 : -1; lastV = v; lastT = now; var t = a.currentTime;
+      scrub.bp.frequency.setTargetAtTime((dir > 0 ? 600 : 450) + speed * 2600, t, 0.03);
+      scrub.g.gain.setTargetAtTime(0.0001 + vol * (0.25 + 0.75 * speed), t, 0.03);
+      clearTimeout(stopTimer); stopTimer = setTimeout(scrubStop, 150);
+    }
+    function scrubStop() {
+      if (!scrub || !ac) return; var s = scrub, t = ac.currentTime; scrub = null; lastV = null;
+      s.g.gain.setTargetAtTime(0.0001, t, 0.04); try { s.n.stop(t + 0.2); } catch (e) {}
+      click(ac, t + 0.05, vol * 0.3);
+    }
+    return { sweep: sweep, scrub: scrubMove, stop: scrubStop };
+  })();
   function skip(delta) {
     if (mode !== 'listen' || !audioEl) return;
+    tapeFx.sweep(delta);
     var dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
     audioEl.currentTime = clamp((audioEl.currentTime || 0) + delta, 0, dur || 0);
   }
