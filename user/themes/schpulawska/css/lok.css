@@ -1523,3 +1523,25 @@ html:not([data-przyciski="stare"]) .preacher-filter select { border: 2px solid v
 .prose .on-s-t small { color: var(--muted, #555); font-size: .82rem; line-height: 1.35; }
 html { overflow-x: clip; }
 .on-pasy .on-media { padding-inline: var(--pad, 1.25rem); }
+
+/* t479u: filtry-selecty (Małe grupy, Nauczanie – kaznodzieja) w stylu standardowych przycisków (.btn-cc, „ZNAJDŹ GRUPĘ”) */
+.g-sel, .preacher-filter select {
+  appearance: none; -webkit-appearance: none; width: 100%; min-height: 46px; cursor: pointer;
+  font-family: var(--display); font-weight: 800; font-size: .75rem; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase;
+  padding: .85rem 2.6rem .85rem 1.2rem; border-radius: 7px; border: 2px solid var(--ink); color: var(--ink); background-color: transparent; box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231A1A1A' stroke-width='2.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px 8px;
+  transition: background-color .2s, color .2s, border-color .2s, transform .2s;
+}
+.g-sel:hover, .g-sel.is-set,
+.preacher-filter select:hover, .preacher-filter select:not(:has(option[value=""]:checked)) {
+  background-color: var(--ink); color: #fff; border-color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2.2'/%3E%3C/svg%3E");
+}
+.g-sel:focus-visible, .preacher-filter select:focus-visible { outline: 3px solid var(--c, #005AA0); outline-offset: 2px; box-shadow: none; }
+.g-sel.is-set, .preacher-filter select:not(:has(option[value=""]:checked)) { box-shadow: 0 0 0 3px rgb(0 0 0 / .08); }
+.g-sel option, .preacher-filter select option { font-family: var(--body, inherit); font-weight: 400; font-size: 1rem; letter-spacing: 0; text-transform: none; color: #1A1A1A; background: #fff; }
+.g-sel option:disabled { color: #aaa; }
+.preacher-filter .sel-wrap::after { display: none; }
+.preacher-filter select { width: auto; min-width: 16rem; }
+@media (max-width: 599px) { .preacher-filter select { width: 100%; min-width: 0; } }
