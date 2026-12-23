@@ -2570,7 +2570,7 @@ class PanelPlugin extends Plugin
 
 
     /** Karta „Automatyczne transkrypcje (Gemini)” na stronie /panel/kazania. */
-    /** t481u: ustawienia odtwarzacza kazań (user/data/redakcja/odtwarzacz.json; brak pliku = dźwięk wł., głośność 25%). */
+    /** t481u/t484u: ustawienia odtwarzacza kazań (user/data/redakcja/odtwarzacz.json; wstecznie zgodne). */
     private function odtwarzaczPlik(): string
     {
         return rtrim((string)$this->grav['locator']->findResource('user://data', true), '/') . '/redakcja/odtwarzacz.json';
@@ -2581,11 +2581,18 @@ class PanelPlugin extends Plugin
         $b = $this->h($this->base());
         $c = json_decode((string)@file_get_contents($this->odtwarzaczPlik()), true) ?: [];
         $on = ($c['dzwiek_przewijania'] ?? true) !== false;
-        $vol = (int)round(100 * (float)($c['glosnosc_przewijania'] ?? 0.25));
+        $vol = (int)round(100 * (float)($c['glosnosc_przewijania'] ?? 0.6));
+        $tempo = (int)($c['tempo_przewijania'] ?? 5);
+        if (!in_array($tempo, [3, 5, 8], true)) $tempo = 5;
+        $opts = '';
+        foreach ([3 => '3× (spokojne)', 5 => '5× (domyślne)', 8 => '8× (bardzo szybkie)'] as $k => $lbl) {
+            $opts .= '<option value="' . $k . '"' . ($tempo === $k ? ' selected' : '') . '>' . $this->h($lbl) . '</option>';
+        }
         return '<section class="card kaz-sync-card" id="odtwarzacz" style="margin-top:1.2rem"><h2>Odtwarzacz kazań</h2>'
             . '<form method="post" action="' . $b . '/kazania/odtwarzacz-ustawienia">' . $this->tok()
-            . $this->switchField('odt_dzwiek', 'Dźwięk przewijania', $on, 'Przy przyciskach −10 / +10 i przy przeciąganiu paska postępu słychać klik klawisza i przewijaną kasetę – to prawdziwe nagranie starego magnetofonu (Freesound: Freemanwalking, albertomarun; licencja CC0 – domena publiczna, bez obowiązku podpisu; szczegóły w themes/schpulawska/audio/LICENCJE.md). Dźwięk nie przerywa kazania i wczytuje się dopiero po włączeniu odsłuchu. Gdyby nagranie się nie wczytało, odtwarzacz użyje zastępczego, syntezowanego szumu.')
-            . $this->field('odt_glosnosc', 'Głośność dźwięku przewijania', '<div style="display:flex;align-items:center;gap:.8rem;max-width:420px"><input id="odt_glosnosc" name="odt_glosnosc" type="range" min="0" max="100" step="5" value="' . $vol . '" style="flex:1" oninput="document.getElementById(\'odt_gl_out\').textContent=this.value+\'%\'"><output id="odt_gl_out" style="min-width:3.2em;font-weight:600">' . $vol . '%</output></div>', 'Domyślnie 25% – cicho, w tle. 0% = wyciszone.')
+            . $this->switchField('odt_dzwiek', 'Słychać kazanie podczas przewijania', $on, 'Przy przyciskach −10 / +10 przez ok. 0,6 s słychać przeskakiwany fragment kazania w przyspieszonym tempie i z podwyższonym tonem (jak przewijanie taśmy z głowicą). Przy przeciąganiu suwaka tempo i głośność zależą od prędkości ruchu. Gdy przeglądarka nie pozwala na podgląd, przewijanie odbywa się po cichu.')
+            . $this->field('odt_glosnosc', 'Głośność podglądu przewijania', '<div style="display:flex;align-items:center;gap:.8rem;max-width:420px"><input id="odt_glosnosc" name="odt_glosnosc" type="range" min="0" max="100" step="5" value="' . $vol . '" style="flex:1" oninput="document.getElementById(\'odt_gl_out\').textContent=this.value+\'%\'"><output id="odt_gl_out" style="min-width:3.2em;font-weight:600">' . $vol . '%</output></div>', 'Domyślnie 60%. 0% = wyciszone. Uwaga: na iPhonie (iOS Safari) głośność podglądu zależy od głośności telefonu.')
+            . $this->field('odt_tempo', 'Tempo podglądu przy ±10 s', '<select id="odt_tempo" name="odt_tempo">' . $opts . '</select>', 'Firefox i Safari (także iOS) automatycznie ograniczają tempo do 4×, bo wyższe wartości potrafią tam wyciszać dźwięk.')
             . '<div class="form-act"><button class="btn" type="submit">Zapisz ustawienia odtwarzacza</button></div></form></section>';
     }
 
@@ -2596,7 +2603,9 @@ class PanelPlugin extends Plugin
         $f = $this->odtwarzaczPlik();
         $c = json_decode((string)@file_get_contents($f), true) ?: [];
         $c['dzwiek_przewijania'] = !empty($_POST['odt_dzwiek']);
-        $c['glosnosc_przewijania'] = max(0, min(100, (int)($_POST['odt_glosnosc'] ?? 25))) / 100;
+        $c['glosnosc_przewijania'] = max(0, min(100, (int)($_POST['odt_glosnosc'] ?? 60))) / 100;
+        $t = (int)($_POST['odt_tempo'] ?? 5);
+        $c['tempo_przewijania'] = in_array($t, [3, 5, 8], true) ? $t : 5;
         if (!is_dir(dirname($f))) @mkdir(dirname($f), 0755, true);
         @file_put_contents($f, json_encode($c, JSON_PRETTY_PRINT), LOCK_EX);
         $this->clearAllCache();

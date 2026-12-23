@@ -390,6 +390,9 @@
       if (audioEl && mode === 'listen') audioEl.currentTime = clamp(parseFloat(seek.value) || 0, 0, audioEl.duration || 0);
       seekLock = false; tapeFx.stop();
     });
+    ['pointerup', 'touchend', 'blur'].forEach(function (evn) {
+      seek.addEventListener(evn, function () { if (seekLock) { seekLock = false; tapeFx.stop(); } }, { passive: true });
+    });
     var rateBtn = $('.schp-rate', root);
     var rateMenu = $('.schp-rate-menu', root);
     function closeRate() {
@@ -570,7 +573,8 @@
     renderMeta();
     setTimeout(padBar, 0);
     if (m === 'watch') {
-      pauseAudio(); // pasek audio zostaje pod oknem, wstrzymany
+      tapeFx.stop();
+    pauseAudio(); // pasek audio zostaje pod oknem, wstrzymany
       var wasOpen = !$('.schp-video', root).hidden;
       if (!wasOpen) lastFocus = document.activeElement;
       $('.schp-video', root).hidden = false;
@@ -581,7 +585,9 @@
       if (ytPlayer && ytPlayer.pauseVideo) try { ytPlayer.pauseVideo(); } catch (e) {}
       $('.schp-video', root).hidden = true;
       $('.schp-bar', root).hidden = false;
+      tapeFx.stop();
       if (audioEl.src !== it.audio) audioEl.src = it.audio;
+      tapeFx.setSrc(it.audio);
       audioEl.playbackRate = rate;
       var t = opts.t || 0;
       var playp = audioEl.play();
@@ -637,98 +643,223 @@
     else audioEl.pause();
   }
 
-  /* t481u/t482u: dźwięk przewijania – prawdziwe nagrania magnetofonu (CC0, theme/audio, LICENCJE.md), odtwarzane przez Web Audio.
-     Pliki wczytywane leniwie po pierwszym geście; synteza zostaje tylko jako zapas, gdy nagrania się nie wczytają.
-     Osobny AudioContext → nie dotyka <audio> kazania. */
+  /* t484u: przyspieszony podgląd samego kazania podczas przewijania (±10 s i przeciąganie suwaka).
+     Drugi, ukryty element <audio id="schp-scrub-audio"> (preload=metadata, preservesPitch=false) nie psuje stanu głównego odtwarzacza.
+     Ograniczenia przeglądarek: Gecko (Firefox) wycisza dźwięk powyżej 4×, WebKit/Safari (iOS) bezpiecznie trzyma do 4× (fallback 2×),
+     Chromium pozwala do 8× (limit 16×). W razie błędu/braku wsparcia – po prostu cisza. */
   var tapeFx = (function () {
-    var cfg = window.SCH_PLAYER_CFG || {}, on = cfg.dzwiek !== false, vol = typeof cfg.glosnosc === 'number' ? cfg.glosnosc : 0.25;
-    var files = cfg.pliki || {}, ac = null, noiseBuf = null, scrub = null, buf = {}, loading = false, failed = false;
-    var st = window.SCH_TAPE_FX = { nodes: 0, sweeps: 0, scrubs: 0, clicks: 0, enabled: on, volume: vol, decoded: 0, mode: 'none', errors: 0 };
-    function load() {
-      if (loading || !window.fetch) return; loading = true;
-      ['klik', 'jednoshot', 'petla'].forEach(function (k) {
-        if (!files[k]) { failed = true; return; }
-        fetch(files[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-          .then(function (ab) { return new Promise(function (res, rej) { ac.decodeAudioData(ab, res, rej); }); }) // forma z callbackami – starsze Safari
-          .then(function (b) { buf[k] = b; st.decoded++; if (st.decoded === 3) st.mode = 'nagranie'; })
-          .catch(function () { failed = true; st.errors++; st.mode = 'synteza'; });
-      });
+    var cfg = window.SCH_PLAYER_CFG || {};
+    var on = cfg.dzwiek !== false;
+    var vol = typeof cfg.glosnosc === 'number' ? clamp(cfg.glosnosc, 0, 1) : 0.6;
+    var cfgTempo = typeof cfg.tempo === 'number' ? cfg.tempo : 5;
+    var ua = (navigator && navigator.userAgent) || '';
+    var isGecko = /Firefox/i.test(ua);
+    var isSafari = (/iPad|iPhone|iPod/i.test(ua)) || (/AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/i.test(ua));
+    var maxRate = (isGecko || isSafari) ? 4 : 8;
+    var scrubEl = null, curSrc = '';
+    var sweepTimer = 0, fadeTimer = 0, stopTimer = 0;
+    var mutedByUs = false, prevMainMuted = false, restoreTarget = null;
+    var scrubbing = false, lastV = null, lastT = 0, lastSeekAt = 0;
+    var st = window.SCH_TAPE_FX = {
+      enabled: on, volume: vol, tempo: cfgTempo, maxRate: maxRate,
+      sweeps: 0, scrubs: 0, active: false, lastRate: 0,
+      preservesPitch: true, lastStart: 0, lastEnd: 0, advanced: 0,
+      errors: 0, mode: 'kazanie'
+    };
+
+    function disablePitch(el) {
+      try {
+        if ('preservesPitch' in el) el.preservesPitch = false;
+        if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = false;
+        if ('mozPreservesPitch' in el) el.mozPreservesPitch = false;
+      } catch (e) {}
     }
-    function ctx() {
-      if (!on || vol <= 0) return null;
-      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      if (!ac) { try { ac = new C(); } catch (e) { return null; } load(); }
-      if (ac.state === 'suspended' && ac.resume) ac.resume();
-      return ac;
-    }
-    function real() { return buf.klik && buf.jednoshot && buf.petla; }
-    function play(b, t, g, rate) {
-      var s = ac.createBufferSource(), e = ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; e.gain.value = g;
-      s.connect(e); e.connect(ac.destination); s.start(t); st.nodes += 2; return s;
-    }
-    function clickRec(t, g) { play(buf.klik, t, g * 1.2, 0.95 + Math.random() * 0.1); st.clicks++; }
-    /* --- zapas: synteza --- */
-    function noise(a) {
-      if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      var n = a.createBufferSource(); n.buffer = noiseBuf; n.loop = true; st.nodes++; return n;
-    }
-    function clickSyn(a, t, g) {
-      var o = a.createOscillator(), e = a.createGain(); o.type = 'square'; o.frequency.value = 1400;
-      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-      o.connect(e); e.connect(a.destination); o.start(t); o.stop(t + 0.04); st.nodes += 2;
-    }
-    function click(t, g) { if (real()) clickRec(t, g); else clickSyn(ac, t, g * 0.5); }
-    function sweepSyn(a, dir) {
-      var t = a.currentTime, d = 0.5, n = noise(a), bp = a.createBiquadFilter(), g = a.createGain();
-      bp.type = 'bandpass'; bp.Q.value = 4;
-      bp.frequency.setValueAtTime(dir > 0 ? 500 : 2600, t); bp.frequency.exponentialRampToValueAtTime(dir > 0 ? 2600 : 500, t + d * 0.8);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * 0.9, t + 0.05); g.gain.setValueAtTime(vol * 0.9, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(t); n.stop(t + d + 0.05); st.nodes += 2;
-      clickSyn(a, t, vol * 0.5); clickSyn(a, t + d, vol * 0.4);
-    }
-    function sweep(dir) {
-      var a = ctx(); if (!a) return; st.sweeps++;
-      if (!real()) { sweepSyn(a, dir); return; }
-      var t = a.currentTime;
-      clickRec(t, vol);
-      play(buf.jednoshot, t + 0.06, vol, dir > 0 ? 1.08 : 0.92); // −10: nieco niżej, jak przewijanie wstecz
-      clickRec(t + 0.06 + buf.jednoshot.duration / (dir > 0 ? 1.08 : 0.92) - 0.05, vol * 0.8);
-    }
-    var lastV = null, lastT = 0, stopTimer = 0;
-    function scrubMove(v) {
-      var a = ctx(); if (!a) return; var now = performance.now(), t = a.currentTime;
-      if (!scrub) {
-        var g = a.createGain(); g.gain.value = 0.0001; g.connect(a.destination); st.nodes++; st.scrubs++;
-        if (real()) {
-          var s = a.createBufferSource(); s.buffer = buf.petla; s.loop = true;
-          s.loopStart = 0.03; s.loopEnd = buf.petla.duration - 0.03; // pomija ciszę kodera MP3 na brzegach
-          s.connect(g); s.start(t, 0.03); scrub = { n: s, g: g, real: true };
-        } else {
-          var n = noise(a), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.value = 800;
-          n.connect(bp); bp.connect(g); n.start(); scrub = { n: n, bp: bp, g: g };
-        }
-        st.nodes++; click(t, vol * 0.8); lastV = v; lastT = now;
+
+    function setRate(el, r) {
+      var target = clamp(r, 1.25, maxRate);
+      try { el.playbackRate = target; }
+      catch (e1) {
+        try { el.playbackRate = Math.min(target, 4); }
+        catch (e2) { try { el.playbackRate = 2; } catch (e3) { st.errors++; } }
       }
-      var dt = Math.max(16, now - lastT), speed = Math.min(1, Math.abs(v - lastV) / dt * 4); // s taśmy na ms → 0..1
-      var dir = v >= lastV ? 1 : -1; lastV = v; lastT = now;
-      if (scrub.real) scrub.n.playbackRate.setTargetAtTime((dir > 0 ? 0.8 : 0.7) + speed * 0.7, t, 0.04);
-      else scrub.bp.frequency.setTargetAtTime((dir > 0 ? 600 : 450) + speed * 2600, t, 0.03);
-      scrub.g.gain.setTargetAtTime(0.0001 + vol * (0.35 + 0.65 * speed), t, 0.03);
-      clearTimeout(stopTimer); stopTimer = setTimeout(scrubStop, 150);
+      st.lastRate = el.playbackRate || 1;
+      st.preservesPitch = !!el.preservesPitch;
     }
-    function scrubStop() {
-      clearTimeout(stopTimer);
-      if (!scrub || !ac) return; var s = scrub, t = ac.currentTime; scrub = null; lastV = null;
-      s.g.gain.setTargetAtTime(0.0001, t, 0.04); try { s.n.stop(t + 0.25); } catch (e) {}
-      click(t + 0.05, vol * 0.7);
+
+    function ensureEl() {
+      if (!on || vol <= 0) return null;
+      if (!scrubEl) {
+        scrubEl = document.createElement('audio');
+        scrubEl.id = 'schp-scrub-audio';
+        scrubEl.preload = 'metadata';
+        scrubEl.setAttribute('playsinline', '');
+        scrubEl.style.display = 'none';
+        disablePitch(scrubEl);
+        scrubEl.addEventListener('error', function () { st.errors++; });
+        document.body.appendChild(scrubEl);
+      }
+      return scrubEl;
     }
-    return { sweep: sweep, scrub: scrubMove, stop: scrubStop, prime: function () { ctx(); } };
+
+    function setSrc(url) {
+      curSrc = url || '';
+      if (!scrubEl || !curSrc) return;
+      if (scrubEl.src !== curSrc) {
+        try { scrubEl.pause(); } catch (e) {}
+        scrubEl.src = curSrc;
+        disablePitch(scrubEl);
+      }
+    }
+
+    function prime(url) {
+      if (url) curSrc = url;
+      var el = ensureEl();
+      if (!el) return;
+      if (curSrc && el.src !== curSrc) el.src = curSrc;
+      disablePitch(el);
+    }
+
+    function muteMain() {
+      if (!audioEl || mutedByUs) return;
+      prevMainMuted = !!audioEl.muted;
+      audioEl.muted = true;
+      mutedByUs = true;
+    }
+
+    function unmuteMain(reposition) {
+      if (!audioEl || !mutedByUs) return;
+      if (typeof reposition === 'number' && !audioEl.paused && isFinite(audioEl.duration)) {
+        audioEl.currentTime = clamp(reposition, 0, audioEl.duration || 0);
+      }
+      audioEl.muted = prevMainMuted;
+      mutedByUs = false;
+      restoreTarget = null;
+    }
+
+    function clearTimers() {
+      if (sweepTimer) { clearTimeout(sweepTimer); sweepTimer = 0; }
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = 0; }
+      if (stopTimer) { clearTimeout(stopTimer); stopTimer = 0; }
+    }
+
+    function fadeOutAndPause(el, ms, done) {
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = 0; }
+      var startVol = el.volume, steps = Math.max(1, Math.round(ms / 25)), i = 0;
+      fadeTimer = setInterval(function () {
+        i++;
+        try { el.volume = Math.max(0, startVol * (1 - i / steps)); } catch (e) {}
+        if (i >= steps) {
+          clearInterval(fadeTimer); fadeTimer = 0;
+          try {
+            st.lastEnd = el.currentTime || 0;
+            st.advanced = Math.max(0, st.lastEnd - st.lastStart);
+            el.pause();
+          } catch (e) {}
+          st.active = false;
+          if (done) done();
+        }
+      }, 25);
+    }
+
+    function sweep(fromT, toT, dir) {
+      var el = ensureEl();
+      if (!el || !audioEl) return;
+      var src = curSrc || audioEl.currentSrc || audioEl.src;
+      if (!src) return;
+      if (el.src !== src) el.src = src;
+      clearTimers();
+      scrubbing = false;
+      var dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
+      var startPos = clamp(dir > 0 ? fromT : toT, 0, dur || 0);
+      var wasPlaying = !audioEl.paused;
+      if (wasPlaying) { muteMain(); restoreTarget = toT; }
+      disablePitch(el);
+      setRate(el, cfgTempo * (dir < 0 ? 0.9 : 1));
+      try { el.volume = vol; } catch (e) {}
+      try { el.currentTime = startPos; } catch (e) {}
+      st.sweeps++;
+      st.active = true;
+      st.lastStart = startPos;
+      st.lastEnd = startPos;
+      st.advanced = 0;
+      var p = el.play();
+      if (p && p.catch) p.catch(function () {
+        st.errors++;
+        st.active = false;
+        unmuteMain(restoreTarget);
+      });
+      sweepTimer = setTimeout(function () {
+        sweepTimer = 0;
+        fadeOutAndPause(el, 80, function () { unmuteMain(restoreTarget); });
+      }, 560);
+    }
+
+    function scrubMove(v) {
+      var el = ensureEl();
+      if (!el || !audioEl) return;
+      var src = curSrc || audioEl.currentSrc || audioEl.src;
+      if (!src) return;
+      if (el.src !== src) el.src = src;
+      if (sweepTimer) { clearTimeout(sweepTimer); sweepTimer = 0; }
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = 0; }
+      var now = performance.now();
+      var dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
+      var pos = clamp(v, 0, dur || 0);
+      if (!scrubbing) {
+        scrubbing = true;
+        st.scrubs++;
+        muteMain();
+        lastV = pos; lastT = now; lastSeekAt = 0;
+        st.lastStart = pos;
+      }
+      var dt = Math.max(16, now - lastT);
+      var speed = clamp(Math.abs(pos - lastV) / dt * 4, 0, 1);
+      lastV = pos; lastT = now;
+      disablePitch(el);
+      setRate(el, 1.8 + speed * (Math.max(2.5, Math.min(cfgTempo, maxRate)) - 1.8));
+      try { el.volume = clamp(vol * (0.45 + 0.55 * speed), 0, 1); } catch (e) {}
+      if (!lastSeekAt || (now - lastSeekAt) >= 120 || Math.abs(pos - (el.currentTime || 0)) > 2) {
+        try { el.currentTime = pos; } catch (e) {}
+        lastSeekAt = now;
+      }
+      st.active = true;
+      if (el.paused) {
+        var p = el.play();
+        if (p && p.catch) p.catch(function () { st.errors++; });
+      }
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = setTimeout(function () {
+        stopTimer = 0;
+        if (scrubEl && !scrubEl.paused) fadeOutAndPause(scrubEl, 120);
+      }, 150);
+    }
+
+    function stop() {
+      clearTimers();
+      scrubbing = false;
+      lastV = null;
+      if (scrubEl) {
+        try {
+          if (!scrubEl.paused) {
+            st.lastEnd = scrubEl.currentTime || 0;
+            st.advanced = Math.max(0, st.lastEnd - st.lastStart);
+            scrubEl.pause();
+          }
+        } catch (e) {}
+      }
+      st.active = false;
+      unmuteMain(null);
+    }
+
+    return { setSrc: setSrc, prime: prime, sweep: sweep, scrub: scrubMove, stop: stop };
   })();
   function skip(delta) {
     if (mode !== 'listen' || !audioEl) return;
-    tapeFx.sweep(delta);
     var dur = isFinite(audioEl.duration) ? audioEl.duration : 0;
-    audioEl.currentTime = clamp((audioEl.currentTime || 0) + delta, 0, dur || 0);
+    var fromT = audioEl.currentTime || 0;
+    var toT = clamp(fromT + delta, 0, dur || 0);
+    audioEl.currentTime = toT;
+    tapeFx.sweep(fromT, toT, delta);
   }
   function goAdj(dir) {
     var n = nextItem(dir, true);

@@ -202,7 +202,8 @@ class Schpulawska extends Theme
         $f('sch_odtwarzacz_ust', function () {
             $file = \Grav\Common\Grav::instance()['locator']->findResource('user://data', true) . '/redakcja/odtwarzacz.json';
             $c = is_file($file) ? (json_decode((string)@file_get_contents($file), true) ?: []) : [];
-            return ['dzwiek' => ($c['dzwiek_przewijania'] ?? true) !== false, 'glosnosc' => max(0, min(1, (float)($c['glosnosc_przewijania'] ?? 0.25)))];
+            $t = (int)($c['tempo_przewijania'] ?? 5); if (!in_array($t, [3, 5, 8], true)) $t = 5;
+            return ['dzwiek' => ($c['dzwiek_przewijania'] ?? true) !== false, 'glosnosc' => max(0, min(1, (float)($c['glosnosc_przewijania'] ?? 0.6))), 'tempo' => $t];
         });
         $f('sch_co_robimy', fn() => \Grav\Theme\Schpulawska\CoRobimy::widoczne());
         $f('sch_co_robimy_adresy', fn() => \Grav\Theme\Schpulawska\CoRobimy::adresy());
