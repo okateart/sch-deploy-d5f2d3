@@ -517,6 +517,8 @@ class Tresci
                 'obraz' => self::img($p, $h['obraz'] ?? '', ($__d[0] > $__d[1] && $__d[1] > 0) ? null : [800, 800], $abs),
                 'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
                 'wyroznij' => !empty($h['wyroznij']),
+                // t516u: znaczek z datą na karcie (brak pola = pokazuj, jak dotąd)
+                'pokaz_date' => !array_key_exists('pokaz_date', $h) || !empty($h['pokaz_date']),
                 // t502u: kolejność wśród wyróżnionych (mniejsza = wyżej); brak = według daty
                 'wyr_kolejnosc' => (isset($h['wyroznij_kolejnosc']) && is_numeric($h['wyroznij_kolejnosc'])) ? (int)$h['wyroznij_kolejnosc'] : null,
                 // rodzaj wpisu: brak pola = aktualność; „dzialanie” = stała inicjatywa (sekcja „Działania” pod aktualnościami)

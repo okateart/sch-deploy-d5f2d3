@@ -1974,6 +1974,7 @@ class PanelPlugin extends Plugin
                 if (isset($_POST['rodzaj'])) { if ($_POST['rodzaj'] === 'dzialanie') $nh['rodzaj'] = 'dzialanie'; else unset($nh['rodzaj']); }
                 if (!empty($_POST['archiwum'])) $nh['archiwum'] = true; else unset($nh['archiwum']);
                 $nh['na_glownej'] = !empty($_POST['na_glownej']);
+                $nh['pokaz_date'] = !empty($_POST['pokaz_date']);
                 $do = $in('widoczna_do');
                 if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $errors[] = 'Data „Widoczna do” ma zły format. Wybierz ją z kalendarza albo zostaw pustą.';
                 if ($do !== '') $nh['widoczna_do'] = $do; else unset($nh['widoczna_do']);
@@ -2121,6 +2122,7 @@ class PanelPlugin extends Plugin
         $nh['date'] = date('Y-m-d H:i');
         $nh['wyroznij'] = false;
         $nh['na_glownej'] = true;
+        $nh['pokaz_date'] = true;
         $p = (string)($ev['poczatek'] ?? '');
         if (($ev['powtarzaj'] ?? 'nie') === 'nie' && preg_match('/^\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}$/', $p)) {
             $nh['termin'] = $p;
@@ -2179,6 +2181,7 @@ class PanelPlugin extends Plugin
             $vis .= '<div data-wyr-kol' . (empty($h['wyroznij']) ? ' hidden' : '') . '>' . $this->field('wyroznij_kolejnosc', 'Kolejność wśród wyróżnionych', '<input id="wyroznij_kolejnosc" name="wyroznij_kolejnosc" type="number" min="1" max="99" step="1" inputmode="numeric" value="' . $this->h($kol) . '" style="max-width:7rem">', 'Gdy wyróżnionych jest kilka: 1 = na samej górze, 2 = pod nią itd. Puste pole = według daty wpisu (nowsze wyżej), pod wpisami z numerem. Kolejność zmienisz też strzałkami ↑↓ na liście Aktualności.') . '</div>';
             $vis .= $this->wyroznienieTloFields($h, $edit ? $slug : null);
             $vis .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
+            $vis .= $this->switchField('pokaz_date', 'Pokaż datę na karcie', !array_key_exists('pokaz_date', $h) || !empty($h['pokaz_date']), 'Znaczek z dniem i miesiącem (np. „25 GRU”) w rogu zdjęcia karty – na stronie głównej, w Aktualnościach i w podglądzie. Wyłącz, gdy wpis nie dotyczy konkretnej daty.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
             $vis .= $this->field('data', 'Data wpisu', '<input id="data" name="data" type="date" value="' . $this->h($d) . '">', 'Nowsze wpisy pokazują się wyżej.');
             $vis .= $this->field('widoczna_do', 'Widoczna na stronie głównej do dnia (nieobowiązkowe)', '<input id="widoczna_do" name="widoczna_do" type="date" value="' . $this->h((string)($h['widoczna_do'] ?? '')) . '">', 'Po tej dacie wpis znika z karuzeli na stronie głównej (zostaje na podstronie Aktualności). Zostaw puste, jeśli ogłoszenie nie ma terminu.');

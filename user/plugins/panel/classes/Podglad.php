@@ -65,6 +65,7 @@ class Podglad
             'obraz' => $img, 'obraz_duzy' => $img, 'obraz_w' => 0, 'obraz_h' => 0,
             'wyroznij' => !empty($p['wyroznij']),
             'na_glownej' => !isset($p['na_glownej']) || $p['na_glownej'] !== '',
+            'pokaz_date' => !isset($p['pokaz_date']) || $p['pokaz_date'] !== '',
             'gdzie' => $gdzie,
             'etykieta' => $etykiety[$gdzie] ?? $gdzie,
             'przycisk_tekst' => trim((string)($p['przycisk_tekst'] ?? '')),

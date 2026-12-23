@@ -12,7 +12,7 @@
           {% set ts = a.data ? a.data|date('U') : null %}
           <article class="card ev-card akt-card{{ grp.cls }}">
             <a class="ev-card-hit" href="{{ href }}">
-              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
+              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts and (a.pokaz_date ?? true) %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
               <span class="cb"><b>{{ a.tytul }}</b>{% if a.wstep %}<span class="when">{{ a.wstep|nl2br }}</span>{% endif %}</span>
             </a>
             <div class="ev-card-actions"><a class="btn btn-line akt-czytaj" href="{{ href }}">Czytaj<span class="sr-only">: {{ a.tytul }}</span></a></div>
