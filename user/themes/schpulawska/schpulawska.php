@@ -39,7 +39,22 @@ class Schpulawska extends Theme
             'onTwigInitialized' => ['onTwigInitialized', 0],
             'onPagesInitialized' => ['onPagesInitialized', 100],
             'onPageContentProcessed' => ['onPageContentProcessed', 0],
+            'onOutputGenerated' => ['onOutputGenerated', -10],
         ];
+    }
+
+    /** t477u: nazwa kościoła zawsze bez cudzysłowu („Puławska” → Puławska) – także w treściach z user/data/redakcja na hostingu. */
+    public static function bezCudzyslowu(string $html): string
+    {
+        return (string)preg_replace('/(?:["„“”«»]|&quot;|&bdquo;|&rdquo;|&#8222;|&#8221;)(Puławska|PUŁAWSKA|Pulawska)(?:["„“”«»]|&quot;|&rdquo;|&#8221;)/u', '$1', $html);
+    }
+
+    public function onOutputGenerated(): void
+    {
+        $path = (string)$this->grav['uri']->path();
+        if (str_starts_with($path, '/admin') || str_starts_with($path, '/panel')) return;
+        $out = $this->grav->output;
+        if (is_string($out) && $out !== '') $this->grav->output = self::bezCudzyslowu($out);
     }
 
     /**

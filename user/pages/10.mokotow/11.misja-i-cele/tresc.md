@@ -17,6 +17,6 @@ Jezus Chrystus powiedział:
 >
 > <cite>Ewangelia Mateusza 28,19–20</cite>
 
-Kościół Społeczność Chrześcijańska „Puławska” istnieje, by ***Przybliżać ludzi do Chrystusa***.
+Kościół Społeczność Chrześcijańska Puławska istnieje, by ***Przybliżać ludzi do Chrystusa***.
 
 Naszym zadaniem jest: ***Przyjmować wszystkich***, by poznawali Jezusa i stawali się członkami Bożej rodziny, ***Przygotowywać wierzących*** do dojrzałości na podobieństwo Chrystusa, ***Przemieniać świat*** służąc swoimi darami i opowiadając o Bogu, aby tym wszystkim ***Wywyższyć Jego Imię***.

@@ -11,12 +11,12 @@ visible: false
 <div class="sn-fakty sn-fakty-3">
 <div class="sn-fakt"><p class="sn-fakt-l">Dla kogo</p><p>uczniowie klas 7–8 szkoły podstawowej oraz uczniowie szkół ponadpodstawowych</p></div>
 <div class="sn-fakt"><p class="sn-fakt-l">Kiedy</p><p>w każdą sobotę, między 17:00–19:00</p></div>
-<div class="sn-fakt"><p class="sn-fakt-l">Gdzie</p><p>w Kaplicy Społeczności Chrześcijańskiej „Puławska” przy ul. Puławskiej 114</p></div>
+<div class="sn-fakt"><p class="sn-fakt-l">Gdzie</p><p>w Kaplicy Społeczności Chrześcijańskiej Puławska przy ul. Puławskiej 114</p></div>
 </div>
 
 ## Spotkania
 
-**Spotkania odbywają się w każdą sobotę, między 17:00–19:00 w Kaplicy Społeczności Chrześcijańskiej „Puławska” przy ul. Puławskiej 114. Formuła spotkań:**
+**Spotkania odbywają się w każdą sobotę, między 17:00–19:00 w Kaplicy Społeczności Chrześcijańskiej Puławska przy ul. Puławskiej 114. Formuła spotkań:**
 
 <ul class="sn-lista">
 <li>budowanie wspólnoty przez spędzanie czasu razem na rozmowach i wspólnej zabawie</li>

@@ -3,22 +3,22 @@ title: Standardy Ochrony Dzieci
 nadtytul: Dla dzieci
 visible: false
 ---
-## Standardy Ochrony Dzieci dla Kościoła Chrystusowego w Rzeczypospolitej Polskiej – Społeczność Chrześcijańska „Puławska”
+## Standardy Ochrony Dzieci dla Kościoła Chrystusowego w Rzeczypospolitej Polskiej – Społeczność Chrześcijańska Puławska
 
-**Naczelną zasadą wszystkich działań podejmowanych przez osoby opiekujące się dziećmi w kościele KCh w RP Społeczność Chrześcijańska ”Puławska” jest działanie dla dobra dziecka i w jego najlepszym interesie oraz modelowanie postawy Chrystusa (Ew. Mk 10:13-16). Każda osoba zaangażowana w służbę dla dzieci traktuje dziecko z szacunkiem oraz uwzględnia jego potrzeby. Niedopuszczalne jest stosowanie przez kogokolwiek wobec dziecka przemocy w jakiejkolwiek formie. Osoby zaangażowane w służbę dzieciom oraz wszyscy pracownicy i liderzy Kościoła, realizując te cele, działają w ramach obowiązującego prawa, przepisów wewnętrznych naszego Kościoła oraz swoich kompetencji. Niniejsze Standardy nie naruszają autorytetu rodziców danego im przez Boga, a mają wzmacniać współpracę z rodzicami i ich poczucie bezpieczeństwa, kiedy powierzają Kościołowi swoje dzieci na czas zajęć.**
+**Naczelną zasadą wszystkich działań podejmowanych przez osoby opiekujące się dziećmi w kościele KCh w RP Społeczność Chrześcijańska Puławska jest działanie dla dobra dziecka i w jego najlepszym interesie oraz modelowanie postawy Chrystusa (Ew. Mk 10:13-16). Każda osoba zaangażowana w służbę dla dzieci traktuje dziecko z szacunkiem oraz uwzględnia jego potrzeby. Niedopuszczalne jest stosowanie przez kogokolwiek wobec dziecka przemocy w jakiejkolwiek formie. Osoby zaangażowane w służbę dzieciom oraz wszyscy pracownicy i liderzy Kościoła, realizując te cele, działają w ramach obowiązującego prawa, przepisów wewnętrznych naszego Kościoła oraz swoich kompetencji. Niniejsze Standardy nie naruszają autorytetu rodziców danego im przez Boga, a mają wzmacniać współpracę z rodzicami i ich poczucie bezpieczeństwa, kiedy powierzają Kościołowi swoje dzieci na czas zajęć.**
 
 I – Wstęp, definicja pojęć.
 
 Na potrzeby niniejszego dokumentu stosuje się następujące określenia:
 
-1. 1. SODz – niniejszy dokument opisujący Standardy Ochrony Dzieci w Kościele KCh w RP Społeczność Chrześcijańska „Puławska”.
+1. 1. SODz – niniejszy dokument opisujący Standardy Ochrony Dzieci w Kościele KCh w RP Społeczność Chrześcijańska Puławska.
    2. Dziecko – każda osoba poniżej 18 r. ż. biorąca udział w zorganizowanych formach zajęć prowadzonych przez nasz Kościół.
-   3. Pastor – Osoba przełożona w Kościele KCh w RP Społeczność Chrześcijańska „Puławska” tj. Zbigniew Tarkowski.
+   3. Pastor – Osoba przełożona w Kościele KCh w RP Społeczność Chrześcijańska Puławska tj. Zbigniew Tarkowski.
    4. Koordynator – lider służby wśród dzieci lub inna osoba wyznaczona przez pastora do stosowania SODz w Kościele.
-      Koordynatorem w Kościele KCh w RP Społeczność Chrześcijańska „Puławska” jest dyrektor Szkoły Niedzielnej – Anna Sadowska.
-   5. Pracownik – każda osoba pełnoletnia sprawująca w Kościele KCh w RP Społeczność Chrześcijańska „Puławska” opiekę nad dziećmi podczas zorganizowanych przez Kościół zajęć. Zarówno pracownicy na umowie o pracę, duchowni jak i wolontariusze.
+      Koordynatorem w Kościele KCh w RP Społeczność Chrześcijańska Puławska jest dyrektor Szkoły Niedzielnej – Anna Sadowska.
+   5. Pracownik – każda osoba pełnoletnia sprawująca w Kościele KCh w RP Społeczność Chrześcijańska Puławska opiekę nad dziećmi podczas zorganizowanych przez Kościół zajęć. Zarówno pracownicy na umowie o pracę, duchowni jak i wolontariusze.
    6. Rejestr – Rejestr Przestępców na Tle Seksualnym.
-   7. Sąd – Sąd Rejonowy Wydział Rodzinny i Nieletnich, którym jest dla Kościoła KCh w RP Społeczność Chrześcijańska „Puławska” Sąd Rejonowy dla Warszawy – Mokotowa w Warszawie pod adresem Ogrodowa 51A, 00-873 Warszawa, Wydział Rodziny i Nieletnich pod adresem ul. Płocka 9/11B, 01-231 Warszawa.
+   7. Sąd – Sąd Rejonowy Wydział Rodzinny i Nieletnich, którym jest dla Kościoła KCh w RP Społeczność Chrześcijańska Puławska Sąd Rejonowy dla Warszawy – Mokotowa w Warszawie pod adresem Ogrodowa 51A, 00-873 Warszawa, Wydział Rodziny i Nieletnich pod adresem ul. Płocka 9/11B, 01-231 Warszawa.
    8. Przez krzywdzenie dziecka należy rozumieć popełnienie czynu zabronionego lub czynu karalnego na szkodę dziecka przez jakąkolwiek osobę, w tym pracownika Kościoła lub zagrożenie dobra dziecka, w tym jego zaniedbywanie.
 
 II – Kodeks bezpiecznych relacji personel – dziecko

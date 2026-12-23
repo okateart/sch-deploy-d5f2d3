@@ -9,4 +9,4 @@ visible: false
 
 Podstawowe zasady wiary czerpiemy z apostolskiej tradycji Nowego Testamentu wspólnej dla większości kościołów chrześcijańskich. Nie uważamy się za chrześcijan lepszych od innych, raczej za takich, którzy przekonali się, że naśladowanie Chrystusa to coś więcej, niż porządne życie i tradycyjna religijność. Nasze motto: ***Wierni Bogu, przyjaźni ludziom, oddani Ewangelii*** wskazuje na wartości uznawane przez nas za naczelne.
 
-Społeczność Chrześcijańska „Puławska” jest umieszczona w rejestrze Kościołów i innych związków wyznaniowych w dziale „A” poz. 24
+Społeczność Chrześcijańska Puławska jest umieszczona w rejestrze Kościołów i innych związków wyznaniowych w dziale „A” poz. 24

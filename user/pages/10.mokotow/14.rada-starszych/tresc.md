@@ -3,7 +3,7 @@ title: Rada Starszych
 nadtytul: Poznaj nas
 visible: false
 ---
-Na czele naszego Kościoła stoi Rada Starszych, w której skład, obok Pastora Przełożonego, wchodzą mężczyźni spełniający biblijne kryteria chrześcijańskiego przywódcy czyli najogólniej mówiąc, cieszących się opinią ludzi duchowo dojrzałych, kompetentnych w sprawach zarządzania i oddanych sprawie Społeczności Chrześcijańskiej „Puławska”.
+Na czele naszego Kościoła stoi Rada Starszych, w której skład, obok Pastora Przełożonego, wchodzą mężczyźni spełniający biblijne kryteria chrześcijańskiego przywódcy czyli najogólniej mówiąc, cieszących się opinią ludzi duchowo dojrzałych, kompetentnych w sprawach zarządzania i oddanych sprawie Społeczności Chrześcijańskiej Puławska.
 
 Zadaniem Rady jest troska o wszystkie sprawy dotyczące życia i służby Chrześcijańskiej Społeczności.
 

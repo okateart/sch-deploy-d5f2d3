@@ -23,7 +23,7 @@ lub po nabożeństwach/spotkaniach Młodej Generacji u prowadzących zajęcia.
 
 ## Czym jest Szkoła Niedzielna
 
-**Szkoła Niedzielna**, przez niektórych pieszczotliwie zwana „Szkółką”, w Społeczności Chrześcijańskiej „Puławska” to niesamowite miejsce i czas, w którym wypełniamy jeden z podstawowych nakazów Jezusa Chrystusa:
+**Szkoła Niedzielna**, przez niektórych pieszczotliwie zwana „Szkółką”, w Społeczności Chrześcijańskiej Puławska to niesamowite miejsce i czas, w którym wypełniamy jeden z podstawowych nakazów Jezusa Chrystusa:
 
 > „Idźcie, więc i nauczajcie wszystkie narody, udzielając im chrztu w imię Ojca, i Syna i Ducha Świętego.
 >

@@ -21,4 +21,4 @@ obraz: square-1.jpg
 
 Od dwóch lat nasza Społeczność wspiera rodziny uchodźców z Ukrainy i Białorusi. Zwykle były to dary rzeczowe (używane rzeczy) i żywność. Z okazji świąt chcemy im zakupić nowe ubrania i niezbędne rzeczy.
 
-**WPŁATY NA KONTO SPOŁECZNOŚCI CHRZEŚCIJAŃSKIEJ**Możesz zaangażować się w pomoc świąteczna również finansowo. W takim wypadku prosimy o wpłaty na konto SCh: Społeczność Chrześcijańska „Puławska” **86 1240 1112 1111 0000 0164 4843**, Bank Pekao S.A. VIII o/W-wa z dopiskiem: „Świąteczna pomoc”.
+**WPŁATY NA KONTO SPOŁECZNOŚCI CHRZEŚCIJAŃSKIEJ**Możesz zaangażować się w pomoc świąteczna również finansowo. W takim wypadku prosimy o wpłaty na konto SCh: Społeczność Chrześcijańska Puławska **86 1240 1112 1111 0000 0164 4843**, Bank Pekao S.A. VIII o/W-wa z dopiskiem: „Świąteczna pomoc”.

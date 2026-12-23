@@ -46,7 +46,7 @@ visible: false
 
 <div class="ws-konto">
 <p class="ws-etykieta">Konto służby Wokół Kobiety</p>
-<p class="ws-odbiorca">Społeczność Chrześcijańska „Puławska”</p>
+<p class="ws-odbiorca">Społeczność Chrześcijańska Puławska</p>
 <p class="ws-odbiorca">Puławska 114, 02-620 Warszawa</p>
 <div class="ws-nr"><span class="ws-nr-l">Nr konta</span><span class="ws-nr-v"><span>18</span> <span>1240</span> <span>1112</span> <span>1111</span> <span>0010</span> <span>3066</span> <span>9403</span></span><button type="button" class="ws-kopiuj" data-kopiuj>Kopiuj</button></div>
 <p class="ws-tytul">Tytułem: WOKÓŁ KOBIETY</p>
@@ -61,4 +61,4 @@ visible: false
 </div>
 </div>
 
-<p class="ws-rodo">*Zgodnie z art. 24 ust. 1 ustawy z dnia 29 sierpnia 1997 r. o ochronie danych osobowych (Dz. U. z 2002r., Nr 101, poz. 926 z późniejszymi zmianami) informujemy, iż administratorem Pani/a danych osobowych jest Społeczność Chrześcijańska „Puławska”, z siedzibą w Warszawie, przy ul. Puławskiej 114. Dane osobowe będą przetwarzane w celach duszpasterskich. Dane osobowe mogą być udostępniane podmiotom upoważnionym na podstawie przepisów prawa. Przysługuje Pani/u prawo dostępu do treści swoich danych oraz ich poprawiania. Podanie danych jest dobrowolne, ale niezbędne do realizacji ww. celów**.*</p>
+<p class="ws-rodo">*Zgodnie z art. 24 ust. 1 ustawy z dnia 29 sierpnia 1997 r. o ochronie danych osobowych (Dz. U. z 2002r., Nr 101, poz. 926 z późniejszymi zmianami) informujemy, iż administratorem Pani/a danych osobowych jest Społeczność Chrześcijańska Puławska, z siedzibą w Warszawie, przy ul. Puławskiej 114. Dane osobowe będą przetwarzane w celach duszpasterskich. Dane osobowe mogą być udostępniane podmiotom upoważnionym na podstawie przepisów prawa. Przysługuje Pani/u prawo dostępu do treści swoich danych oraz ich poprawiania. Podanie danych jest dobrowolne, ale niezbędne do realizacji ww. celów**.*</p>
