@@ -421,6 +421,7 @@ class PanelPlugin extends Plugin
             if ($a === 'usun' && isset(self::TYPES[$parts[1] ?? '']) && !empty($parts[2])) { $this->deleteItem($parts[1], $parts[2], $method); return; }
             if ($a === 'archiwum' && ($parts[1] ?? '') === 'aktualnosc' && !empty($parts[2])) { $this->toggleArchive($parts[2], $method); return; }
             if ($a === 'tagi' && isset(self::TYPES[$parts[1] ?? ''])) { $this->zbiorczeTagi($parts[1], $method); return; }
+            if ($a === 'wyroznione' && ($parts[1] ?? '') === 'kolejnosc') { $this->kolejnoscWyroznionych($method); return; }
             if ($a === 'zbiorczo' && ($parts[1] ?? '') === 'aktualnosc') { $this->zbiorczoAktualnosci($method); return; }
             if ($a === 'kosz' && ($parts[1] ?? '') === 'przywroc' && !empty($parts[2])) { $this->restoreTrash($parts[2], $method); return; }
             if ($a === 'obraz' && !empty($parts[1]) && !empty($parts[2])) { $this->editorImage($parts[1], implode('/', array_slice($parts, 2)), $method); return; }
@@ -1601,11 +1602,91 @@ class PanelPlugin extends Plugin
         header('Location: ' . $this->base() . '/?akt=archiwum#aktualnosci-lista'); exit;
     }
 
+    /** t505u: wyróżnione aktualności z tłem (dane z motywu, w kolejności jak na stronie; obie lokalizacje). */
+    private function wyroznioneTla(): array
+    {
+        if (!class_exists('\\Grav\\Theme\\Schpulawska\\Tresci')) return [];
+        $T = '\\Grav\\Theme\\Schpulawska\\Tresci';
+        $o = [];
+        foreach (['mokotow', 'ursynow'] as $k) {
+            try { $lista = $T::aktualnosci($k); } catch (\Throwable $e) { $lista = []; }
+            foreach ($lista as $a) {
+                if (empty($a['wyroznij']) || empty($a['na_glownej']) || ($a['rodzaj'] ?? '') === 'dzialanie' || isset($o[$a['id']])) continue;
+                $w = (array)($a['wyr'] ?? []);
+                $o[$a['id']] = ['id' => $a['id'], 'tytul' => $a['tytul'], 'wlasne' => !empty($w['wlasne']), 'sig' => (string)($w['sig'] ?? ''), 'tryb' => (string)($w['tryb'] ?? 'kolor'), 'kolor' => (string)($w['kolor'] ?? ''), 'kol' => $a['wyr_kolejnosc'] ?? null];
+            }
+        }
+        return array_values($o);
+    }
+    private function wyrKonfliktHtml(?string $slug): string
+    {
+        $inne = $this->wyroznioneTla();
+        $ja = null; foreach ($inne as $n => $x) if ($x['id'] === $slug) $ja = $n;
+        return '<div class="note warn wyr-ostrz wyr-konflikt" data-wyr-konflikt hidden role="status"></div>'
+            . '<input type="hidden" name="tlo_kopiuj_z" value="" data-wyr-kopiuj>'
+            . '<script type="application/json" data-wyr-inne>' . json_encode(['ja' => $ja, 'slug' => (string)$slug, 'lista' => $inne], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+    }
+
+    /** t502u: wyróżnione aktualności (nie w archiwum) w kolejności jak na stronie. */
+    private function wyroznioneKolejnosc(): array
+    {
+        // t502u: ta sama kolejność co na stronie (motyw), uzupełniona danymi z listy panelu
+        $byS = []; foreach ($this->items('aktualnosc') as $i) $byS[$i['slug']] = $i;
+        $w = [];
+        foreach ($this->wyroznioneTla() as $x) if (isset($byS[$x['id']]) && empty($byS[$x['id']]['archiwum'])) $w[] = $byS[$x['id']] + ['wyr_kolejnosc' => $x['kol']];
+        return $w;
+    }
+    private function wyroznioneKarta(): string
+    {
+        if (!class_exists('\\Grav\\Theme\\Schpulawska\\Tresci')) return '';
+        $w = $this->wyroznioneKolejnosc();
+        if (count($w) < 2) return '';
+        $b = $this->h($this->base());
+        $tla = []; foreach ($this->wyroznioneTla() as $x) $tla[$x['id']] = $x;
+        $sigi = array_unique(array_filter(array_map(fn($x) => $x['wlasne'] ? $x['sig'] : '', $tla)));
+        $wygr = null; foreach ($w as $i) if (!empty($tla[$i['slug']]['wlasne'])) { $wygr = $i; break; }
+        $o = '<div class="card wyr-kolejnosc" id="wyroznione-kolejnosc"><h3>★ Kolejność wyróżnionych na stronie</h3><p class="hint">Tak ułożą się wyróżnione aktualności na stronie głównej i w Aktualnościach (od góry). Strzałki przesuwają wpis wyżej lub niżej. Wszystkie są w jednym pasie z jednym tłem' . ($wygr ? ': tłem wpisu „' . $this->h($wygr['tytul']) . '”' : ' (domyślnym tłem sekcji)') . '.</p>'
+            . (count($sigi) > 1 ? '<p class="note warn wyr-ostrz">⚠ Wyróżnione wpisy mają różne tła, a na stronie widać tylko jedno (wpisu „' . $this->h($wygr['tytul'] ?? '') . '”). Ujednolić je możesz w edycji wpisu, przyciskiem „Użyj tego samego tła co …”.</p>' : '')
+            . '<ol class="items">';
+        foreach ($w as $n => $i) {
+            $btn = function (string $kier, string $zn, bool $off, string $lab) use ($b, $i) {
+                return '<form method="post" class="inl" action="' . $b . '/wyroznione/kolejnosc">' . $this->tok() . '<input type="hidden" name="slug" value="' . $this->h($i['slug']) . '"><input type="hidden" name="kier" value="' . $kier . '"><button class="btn small ghost" type="submit" aria-label="' . $lab . ': ' . $this->h($i['tytul']) . '"' . ($off ? ' disabled' : '') . '>' . $zn . '</button></form>';
+            };
+            $inneTlo = count($sigi) > 1 && !empty($tla[$i['slug']]['wlasne']) && $wygr && $wygr['slug'] !== $i['slug'] && ($tla[$i['slug']]['sig'] ?? '') !== ($tla[$wygr['slug']]['sig'] ?? '');
+            $o .= '<li><span class="it"><b>' . ($n + 1) . '.</b> ' . ($inneTlo ? '<span title="Inne tło niż wpis wyżej – na stronie go nie widać" aria-label="Uwaga: inne tło">⚠</span> ' : '') . $this->h($i['tytul']) . ' <small>' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . '</small></span><span class="acts">'
+                . $btn('gora', '↑', $n === 0, 'Wyżej') . $btn('dol', '↓', $n === count($w) - 1, 'Niżej') . '</span></li>';
+        }
+        return $o . '</ol></div>';
+    }
+    private function kolejnoscWyroznionych(string $method): void
+    {
+        if ($method !== 'POST' || !$this->checkCsrf()) { $this->redirect('', 'Sesja wygasła. Spróbuj jeszcze raz.'); return; }
+        $w = $this->wyroznioneKolejnosc();
+        $slug = (string)($_POST['slug'] ?? ''); $kier = (string)($_POST['kier'] ?? '');
+        $idx = null; foreach ($w as $n => $i) if ($i['slug'] === $slug) $idx = $n;
+        if ($idx === null) { $this->redirect('', 'Nie znaleziono wyróżnionego wpisu.'); return; }
+        $j = $kier === 'gora' ? $idx - 1 : $idx + 1;
+        if ($j >= 0 && $j < count($w)) { [$w[$idx], $w[$j]] = [$w[$j], $w[$idx]]; }
+        $this->historiaAkcja = 'edycja';
+        foreach ($w as $n => $i) {
+            $f = $this->typeDir('aktualnosc') . '/' . $i['slug'] . '/' . self::TYPES['aktualnosc']['template'] . '.md';
+            [$h, $c] = $this->readMd($f);
+            if ((int)($h['wyroznij_kolejnosc'] ?? 0) === $n + 1) continue;
+            $h['wyroznij_kolejnosc'] = $n + 1;
+            $this->historiaAkcja = 'edycja';
+            $this->writeMd($f, $h, $c);
+        }
+        header('Location: ' . $this->base() . '/?akt=aktualne#sekcja-aktualnosci');
+        $this->sset('panel_flash', 'Zmieniono kolejność wyróżnionych aktualności.');
+        exit;
+    }
+
     /** $own: true/false dla całej listy albo nazwa użytkownika (usuwanie tylko własnych wpisów). */
     private function itemList(string $type, array $items, $own): string
     {
         $b = $this->h($this->base());
-        $o = '<ul class="items">';
+        $o = $type === 'aktualnosc' ? $this->wyroznioneKarta() : '';
+        $o .= '<ul class="items">';
         foreach ($items as $i) {
             $href = $b . '/edytuj/' . $type . '/' . rawurlencode($i['slug']);
             $o .= '<li' . (!empty($i['archiwum']) ? ' class="is-arch"' : '') . '><label class="bulk-ck"><input type="checkbox" name="wpisy[]" value="' . $this->h($i['slug']) . '" form="bulk-' . $this->h($type) . '" data-bulk-item><span class="sr-only">Zaznacz: ' . $this->h($i['tytul']) . '</span></label>' . ($type === 'aktualnosc' ? $this->newsThumbHtml($i['obraz'] ?? '', $b . '/aktualnosc/mini/' . rawurlencode($i['slug'])) : '') . '<span class="it"><a class="ttl" href="' . $href . '">' . $this->h($i['tytul']) . '</a>' . ($type === 'aktualnosc' ? '<span class="st-chip ' . (!empty($i['archiwum']) ? 'arch' : 'akt') . '">' . (!empty($i['archiwum']) ? 'Archiwum' : 'Aktualne') . '</span>' . ((($i['rodzaj'] ?? '') === 'dzialanie') ? '<span class="st-chip rodz">Działanie</span>' : '') : '') . $this->tagChips((array)($i['tagi'] ?? [])) . '<small>' . $this->h($i['opis']) . ' · ' . $this->h(self::GDZIE[$i['gdzie']] ?? $i['gdzie']) . ($i['wyroznij'] ? ' · ★ wyróżnione' : '') . ' · edytowano ' . $this->h($this->plDate(date('Y-m-d H:i', $i['mtime']))) . '</small></span>'
@@ -1885,6 +1966,8 @@ class PanelPlugin extends Plugin
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) $errors[] = 'Data ma zły format. Wybierz ją z kalendarza.';
                 $nh['date'] = $d . ' ' . (isset($h['date']) && is_string($h['date']) && strlen($h['date']) > 10 ? substr($h['date'], 11, 5) : date('H:i'));
                 $nh['wyroznij'] = !empty($_POST['wyroznij']);
+                $wk = trim((string)($_POST['wyroznij_kolejnosc'] ?? ''));
+                if ($wk !== '' && ctype_digit($wk) && (int)$wk > 0) $nh['wyroznij_kolejnosc'] = min(99, (int)$wk); else unset($nh['wyroznij_kolejnosc']);
                 $wyrBlad = $this->zapiszWyroznienieTlo($nh);
                 if ($wyrBlad !== '') $errors[] = $wyrBlad;
                 // rodzaj: „dzialanie” zapisujemy w nagłówku; aktualność = brak pola
@@ -2038,6 +2121,8 @@ class PanelPlugin extends Plugin
         if ($type === 'aktualnosc') {
             $vis = $this->switchField('archiwum', 'W archiwum (ukryta na stronie)', !empty($h['archiwum']), 'Status: wyłączone = „Aktualne” (pokazuje się na stronie), włączone = „Archiwum” (zniknie z całej strony, ale zostaje tu w panelu i można ją przywrócić).');
             $vis .= $this->switchField('wyroznij', 'Wyróżnij', !empty($h['wyroznij']), 'Wyróżniona aktualność jest pokazana duża, na samej górze sekcji Aktualności.');
+            $kol = (isset($h['wyroznij_kolejnosc']) && is_numeric($h['wyroznij_kolejnosc'])) ? (string)(int)$h['wyroznij_kolejnosc'] : '';
+            $vis .= '<div data-wyr-kol' . (empty($h['wyroznij']) ? ' hidden' : '') . '>' . $this->field('wyroznij_kolejnosc', 'Kolejność wśród wyróżnionych', '<input id="wyroznij_kolejnosc" name="wyroznij_kolejnosc" type="number" min="1" max="99" step="1" inputmode="numeric" value="' . $this->h($kol) . '" style="max-width:7rem">', 'Gdy wyróżnionych jest kilka: 1 = na samej górze, 2 = pod nią itd. Puste pole = według daty wpisu (nowsze wyżej), pod wpisami z numerem. Kolejność zmienisz też strzałkami ↑↓ na liście Aktualności.') . '</div>';
             $vis .= $this->wyroznienieTloFields($h, $edit ? $slug : null);
             $vis .= $this->switchField('na_glownej', 'Pokaż na stronie głównej', !array_key_exists('na_glownej', $h) || !empty($h['na_glownej']), 'Na stronie głównej wpis trafia do karuzeli (albo wyróżnienia). Wszystkie (także po terminie) są na podstronie Aktualności.');
             $d = isset($h['date']) ? (is_int($h['date']) ? date('Y-m-d', $h['date']) : substr((string)$h['date'], 0, 10)) : date('Y-m-d');
@@ -2180,12 +2265,16 @@ class PanelPlugin extends Plugin
             return '<label class="ikon-opt"><input type="radio" name="wyroznienie_tlo" value="' . $v . '"' . ($tryb === $v ? ' checked' : '') . ' data-wyr-tryb> <span><b>' . $t . '</b><small>' . $d . '</small></span></label>';
         };
         $o = '<fieldset class="grp wyr-fld" data-wyr><legend>Tło wyróżnienia</legend>'
-            . '<p class="hint">Dotyczy wyróżnionej aktualności na stronie głównej (pas na całą szerokość). Kolory napisów i przycisku dobierają się same, żeby były czytelne.</p>'
+            . '<p class="hint">Wszystkie wyróżnione aktualności są na stronie głównej w jednym pasie sekcji Aktualności, jako jednakowe karty w kolumnie, więc widać tylko <b>jedno tło</b>: tło pierwszego wyróżnionego wpisu (według kolejności), który ma własne tło. Jeśli ten wpis go nie ma, liczy się tło innego wyróżnionego, a gdy żaden – domyślne tło sekcji. Po usunięciu grafiki tła liczy się „Wybrany kolor”. Kolory napisów i przycisku dobierają się same, żeby były czytelne.</p>'
             . '<div class="rodzaj-opts">'
             . $opt('rozmyte', 'Rozmyte tło', 'Ta sama grafika co przy wpisie, rozmyta, na całym pasie.')
             . $opt('kolor', 'Wybrany kolor', 'Jednolity kolor. Na początku kolor dominujący grafiki (' . $this->h($auto) . ').')
             . $opt('grafika', 'Własna grafika tła', 'Osobna grafika jako tło pasa, np. niebo z falami.')
-            . '</div>';
+            . $opt('brak', 'Brak (bez własnego tła)', 'Wpis nie ustala tła – pas weźmie tło innego wyróżnionego wpisu albo domyślne tło sekcji.')
+            . '</div>'
+            . $this->wyrKonfliktHtml($slug)
+            . '<div class="note warn wyr-ostrz" data-wyr-ostrz role="status" hidden><b>⚠ Uwaga: ustawiasz inne tło niż domyślne.</b> <span data-wyr-ostrz-txt></span> '
+            . '<a href="' . $this->h(rtrim((string)$this->grav['uri']->rootUrl(false), '/')) . '/mokotow#aktualnosci" target="_blank" rel="noopener">Podgląd na stronie ↗</a> <small>(pokazuje stan po zapisie)</small></div>';
         $o .= '<div class="fld kolor-fld" data-wyr-kolor><label for="k-wyroznienie_kolor">Kolor tła</label><span class="klr-row">'
             . '<input type="color" id="k-wyroznienie_kolor" name="wyroznienie_kolor" value="' . $this->h($kolor) . '" aria-label="Wybierz kolor tła wyróżnienia">'
             . '<input type="text" class="klr-hex" name="wyroznienie_kolor_hex" value="' . $this->h($kolor) . '" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Kolor jako #rrggbb" spellcheck="false"></span>'
@@ -2242,11 +2331,29 @@ class PanelPlugin extends Plugin
         if ($name !== '') {
             $jpg = $this->naJpgTlo($dir, $name);
             if ($jpg === '') return 'Grafika tła: nie udało się zapisać pliku jako JPG.';
-            if ($stary !== '' && $stary !== $jpg && is_file($dir . '/' . $stary)) @unlink($dir . '/' . $stary);
+            if ($stary !== '' && $stary !== $jpg && is_file($dir . '/' . $stary)) $this->usunPlikTla($dir . '/' . $stary);
             $nh['wyroznienie_tlo_plik'] = $jpg;
+        } elseif (($kz = basename((string)($_POST['tlo_kopiuj_z'] ?? ''))) !== '' && is_dir($this->typeDir('aktualnosc') . '/' . $kz)) {
+            // t505u: „Użyj tego samego tła co …” – kopia grafiki tła (albo zdjęcia, gdy tamten ma „Rozmyte tło”) z innego wyróżnionego wpisu
+            $zd = $this->typeDir('aktualnosc') . '/' . $kz;
+            [$zh] = $this->readMd($zd . '/' . self::TYPES['aktualnosc']['template'] . '.md');
+            $src = ($zh['wyroznienie_tlo'] ?? '') === 'rozmyte' ? $this->newsImageName($zd, $zh['obraz'] ?? '') : basename((string)($zh['wyroznienie_tlo_plik'] ?? ''));
+            if ($src !== '' && is_file($zd . '/' . $src)) {
+                $tmp = 'kopia-' . preg_replace('~[^a-z0-9._-]~i', '-', $src);
+                @copy($zd . '/' . $src, $dir . '/' . $tmp);
+                $jpg = $this->naJpgTlo($dir, $tmp);
+                if ($jpg !== '' && $tmp !== $jpg) $this->usunPlikTla($dir . '/' . $tmp);
+                if ($jpg !== '') {
+                    if ($stary !== '' && $stary !== $jpg && is_file($dir . '/' . $stary)) $this->usunPlikTla($dir . '/' . $stary);
+                    $nh['wyroznienie_tlo_plik'] = $jpg; $nh['wyroznienie_tlo'] = 'grafika';
+                    if (isset($zh['wyroznienie_rozmycie'])) $nh['wyroznienie_rozmycie'] = (int)$zh['wyroznienie_rozmycie'];
+                }
+            }
         } elseif (!empty($_POST['usun_tlo_grafika'])) {
-            if ($stary !== '' && is_file($dir . '/' . $stary)) @unlink($dir . '/' . $stary);
+            if ($stary !== '' && is_file($dir . '/' . $stary)) $this->usunPlikTla($dir . '/' . $stary);
             unset($nh['wyroznienie_tlo_plik']);
+            // t505u: bez grafiki tło bierze się z „Wybranego koloru” (a gdy go nie ustawiono – z innego wyróżnionego albo domyślne)
+            if (($nh['wyroznienie_tlo'] ?? '') === 'grafika') $nh['wyroznienie_tlo'] = 'kolor';
         }
         return '';
     }
@@ -2268,9 +2375,16 @@ class PanelPlugin extends Plugin
         imagefill($res, 0, 0, imagecolorallocate($res, 255, 255, 255));
         imagecopy($res, $im, 0, 0, 0, 0, $w, $hh);
         $ok = imagejpeg($res, $dst, 86);
-        if ($src !== $dst && is_file($src)) @unlink($src);
+        if ($src !== $dst && is_file($src)) $this->usunPlikTla($src);
         if ($ok) { @chmod($dst, 0644); try { Redakcja::chron($this->grav, $dst); } catch (\Throwable $e) {} }
         return $ok ? $dstName : '';
+    }
+
+    /** t505u: usuwa plik tła także z kopii redakcyjnej (inaczej Redakcja::przywroc odtworzyłaby go przy następnym żądaniu). */
+    private function usunPlikTla(string $p): void
+    {
+        try { $k = Redakcja::kopiaPliku($this->grav, $p); if ($k && is_file($k)) @unlink($k); } catch (\Throwable $e) {}
+        if (is_file($p)) @unlink($p);
     }
 
     private function switchField(string $name, string $label, bool $on, string $hint): string
@@ -3891,8 +4005,11 @@ class PanelPlugin extends Plugin
         if ($typ === 'aktualnosc') {
             $views = '<div class="ed-prev-views" role="tablist" aria-label="Rodzaj podglądu">'
                 . '<button type="button" class="chip-btn" data-pv-widok="artykul" aria-pressed="true">Wpis</button>'
-                . '<button type="button" class="chip-btn" data-pv-widok="karta" aria-pressed="false">Karta na stronie głównej</button>'
-                . '</div>';
+                . '<button type="button" class="chip-btn" data-pv-widok="karta" aria-pressed="false" title="Prawdziwa strona główna z niezapisanymi zmianami tego wpisu; inne wpisy jak są zapisane">Strona główna (na żywo)</button>'
+                . '</div>'
+                . '<div class="ed-prev-views pv-warianty" data-pv-warianty hidden role="group" aria-label="Porównaj tło wyróżnienia (bez zapisu)"><small>Tło:</small>'
+                . '<button type="button" class="chip-btn" data-pv-wariant="rozmyte">Rozmyte</button><button type="button" class="chip-btn" data-pv-wariant="kolor">Wybrany kolor</button>'
+                . '<button type="button" class="chip-btn" data-pv-wariant="grafika">Własna grafika</button><button type="button" class="chip-btn" data-pv-wariant="brak">Brak</button></div>';
         } elseif ($typ === 'strona' && !empty($meta['zbiorcza'])) {
             $views = '<div class="ed-prev-views" role="tablist" aria-label="Rodzaj podglądu">'
                 . '<button type="button" class="chip-btn" data-pv-widok="strona" aria-pressed="true">Ta strona</button>'

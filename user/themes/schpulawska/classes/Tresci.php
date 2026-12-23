@@ -478,9 +478,13 @@ class Tresci
     /* ======================= AKTUALNOŚCI ======================= */
 
     /** @return array<int,array> posortowane od najnowszych */
+    /** t506u: niezapisany wpis z panelu do podglądu strony głównej (ustawia tylko Podglad). */
+    public static ?array $podgladAkt = null;
+    public static function ustawPodglad(?array $a): void { self::$podgladAkt = $a; self::$memo = []; }
+
     public static function aktualnosci(string $key, bool $abs = false): array
     {
-        $mk = "akt:$key:" . (int)$abs;
+        $mk = "akt:$key:" . (int)$abs . (self::$podgladAkt ? ':pv' : '');
         if (isset(self::$memo[$mk])) return self::$memo[$mk];
         $out = [];
         foreach (self::items('aktualnosci') as $p) {
@@ -501,6 +505,7 @@ class Tresci
                 'id' => $p->slug(),
                 'tytul' => (string)$p->title(),
                 'data' => $date,
+                '_sort' => !empty($h['date']) ? date('Y-m-d H:i', strtotime((string)$h['date'])) : date('Y-m-d H:i', $p->date()),
                 'data_tekst' => self::dataPl($date),
                 'termin' => $termStart ?: null,
                 'termin_do' => $termEnd ?: null,
@@ -512,6 +517,8 @@ class Tresci
                 'obraz' => self::img($p, $h['obraz'] ?? '', ($__d[0] > $__d[1] && $__d[1] > 0) ? null : [800, 800], $abs),
                 'obraz_duzy' => self::img($p, $h['obraz'] ?? '', null, $abs),
                 'wyroznij' => !empty($h['wyroznij']),
+                // t502u: kolejność wśród wyróżnionych (mniejsza = wyżej); brak = według daty
+                'wyr_kolejnosc' => (isset($h['wyroznij_kolejnosc']) && is_numeric($h['wyroznij_kolejnosc'])) ? (int)$h['wyroznij_kolejnosc'] : null,
                 // rodzaj wpisu: brak pola = aktualność; „dzialanie” = stała inicjatywa (sekcja „Działania” pod aktualnościami)
                 'rodzaj' => (($h['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc',
                 'wyr' => self::wyroznienieTlo($p, $h, $abs),
@@ -526,8 +533,34 @@ class Tresci
             ];
             $out[array_key_last($out)]['w_terminie'] = $out[array_key_last($out)]['widoczna_do'] === '' || $out[array_key_last($out)]['widoczna_do'] >= date('Y-m-d');
         }
-        usort($out, fn($a, $b) => strcmp($b['data'], $a['data']));
+        if (self::$podgladAkt) {
+            // t506u: podgląd z panelu – niezapisany wpis zastępuje zapisany (albo dochodzi jako nowy); nic nie trafia na dysk
+            $pv = self::$podgladAkt;
+            $out = array_values(array_filter($out, fn($a) => $a['id'] !== $pv['id']));
+            if (empty($pv['archiwum']) && self::visible((string)($pv['gdzie'] ?? 'razem'), $key)) $out[] = $pv + ['w_terminie' => true, 'widoczna_do' => '', '_page' => null];
+        }
+        usort($out, fn($a, $b) => strcmp($b['_sort'] ?? $b['data'], $a['_sort'] ?? $a['data']));
+        $out = self::sortujWyroznione($out);
         return self::$memo[$mk] = $out;
+    }
+
+    /**
+     * t502u: wyróżnione wpisy zamieniają się miejscami tylko między sobą (zajmują te same pozycje na liście),
+     * według „Kolejność wśród wyróżnionych” (mniejsza = wyżej). Bez numeru: za numerowanymi, od najnowszego.
+     */
+    public static function sortujWyroznione(array $out): array
+    {
+        $poz = []; $wyr = [];
+        foreach ($out as $i => $a) { if (!empty($a['wyroznij'])) { $poz[] = $i; $wyr[] = [$i, $a]; } }
+        if (count($wyr) < 2) return $out;
+        usort($wyr, function ($x, $y) {
+            $kx = $x[1]['wyr_kolejnosc'] ?? null; $ky = $y[1]['wyr_kolejnosc'] ?? null;
+            if ($kx !== null && $ky !== null && $kx !== $ky) return $kx <=> $ky;
+            if (($kx === null) !== ($ky === null)) return $kx === null ? 1 : -1;
+            return $x[0] <=> $y[0];
+        });
+        foreach ($poz as $n => $i) $out[$i] = $wyr[$n][1];
+        return $out;
     }
 
     /** Adres obrazka z katalogu (bez obiektu strony), proporcjonalnie zmniejszony do $maxW. */
@@ -558,6 +591,9 @@ class Tresci
     public static function wyroznienieTlo($p, array $h, bool $abs = false, ?string $dir = null, ?string $obrazUrl = null, ?string $tloUrlOverride = null): array
     {
         $tryb = Wyroznienie::tryb($h['wyroznienie_tlo'] ?? '');
+        // t505u: „Brak” = wpis nie ustala tła (pas bierze tło innego wyróżnionego albo domyślne)
+        $brak = $tryb === 'brak';
+        if ($brak) $tryb = 'kolor';
         $dir = $dir ?? ($p ? (string)$p->path() : '');
         $imgSrc = $p ? self::imgPath($p, $h['obraz'] ?? '') : '';
         if ($imgSrc === '' && $dir !== '') { $f = basename((string)(is_array($h['obraz'] ?? '') ? '' : ($h['obraz'] ?? ''))); if ($f !== '' && is_file($dir . '/' . $f)) $imgSrc = $dir . '/' . $f; }
@@ -566,7 +602,7 @@ class Tresci
         $blur = Wyroznienie::rozmycie($h['wyroznienie_rozmycie'] ?? null, $tryb);
         $bg = '';
         $tloPlik = basename(trim((string)($h['wyroznienie_tlo_plik'] ?? '')));
-        if ($tryb === 'grafika' && $tloUrlOverride === null && ($tloPlik === '' || $dir === '' || !is_file($dir . '/' . $tloPlik))) $tryb = ($imgSrc !== '' || $obrazUrl) ? 'rozmyte' : 'kolor';
+        if ($tryb === 'grafika' && $tloUrlOverride === null && ($tloPlik === '' || $dir === '' || !is_file($dir . '/' . $tloPlik))) $tryb = 'kolor'; // t505u: po usunięciu grafiki – „Wybrany kolor”
         if ($tryb === 'rozmyte') {
             if ($p) $bg = self::imgFit($p, $h['obraz'] ?? '', 1600, $abs);
             elseif ($obrazUrl !== null) $bg = $obrazUrl;
@@ -592,7 +628,10 @@ class Tresci
         $style = '--fb-bg:' . $kolor . ';--fb-fg:' . $k['fg'] . ';--fb-fg2:' . $k['fg2'] . ';--fb-btn-bg:' . $k['btn_bg'] . ';--fb-btn-fg:' . $k['btn_fg']
             . ';--fb-chip-bg:' . $k['chip_bg'] . ';--fb-chip-fg:' . $k['chip_fg'] . ';--fb-chip-line:' . $k['chip_line'] . ';--fb-ov:' . $k['overlay'] . ';--fb-blur:' . $blur . 'px'
             . ($bg !== '' ? ";--fb-img:url('" . str_replace(["'", '"', '(', ')'], '', $bg) . "')" : '');
-        return ['tryb' => $tryb, 'kolor' => $kolor, 'kolor_auto' => $auto, 'blur' => $blur, 'bg' => $bg, 'style' => $style, 'kontrast' => $k['kontrast'], 'jasny_tekst' => $k['jasny_tekst']];
+        $jawny = Wyroznienie::hex($h['wyroznienie_kolor'] ?? '');
+        $wlasne = !$brak && ($tryb !== 'kolor' || ($jawny !== '' && strtolower($jawny) !== strtolower($auto)));
+        $sig = !$wlasne ? '' : ($tryb === 'kolor' ? 'k:' . strtolower($kolor) : ($tryb === 'grafika' ? 'g:' . ($tloUrlOverride ?? (($dir !== '' && is_file($dir . '/' . $tloPlik)) ? md5_file($dir . '/' . $tloPlik) : $tloPlik)) : 'r:' . ($imgSrc !== '' ? md5_file($imgSrc) : (string)$obrazUrl)));
+        return ['wlasne' => $wlasne, 'sig' => $sig, 'tryb_zapisany' => $brak ? 'brak' : (string)($h['wyroznienie_tlo'] ?? 'kolor'), 'plik' => $tloPlik, 'tryb' => $tryb, 'kolor' => $kolor, 'kolor_auto' => $auto, 'blur' => $blur, 'bg' => $bg, 'style' => $style, 'kontrast' => $k['kontrast'], 'jasny_tekst' => $k['jasny_tekst']];
     }
 
     /* ======================= KAZANIA ======================= */

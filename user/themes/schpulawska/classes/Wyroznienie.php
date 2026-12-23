@@ -11,7 +11,7 @@ namespace Grav\Theme\Schpulawska;
  */
 class Wyroznienie
 {
-    public const TRYBY = ['rozmyte', 'kolor', 'grafika'];
+    public const TRYBY = ['rozmyte', 'kolor', 'grafika', 'brak'];
     public const MAX_BLUR = 40;
 
     public static function tryb($v): string

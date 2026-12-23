@@ -23,23 +23,27 @@
     </article>
   {% endif %}
   {% if widok != 'artykul' %}
-    <section class="sec{{ one.wyroznij ? ' sec-alt akt-bez-karuzeli pv-feat' : '' }}"{{ one.wyroznij ? ' id="aktualnosci"' : '' }}>
-      <div class="wrap">
-        <p class="eyebrow">{{ one.wyroznij ? 'Wyróżniona aktualność na stronie głównej' : 'Karta na stronie głównej i liście Aktualności' }}</p>
-        {% if not one.wyroznij %}<div class="news-grid" style="max-width:24rem">
-          {% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: false} %}
-        </div>{% endif %}
-      </div>
-      {% if one.wyroznij %}<div class="feat-bands feat-bands-1">{% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: true} %}</div>{% endif %}
-      <div class="wrap">
-        {% if one.wyroznij %}
-          <p class="eyebrow" style="margin-top:2rem">Karta na liście Aktualności</p>
-          <div class="news-grid" style="max-width:24rem">
-            {% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}
-          </div>
-        {% endif %}
+    {% if one.wyroznij %}
+    {# t504u: ten sam układ co strona główna (lokalizacja.html.twig): sekcja #aktualnosci w tle pierwszej wyróżnionej, podział 2/3 + 1/3, karta w kolumnie #}
+    {% set w = one.wyr|default(null) %}
+    <section class="sec sec-alt akt-bez-karuzeli pv-feat{{ w ? ' akt-blok-tlo akt-blok-' ~ w.tryb : '' }}{{ w and not (w.jasny_tekst ?? true) ? ' akt-jasne-tlo' : '' }}" id="aktualnosci"{{ w ? (' style="' ~ w.style ~ '"')|raw : '' }}>
+      {% if w and w.tryb != 'kolor' %}<span class="feat-bg" aria-hidden="true"></span><span class="feat-ov" aria-hidden="true"></span>{% endif %}
+      <div class="wrap"><header class="sec-head"><div><p class="eyebrow">Podgląd: wyróżniona aktualność na stronie głównej</p><h2 id="h-akt">Aktualności</h2></div></header></div>
+      <div class="akt-split">
+        <div class="akt-main"><div class="feat-bands feat-bands-1">{% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: true, strona: 'left', strona_glowna: true} %}</div></div>
+        <aside class="akt-nadch" aria-label="Miejsce na nadchodzące wydarzenia"><p class="eyebrow">Nadchodzące wydarzenia</p><p class="hint" style="opacity:.75">Tu na stronie jest lista wydarzeń z kalendarza.</p></aside>
       </div>
     </section>
+    <section class="sec"><div class="wrap">
+      <p class="eyebrow">Karta na liście Aktualności</p>
+      <div class="news-grid" style="max-width:24rem">{% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_link: '', przycisk_tekst: 'Czytaj'}), feat: false} %}</div>
+    </div></section>
+    {% else %}
+    <section class="sec"><div class="wrap">
+      <p class="eyebrow">Karta na stronie głównej i liście Aktualności</p>
+      <div class="news-grid" style="max-width:24rem">{% include 'partials/lok/news-card.html.twig' with {a: one|merge({przycisk_tekst: one.przycisk_tekst ?: 'Czytaj więcej'}), feat: false} %}</div>
+    </div></section>
+    {% endif %}
   {% endif %}
 
 {% elseif typ == 'wydarzenie' %}

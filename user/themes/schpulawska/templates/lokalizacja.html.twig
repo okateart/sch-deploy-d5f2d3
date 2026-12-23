@@ -157,7 +157,9 @@
 {% set akt_wyroznione = AKT_NA_GLOWNEJ or AKT_SPECJALNE_NA_GLOWNEJ %}
 {% if bid == 'aktualnosci' and (akt_karuzela or (akt_wyroznione and feats|length)) %}
     {# t325u: gdy jest wyróżniona aktualność, nagłówek sekcji dostaje to samo tło co pierwszy pas wyróżnienia (kolor / rozmyta grafika / własna grafika) #}
-    {% set akt_blok = (not akt_karuzela and feats|length) ? (feats|first).wyr|default(null) : null %}
+    {# t505u: wyróżnione są w jednym pasie z jednym tłem: tło pierwszego (wg kolejności) wpisu, który ma własne tło; potem innego wyróżnionego; inaczej domyślne tło sekcji #}
+    {% set feats_tlo = feats|filter(f => f.wyr.wlasne ?? true)|values %}
+    {% set akt_blok = (not akt_karuzela and feats_tlo|length) ? (feats_tlo|first).wyr|default(null) : null %}
     <section class="sec sec-alt{{ akt_karuzela ? '' : ' akt-bez-karuzeli' }}{{ akt_blok ? ' akt-blok-tlo akt-blok-' ~ akt_blok.tryb : '' }}{{ akt_blok and not (akt_blok.jasny_tekst ?? true) ? ' akt-jasne-tlo' : '' }}" id="aktualnosci" aria-labelledby="h-akt"{{ akt_blok ? (' style="' ~ akt_blok.style ~ '"')|raw : '' }}>
       {% if akt_blok and akt_blok.tryb != 'kolor' %}<span class="feat-bg" aria-hidden="true"></span><span class="feat-ov" aria-hidden="true"></span>{% endif %}
       <div class="wrap">
@@ -175,7 +177,7 @@
         {% if feats|length %}
         {# Wyróżnione aktualności: każda jako pas na całą szerokość ekranu, jedna pod drugą; grafika naprzemiennie po lewej i po prawej. #}
         <div class="feat-bands feat-bands-{{ feats|length }}">
-          {% for f in feats %}{% include 'partials/lok/news-card.html.twig' with {a: f, feat: true, strona: loop.index is odd ? 'left' : 'right', strona_glowna: true} %}{% endfor %}
+          {% for f in feats %}{% include 'partials/lok/news-card.html.twig' with {a: f, feat: true, strona: (akt_podzial or loop.index is odd) ? 'left' : 'right', strona_glowna: true} %}{% endfor %}
         </div>
         {% endif %}
         {% if akt_karuzela and lista|length %}

@@ -1582,3 +1582,14 @@ html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
 
 .cal-legend .lg-okr { display: contents; }
 .cal-legend .lg-okr[hidden] { display: none; }
+
+/* t501u/t505u: wyróżnione w kolumnie aktualności – jednolite karty w jednym pasie z jednym tłem sekcji (bez własnego tła i bez wychodzenia poza kolumnę) */
+#aktualnosci .akt-split .feat-bands { display: grid; gap: clamp(1.4rem, 2.6vw, 2.2rem); }
+#aktualnosci .akt-split .feat-band { background: transparent; max-width: 100%; }
+#aktualnosci .akt-split .feat-band > .feat-bg, #aktualnosci .akt-split .feat-band > .feat-ov { display: none; }
+#aktualnosci .akt-split .feat-band .nb h3 { font-size: clamp(1.35rem, 2.1vw, 1.9rem); color: var(--fb-fg, inherit); }
+#aktualnosci .akt-split .feat-band .nb p:not(.chips) { color: var(--fb-fg2, inherit); }
+#aktualnosci .akt-split .feat-band.feat-right .news-im { order: 0; }
+#aktualnosci .akt-split .feat-band.feat-right .feat-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+#aktualnosci .akt-split .feat-band + .feat-band { border-top: 1px solid color-mix(in srgb, var(--fb-fg, #000) 16%, transparent); }
+@media (max-width: 859px) { #aktualnosci .akt-split .feat-band.feat-right .feat-in, #aktualnosci .akt-split .feat-band .feat-in { grid-template-columns: minmax(0, 1fr); } }

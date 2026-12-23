@@ -24,7 +24,7 @@ class Podglad
         $widok = (string)($post['widok'] ?? 'artykul');
         try {
             return match ($typ) {
-                'aktualnosc' => $this->twig('podglad.html.twig', ['typ' => 'aktualnosc', 'widok' => $widok, 'one' => $this->aktualnosc($post)]),
+                'aktualnosc' => $widok === 'karta' ? $this->aktualnoscNaGlownej($post) : $this->twig('podglad.html.twig', ['typ' => 'aktualnosc', 'widok' => $widok, 'one' => $this->aktualnosc($post)]),
                 'wydarzenie' => $this->twig('podglad.html.twig', ['typ' => 'wydarzenie', 'ev' => $this->wydarzenie($post)]),
                 'seria' => $this->twig('podglad.html.twig', ['typ' => 'seria', 'seria' => $this->seria($post)]),
                 'strona' => $this->strona($post),
@@ -72,11 +72,30 @@ class Podglad
             'przyklad' => false,
             'tresc_html' => $html,
             'wyr' => $this->wyroznienie($p, $file),
+            'wyr_kolejnosc' => (isset($p['wyroznij_kolejnosc']) && ctype_digit((string)$p['wyroznij_kolejnosc']) && (int)$p['wyroznij_kolejnosc'] > 0) ? (int)$p['wyroznij_kolejnosc'] : null,
+            'archiwum' => !empty($p['archiwum']),
             'rodzaj' => (($p['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc',
         ];
     }
 
     /** Tło wyróżnienia z niezapisanych pól formularza (ta sama logika co na stronie głównej). */
+    /**
+     * t506u: prawdziwa strona główna lokalizacji (lokalizacja.html.twig) z niezapisanym wpisem w miejscu zapisanego.
+     * Pozostałe wpisy – z zapisanych danych. Nic nie jest zapisywane; po załadowaniu przewija do „Aktualności”.
+     */
+    private function aktualnoscNaGlownej(array $post): string
+    {
+        $one = $this->aktualnosc($post);
+        $key = in_array($one['gdzie'], ['mokotow', 'ursynow'], true) ? $one['gdzie'] : (in_array($post['loc'] ?? '', ['mokotow', 'ursynow'], true) ? $post['loc'] : 'mokotow');
+        $loc = Tresci::locByKey($key);
+        if (!$loc) return $this->blad('Nie znaleziono strony głównej lokalizacji.');
+        Tresci::ustawPodglad($one);
+        try { $html = $this->twig('lokalizacja.html.twig', ['page' => $loc], $loc); } finally { Tresci::ustawPodglad(null); }
+        $js = '<script>(function(){function go(){var s=document.getElementById("aktualnosci");if(s)s.scrollIntoView({block:"start"});}'
+            . 'if(document.readyState!=="loading")go();else document.addEventListener("DOMContentLoaded",go);addEventListener("load",go);})();</script>';
+        return str_contains($html, '</body>') ? str_replace('</body>', $js . '</body>', $html) : $html . $js;
+    }
+
     private function wyroznienie(array $p, ?string $file): array
     {
         foreach (['Wyroznienie', 'Tresci'] as $c) {

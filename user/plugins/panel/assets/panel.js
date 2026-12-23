@@ -1129,8 +1129,19 @@ document.addEventListener('change', function (e) {
   box.querySelectorAll('[data-pv-widok]').forEach(function (b) {
     b.addEventListener('click', function () {
       widok = b.getAttribute('data-pv-widok');
+      var wr = box.querySelector('[data-pv-warianty]'); if (wr) wr.hidden = widok !== 'karta';
       box.querySelectorAll('[data-pv-widok]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       last = ''; render();
+    });
+  });
+
+  /* t506u: szybkie porównanie wariantów tła w podglądzie strony głównej – zmienia tylko pole formularza (bez zapisu) */
+  box.querySelectorAll('[data-pv-wariant]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-pv-wariant'), r = form.querySelector('input[name="wyroznienie_tlo"][value="' + v + '"]');
+      if (!r) return; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
+      box.querySelectorAll('[data-pv-wariant]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      setStatus('Wariant „' + b.textContent + '” – tylko w podglądzie. Zapisz zmiany, jeśli Ci odpowiada.');
     });
   });
 
@@ -1690,8 +1701,71 @@ document.addEventListener('change', function (e) {
       var t = tryb();
       var k = box.querySelector('[data-wyr-kolor]'); if (k) k.hidden = t !== 'kolor';
       var g = box.querySelector('[data-wyr-grafika]'); if (g) g.hidden = t !== 'grafika';
-      var b = box.querySelector('[data-wyr-blur]'); if (b) b.hidden = t === 'kolor';
+      var b = box.querySelector('[data-wyr-blur]'); if (b) b.hidden = t === 'kolor' || t === 'brak';
+      ostrz();
     }
+    /* t501u: ostrzeżenie przy tle innym niż domyślne (na żywo i przy zapisanym stanie) */
+    function ostrz() {
+      var o = box.querySelector('[data-wyr-ostrz]'); if (!o) return;
+      var t = tryb(), au = box.querySelector('[data-wyr-auto]'), hx = box.querySelector('input[name="wyroznienie_kolor_hex"]');
+      var autoK = au ? au.getAttribute('data-wyr-auto').toLowerCase() : '', k = hx ? hx.value.trim().toLowerCase() : autoK;
+      var txt = '';
+      if (t === 'brak') txt = '';
+      else if (t === 'rozmyte') txt = 'Rozmyta grafika wpisu zastąpi domyślne tło pasa (kolor grafiki).';
+      else if (t === 'grafika') txt = 'Własna grafika zastąpi domyślne tło pasa (kolor grafiki).';
+      else if (k && autoK && k !== autoK) txt = 'Kolor ' + k + ' zastąpi domyślny kolor grafiki (' + autoK + ').';
+      if (txt) txt += ' To tło dostanie cały pas Aktualności na stronie głównej (z listą wydarzeń), jeśli ten wpis jest pierwszym wyróżnionym z własnym tłem. Może gryźć się z grafikami kart. Sprawdź podgląd „Strona główna (na żywo)” przed zapisem.';
+      o.hidden = !txt; var s = o.querySelector('[data-wyr-ostrz-txt]'); if (s) s.textContent = txt;
+    }
+    box.addEventListener('input', ostrz);
+    box.addEventListener('change', ostrz);
+    /* t505u: konflikt teł – wyróżnione są w jednym pasie, widać tylko jedno tło */
+    var inneEl = box.querySelector('[data-wyr-inne]'), konf = box.querySelector('[data-wyr-konflikt]'), kop = box.querySelector('[data-wyr-kopiuj]');
+    var inne = { lista: [] }; try { inne = JSON.parse(inneEl ? inneEl.textContent : '{}') || inne; } catch (e) {}
+    function mojSig() {
+      var t = tryb(), usun = box.querySelector('input[name="usun_tlo_grafika"]'), nowa = box.querySelector('input[name="tlo_grafika"]');
+      var au = box.querySelector('[data-wyr-auto]'), hx = box.querySelector('input[name="wyroznienie_kolor_hex"]');
+      var autoK = au ? au.getAttribute('data-wyr-auto').toLowerCase() : '', k = hx ? hx.value.trim().toLowerCase() : '';
+      if (kop && kop.value) return 'kopia:' + kop.value;
+      if (t === 'brak') return '';
+      if (t === 'grafika' && !(usun && usun.checked)) { if (nowa && nowa.files && nowa.files[0]) return 'g:nowa'; var me = (inne.lista || []).filter(function (x) { return x.id === inne.slug; })[0]; return me && me.tryb === 'grafika' ? me.sig : 'g:?'; }
+      if (t === 'rozmyte') { var m2 = (inne.lista || []).filter(function (x) { return x.id === inne.slug; })[0]; return m2 && m2.tryb === 'rozmyte' ? m2.sig : 'r:' + inne.slug; }
+      return (k && k !== autoK) ? 'k:' + k : '';
+    }
+    function konflikt() {
+      if (!konf) return;
+      var sw = document.querySelector('input[name="wyroznij"]');
+      var moj = mojSig(), inni = (inne.lista || []).filter(function (x) { return x.id !== inne.slug && x.wlasne; });
+      var roznica = (sw && !sw.checked) || !moj ? [] : inni.filter(function (x) { if (moj.indexOf('kopia:') === 0) return moj.slice(6) !== x.id && true; return x.sig !== moj; });
+      if (kop && kop.value) roznica = roznica.filter(function (x) { var src = inni.filter(function (y) { return y.id === kop.value; })[0]; return !src || x.sig !== src.sig; });
+      if (!roznica.length) { konf.hidden = true; konf.innerHTML = ''; return; }
+      var x = roznica[0], lista = inne.lista || [], ix = -1, jx = inne.ja;
+      lista.forEach(function (y, n) { if (y.id === x.id) ix = n; });
+      if (jx === null || jx === undefined) jx = lista.length;
+      var wyzej = ix < jx ? x.tytul : 'ten wpis';
+      var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      konf.innerHTML = '<b>⚠ Uwaga: wyróżniony jest też wpis „' + esc(x.tytul) + '” z innym tłem.</b> Na stronie głównej oba są w jednym pasie, więc widać tylko jedno tło: wpisu wyżej w kolejności (' + (ix < jx ? '„' + esc(x.tytul) + '”' : 'tego wpisu') + '). <b>Wygrywa: ' + esc(wyzej === 'ten wpis' ? 'tło tego wpisu' : 'tło wpisu „' + x.tytul + '”') + '.</b> Ujednolić tło? '
+        + '<button type="button" class="btn small" data-wyr-uzyj="' + esc(x.id) + '">Użyj tego samego tła co „' + esc(x.tytul) + '”</button>';
+      konf.hidden = false;
+    }
+    if (konf) konf.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wyr-uzyj]'); if (!b) return;
+      var x = (inne.lista || []).filter(function (y) { return y.id === b.getAttribute('data-wyr-uzyj'); })[0]; if (!x) return;
+      if (x.tryb === 'kolor') {
+        if (kop) kop.value = '';
+        var r = box.querySelector('input[name="wyroznienie_tlo"][value="kolor"]'); if (r) r.checked = true;
+        if (pick && hex) { pick.value = x.kolor; hex.value = x.kolor; }
+      } else {
+        if (kop) kop.value = x.id;
+        var r2 = box.querySelector('input[name="wyroznienie_tlo"][value="grafika"]'); if (r2) r2.checked = true;
+      }
+      var info = document.createElement('p'); info.className = 'hint'; info.textContent = 'Ustawiono tło jak we wpisie „' + x.tytul + '”. Zapisz zmiany, żeby je zachować.';
+      konf.hidden = true; konf.after(info);
+      upd(); box.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    box.addEventListener('change', konflikt); box.addEventListener('input', konflikt);
+    var swW = document.querySelector('input[name="wyroznij"]'); if (swW) swW.addEventListener('change', konflikt);
+    setTimeout(konflikt, 0);
     box.addEventListener('change', function (e) {
       if (e.target.matches('[data-wyr-tryb]')) {
         if (!blurTouched && blurIn && !blurIn.dataset.zapisane) { blurIn.value = tryb() === 'rozmyte' ? 24 : 0; }
@@ -1715,6 +1789,9 @@ document.addEventListener('change', function (e) {
     });
     upd();
   }
+  /* t502u: „Kolejność wśród wyróżnionych” tylko przy włączonym „Wyróżnij” */
+  var sw = document.querySelector('input[name="wyroznij"]'), kol = document.querySelector('[data-wyr-kol]');
+  if (sw && kol) { var f = function () { kol.hidden = !sw.checked; }; sw.addEventListener('change', f); f(); }
 })();
 
 /* t320: × przy odwołanych terminach i zawieszeniach – usuwa wpis z listy; zapis razem z formularzem */
