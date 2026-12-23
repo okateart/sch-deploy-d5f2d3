@@ -45,11 +45,16 @@
   var CONTENT_CSS = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.7;color:#1a1a1a;margin:12px 14px}' +
     'h2{font-size:1.5em;margin:1.4em 0 .5em}h3{font-size:1.2em;margin:1.2em 0 .4em}h4{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:#b10e0e;margin:1.2em 0 .3em}' +
     'a{color:#b10e0e}a.btn{display:inline-block;padding:.45em 1.1em;border-radius:999px;text-decoration:none;font-weight:700;border:2px solid #e31b1b;color:#e31b1b}a.btn-primary{background:#e31b1b;color:#fff}' +
-    'body{display:flow-root}img{max-width:100%;height:auto;border-radius:0}img.img-lewo{float:left;margin:.25em 1.4em .9em 0;max-width:48%}img.img-prawo{float:right;margin:.25em 0 .9em 1.4em;max-width:48%}img.img-srodek{display:block;float:none;margin:1em auto}img.img-maly{width:180px}img.img-sredni{width:280px}img.img-duzy{width:420px}img.img-pelny{width:100%;float:none;margin:1em 0}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid #e31b1b;background:#fce9e7}' +
+    'body{display:flow-root}img{max-width:100%;height:auto;border-radius:0}img.img-lewo{float:left;margin:.25em 1.4em .9em 0;max-width:48%}img.img-prawo{float:right;margin:.25em 0 .9em 1.4em;max-width:48%}img.img-srodek{display:block;float:none;margin:1em auto}img.img-maly{width:180px}img.img-sredni{width:280px}img.img-duzy{width:420px}img.img-pelny{width:100%;float:none;margin:1em 0}blockquote{margin:1.2em 0;padding:var(--cyt-pad,.2em 0 .2em 1.2em);border-left:var(--cyt-pasek-gr,3px) solid var(--cyt-pasek,#0A5CA3);background:var(--cyt-tlo,transparent);font-family:var(--cyt-serif,Georgia,"Times New Roman",serif);font-style:var(--cyt-styl,italic);font-size:var(--cyt-rozm,1rem);line-height:1.75;color:var(--cyt-kolor,#2b2b2b);text-align:var(--cyt-wyr,left)}blockquote p{margin:0 0 .5em}blockquote cite{display:block;margin-top:.6em;font-family:system-ui,sans-serif;font-style:var(--cyt-ref-styl,normal);font-weight:700;font-size:.8em;letter-spacing:.12em;text-transform:var(--cyt-ref-tt,uppercase);color:var(--cyt-gold,#0A5CA3)}blockquote cite::before{content:"— "}' +
     'table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9d1c7;padding:.4em .6em}.embed{margin:1em 0}.embed iframe{width:100%;height:300px;border:0;background:#ddd}' +
     '.kk-siatka{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:1.2em 0}.kk{background:#fff;border:1px solid #e2d9cc;border-left:4px solid #8b6914;border-radius:4px;padding:14px 16px;box-shadow:0 4px 14px -8px rgba(60,40,20,.35)}.kk p{margin:0 0 .35em}' +
     '.kk-etykieta{font-size:.72em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#8b6914}.kk-osoba{font-weight:800;font-size:1.05em}.kk-dane{font-size:.95em}.kk-dane a{display:block}.kk-akcje{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6em!important}' +
-    'a.kk-btn{display:inline-block;padding:.35em 1em;border-radius:4px;font-weight:700;text-decoration:none;border:2px solid #8b6914;color:#8b6914}a.kk-btn-tel{background:#8b6914;color:#fff}.kk::before{content:"Karta kontaktu";display:block;font-size:10px;color:#a99;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}';
+    'a.kk-btn{display:inline-block;padding:.35em 1em;border-radius:4px;font-weight:700;text-decoration:none;border:2px solid #8b6914;color:#8b6914}a.kk-btn-tel{background:#8b6914;color:#fff}.kk::before{content:"Karta kontaktu";display:block;font-size:10px;color:#a99;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}' +
+    '.ws-konta,.kt-lok{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:1em 0}.ws-konto,.kt-karta{position:relative;background:#fff;border:1px solid #d0d0d0;border-radius:14px 14px 14px 0;padding:14px 16px 14px 20px;box-shadow:0 8px 18px -12px rgba(60,40,20,.35)}.kt-karta{border-left:5px solid #0A5CA3}.ws-konto p,.kt-karta p{margin:0 0 .2em}' +
+    '.ws-etykieta,.kt-etykieta,.kt-biuro-t,.kt-park-t{font-weight:700;font-size:.74em;letter-spacing:.1em;text-transform:uppercase;color:#0A5CA3}.ws-nr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:.7em;padding:.55em .7em;background:#f1f1f1;border-radius:9px 9px 9px 0}.ws-nr-l{flex-basis:100%;font-weight:700;font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:#5c5c5c}.ws-nr-v{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}.ws-kopiuj{border:2px solid #333;background:transparent;border-radius:9px 9px 9px 2px;padding:.2em .8em;font-weight:700}.ws-tytul{font-weight:700;margin-top:.5em!important}' +
+    'h2.kt-nazwa{font-size:1.7em;margin:0 0 .3em;font-weight:800}.kt-biuro{margin-top:.8em;padding-top:.7em;border-top:1px solid #d0d0d0}.kk.kk-w-karcie{border:0;box-shadow:none;padding:0;background:transparent;margin-top:.4em}.kk.kk-w-karcie::before{content:none}.kt-nw{white-space:nowrap}' +
+    '.kt-park{background:#ededed;border:1px solid #d0d0d0;border-left:5px solid #0A5CA3;border-radius:14px 14px 14px 0;padding:12px 16px;margin:1em 0}.kt-park p{margin:0}' +
+    '.ws-konto::after,.kt-karta::after,.kt-park::after{content:"kliknij, aby edytować";position:absolute;right:8px;top:6px;font:10px system-ui;color:#aaa;letter-spacing:.05em}.kt-park{position:relative}';
   /* t365u: jedno okno wyboru ze wspólnej galerii (/panel/galeria/lista) dla edytora tekstu.
      Wybrane zdjęcie serwer kopiuje do katalogu strony (jak „Wybierz z galerii”), więc adres działa wszędzie. */
   function galeriaWybierz(ed, up, done) {
@@ -117,13 +122,13 @@
       var cfg = {
         target: ta, language: 'pl', language_url: ASSETS + '/tinymce/langs/pl.js', license_key: 'gpl',
         base_url: ASSETS + '/tinymce', suffix: '.min', skin_url: ASSETS + '/tinymce/skins/ui/oxide',
-        content_css: ASSETS + '/tinymce/skins/content/default/content.min.css', content_style: CONTENT_CSS,
+        content_css: ASSETS + '/tinymce/skins/content/default/content.min.css', content_style: CONTENT_CSS + ((document.querySelector('meta[name="cyt-css"]') || {}).content || ''),
         menubar: false, branding: false, promotion: false, statusbar: true, elementpath: false, resize: true,
         height: full ? (small ? 420 : 520) : (small ? 260 : 300), min_height: 200,
         toolbar_mode: small ? 'wrap' : 'sliding', browser_spellcheck: true, text_patterns: false, contextmenu: false,
         plugins: 'lists link autolink emoticons' + (full ? ' table' : '') + (full && up ? ' image' : ''),
         toolbar: full
-          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image z_galerii ' : '') + 'obraz_opcje kontakt osadz table | blockquote hr | removeformat'
+          ? 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | emoticons | alignleft aligncenter alignright | bullist numlist | link przycisk ' + (up ? 'image z_galerii ' : '') + 'obraz_opcje kontakt adres ramka konto cytat osadz table | hr | removeformat'
           : 'bold italic underline | forecolor backcolor | emoticons | bullist numlist | link | removeformat',
         block_formats: 'Akapit=p; Śródtytuł=h2; Podtytuł=h3; Mały podtytuł=h4',
         color_map: COLORS, color_cols: 6, custom_colors: true,
@@ -287,6 +292,188 @@
               });
             }
           });
+
+          /* t495u–t497u: bloki treści – konto do wpłat, cytat biblijny, karta adresowa, ramka informacyjna, edycja karty kontaktu */
+          var BLK = (function () {
+            var enc = function (s) { return ed.dom.encode(String(s == null ? '' : s).trim()); };
+            var lines = function (s) { return String(s || '').split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); };
+            var txt = function (n) { return n ? (n.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim() : ''; };
+            var near = function (sel) { return ed.dom.getParent(ed.selection.getNode(), sel); };
+            function put(node, html, wrapCls, wrapSel) {
+              ed.undoManager.transact(function () {
+                if (node) { ed.dom.setOuterHTML(node, html); }
+                else {
+                  var w = wrapSel ? near(wrapSel) : null;
+                  var cur = near(wrapSel ? wrapSel + ' > *' : '__none__');
+                  if (cur) cur.insertAdjacentHTML('afterend', html);
+                  else if (w) w.insertAdjacentHTML('beforeend', html);
+                  else ed.insertContent(wrapCls ? '<div class="' + wrapCls + '">' + html + '</div><p></p>' : html + '<p></p>');
+                }
+              });
+              ed.nodeChanged(); markDirty();
+            }
+            function remove(sel, wrapSel) {
+              var n = near(sel); if (!n) return;
+              ed.undoManager.transact(function () {
+                var w = wrapSel ? ed.dom.getParent(n, wrapSel) : null;
+                ed.dom.remove(n);
+                if (w && !w.children.length) ed.dom.remove(w);
+              });
+              markDirty();
+            }
+            function def(o) {
+              function open(forceNew) {
+                var node = forceNew ? null : near(o.sel);
+                ed.windowManager.open({
+                  title: (node ? 'Edytuj: ' : '') + o.title, size: o.size || 'normal',
+                  body: { type: 'panel', items: o.items },
+                  initialData: node ? o.parse(node) : (o.empty || {}),
+                  buttons: [{ type: 'cancel', text: 'Anuluj' }, { type: 'submit', text: node ? 'Zapisz zmiany' : 'Wstaw', buttonType: 'primary' }],
+                  onSubmit: function (api) {
+                    var r = o.build(api.getData());
+                    if (r.err) { ed.notificationManager.open({ text: r.err, type: 'error', timeout: 5000 }); return; }
+                    put(node, r.html, o.wrap, o.wrapSel); api.close();
+                  }
+                });
+              }
+              ed.ui.registry.addButton(o.name, { text: o.text, tooltip: o.tooltip, onAction: function () { open(false); } });
+              ed.ui.registry.addButton(o.name + '_ed', { text: 'Edytuj', tooltip: 'Edytuj wszystkie pola tego bloku', onAction: function () { open(false); } });
+              ed.ui.registry.addButton(o.name + '_del', { text: 'Usuń', tooltip: 'Usuń ten blok', onAction: function () { remove(o.sel, o.wrapSel); } });
+              var items = o.name + '_ed ' + o.name + '_del';
+              if (o.wrap) { ed.ui.registry.addButton(o.name + '_add', { text: 'Dodaj obok', tooltip: 'Dodaj kolejny taki blok obok', onAction: function () { open(true); } }); items = o.name + '_ed ' + o.name + '_add ' + o.name + '_del'; }
+              ed.ui.registry.addContextToolbar(o.name + '_ctx', { predicate: function (n) { return !!ed.dom.getParent(n, o.sel); }, items: items, position: 'node', scope: 'node' });
+            }
+            /* numer konta: 26 cyfr (PL) lub IBAN, kontrola sumy mod 97 */
+            function iban(raw) {
+              var v = String(raw || '').toUpperCase().replace(/[\s\u00a0-]/g, '');
+              var pl = /^\d{26}$/.test(v), full = pl ? 'PL' + v : v;
+              if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(full)) return { err: 'Numer konta: wpisz 26 cyfr (np. 86 1240 1112 …) albo pełny IBAN (np. PL86…).' };
+              if (/^PL/.test(full) && full.length !== 28) return { err: 'Polski numer konta ma 26 cyfr (bez „PL”). Sprawdź, czy żadnej nie brakuje.' };
+              var s = (full.slice(4) + full.slice(0, 4)).replace(/[A-Z]/g, function (c) { return String(c.charCodeAt(0) - 55); }), m = 0;
+              for (var i = 0; i < s.length; i++) m = (m * 10 + +s[i]) % 97;
+              if (m !== 1) return { err: 'Numer konta ma błąd (nie zgadza się suma kontrolna). Sprawdź cyfry.' };
+              var head = pl ? v.slice(0, 2) : full.slice(0, 4), rest = pl ? v.slice(2) : full.slice(4), g = [head];
+              for (var j = 0; j < rest.length; j += 4) g.push(rest.slice(j, j + 4));
+              return { html: g.map(function (x) { return '<span>' + x + '</span>'; }).join(' ') };
+            }
+            def({ name: 'konto', text: 'Konto do wpłat', tooltip: 'Wstaw kartę konta z numerem i przyciskiem „Kopiuj”', title: 'Konto do wpłat',
+              sel: '.ws-konto', wrap: 'ws-konta', wrapSel: '.ws-konta',
+              items: [
+                { type: 'input', name: 'et', label: 'Nazwa konta (mały napis, np. Konto na wpłaty w PLN)' },
+                { type: 'input', name: 'odb', label: 'Nazwa odbiorcy' },
+                { type: 'textarea', name: 'opis', label: 'Adres / opis (każdy wiersz osobno, np. adres, bank, SWIFT)' },
+                { type: 'input', name: 'nr', label: 'Numer konta (26 cyfr albo IBAN – odstępy dodadzą się same)' },
+                { type: 'input', name: 'tyt', label: 'Tytułem (opcjonalnie)' }
+              ],
+              parse: function (n) {
+                var od = n.querySelectorAll('.ws-odbiorca'), t = txt(n.querySelector('.ws-tytul')).replace(/^Tytułem:\s*/i, '');
+                return { et: txt(n.querySelector('.ws-etykieta')), odb: txt(od[0]), opis: [].slice.call(od, 1).map(txt).join('\n'), nr: txt(n.querySelector('.ws-nr-v')), tyt: t };
+              },
+              build: function (d) {
+                if (!String(d.nr || '').trim()) return { err: 'Wpisz numer konta.' };
+                var nr = iban(d.nr); if (nr.err) return nr;
+                var h = '<div class="ws-konto">';
+                if (d.et.trim()) h += '<p class="ws-etykieta">' + enc(d.et) + '</p>';
+                if (d.odb.trim()) h += '<p class="ws-odbiorca">' + enc(d.odb) + '</p>';
+                lines(d.opis).forEach(function (l) { h += '<p class="ws-odbiorca">' + enc(l) + '</p>'; });
+                h += '<div class="ws-nr"><span class="ws-nr-l">Nr konta</span><span class="ws-nr-v">' + nr.html + '</span><button type="button" class="ws-kopiuj" data-kopiuj>Kopiuj</button></div>';
+                if (d.tyt.trim()) h += '<p class="ws-tytul">Tytułem: ' + enc(d.tyt) + '</p>';
+                return { html: h + '</div>' };
+              } });
+            def({ name: 'cytat', text: 'Cytat biblijny', tooltip: 'Wstaw cytat z odnośnikiem (np. Jan 3,16). Wygląd ustawisz w „Wygląd całej strony”.', title: 'Cytat biblijny',
+              sel: 'blockquote',
+              items: [
+                { type: 'textarea', name: 't', label: 'Treść cytatu (pusty wiersz = nowy akapit)' },
+                { type: 'input', name: 'ref', label: 'Odnośnik (np. 2 List do Koryntian 9,7–9) – można zostawić puste' }
+              ],
+              parse: function (n) {
+                var c = n.querySelector('cite'), ps = [].slice.call(n.querySelectorAll('p'));
+                var body = ps.length ? ps.map(txt).filter(Boolean).join('\n\n') : txt(n).replace(txt(c), '').trim();
+                return { t: body, ref: txt(c).replace(/^[—–-]\s*/, '') };
+              },
+              build: function (d) {
+                var ps = String(d.t || '').split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+                if (!ps.length) return { err: 'Wpisz treść cytatu.' };
+                return { html: '<blockquote>' + ps.map(function (p) { return '<p>' + enc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') + (d.ref.trim() ? '<cite>' + enc(d.ref.replace(/^[—–-]\s*/, '')) + '</cite>' : '') + '</blockquote>' };
+              } });
+            function telHref(t) { var h = String(t || '').replace(/[^0-9+]/g, ''); if (h && h.charAt(0) !== '+' && h.length === 9) h = '+48' + h; return h; }
+            function kkHtml(tel, mail, cls, prefix) {
+              tel = String(tel || '').trim(); mail = String(mail || '').trim(); if (!tel && !mail) return '';
+              var th = telHref(tel), h = '<div class="' + cls + '"><p class="kk-dane">';
+              if (tel) h += '<a href="tel:' + enc(th) + '">' + (prefix ? 'T: ' : '') + enc(tel) + '</a>';
+              if (mail) h += '<a href="mailto:' + enc(mail) + '">' + (prefix ? 'e-mail: ' : '') + enc(mail) + '</a>';
+              h += '</p><p class="kk-akcje">';
+              if (tel) h += '<a class="kk-btn kk-btn-tel" href="tel:' + enc(th) + '">Zadzwoń</a>';
+              if (mail) h += '<a class="kk-btn kk-btn-mail" href="mailto:' + enc(mail) + '">Napisz</a>';
+              return h + '</p></div>';
+            }
+            function kkParse(n) {
+              var t = n && n.querySelector('a[href^="tel:"]'), m = n && n.querySelector('a[href^="mailto:"]');
+              return { tel: txt(t).replace(/^T:\s*/i, ''), mail: m ? m.getAttribute('href').replace(/^mailto:/i, '') : '' };
+            }
+            function adres(a) { /* kod pocztowy + miasto nie łamią się */
+              return enc(a).replace(/(\d{2}-\d{3})\s+([^,]+)$/, function (x, k, c) { return '<span class="kt-nw">' + k + '&nbsp;' + c + '</span>'; });
+            }
+            def({ name: 'adres', text: 'Karta adresowa', tooltip: 'Karta miejsca: nazwa, adres i opcjonalnie biuro z telefonem i e-mailem', title: 'Karta adresowa', size: 'medium',
+              sel: '.kt-karta', wrap: 'kt-lok', wrapSel: '.kt-lok',
+              items: [
+                { type: 'input', name: 'et', label: 'Mały napis nad nazwą (np. Społeczność Chrześcijańska Puławska)' },
+                { type: 'input', name: 'nazwa', label: 'Nazwa (np. Mokotów)' },
+                { type: 'input', name: 'adr', label: 'Adres (np. ul. Puławska 114, 02-620 Warszawa)' },
+                { type: 'input', name: 'bt', label: 'Biuro – nagłówek (np. Biuro Kościoła; puste = bez sekcji biura)' },
+                { type: 'textarea', name: 'bo', label: 'Biuro – opis (każdy wiersz osobno: piętro, godziny…)' },
+                { type: 'input', name: 'tel', label: 'Telefon (przycisk „Zadzwoń”)' },
+                { type: 'input', name: 'mail', label: 'E-mail (przycisk „Napisz”)' }
+              ],
+              parse: function (n) {
+                var b = n.querySelector('.kt-biuro'), k = kkParse(n.querySelector('.kk')), op = [];
+                if (b) [].forEach.call(b.querySelectorAll(':scope > p'), function (p) { if (!p.classList.contains('kt-biuro-t')) op.push(txt(p)); });
+                return { et: txt(n.querySelector('.kt-etykieta')), nazwa: txt(n.querySelector('.kt-nazwa')), adr: txt(n.querySelector('.kt-adres')), bt: txt(b && b.querySelector('.kt-biuro-t')), bo: op.join('\n'), tel: k.tel, mail: k.mail };
+              },
+              build: function (d) {
+                if (!d.nazwa.trim() && !d.adr.trim()) return { err: 'Wpisz przynajmniej nazwę albo adres.' };
+                var h = '<div class="kt-karta">';
+                if (d.et.trim()) h += '<p class="kt-etykieta">' + enc(d.et) + '</p>';
+                if (d.nazwa.trim()) h += '<h2 class="kt-nazwa">' + enc(d.nazwa) + '</h2>';
+                if (d.adr.trim()) h += '<p class="kt-adres">' + adres(d.adr) + '</p>';
+                var kk = kkHtml(d.tel, d.mail, 'kk kk-w-karcie', true), op = lines(d.bo);
+                if (d.bt.trim() || op.length || kk) {
+                  h += '<div class="kt-biuro">' + (d.bt.trim() ? '<p class="kt-biuro-t">' + enc(d.bt) + '</p>' : '');
+                  op.forEach(function (l) { h += '<p>' + enc(l) + '</p>'; });
+                  h += kk + '</div>';
+                }
+                return { html: h + '</div>' };
+              } });
+            def({ name: 'ramka', text: 'Ramka informacyjna', tooltip: 'Szara ramka z niebieskim paskiem: mały nagłówek i tekst', title: 'Ramka informacyjna',
+              sel: '.kt-park',
+              items: [
+                { type: 'input', name: 'n', label: 'Mały nagłówek (np. Specjalne miejsca parkingowe)' },
+                { type: 'textarea', name: 't', label: 'Tekst (pusty wiersz = nowy akapit)' }
+              ],
+              parse: function (n) { var ps = [].slice.call(n.querySelectorAll('p')).filter(function (p) { return !p.classList.contains('kt-park-t'); }); return { n: txt(n.querySelector('.kt-park-t')), t: ps.map(txt).join('\n\n') }; },
+              build: function (d) {
+                var ps = String(d.t || '').split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+                if (!ps.length && !d.n.trim()) return { err: 'Wpisz nagłówek albo tekst ramki.' };
+                return { html: '<div class="kt-park">' + (d.n.trim() ? '<p class="kt-park-t">' + enc(d.n) + '</p>' : '') + ps.map(function (p) { return '<p>' + enc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>' };
+              } });
+            /* edycja istniejącej „Karty kontaktu” (kk w kk-siatka) – każde pole */
+            def({ name: 'kontakt_e', text: 'Karta kontaktu', tooltip: 'Edytuj kartę kontaktu', title: 'Karta kontaktu',
+              sel: '.kk-siatka > .kk', wrap: 'kk-siatka', wrapSel: '.kk-siatka',
+              items: [
+                { type: 'input', name: 'rola', label: 'Etykieta / rola' },
+                { type: 'input', name: 'osoba', label: 'Imię i nazwisko' },
+                { type: 'input', name: 'tel', label: 'Telefon' },
+                { type: 'input', name: 'mail', label: 'E-mail' }
+              ],
+              parse: function (n) { var k = kkParse(n); return { rola: txt(n.querySelector('.kk-etykieta')), osoba: txt(n.querySelector('.kk-osoba')), tel: k.tel, mail: k.mail }; },
+              build: function (d) {
+                if (!d.osoba.trim() && !d.tel.trim() && !d.mail.trim()) return { err: 'Wpisz przynajmniej imię i nazwisko, telefon lub e-mail.' };
+                var h = '<div class="kk">' + (d.rola.trim() ? '<p class="kk-etykieta">' + enc(d.rola) + '</p>' : '') + (d.osoba.trim() ? '<p class="kk-osoba">' + enc(d.osoba) + '</p>' : '');
+                var inner = kkHtml(d.tel, d.mail, 'x', false).replace(/^<div class="x">|<\/div>$/g, '');
+                return { html: h + inner + '</div>' };
+              } });
+            return true;
+          })();
           ed.ui.registry.addButton('osadz', {
             text: 'Mapa / film', tooltip: 'Wstaw mapę Google albo film z YouTube / Vimeo',
             onAction: function () {
@@ -2385,4 +2572,28 @@ document.addEventListener('click', function (e) {
     var box = btn.closest('[data-img-pick]');
     if (box) openGalleryModal(box);
   });
+})();
+
+/* t497u: podgląd wyglądu cytatu biblijnego w „9. Wygląd całej strony” */
+(function () {
+  var pv = document.querySelector('[data-cyt-pv]'); if (!pv) return;
+  var box = pv.closest('.fsub') || pv.parentNode;
+  var KR = { serif: "'Libre Baskerville', Georgia, 'Times New Roman', serif", sans: "'Lato', system-ui, sans-serif", display: "'Montserrat', 'Lato', system-ui, sans-serif" };
+  function v(n) { var e = box.querySelector('[name="' + n + '"]'); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; }
+  function upd() {
+    var b = pv.querySelector('blockquote'), st = b.style;
+    st.setProperty('--cyt-serif', KR[v('cyt_kroj')] || KR.serif);
+    st.setProperty('--cyt-styl', v('cyt_kursywa') ? 'italic' : 'normal');
+    st.setProperty('--cyt-rozm', (Math.max(80, Math.min(160, +v('cyt_rozmiar') || 100)) / 100) + 'rem');
+    st.setProperty('--cyt-kolor', v('cyt_kolor_wl') ? v('cyt_kolor') : '#2b2b2b');
+    st.setProperty('--cyt-pasek', v('cyt_pasek_wl') ? v('cyt_pasek') : '#0a5ca3');
+    st.setProperty('--cyt-pasek-gr', Math.max(0, Math.min(12, +v('cyt_pasek_gr'))) + 'px');
+    st.setProperty('--cyt-tlo', v('cyt_tlo_wl') ? v('cyt_tlo') : 'transparent');
+    st.setProperty('--cyt-pad', v('cyt_tlo_wl') ? '.9rem 1.2rem .9rem 1.6rem' : '.2rem 0 .2rem 1.6rem');
+    st.setProperty('--cyt-wyr', v('cyt_wyrownanie') || 'left');
+    st.setProperty('--cyt-gold', v('cyt_ref_kolor_wl') ? v('cyt_ref_kolor') : '#0a5ca3');
+    st.setProperty('--cyt-ref-tt', v('cyt_ref_wersaliki') ? 'uppercase' : 'none');
+    st.setProperty('--cyt-ref-styl', v('cyt_ref_kursywa') ? 'italic' : 'normal');
+  }
+  box.addEventListener('input', upd); box.addEventListener('change', upd); upd();
 })();

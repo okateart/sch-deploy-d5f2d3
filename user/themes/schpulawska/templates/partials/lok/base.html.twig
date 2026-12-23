@@ -28,6 +28,7 @@
   {% block css %}{% endblock %}
   <link rel="stylesheet" href="{{ url('theme://css/lok-strony.css') }}?v={{ asset_ver('theme://css/lok-strony.css') }}">
   <link rel="stylesheet" href="{{ url('theme://css/lok-player.css') }}?v={{ asset_ver('theme://css/lok-player.css') }}">
+  {% set cyt_css = sch_cytat_css() %}{% if cyt_css %}<style id="sch-cytat">{{ cyt_css|raw }}</style>{% endif %}
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="lok lok-{{ key }} t-{{ page.template }}">

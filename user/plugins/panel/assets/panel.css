@@ -785,3 +785,10 @@ dialog.gal-dlg::backdrop { background: rgba(24, 21, 18, .58); backdrop-filter: b
 .okr-g input[type=date]{min-width:10.5rem}
 .okr-opts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .5rem}
 .okr-del{color:#a23a2a}
+
+/* t497u: podgląd cytatu biblijnego (jak .prose blockquote na stronie) */
+.cyt-pv { margin: 10px 0 4px; padding: 18px 20px; background: #eaeaea; border-radius: 10px; }
+.cyt-pv blockquote { margin: 0; padding: var(--cyt-pad); border-left: var(--cyt-pasek-gr) solid var(--cyt-pasek); background: var(--cyt-tlo); font-family: var(--cyt-serif); font-style: var(--cyt-styl); font-size: var(--cyt-rozm); line-height: 1.75; color: var(--cyt-kolor); text-align: var(--cyt-wyr); }
+.cyt-pv blockquote p { margin: 0; }
+.cyt-pv cite { display: block; margin-top: .65rem; font-family: "Montserrat", system-ui, sans-serif; font-style: var(--cyt-ref-styl); font-weight: 700; font-size: .82rem; letter-spacing: .12em; text-transform: var(--cyt-ref-tt); color: var(--cyt-gold); }
+.cyt-pv cite::before { content: "— "; }

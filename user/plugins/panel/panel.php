@@ -3088,6 +3088,7 @@ class PanelPlugin extends Plugin
                 unset($Wg['szerokosc'], $Wg['szer_max']);
             }
             $h['wyglad'] = $Wg;
+            if (isset($_POST['cyt_pole']) && class_exists(\Grav\Theme\Schpulawska\Cytat::class)) \Grav\Theme\Schpulawska\Cytat::zapisz(\Grav\Theme\Schpulawska\Cytat::zPost($_POST)); // t497u: wspólne dla całej strony
             $Gp = (array)($h['pas_grupy'] ?? []);
             foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) $Gp[$k] = $in('pas_grupy_' . $k, $max);
             $h['pas_grupy'] = $Gp;
@@ -3258,7 +3259,8 @@ class PanelPlugin extends Plugin
             . $this->field('wyglad_boki', 'Tło po bokach (przy ograniczonym zdjęciu)', $this->selectOpts('wyglad_boki', ['rozmyte' => 'Rozmyte zdjęcie (domyślnie)', 'kolor' => 'Jednolity kolor'], ($Wg['boki'] ?? '') === 'kolor' ? 'kolor' : 'rozmyte'), 'Rozmyte zdjęcie zmienia się razem z pokazem zdjęć i ma ten sam filtr.', 'fld-short')
             . $this->field('wyglad_boki_kolor', 'Kolor po bokach', '<input id="wyglad_boki_kolor" name="wyglad_boki_kolor" type="color" value="' . $this->h(preg_match('/^#[0-9a-fA-F]{6}$/', (string)($Wg['boki_kolor'] ?? '')) ? (string)$Wg['boki_kolor'] : '#222222') . '">', 'Używany przy „Jednolity kolor”.', 'fld-short')
             . $this->field('wyglad_przyciski', 'Styl przycisków', $this->selectOpts('wyglad_przyciski', ['obrys' => 'Obrys jak „Znajdź grupę” (domyślnie)', 'stare' => 'Dotychczasowe (zaokrąglone, kolorowe)'], ($Wg['przyciski'] ?? '') === 'stare' ? 'stare' : 'obrys'), 'Wszystkie przyciski na stronie (oprócz MOKOTÓW/URSYNÓW w menu). Ustawienie Mokotowa obowiązuje też na stronie tytułowej.', 'fld-short')
-            . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.'), '◐');
+            . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.')
+            . $this->cytatForm(), '◐');
 
         $o .= $this->formCard('grupy', 'Małe grupy', 'Jasne pasmo ze zdjęciem po prawej, zachęcające do małych grup.', '#6b4f9a',
             '<p class="hint">Widoczność tego pasa ustawiasz wyżej, w sekcji „Kolejność bloków”.</p>'
@@ -4572,6 +4574,34 @@ class PanelPlugin extends Plugin
             . '<span class="fcard-chev" aria-hidden="true"></span></button>'
             . '<div class="fcard-b" id="karta-' . $this->h($id) . '-b">' . $inner . '</div></section>';
     }
+    /** t497u: „Cytat biblijny” w „9. Wygląd całej strony” – jeden wygląd dla wszystkich cytatów (user/data/redakcja/cytat.json). */
+    private function cytatForm(): string
+    {
+        $C = '\\Grav\\Theme\\Schpulawska\\Cytat';
+        if (!class_exists($C)) return '';
+        $c = $C::wczytaj();
+        $col = function (string $k, string $lbl, string $def) use ($c) {
+            $on = $c[$k] !== '';
+            return '<div class="fld fld-short"><label class="ch"><input type="checkbox" name="cyt_' . $k . '_wl" value="1"' . ($on ? ' checked' : '') . ' data-cyt><span>' . $this->h($lbl) . '</span></label>'
+                . '<input type="color" name="cyt_' . $k . '" value="' . $this->h($on ? $c[$k] : $def) . '" data-cyt aria-label="' . $this->h($lbl) . '"></div>';
+        };
+        $chk = fn(string $n, string $lbl, bool $v) => '<label class="ch"><input type="checkbox" name="' . $n . '" value="1"' . ($v ? ' checked' : '') . ' data-cyt><span>' . $this->h($lbl) . '</span></label>';
+        $in = '<input type="hidden" name="cyt_pole" value="1">'
+            . '<p class="hint">Jedno ustawienie dla wszystkich cytatów na całej stronie (Mokotów i Ursynów) i w podglądzie edytora. Cytat wstawiasz w edytorze przyciskiem „Cytat biblijny”. Niezaznaczony kolor = kolor z palety.</p>'
+            . '<div class="row3">'
+            . $this->field('cyt_kroj', 'Krój pisma', $this->selectOpts('cyt_kroj', ['serif' => 'Szeryfowy (domyślnie)', 'sans' => 'Bezszeryfowy jak tekst', 'display' => 'Jak nagłówki'], $c['kroj']), '', 'fld-short')
+            . $this->field('cyt_rozmiar', 'Wielkość (%)', '<input id="cyt_rozmiar" name="cyt_rozmiar" type="number" min="80" max="160" step="5" value="' . (int)$c['rozmiar'] . '" data-cyt>', '100 = jak tekst', 'fld-num')
+            . $this->field('cyt_wyrownanie', 'Wyrównanie', $this->selectOpts('cyt_wyrownanie', ['left' => 'Do lewej (domyślnie)', 'center' => 'Do środka'], $c['wyrownanie']), '', 'fld-short')
+            . $this->field('cyt_pasek_gr', 'Grubość paska z boku (px)', '<input id="cyt_pasek_gr" name="cyt_pasek_gr" type="number" min="0" max="12" value="' . (int)$c['pasek_gr'] . '" data-cyt>', '0 = bez paska', 'fld-num')
+            . '</div><div class="row3">'
+            . $col('kolor', 'Własny kolor tekstu', '#2b2b2b') . $col('pasek', 'Własny kolor paska', '#0a5ca3') . $col('tlo', 'Tło cytatu', '#f4f1ea') . $col('ref_kolor', 'Własny kolor odnośnika', '#0a5ca3')
+            . '</div><div class="choice">'
+            . $chk('cyt_kursywa', 'Treść kursywą', $c['kursywa']) . $chk('cyt_ref_wersaliki', 'Odnośnik WERSALIKAMI', $c['ref_wersaliki']) . $chk('cyt_ref_kursywa', 'Odnośnik kursywą', $c['ref_kursywa'])
+            . '</div>'
+            . '<div class="cyt-pv" data-cyt-pv><blockquote><p>Każdy niech da według tego, jak postanowił w sercu, nie z żalem albo z przymusu, bo Bóg miłuje ochotnego dawcę.</p><cite>2 List do Koryntian 9,7</cite></blockquote></div>';
+        return $this->formSub('Cytat biblijny (wspólny dla całej strony)', $in);
+    }
+
     private function formSub(string $title, string $inner): string
     {
         return '<div class="fsub"><h3 class="fsub-h">' . $this->h($title) . '</h3>' . $inner . '</div>';

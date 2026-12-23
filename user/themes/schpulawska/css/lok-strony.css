@@ -29,18 +29,18 @@
    wewnątrz cytatu lub .cyt-ref. */
 :root { --cyt-serif: 'Libre Baskerville', 'EB Garamond', Georgia, 'Times New Roman', serif; --cyt-gold: #0A5CA3; }
 .prose blockquote, .pn-prose blockquote, .verse {
-  position: relative; margin: 1.6rem 0 1.8rem; padding: .2rem 0 .2rem 1.6rem;
-  border: 0; border-left: 3px solid var(--c2); border-radius: 0; background: transparent; box-shadow: none;
-  font-family: var(--cyt-serif); font-style: italic; font-size: 1rem; line-height: 1.75; color: var(--ink);
+  position: relative; margin: 1.6rem 0 1.8rem; padding: var(--cyt-pad, .2rem 0 .2rem 1.6rem);
+  border: 0; border-left: var(--cyt-pasek-gr, 3px) solid var(--cyt-pasek, var(--c2)); border-radius: 0; background: var(--cyt-tlo, transparent); box-shadow: none;
+  font-family: var(--cyt-serif); font-style: var(--cyt-styl, italic); font-size: var(--cyt-rozm, 1rem); line-height: 1.75; color: var(--cyt-kolor, var(--ink)); text-align: var(--cyt-wyr, left);
   max-width: 44rem; overflow-wrap: break-word; hyphens: manual;
 }
 .pn-prose blockquote::before, .prose blockquote::before { content: none; display: none; }
 .prose blockquote p, .pn-prose blockquote p, .verse p { margin: 0 0 .55rem; font-family: inherit; font-size: inherit; font-weight: 400; line-height: inherit; text-wrap: pretty; }
 .prose blockquote p:last-child, .pn-prose blockquote p:last-child, .verse p:last-child { margin-bottom: 0; }
-.prose blockquote em, .prose blockquote strong, .pn-prose blockquote em, .pn-prose blockquote strong, .verse em, .verse strong { font-style: italic; font-weight: 400; }
+.prose blockquote em, .prose blockquote strong, .pn-prose blockquote em, .pn-prose blockquote strong, .verse em, .verse strong { font-style: var(--cyt-styl, italic); font-weight: 400; }
 .prose blockquote cite, .pn-prose blockquote cite, .verse cite, .cyt-ref {
-  display: block; margin-top: .65rem; font-family: var(--display); font-style: normal; font-weight: 700;
-  font-size: .82rem; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--cyt-gold);
+  display: block; margin-top: .65rem; font-family: var(--display); font-style: var(--cyt-ref-styl, normal); font-weight: 700;
+  font-size: .82rem; line-height: 1.4; letter-spacing: .12em; text-transform: var(--cyt-ref-tt, uppercase); color: var(--cyt-gold);
 }
 .prose blockquote cite::before, .pn-prose blockquote cite::before, .verse cite::before, .cyt-ref::before { content: "— "; }
 .verse { margin: 2.4rem auto 0; max-width: 46rem; text-align: left; }

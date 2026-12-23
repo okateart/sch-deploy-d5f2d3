@@ -13,6 +13,7 @@ require_once __DIR__ . '/classes/Tresci.php';
 require_once __DIR__ . '/classes/Ics.php';
 require_once __DIR__ . '/classes/Statystyki.php';
 require_once __DIR__ . '/classes/Wybor.php';
+require_once __DIR__ . '/classes/Cytat.php';
 require_once __DIR__ . '/classes/Wyroznienie.php';
 require_once __DIR__ . '/classes/Ikony.php';
 require_once __DIR__ . '/classes/Poznaj.php';
@@ -205,6 +206,7 @@ class Schpulawska extends Theme
             $t = (int)($c['tempo_przewijania'] ?? 5); if (!in_array($t, [3, 5, 8], true)) $t = 5;
             return ['dzwiek' => ($c['dzwiek_przewijania'] ?? true) !== false, 'glosnosc' => max(0, min(1, (float)($c['glosnosc_przewijania'] ?? 0.6))), 'tempo' => $t];
         });
+        $f('sch_cytat_css', fn() => class_exists(\Grav\Theme\Schpulawska\Cytat::class) ? \Grav\Theme\Schpulawska\Cytat::css() : ''); // t497u
         $f('sch_co_robimy', fn() => \Grav\Theme\Schpulawska\CoRobimy::widoczne());
         $f('sch_co_robimy_adresy', fn() => \Grav\Theme\Schpulawska\CoRobimy::adresy());
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {
