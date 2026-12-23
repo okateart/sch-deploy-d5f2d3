@@ -2936,8 +2936,8 @@ class PanelPlugin extends Plugin
             . $sw('hero_pokaz_dojazd', 'Pokaż przycisk dojazdu', !empty($H['pokaz_dojazd']))
             . '<div class="row2">' . $txt('hero_przycisk_dojazd', 'Napis', $g($H, 'przycisk_dojazd'), 'Puste = „Jak dojechać”.', 40) . $txt('hero_dojazd_link', 'Link', $g($H, 'dojazd_link'), 'Puste = mapa lokalizacji.', 300)
             . $this->field('hero_dojazd_styl', 'Styl', $this->selectOpts('hero_dojazd_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'dojazd_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
-            . $sw('hero_pokaz_odwiedz', 'Pokaż przycisk „Odwiedź nas”', ($H['pokaz_odwiedz'] ?? true) !== false)
-            . '<div class="row2">' . $txt('hero_odwiedz_tekst', 'Napis', $g($H, 'odwiedz_tekst'), 'Puste = „Odwiedź nas”.', 40) . $txt('hero_odwiedz_link', 'Link', $g($H, 'odwiedz_link'), 'Puste = podstrona „Odwiedź nas” (/mokotow/odwiedz-nas). Jej treść edytujesz w Strony → Odwiedź nas.', 300)
+            . $sw('hero_pokaz_odwiedz', 'Pokaż przycisk „Poznaj nas” (prowadzi do strony Odwiedź nas)', ($H['pokaz_odwiedz'] ?? true) !== false)
+            . '<div class="row2">' . $txt('hero_odwiedz_tekst', 'Napis', $g($H, 'odwiedz_tekst'), 'Puste = „Poznaj nas”.', 40) . $txt('hero_odwiedz_link', 'Link', $g($H, 'odwiedz_link'), 'Puste = podstrona „Odwiedź nas” (/mokotow/odwiedz-nas). Jej treść edytujesz w Strony → Odwiedź nas.', 300)
             . $this->field('hero_odwiedz_styl', 'Styl', $this->selectOpts('hero_odwiedz_styl', ['ghost' => 'Obrys (przezroczysty)', 'brand' => 'Pełny (kolor lokalizacji)'], $g($H, 'odwiedz_styl') ?: 'ghost'), '', 'fld-short') . '</div>'
             . $sw('hero_pokaz_fakty', 'Pokaż kafelki informacyjne (edycja niżej)', !empty($H['pokaz_fakty'])));
         $haslo .= $this->formSub('Inne elementy (domyślnie ukryte)',
