@@ -1617,3 +1617,10 @@ html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
   .prose .on-pastor-q.q-nowoczesny { text-align: left; font-size: 1.12rem; border-left: 0; padding-left: 0; padding-top: 1rem; border-top: 2px solid #6f9fe0; align-self: stretch; }
   .prose .on-pastor .on-pastor-q.q-nowoczesny footer { align-items: flex-start; }
 }
+
+/* t521u: kreska pod sekcją Aktualności – lustrzane odbicie kreski pod hero: ta sama linia 3 px,
+   ale z delikatną poświatą unoszącą się w górę (pod hero „opada” w sekcję, tu „wznosi się” z dołu). */
+#aktualnosci { position: relative; }
+#aktualnosci::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 2; pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--c-hi, #7CC0F2) 15%, var(--c-hi, #7CC0F2) 85%, transparent); opacity: .9;
+  box-shadow: 0 -.35rem 1.1rem -.2rem color-mix(in srgb, var(--c-hi, #7CC0F2) 45%, transparent); }
