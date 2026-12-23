@@ -54,13 +54,14 @@
       </div>
     </article>
 {% else %}
-    {# t475u: zdjęcie strony jako tło nagłówka – ten sam komponent co „Poznaj nas” (.pn-hero) #}
+    {# t475u / t520u: zdjęcie strony jako tło nagłówka – ten sam komponent co „Poznaj nas” (.pn-hero) #}
+    {% set jest_cr = page.slug in sch_co_robimy_adresy() %}
     {% set hero_tlo = img and (h.naglowek ?? '') == 'tlo' %}
     {% if hero_tlo %}
     <header class="pn pn-hero">
       <img class="pn-hero-img" src="{{ sch_img(page, h.zdjecie, 1920, 1080) }}" alt="" data-pv-slot="zdjecie" fetchpriority="high">
       <div class="pn-hero-in">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <span aria-current="page">{{ tytul }}</span></nav>
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> ›{% if par and par.route != loc.route %} <a href="{{ par.url }}">{{ par.title }}</a> ›{% elseif jest_cr %} <a href="{{ base }}/co-robimy">Co robimy</a> ›{% endif %} <span aria-current="page">{{ tytul }}</span></nav>
         {% if h.nadtytul %}<p class="eyebrow">{{ h.nadtytul }}</p>{% endif %}
         <h1 class="pn-h1">{{ tytul }}</h1>
         {% if h.wstep %}<p class="pn-lead">{{ h.wstep|nl2br }}</p>{% endif %}
@@ -82,7 +83,24 @@
         {% if hero_tlo %}{% elseif img %}<img class="page-hero-img{{ par and par.route != loc.route ? ' portrait' : '' }}" src="{{ img }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
         {# pierwszy nagłówek treści równy tytułowi strony = podwójny tytuł, pomijamy go #}
         {% if h.galeria_polozenie == 'nad' %}{% include 'partials/lok/galeria-strony.html.twig' with { gs_page: page } %}{% endif %}
-        <div class="prose">{{ sch_bez_duplikatu_naglowka(tresc, tytul)|raw }}</div>
+        {% if page.slug == 'standardy-ochrony-dzieci' %}
+          {% set std_d = sch_podziel(sch_bez_duplikatu_naglowka(tresc, tytul), 'rzymskie') %}
+          {% if std_d.elementy|length %}
+            {% if std_d.wstep|trim %}<div class="prose pn-intro">{{ std_d.wstep|raw }}</div>{% endif %}
+            <div class="pn-acc">
+              {% for e in std_d.elementy %}
+              <details class="pn-det"{% if loop.first %} open{% endif %}>
+                <summary>{{ e.tytul|raw }}</summary>
+                <div class="prose">{{ e.tresc|raw }}</div>
+              </details>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="prose">{{ sch_bez_duplikatu_naglowka(tresc, tytul)|raw }}</div>
+          {% endif %}
+        {% else %}
+          <div class="prose">{{ sch_bez_duplikatu_naglowka(tresc, tytul)|raw }}</div>
+        {% endif %}
         {% if h.galeria_polozenie != 'nad' %}{% include 'partials/lok/galeria-strony.html.twig' with { gs_page: page } %}{% endif %}
         {% set kids = page.children.published %}
         {% if kids|length %}
@@ -93,6 +111,7 @@
           {% endfor %}
         </ul>
         {% endif %}
+        {% if jest_cr %}<p class="cr-back"><a href="{{ base }}/co-robimy">← Co robimy</a></p>{% endif %}
       </div>
     </article>
     {% include 'partials/lok/odwiedz-pasy.html.twig' %}

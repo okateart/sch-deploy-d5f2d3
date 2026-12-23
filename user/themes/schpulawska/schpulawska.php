@@ -209,6 +209,7 @@ class Schpulawska extends Theme
         $f('sch_cytat_css', fn() => class_exists(\Grav\Theme\Schpulawska\Cytat::class) ? \Grav\Theme\Schpulawska\Cytat::css() : ''); // t497u
         $f('sch_co_robimy', fn() => \Grav\Theme\Schpulawska\CoRobimy::widoczne());
         $f('sch_co_robimy_adresy', fn() => \Grav\Theme\Schpulawska\CoRobimy::adresy());
+        $f('sch_co_robimy_zdjecie', fn($slug) => \Grav\Theme\Schpulawska\CoRobimy::zdjecieDla((string)$slug));
         $f('sch_zbiorczy_adres', function ($adres, $key = 'mokotow') {
             $a = trim((string)$adres);
             $sl = trim($a, '/');

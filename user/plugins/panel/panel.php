@@ -621,7 +621,7 @@ class PanelPlugin extends Plugin
         $b = $this->base();
         $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
 
-        $o = '<p class="lead">Zarządzaj kafelkami na stronie <a href="/mokotow/co-robimy" target="_blank" rel="noopener">/mokotow/co-robimy ↗</a>. Na dużym ekranie kafelki układają się w 4 kolumnach, na laptopie w 3, na tablecie w 2, a na telefonie w 1. Grupy z podmenu (▼) to obecnie „Kobiety” i „Najmłodsi”; pozostałe służby mają własne kafelki. Pojedynczy kafelek możesz przenieść do grupy, a pozycję grupy – wyciągnąć na osobny kafelek. Zdjęcie kafelka najlepiej wgrać w poziomie (proporcja <strong>16:9</strong>, np. 800×450 px); gdy brak zdjęcia, wyświetla się estetyczny kafelek w kolorze motywu.</p>';
+        $o = '<p class="lead">Zarządzaj kafelkami na stronie <a href="/mokotow/co-robimy" target="_blank" rel="noopener">/mokotow/co-robimy ↗</a>. Każdy kafelek i każda pozycja w podmenu (▼) otwiera własną podstronę działalności (<code>/mokotow/…</code>) – jej treść zmienisz przyciskiem „Treść strony” lub w dziale „Strony”. Grupy z podmenu to obecnie „Kobiety” i „Najmłodsi”. Pojedynczy kafelek możesz przenieść do grupy, a pozycję grupy – wyciągnąć na osobny kafelek. Zdjęcie kafelka najlepiej wgrać w poziomie (<strong>16:9</strong>, np. 800×450 px).</p>';
         $o .= '<div class="crp-head">'
             . '<a class="btn" href="' . $b . '/co-robimy/dodaj">＋ Dodaj dział</a>'
             . '<a class="btn ghost" href="/mokotow/co-robimy" target="_blank" rel="noopener">Podgląd strony ↗</a>'
@@ -849,7 +849,7 @@ class PanelPlugin extends Plugin
             . $this->field('nazwa', 'Nazwa działu', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h((string)$k['nazwa']) . '">')
             . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h((string)$k['opis']) . '">')
             . $this->field('zdjecie', 'Zdjęcie kafelka (16:9, np. 800×450 px)', $imgPrev . $this->imagePickerControl('zdjecie', 'zdjecie', ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'galeria_plik']) . $imgDel, 'Wgraj nowe zdjęcie z dysku albo wybierz istniejące z galerii.')
-            . $this->field('link_sel', 'Strona docelowa (gdy kafelek nie ma podmenu)', '<select id="link_sel" name="link_sel">' . $opts . '</select>', 'Jeśli kafelek ma pozycje w podmenu poniżej, kliknięcie kafelka zawsze rozwija podmenu.')
+            . $this->field('link_sel', 'Podstrona działalności (gdy kafelek nie ma podmenu)', '<select id="link_sel" name="link_sel">' . $opts . '</select>', 'Każdy kafelek bez podmenu otwiera wybraną osobną podstronę. Jeśli kafelek ma pozycje w podmenu poniżej, kliknięcie kafelka zawsze rozwija podmenu.')
             . $this->field('link_wlasny', 'Lub własny adres (np. https://…)', '<input id="link_wlasny" name="link_wlasny" type="text" value="' . $this->h($customLink) . '">')
             . '<label class="chk"><input type="checkbox" name="ukryty" value="1"' . (!empty($k['ukryty']) ? ' checked' : '') . '> Ukryj ten dział na stronie (zostaje w panelu)</label>'
             . '<div class="form-act"><button class="btn" type="submit">Zapisz zmiany</button></div>'
@@ -3910,10 +3910,15 @@ class PanelPlugin extends Plugin
         $o = '<p class="lead">Wybierz stronę, którą chcesz zmienić.</p><div class="lists-toolbar">' . $this->sortBox($mode, 'Domyślnie (jak w menu strony)') . '</div><div class="lists">';
         // t353u: przejrzyste pogrupowanie stron według stron zbiorczych + osobne strony
         $rootUrl = rtrim($this->grav['uri']->rootUrl(false), '/');
-        $order = ['poznaj-nas' => 'Poznaj nas', 'dzieci-i-mlodziez' => 'Dzieci i młodzież', 'dorosli-i-seniorzy' => 'Dorośli i seniorzy', 'modlitwa-i-pozostale' => 'Modlitwa i pozostałe', '_osobne' => 'Osobne strony'];
+        $C = $this->coRobimyClass();
+        $crSlugs = array_flip($C::adresy());
+        $order = ['poznaj-nas' => 'Poznaj nas', 'co-robimy' => 'Co robimy (działalności)', '_osobne' => 'Osobne strony'];
         $groups = [];
         foreach ($this->sortRows($this->editablePages(), $mode) as $p) {
-            $gk = ($p['zbiorcza_slug'] ?? '') !== '' ? $p['zbiorcza_slug'] : '_osobne';
+            $sl = preg_replace('/^\d+\./', '', basename((string)$p['rel']));
+            if (($p['zbiorcza_slug'] ?? '') !== '') $gk = $p['zbiorcza_slug'];
+            elseif (isset($crSlugs[$sl])) $gk = 'co-robimy';
+            else $gk = '_osobne';
             if (!isset($order[$gk])) $order[$gk] = (string)($p['zbiorcza'] ?: 'Osobne strony');
             $groups[$gk][] = $p;
         }
@@ -3921,7 +3926,9 @@ class PanelPlugin extends Plugin
             if (empty($groups[$gk])) continue;
             $list = $groups[$gk];
             $lok = (string)($list[0]['lok'] ?? 'mokotow');
-            $pvBtn = $gk !== '_osobne' ? '<a class="btn small ghost" href="' . $this->h($rootUrl . '/' . $lok . '/' . $gk . '?podglad=panel') . '">Podgląd z klikalnymi sekcjami</a>' : '';
+            if ($gk === 'co-robimy') $pvBtn = '<a class="btn small ghost" href="' . $b . '/co-robimy">Układ kafelków Co robimy</a>';
+            elseif ($gk !== '_osobne') $pvBtn = '<a class="btn small ghost" href="' . $this->h($rootUrl . '/' . $lok . '/' . $gk . '?podglad=panel') . '">Podgląd z klikalnymi sekcjami</a>';
+            else $pvBtn = '';
             $o .= '<section class="list pages-group"><div class="pg-head"><h2>' . $this->h($gTitle) . ' <span class="pg-cnt">(' . count($list) . ')</span></h2>' . $pvBtn . '</div><ul class="items">';
             foreach ($list as $p) {
                 $href = $b . '/strona/' . $this->h(implode('/', array_map('rawurlencode', explode('/', $p['rel']))));

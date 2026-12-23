@@ -485,24 +485,32 @@ main a[href^="http"] { overflow-wrap: anywhere; }
   .prose .ws-online .ws-kwoty { width: 100%; }
 }
 
-/* t342u: sekcje zgrupowane na stronach „Dzieci i młodzież” i „Dorośli i seniorzy” (templates/poznaj.html.twig) */
-.pn-szkola-niedzielna .pn-prose ul { list-style: none; padding: 0; display: grid; gap: .6rem; margin: .8rem 0 1.2rem; }
-.pn-szkola-niedzielna .pn-prose ul li { position: relative; margin: 0; background: #fff; border: 1px solid var(--line, #D0D0D0); border-radius: var(--tile-r);
+/* t342u / t520u: układ treści podstron działalności „Co robimy” (osobne strony tresc.html.twig oraz ew. sekcje poznaj.html.twig) */
+.pn-szkola-niedzielna .pn-prose ul, .page-szkola-niedzielna .prose ul { list-style: none; padding: 0; display: grid; gap: .6rem; margin: .8rem 0 1.2rem; }
+.pn-szkola-niedzielna .pn-prose ul li, .page-szkola-niedzielna .prose ul li { position: relative; margin: 0; background: #fff; border: 1px solid var(--line, #D0D0D0); border-radius: var(--tile-r);
   padding: .7rem 1rem .7rem 2.3rem; box-shadow: 0 .1rem .3rem rgb(60 40 20 / .04), 0 .6rem 1.2rem -1rem rgb(60 40 20 / .22); color: var(--ink); }
-.pn-szkola-niedzielna .pn-prose ul li::before { content: ""; position: absolute; left: 1rem; top: 1.2rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c2); }
-.pn-szkola-niedzielna .pn-prose h3::after, .pn-dla-mlodziezy .pn-prose h3::after { content: ""; display: block; width: 2.6rem; height: .18rem; margin-top: .45rem; border-radius: 2px; background: linear-gradient(to right, var(--c-hi), var(--c2)); }
-.pn-nabozenstwa-rodzinne .pn-prose ul { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
-.pn-nabozenstwa-rodzinne .pn-prose ul li { margin: 0; }
-.pn-nabozenstwa-rodzinne .pn-prose ul img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; display: block; box-shadow: none; }
-@media (max-width: 560px) { .pn-nabozenstwa-rodzinne .pn-prose ul { grid-template-columns: 1fr; } }
+.pn-szkola-niedzielna .pn-prose ul li::before, .page-szkola-niedzielna .prose ul li::before { content: ""; position: absolute; left: 1rem; top: 1.2rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c2); }
+.pn-szkola-niedzielna .pn-prose h3::after, .pn-dla-mlodziezy .pn-prose h3::after,
+.page-szkola-niedzielna .prose h2::after, .page-szkola-niedzielna .prose h3::after,
+.page-dla-mlodziezy .prose h2::after, .page-dla-mlodziezy .prose h3::after { content: ""; display: block; width: 2.6rem; height: .18rem; margin-top: .45rem; border-radius: 2px; background: linear-gradient(to right, var(--c-hi), var(--c2)); }
+.pn-nabozenstwa-rodzinne .pn-prose ul, .page-nabozenstwa-rodzinne .prose ul { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.pn-nabozenstwa-rodzinne .pn-prose ul li, .page-nabozenstwa-rodzinne .prose ul li { margin: 0; }
+.pn-nabozenstwa-rodzinne .pn-prose ul img, .page-nabozenstwa-rodzinne .prose ul img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; display: block; box-shadow: none; }
+@media (max-width: 560px) { .pn-nabozenstwa-rodzinne .pn-prose ul, .page-nabozenstwa-rodzinne .prose ul { grid-template-columns: 1fr; } }
 .pn-wokol-kobiety.pn-dark .pn-prose img { background: #fff; padding: .8rem 1.2rem; border-radius: 0; }
-.pn-dla-seniorow .pn-prose img:not([class*="img-"]):not([style*="width"]) { max-width: min(100%, 22rem); }
+.pn-dla-seniorow .pn-prose img:not([class*="img-"]):not([style*="width"]), .page-dla-seniorow .prose img:not([class*="img-"]):not([style*="width"]) { max-width: min(100%, 22rem); }
 .pn-dark .sn-fakt { color: var(--ink); }
 .pn-dark .sn-lead { color: var(--foot-ink); }
-.pn-standardy-ochrony-dzieci .pn-det .pn-prose ol, .pn-standardy-ochrony-dzieci .pn-det .pn-prose ul { padding-left: 1.35rem; margin: .5rem 0 .8rem; }
-.pn-standardy-ochrony-dzieci .pn-det .pn-prose li { margin-bottom: .45rem; }
-.pn-szabat .pn-prose img:not([class*="img-"]):not([style*="width"]), .pn-coffee-house .pn-prose img:not([class*="img-"]):not([style*="width"]) { max-width: min(100%, 30rem); height: auto; }
+.pn-standardy-ochrony-dzieci .pn-det .pn-prose ol, .pn-standardy-ochrony-dzieci .pn-det .pn-prose ul,
+.page-standardy-ochrony-dzieci .pn-det .prose ol, .page-standardy-ochrony-dzieci .pn-det .prose ul { padding-left: 1.35rem; margin: .5rem 0 .8rem; }
+.pn-standardy-ochrony-dzieci .pn-det .pn-prose li, .page-standardy-ochrony-dzieci .pn-det .prose li { margin-bottom: .45rem; }
+.pn-szabat .pn-prose img:not([class*="img-"]):not([style*="width"]), .pn-coffee-house .pn-prose img:not([class*="img-"]):not([style*="width"]),
+.page-szabat .prose img:not([class*="img-"]):not([style*="width"]), .page-coffee-house .prose img:not([class*="img-"]):not([style*="width"]) { max-width: min(100%, 30rem); height: auto; }
 .pn-dark.pn-szabat .pn-prose img { background: #fff; padding: .8rem 1.2rem; }
+.cr-back { margin: 2.2rem 0 0; }
+.cr-back a { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--display); font-weight: 700; color: var(--c-dark); text-decoration: none; }
+.cr-back a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.g-cta .cr-back a { color: #fff; }
 
 /* t354u: układ i rozmiar grafik w treści stron (bez wymuszonej ramki/cienia, responsywne na telefonie) */
 .prose img.img-lewo { float: left; margin: .25rem 1.6rem 1rem 0; max-width: 48%; }

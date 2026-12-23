@@ -15,7 +15,7 @@ class Poznaj
         'rada-starszych' => 'rada', 'nabozenstwa' => 'nabozenstwa', 'zespol' => 'zespol', 'dojazd' => 'dojazd',
     ];
 
-    /** t342u: slug podstrony => [slug strony zbiorczej, kotwica] dla „Poznaj nas”, „Dzieci i młodzież” i „Dorośli i seniorzy” */
+    /** t520u: slug podstrony => [slug strony zbiorczej, kotwica] – wyłącznie „Poznaj nas” (działalności „Co robimy” mają własne podstrony) */
     public const ZBIORCZE = [
         'o-nas' => ['poznaj-nas', 'o-nas'],
         'misja-i-cele' => ['poznaj-nas', 'misja'],
@@ -25,25 +25,11 @@ class Poznaj
         'nabozenstwa' => ['poznaj-nas', 'nabozenstwa'],
         'zespol' => ['poznaj-nas', 'zespol'],
         'dojazd' => ['poznaj-nas', 'dojazd'],
-        'szkola-niedzielna' => ['dzieci-i-mlodziez', 'szkola-niedzielna'],
-        'nabozenstwa-rodzinne' => ['dzieci-i-mlodziez', 'nabozenstwa-rodzinne'],
-        'standardy-ochrony-dzieci' => ['dzieci-i-mlodziez', 'standardy-ochrony-dzieci'],
-        'dla-mlodziezy' => ['dzieci-i-mlodziez', 'dla-mlodziezy'],
-        'dla-rodzin' => ['dorosli-i-seniorzy', 'dla-rodzin'],
-        'wokol-kobiety' => ['dorosli-i-seniorzy', 'wokol-kobiety'],
-        'sniadanie-z-przeslaniem' => ['dorosli-i-seniorzy', 'sniadanie-z-przeslaniem'],
-        'dla-mezczyzn' => ['dorosli-i-seniorzy', 'dla-mezczyzn'],
-        'dla-seniorow' => ['dorosli-i-seniorzy', 'dla-seniorow'],
-        'szabat' => ['modlitwa-i-pozostale', 'szabat'],
-        'modlitwa' => ['modlitwa-i-pozostale', 'modlitwa'],
-        'coffee-house' => ['modlitwa-i-pozostale', 'coffee-house'],
-        'sluzba-miedzynarodowa' => ['modlitwa-i-pozostale', 'sluzba-miedzynarodowa'],
     ];
 
-    /** t345u: strony zbiorcze (slug => nazwa); faktycznie dostępne są te, które mają w lokalizacji stronę poznaj.md */
+    /** strony zbiorcze (slug => nazwa); faktycznie dostępne są te, które mają w lokalizacji stronę poznaj.md */
     public const STRONY_ZBIORCZE = [
-        'poznaj-nas' => 'Poznaj nas', 'dzieci-i-mlodziez' => 'Dzieci i młodzież',
-        'dorosli-i-seniorzy' => 'Dorośli i seniorzy', 'modlitwa-i-pozostale' => 'Modlitwa i pozostałe',
+        'poznaj-nas' => 'Poznaj nas',
     ];
 
     /**

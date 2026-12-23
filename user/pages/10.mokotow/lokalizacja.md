@@ -232,16 +232,8 @@ menu_rozwijane2:
   adres: poradnia
   kolumna: '1'
   wyglad: pogrubiony
-- nazwa: Dzieci i młodzież
-  adres: dzieci-i-mlodziez
-  kolumna: '2'
-  wyglad: pogrubiony
-- nazwa: Dorośli i seniorzy
-  adres: dorosli-i-seniorzy
-  kolumna: '2'
-  wyglad: pogrubiony
-- nazwa: Modlitwa i pozostałe
-  adres: modlitwa-i-pozostale
+- nazwa: Wszystkie działania
+  adres: co-robimy
   kolumna: '2'
   wyglad: pogrubiony
 stopka:

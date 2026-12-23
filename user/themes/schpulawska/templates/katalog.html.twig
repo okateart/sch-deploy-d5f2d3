@@ -1,0 +1,57 @@
+{% extends 'partials/lok/base.html.twig' %}
+{# t520u: Lekka strona katalogowa dla dawnych adresów zbiorczych (dzieci-i-mlodziez, dorosli-i-seniorzy, modlitwa-i-pozostale).
+   Stare kotwice (#szkola-niedzielna itp.) przekierowują od razu JS-em na właściwą podstronę działalności; bez kotwicy pokazują kafelki do podstron. #}
+{% block content %}
+{% set slugi = page.header.sekcje ?? [] %}
+{% set mapa_kotwic = {} %}
+{% set pozycje = [] %}
+{% for sl in slugi %}
+  {% set sp = sch_find('/' ~ key ~ '/' ~ sl) %}
+  {% if sp and sp.published %}
+    {% set pozycje = pozycje|merge([{slug: sl, strona: sp}]) %}
+    {% set mapa_kotwic = mapa_kotwic|merge({(sl): base ~ '/' ~ sl}) %}
+  {% endif %}
+{% endfor %}
+    <script>
+      (function () {
+        var h = (window.location.hash || '').replace(/^#/, '').trim();
+        if (!h) return;
+        var m = {{ mapa_kotwic|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }};
+        if (m[h]) window.location.replace(m[h]);
+      })();
+    </script>
+    <section class="sec cr-sec" id="katalog" aria-labelledby="h-kat">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/co-robimy">Co robimy</a> › <span aria-current="page">{{ page.title }}</span></nav>
+        <header class="sec-head">
+          <div>
+            {% if page.header.nadtytul %}<p class="eyebrow">{{ page.header.nadtytul }}</p>{% endif %}
+            <h1 id="h-kat" class="page-h1">{{ page.title }}</h1>
+            {% if page.header.wstep %}<p class="lead">{{ page.header.wstep }}</p>{% endif %}
+          </div>
+        </header>
+
+        {% if pozycje|length %}
+        <div class="cr-grid">
+          {% for p in pozycje %}
+            {% set zdj = sch_co_robimy_zdjecie(p.slug) %}
+            {% set img_url = zdj[0] ? (base_url ~ '/' ~ zdj[0]|trim('/')) : '' %}
+            {% set fit = zdj[1] ?? 'cover' %}
+            <article class="cr-card">
+              <a class="cr-link" href="{{ base }}/{{ p.slug }}">
+                <span class="cr-media{{ fit == 'contain' ? ' is-contain' : '' }}">
+                  {% if img_url %}<img src="{{ img_url }}" alt="" loading="lazy" width="800" height="450">
+                  {% else %}<span class="cr-ph" aria-hidden="true"><span>{{ p.strona.title }}</span></span>{% endif %}
+                </span>
+                <span class="cr-bar">
+                  <span class="cr-title">{{ p.strona.title }}</span>
+                </span>
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <p class="cr-back"><a href="{{ base }}/co-robimy">← Co robimy</a></p>
+      </div>
+    </section>
+{% endblock %}
