@@ -3088,6 +3088,7 @@ class PanelPlugin extends Plugin
                 unset($Wg['szerokosc'], $Wg['szer_max']);
             }
             $h['wyglad'] = $Wg;
+            if (isset($_POST['panel_swieta'])) $this->swietaZapisz((string)$_POST['panel_swieta']); // t499u
             if (isset($_POST['cyt_pole']) && class_exists(\Grav\Theme\Schpulawska\Cytat::class)) \Grav\Theme\Schpulawska\Cytat::zapisz(\Grav\Theme\Schpulawska\Cytat::zPost($_POST)); // t497u: wspólne dla całej strony
             $Gp = (array)($h['pas_grupy'] ?? []);
             foreach (['nadtytul' => 40, 'tytul' => 120, 'przycisk' => 30] as $k => $max) $Gp[$k] = $in('pas_grupy_' . $k, $max);
@@ -3260,7 +3261,7 @@ class PanelPlugin extends Plugin
             . $this->field('wyglad_boki_kolor', 'Kolor po bokach', '<input id="wyglad_boki_kolor" name="wyglad_boki_kolor" type="color" value="' . $this->h(preg_match('/^#[0-9a-fA-F]{6}$/', (string)($Wg['boki_kolor'] ?? '')) ? (string)$Wg['boki_kolor'] : '#222222') . '">', 'Używany przy „Jednolity kolor”.', 'fld-short')
             . $this->field('wyglad_przyciski', 'Styl przycisków', $this->selectOpts('wyglad_przyciski', ['obrys' => 'Obrys jak „Znajdź grupę” (domyślnie)', 'stare' => 'Dotychczasowe (zaokrąglone, kolorowe)'], ($Wg['przyciski'] ?? '') === 'stare' ? 'stare' : 'obrys'), 'Wszystkie przyciski na stronie (oprócz MOKOTÓW/URSYNÓW w menu). Ustawienie Mokotowa obowiązuje też na stronie tytułowej.', 'fld-short')
             . $this->switchField('wyglad_paralaksa', 'Efekt paralaksy', !array_key_exists('paralaksa', $Wg) || !empty($Wg['paralaksa']), 'Tło u góry strony i na pasach ze zdjęciami przesuwa się wolniej niż treść.')
-            . $this->cytatForm(), '◐');
+            . $this->cytatForm() . $this->swietaForm(), '◐');
 
         $o .= $this->formCard('grupy', 'Małe grupy', 'Jasne pasmo ze zdjęciem po prawej, zachęcające do małych grup.', '#6b4f9a',
             '<p class="hint">Widoczność tego pasa ustawiasz wyżej, w sekcji „Kolejność bloków”.</p>'
@@ -4575,6 +4576,32 @@ class PanelPlugin extends Plugin
             . '<div class="fcard-b" id="karta-' . $this->h($id) . '-b">' . $inner . '</div></section>';
     }
     /** t497u: „Cytat biblijny” w „9. Wygląd całej strony” – jeden wygląd dla wszystkich cytatów (user/data/redakcja/cytat.json). */
+    /** t499u: animowane tło świąteczne panelu – auto (1.12–6.01) / on / off; user/data/redakcja/panel-swieta.json */
+    private function swietaPlik(): string { return (string)$this->grav['locator']->findResource('user://data', true) . '/redakcja/panel-swieta.json'; }
+    private function swietaTryb(): string
+    {
+        $c = json_decode((string)@file_get_contents($this->swietaPlik()), true);
+        $t = is_array($c) ? (string)($c['tryb'] ?? 'auto') : 'auto';
+        return in_array($t, ['auto', 'on', 'off'], true) ? $t : 'auto';
+    }
+    private function swietaZapisz(string $t): void
+    {
+        if (!in_array($t, ['auto', 'on', 'off'], true)) $t = 'auto';
+        $f = $this->swietaPlik(); if (!is_dir(dirname($f))) @mkdir(dirname($f), 0775, true);
+        @file_put_contents($f, json_encode(['tryb' => $t]));
+    }
+    private function swietaAktywne(): bool
+    {
+        $t = $this->swietaTryb(); if ($t !== 'auto') return $t === 'on';
+        $md = (int)date('md'); return $md >= 1201 || $md <= 106;
+    }
+    private function swietaForm(): string
+    {
+        $t = $this->swietaTryb(); $o = '';
+        foreach (['auto' => 'Automatycznie (1 grudnia – 6 stycznia)', 'on' => 'Zawsze włączone', 'off' => 'Wyłączone'] as $k => $l) $o .= '<option value="' . $k . '"' . ($t === $k ? ' selected' : '') . '>' . $l . '</option>';
+        return '<label class="field"><span>Świąteczne tło panelu</span><select name="panel_swieta">' . $o . '</select><small class="hint">Delikatnie padający śnieg i światełka w tle panelu redaktora (tylko panel, nie strona). Przy ustawieniu „ogranicz ruch” w systemie tło jest nieruchome.</small></label>';
+    }
+
     private function cytatForm(): string
     {
         $C = '\\Grav\\Theme\\Schpulawska\\Cytat';
@@ -4714,7 +4741,7 @@ class PanelPlugin extends Plugin
         $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $this->h($this->wrocUrl()) . '">← Wróć</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="panel-base" content="' . $this->h($this->base()) . '">' . ($this->editor && class_exists(\Grav\Theme\Schpulawska\Cytat::class) ? '<meta name="cyt-css" content="' . $this->h('body{' . \Grav\Theme\Schpulawska\Cytat::zmienne() . '}') . '">' : '')
-            . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '">'
+            . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '"' . ($this->swietaAktywne() ? ' data-swieta="1"' : '') . '>'
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . ($logged && $this->user ? $this->clockHtml() : '') . $who . '</header>'
             . ($logged && $this->user ? $this->panelNav() : '')
             . '<main class="wrap">' . $home . $this->phoneHint() . '<h1>' . $this->h($title) . '</h1>' . $msgs . $body . '</main>'
