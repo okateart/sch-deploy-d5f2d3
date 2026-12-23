@@ -718,6 +718,7 @@ class PanelPlugin extends Plugin
                     } // tryb === 'grupa' => link opcjonalny, puste podmenu na start
 
                     $up = $this->upload('zdjecie', $uploadDir);
+                    if ($up === '') $up = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), $uploadDir);
                     if ($up !== '') {
                         $imgRel = $imgPrefix . $up;
                         if ($vals['tryb'] === 'nowa' && isset($created)) {
@@ -763,7 +764,7 @@ class PanelPlugin extends Plugin
         $o .= '<form method="post" enctype="multipart/form-data" class="card">' . '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">'
             . $this->field('nazwa', 'Nazwa działu (na kafelku)', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h($vals['nazwa']) . '">', 'Widoczna pogrubioną czcionką pod zdjęciem kafelka.')
             . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h($vals['opis']) . '">', 'Jedno krótkie zdanie pod nazwą na kafelku i jako wstęp nowej podstrony (można zostawić puste).')
-            . $this->field('zdjecie', 'Zdjęcie kafelka (opcjonalne)', '<input id="zdjecie" name="zdjecie" type="file" accept="image/*">', 'Najlepiej poziome 16:9 (min. 800×450 px, JPG/PNG/WEBP). Bez zdjęcia pokaże się estetyczny kafelek w kolorze motywu.')
+            . $this->field('zdjecie', 'Zdjęcie kafelka (opcjonalne)', '<div class="preview" data-img-preview><p class="hint">Brak zdjęcia – pokaże się kafelek zastępczy w kolorze motywu.</p></div>' . $this->imagePickerControl('zdjecie', 'zdjecie', ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'galeria_plik']), 'Wgraj z dysku albo wybierz gotowe zdjęcie z galerii. Najlepiej poziome 16:9 (min. 800×450 px, JPG/PNG/WEBP).')
             . '<fieldset class="fld"><legend>Co ma się otwierać po kliknięciu kafelka?</legend>'
             . '<label class="rad"><input type="radio" name="tryb" value="nowa"' . ($vals['tryb'] === 'nowa' ? ' checked' : '') . '> <strong>Utwórz nową podstronę służby</strong> (od razu gotowa do edycji w panelu)</label>'
             . '<label class="rad"><input type="radio" name="tryb" value="istniejaca"' . ($vals['tryb'] === 'istniejaca' ? ' checked' : '') . '> <strong>Połącz z istniejącą stroną</strong> albo wpisz link</label>'
@@ -802,7 +803,9 @@ class PanelPlugin extends Plugin
                 try {
                     $img = (string)$k['zdjecie'];
                     if (!empty($_POST['usun_zdjecie'])) $img = '';
-                    $up = $this->upload('zdjecie', $this->pagesRoot() . '/10.mokotow/08.co-robimy');
+                    $crDir = $this->pagesRoot() . '/10.mokotow/08.co-robimy';
+                    $up = $this->upload('zdjecie', $crDir);
+                    if ($up === '') $up = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), $crDir);
                     if ($up !== '') $img = 'user/pages/10.mokotow/08.co-robimy/' . $up;
                     $k['nazwa'] = $nazwa;
                     $k['opis'] = $opis;
@@ -828,8 +831,9 @@ class PanelPlugin extends Plugin
         }
         $customLink = (!$knownLink && (string)$k['link'] !== '') ? (string)$k['link'] : '';
         $imgPrev = $k['zdjecie'] !== ''
-            ? '<div class="crp-prev"><img src="/' . $this->h(ltrim((string)$k['zdjecie'], '/')) . '" alt=""><label><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie (pokaż kafelek zastępczy)</label></div>'
-            : '<p class="hint">Brak zdjęcia – wyświetla się kafelek zastępczy w kolorze motywu.</p>';
+            ? '<div class="crp-prev" data-img-preview><img src="/' . $this->h(ltrim((string)$k['zdjecie'], '/')) . '" alt="Obecne zdjęcie kafelka"><p class="hint">Obecne zdjęcie: <b>' . $this->h(basename((string)$k['zdjecie'])) . '</b></p></div>'
+            : '<div class="crp-prev" data-img-preview><p class="hint">Brak zdjęcia – wyświetla się kafelek zastępczy w kolorze motywu.</p></div>';
+        $imgDel = $k['zdjecie'] !== '' ? '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie (pokaż kafelek zastępczy)</label>' : '';
 
         $o = '<p><a class="btn small ghost" href="' . $b . '/co-robimy">← Lista działów</a>';
         $lk = trim((string)$k['link'], '/');
@@ -843,7 +847,7 @@ class PanelPlugin extends Plugin
             . '<h2>Ustawienia kafelka</h2>'
             . $this->field('nazwa', 'Nazwa działu', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h((string)$k['nazwa']) . '">')
             . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h((string)$k['opis']) . '">')
-            . $this->field('zdjecie', 'Zdjęcie kafelka (16:9, np. 800×450 px)', $imgPrev . '<input id="zdjecie" name="zdjecie" type="file" accept="image/*">')
+            . $this->field('zdjecie', 'Zdjęcie kafelka (16:9, np. 800×450 px)', $imgPrev . $this->imagePickerControl('zdjecie', 'zdjecie', ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'galeria_plik']) . $imgDel, 'Wgraj nowe zdjęcie z dysku albo wybierz istniejące z galerii.')
             . $this->field('link_sel', 'Strona docelowa (gdy kafelek nie ma podmenu)', '<select id="link_sel" name="link_sel">' . $opts . '</select>', 'Jeśli kafelek ma pozycje w podmenu poniżej, kliknięcie kafelka zawsze rozwija podmenu.')
             . $this->field('link_wlasny', 'Lub własny adres (np. https://…)', '<input id="link_wlasny" name="link_wlasny" type="text" value="' . $this->h($customLink) . '">')
             . '<label class="chk"><input type="checkbox" name="ukryty" value="1"' . (!empty($k['ukryty']) ? ' checked' : '') . '> Ukryj ten dział na stronie (zostaje w panelu)</label>'
@@ -2186,10 +2190,13 @@ class PanelPlugin extends Plugin
             . '<input type="text" class="klr-hex" name="wyroznienie_kolor_hex" value="' . $this->h($kolor) . '" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Kolor jako #rrggbb" spellcheck="false"></span>'
             . '<p class="hint">Kolor dominujący grafiki: <b>' . $this->h($auto) . '</b>. <button type="button" class="btn small ghost" data-wyr-auto="' . $this->h($auto) . '">Użyj koloru grafiki</button></p></div>';
         $o .= '<div class="fld" data-wyr-grafika><label for="tlo_grafika">Grafika tła</label>'
-            . ($maPlik ? '<div class="preview"><img src="' . $this->h($this->pagesUrl() . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir) . '/' . $plik)))) . '" alt="Obecna grafika tła" style="max-width:20rem;border-radius:8px"><p class="hint">Obecna grafika tła: <b>' . $this->h($plik) . '</b></p></div>'
-                . '<label class="inline"><input type="checkbox" name="usun_tlo_grafika" value="1"> Usuń grafikę tła</label>' : '<p class="hint">Nie ma jeszcze grafiki tła. Bez niej pas pokaże rozmytą grafikę wpisu albo kolor.</p>')
-            . '<input id="tlo_grafika" name="tlo_grafika" type="file" accept="image/jpeg,image/png,image/webp">'
-            . '<p class="hint">JPG, PNG albo WEBP. Plik zostanie zapisany jako tlo-….jpg w katalogu wpisu.</p></div>';
+            . '<div class="preview" data-img-preview>'
+            . ($maPlik ? '<img src="' . $this->h($this->pagesUrl() . implode('/', array_map('rawurlencode', explode('/', $this->relDir($dir) . '/' . $plik)))) . '" alt="Obecna grafika tła" style="max-width:20rem;border-radius:8px"><p class="hint">Obecna grafika tła: <b>' . $this->h($plik) . '</b></p>'
+                : '<p class="hint">Nie ma jeszcze grafiki tła. Bez niej pas pokaże rozmytą grafikę wpisu albo kolor.</p>')
+            . '</div>'
+            . $this->imagePickerControl('tlo_grafika', 'tlo_grafika', ['galName' => 'tlo_grafika_galeria'])
+            . ($maPlik ? '<label class="inline"><input type="checkbox" name="usun_tlo_grafika" value="1"> Usuń grafikę tła</label>' : '')
+            . '<p class="hint">Wgraj grafikę z dysku albo wybierz z galerii (JPG, PNG lub WEBP). Plik zostanie zapisany jako tlo-….jpg w katalogu wpisu.</p></div>';
         $o .= '<div class="fld" data-wyr-blur><label for="wyroznienie_rozmycie">Siła rozmycia: <output data-wyr-blur-out>' . (int)$blur . '</output> px</label>'
             . '<input type="range" id="wyroznienie_rozmycie" name="wyroznienie_rozmycie" min="0" max="40" step="1" value="' . (int)$blur . '" data-wyr-blur-in>'
             . '<p class="hint">0 = ostre tło, 40 = bardzo rozmyte. Działa dla „Rozmyte tło” i „Własna grafika tła”.</p></div>';
@@ -2226,6 +2233,7 @@ class PanelPlugin extends Plugin
         if (!isset($_POST['wyroznienie_tlo'])) return '';
         try {
             $name = $this->upload('tlo_grafika', $dir);
+            if ($name === '') $name = $this->copyFromGallery((string)($_POST['tlo_grafika_galeria'] ?? ''), $dir);
         } catch (\DomainException $e) {
             return 'Grafika tła: ' . $e->getMessage();
         }
@@ -2272,6 +2280,49 @@ class PanelPlugin extends Plugin
     {
         return '<div class="fld' . ($class !== '' ? ' ' . $class : '') . '"><label for="' . $id . '">' . $this->h($label) . '</label>' . $control . ($hint ? '<p class="hint" id="' . $id . '-h">' . $this->h($hint) . '</p>' : '') . '</div>';
     }
+    /**
+     * t485u: Wspólny komponent pola pliku zdjęcia w panelu – polski przycisk „Wgraj z dysku”
+     * (z dostępnym <input type="file">) oraz opcjonalny przycisk „Wybierz z galerii” (wspólny modal).
+     */
+    private function imagePickerControl(string $id, string $fileName, array $opts = []): string
+    {
+        $accept = (string)($opts['accept'] ?? 'image/jpeg,image/png,image/webp');
+        $multiple = !empty($opts['multiple']);
+        $galName = (string)($opts['galName'] ?? '');
+        $extraAttr = (string)($opts['extraAttr'] ?? '');
+        $usedIds = array_values(array_filter(array_map('strval', (array)($opts['used'] ?? []))));
+        $btnUpload = (string)($opts['uploadLabel'] ?? ($multiple ? 'Wgraj z dysku (wiele)' : 'Wgraj z dysku'));
+        $btnGal = (string)($opts['galLabel'] ?? 'Wybierz z galerii');
+
+        $attrs = ' class="img-pick" data-img-pick';
+        if ($multiple) $attrs .= ' data-gal-multiple="1"';
+        if ($galName !== '') $attrs .= ' data-gal-name="' . $this->h($galName) . '"';
+        if ($usedIds) $attrs .= ' data-gal-used="' . $this->h(implode(',', $usedIds)) . '"';
+
+        $o = '<div' . $attrs . '>';
+        if ($galName !== '' && !$multiple) {
+            $o .= '<input type="hidden" name="' . $this->h($galName) . '" value="" data-gal-val>';
+        }
+        $o .= '<div class="img-pick-bar">';
+        $o .= '<label class="btn small ghost img-pick-upload">'
+            . '<input' . ($id !== '' ? ' id="' . $this->h($id) . '"' : '')
+            . ' name="' . $this->h($fileName) . '" type="file" accept="' . $this->h($accept) . '"'
+            . ($multiple ? ' multiple' : '')
+            . ($extraAttr !== '' ? ' ' . $extraAttr : '')
+            . ' class="sr-file">'
+            . '<span>' . $this->h($btnUpload) . '</span></label>';
+        if ($galName !== '') {
+            $o .= '<button type="button" class="btn small ghost img-pick-gal" data-gal-open>' . $this->h($btnGal) . '</button>';
+        }
+        $o .= '<span class="img-pick-name" data-file-name aria-live="polite">Nie wybrano pliku</span>';
+        $o .= '<button type="button" class="img-pick-clear" data-gal-clear hidden title="Wyczyść wybór">× Wyczyść</button>';
+        $o .= '</div>';
+        if ($galName !== '' && $multiple) {
+            $o .= '<div class="img-pick-multi" data-gal-multi-list hidden></div>';
+        }
+        return $o . '</div>';
+    }
+
     private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie'): string
     {
         $cur = is_array($cur) ? (string)reset($cur) : (string)$cur;
@@ -2281,11 +2332,10 @@ class PanelPlugin extends Plugin
             $prev = rtrim($this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel . '/' . $cur)));
         }
         $o = '<div class="fld img"><label for="zdjecie">' . $this->h($label) . '</label>';
-        $o .= '<div class="preview" id="preview">' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie">' : '') . ($cur !== '' ? '<p class="hint">Obecne zdjęcie: <b>' . $this->h($cur) . '</b></p>' : '<p class="hint">Brak zdjęcia.</p>') . '</div>';
-        $o .= '<input id="zdjecie" name="zdjecie" type="file" accept="image/jpeg,image/png,image/webp">';
-        $o .= '<p class="hint">Zrób zdjęcie telefonem albo wybierz plik (JPG, PNG). Duże zdjęcia strona sama zmniejszy.</p>';
+        $o .= '<div class="preview" id="preview" data-img-preview>' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie">' : '') . ($cur !== '' ? '<p class="hint">Obecne zdjęcie: <b>' . $this->h($cur) . '</b></p>' : '<p class="hint">Brak zdjęcia.</p>') . '</div>';
+        $o .= $this->imagePickerControl('zdjecie', 'zdjecie', ['galName' => 'galeria_plik']);
+        $o .= '<p class="hint">Wgraj zdjęcie z dysku (JPG, PNG, WEBP) albo wybierz gotowe ze wspólnej galerii. Duże zdjęcia strona sama zmniejszy.</p>';
         if ($cur !== '') $o .= '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie</label>';
-        $o .= $this->galleryPicker();
         return $o . '</div>';
     }
     /* ---------------------------- kazania ---------------------------- */
@@ -2908,6 +2958,7 @@ class PanelPlugin extends Plugin
                     if (!is_array($zp) || !empty($zp['usun'])) continue;
                     try {
                         $gf = $this->uploadOne(isset($_FILES['zs_grafika']['name'][$i]) ? ['name' => $_FILES['zs_grafika']['name'][$i], 'type' => $_FILES['zs_grafika']['type'][$i], 'tmp_name' => $_FILES['zs_grafika']['tmp_name'][$i], 'error' => $_FILES['zs_grafika']['error'][$i], 'size' => $_FILES['zs_grafika']['size'][$i]] : null, dirname($file));
+                        if ($gf === '') $gf = $this->copyFromGallery((string)($_POST['zs_galeria'][$i] ?? ''), dirname($file));
                     } catch (\DomainException $e) { $errors[] = $e->getMessage(); $gf = ''; }
                     if ($gf !== '') foreach ($zs as &$zz) if ($zz['id'] === (string)($zp['id'] ?? '')) { $zz['grafika'] = $gf; $zz['grafika_wl'] = true; } unset($zz);
                 }
@@ -3082,8 +3133,9 @@ class PanelPlugin extends Plugin
                 . $this->field('tlo_opis_' . $i, 'Co jest na zdjęciu', '<input name="tlo_opis[]" maxlength="160" value="' . $this->h((string)($s['opis'] ?? '')) . '">', 'Dla osób niewidomych.')
                 . '</div><div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
         }
-        $slides .= '</div><input type="hidden" name="tlo_edytowane" value="1"><div class="fld"><label for="hero_tla">Dodaj zdjęcia (możesz kilka naraz)</label><input id="hero_tla" name="hero_tla[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo dodaj z galerii poniżej. Nowe zdjęcia trafią na początek pokazu. Duże zdjęcia strona sama zmniejszy.</p></div>'
-            . $this->galleryPickerWiele('tlo_galeria[]', 'Dodaj z galerii', 'Wyszukaj albo wybierz tag (np. album), zaznacz jedno lub kilka zdjęć i zapisz – trafią na początek pokazu. Zdjęcia, które już są w tle, są wyszarzone.', $this->tloIdy($tla, $dir))
+        $slides .= '</div><input type="hidden" name="tlo_edytowane" value="1"><div class="fld"><label for="hero_tla">Dodaj zdjęcia (możesz kilka naraz)</label>'
+            . $this->imagePickerControl('hero_tla', 'hero_tla[]', ['multiple' => true, 'galName' => 'tlo_galeria[]', 'used' => $this->tloIdy($tla, $dir)])
+            . '<p class="hint">Wgraj zdjęcia z dysku albo wybierz z galerii (możesz kilka naraz). Nowe zdjęcia trafią na początek pokazu. Duże zdjęcia strona sama zmniejszy.</p></div>'
             . $this->formSub('Przejście', $this->field('tlo_efekt', 'Efekt przejścia', $this->selectOpts('tlo_efekt', ['crossfade' => 'Płynne przenikanie', 'zoom' => 'Powolne przybliżanie', 'slide' => 'Przesuwanie', 'none' => 'Bez efektu'], (string)($H['tlo_efekt'] ?? 'crossfade')), '', 'fld-short')
                 . $this->field('tlo_przejscie', 'Czas przejścia (sekundy)', '<input id="tlo_przejscie" name="tlo_przejscie" type="number" min="0.2" max="5" step="0.1" value="' . $this->h((string)($H['tlo_przejscie'] ?? '1.2')) . '">', '', 'fld-num')
                 . $this->field('tlo_czas', 'Domyślny czas zdjęcia (sekundy)', '<input id="tlo_czas" name="tlo_czas" type="number" min="2" max="30" value="' . $this->h((string)($H['tlo_czas'] ?? '8')) . '">', 'Gdy przy zdjęciu nie ustawiono własnego czasu.', 'fld-num')
@@ -3667,7 +3719,9 @@ class PanelPlugin extends Plugin
             if (!$errors) {
                 try {
                     $img = $this->upload('zdjecie', dirname($file));
-                    if ($img !== '') $h['zdjecie'] = $img; elseif (!empty($_POST['usun_zdjecie'])) unset($h['zdjecie']);
+                    if ($img !== '') $h['zdjecie'] = $img;
+                    elseif ($gal = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), dirname($file))) $h['zdjecie'] = $gal;
+                    elseif (!empty($_POST['usun_zdjecie'])) unset($h['zdjecie']);
                 } catch (\DomainException $e) { $errors[] = $e->getMessage(); }
             }
             if (!$errors) {
@@ -4064,8 +4118,9 @@ class PanelPlugin extends Plugin
                 . '<div>' . $this->field('gs_opis_' . $i, 'Podpis / co jest na zdjęciu', '<input name="gs_opis[]" maxlength="160" value="' . $this->h((string)(is_array($z) ? ($z['opis'] ?? '') : '')) . '">') . '</div>'
                 . '<div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
         }
-        $o .= '</div><div class="fld"><label for="gs_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label><input id="gs_zdjecia" name="gs_zdjecia[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo zaznacz zdjęcia z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
-            . $this->galleryPickerWiele('gs_galeria[]');
+        $o .= '</div><div class="fld"><label for="gs_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label>'
+            . $this->imagePickerControl('gs_zdjecia', 'gs_zdjecia[]', ['multiple' => true, 'galName' => 'gs_galeria[]'])
+            . '<p class="hint">Wgraj zdjęcia z dysku albo wybierz z galerii (możesz kilka naraz). Duże zdjęcia strona sama zmniejszy.</p></div>';
         $uk = in_array((string)($h['galeria_uklad'] ?? ''), ['slajdy', 'siatka'], true) ? (string)$h['galeria_uklad'] : 'slajdy';
         $ef = in_array((string)($h['galeria_efekt'] ?? ''), ['crossfade', 'zoom', 'slide', 'none'], true) ? (string)$h['galeria_efekt'] : 'crossfade';
         $po = (string)($h['galeria_polozenie'] ?? '') === 'nad' ? 'nad' : 'pod';
@@ -4118,8 +4173,9 @@ class PanelPlugin extends Plugin
                 . '<div class="blok-acts"><button type="button" class="btn small ghost" data-tlo-up aria-label="Wyżej">↑</button><button type="button" class="btn small ghost" data-tlo-down aria-label="Niżej">↓</button><button type="button" class="btn small ghost" data-tlo-del>Usuń</button></div></div>';
         }
         $o .= '</div><input type="hidden" name="o_nas_zdjecia_edytowane" value="1">'
-            . '<label for="o_nas_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label><input id="o_nas_zdjecia" name="o_nas_zdjecia[]" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="hint">Albo zaznacz zdjęcia z galerii poniżej. Duże zdjęcia strona sama zmniejszy.</p></div>'
-            . $this->galleryPickerWiele('o_nas_galeria[]');
+            . '<label for="o_nas_zdjecia">Dodaj zdjęcia (możesz kilka naraz)</label>'
+            . $this->imagePickerControl('o_nas_zdjecia', 'o_nas_zdjecia[]', ['multiple' => true, 'galName' => 'o_nas_galeria[]'])
+            . '<p class="hint">Wgraj zdjęcia z dysku albo wybierz z galerii (możesz kilka naraz). Duże zdjęcia strona sama zmniejszy.</p></div>';
         // t335: ustawienia pokazu slajdów
         $pk = (array)($O['pokaz'] ?? []);
         $ef = in_array((string)($pk['efekt'] ?? ''), ['przenikanie', 'przesuniecie', 'zoom', 'brak'], true) ? (string)$pk['efekt'] : 'przenikanie';
@@ -4371,7 +4427,7 @@ class PanelPlugin extends Plugin
                 . '<fieldset class="zs-linia"><legend>Grafika zamiast napisu</legend><div class="zs-row">'
                 . $chk($p . '[grafika_wl]', 'Pokaż grafikę zamiast napisu', $z['grafika_wl'] && $z['grafika'] !== '')
                 . ($z['grafika'] !== '' ? '<span class="hint">Obecna: ' . $e($z['grafika']) . '</span>' . $chk($p . '[grafika_usun]', 'Usuń grafikę', false) : '')
-                . $fld('Wgraj grafikę', '<input type="file" name="zs_grafika[' . $i . ']" accept="image/*">', 'w2')
+                . $fld('Grafika (z dysku lub z galerii)', '<div class="preview preview-sm" data-img-preview>' . ($z['grafika'] !== '' ? '<p class="hint">Obecna: <b>' . $e($z['grafika']) . '</b></p>' : '') . '</div>' . $this->imagePickerControl('zs_grafika_' . $i, 'zs_grafika[' . $i . ']', ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'zs_galeria[' . $i . ']']), 'w2')
                 . $fld('Tekst alternatywny', '<input name="' . $p . '[grafika_alt]" maxlength="160" value="' . $e($z['grafika_alt']) . '">', 'w2')
                 . $fld('Maks. szerokość (%)', '<input type="number" min="10" max="100" name="' . $p . '[grafika_szer]" value="' . $e($z['grafika_szer']) . '">') . '</div></fieldset></details>';
         }
@@ -4524,7 +4580,7 @@ class PanelPlugin extends Plugin
         $who = $logged && $this->user ? '<div class="who">' . $hist . '<span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
         $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $this->h($this->wrocUrl()) . '">← Wróć</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
-        echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">'
+        echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="panel-base" content="' . $this->h($this->base()) . '">'
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '">'
             . '<header class="bar"><a class="brand" href="' . $base . '"><img src="' . $this->h(rtrim($this->grav['uri']->rootUrl(false), '/')) . '/user/themes/schpulawska/img/logo-pulawska.png" alt="" width="120" height="31"><span>Panel redaktora</span></a>' . ($logged && $this->user ? $this->clockHtml() : '') . $who . '</header>'
             . ($logged && $this->user ? $this->panelNav() : '')
@@ -4592,15 +4648,34 @@ class PanelPlugin extends Plugin
         return $z['etykieta'] . ($w ? ' · ' . $w . '×' . $h . ' px · ' . Galeria::proporcje($w, $h) . ' · ' : ' · ') . Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0));
     }
 
-    /** t365u: GET /panel/galeria/lista – ta sama wspólna galeria (indeks Galeria) jako JSON dla edytora tekstu. */
+    /** t365u / t485u: GET /panel/galeria/lista – wspólna galeria (indeks Galeria) jako JSON dla modalu wyboru i edytora tekstu. */
     private function galleryJson(): void
     {
+        $G = $this->galeria();
         $out = [];
-        foreach ($this->galeria()->indeks() as $z) $out[] = ['id' => $z['id'], 'nazwa' => (string)$z['etykieta'], 'mini' => $this->thumbUrl($z['id']), 'tagi' => array_values((array)$z['tagi']), 'kat' => (string)($z['kat'] ?? Galeria::KAT_ZDJECIE), 'q' => $this->galleryQ($z)];
+        foreach ($G->indeks() as $z) {
+            $w = (int)($z['w'] ?? 0);
+            $hh = (int)($z['h'] ?? 0);
+            $out[] = [
+                'id' => $z['id'],
+                'nazwa' => (string)$z['etykieta'],
+                'mini' => $this->thumbUrl($z['id']),
+                'pelny' => $this->fullUrl($z['id']),
+                'w' => $w,
+                'h' => $hh,
+                'proporcje' => ($w > 0 && $hh > 0) ? Galeria::proporcje($w, $hh) : '',
+                'rozmiar' => Galeria::rozmiarTxt((int)($z['rozmiar'] ?? 0)),
+                'tagi' => array_values((array)$z['tagi']),
+                'kat' => (string)($z['kat'] ?? Galeria::KAT_ZDJECIE),
+                'q' => $this->galleryQ($z),
+            ];
+        }
+        $tagi = [];
+        foreach ($G->wszystkieTagi() as $t => $cnt) $tagi[] = ['nazwa' => (string)$t, 'ile' => (int)$cnt];
         while (ob_get_level() > 0) @ob_end_clean();
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: private, no-store');
-        echo json_encode(['zdjecia' => $out, 'adres' => $this->base() . '/galeria'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo json_encode(['zdjecia' => $out, 'tagi' => $tagi, 'adres' => $this->base() . '/galeria'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
 
@@ -5289,7 +5364,7 @@ class PanelPlugin extends Plugin
 
         $o .= '<form method="post" enctype="multipart/form-data" class="card form" data-gal-upload>' . $this->tok() . '<input type="hidden" name="akcja" value="wgraj">';
         $o .= '<h2 class="sub">Dodaj zdjęcia lub grafiki</h2>';
-        $o .= $this->field('zdjecia', 'Pliki (możesz wybrać kilka naraz)', '<input id="zdjecia" name="zdjecia[]" type="file" multiple accept="image/jpeg,image/png,image/webp">', 'JPG, PNG lub WebP, do 20 plików naraz. Duże pliki strona sama zmniejszy. Plik, który już jest na stronie, nie zostanie zdublowany.');
+        $o .= $this->field('zdjecia', 'Pliki (możesz wybrać kilka naraz)', $this->imagePickerControl('zdjecia', 'zdjecia[]', ['multiple' => true]), 'JPG, PNG lub WebP, do 20 plików naraz. Duże pliki strona sama zmniejszy. Plik, który już jest na stronie, nie zostanie zdublowany.');
         $o .= '<fieldset class="grp"><legend>Kategoria wgrywanych plików</legend><div class="choice">'
             . '<label class="ch"><input type="radio" name="kategoria" value="auto" checked><span>Automatycznie <small>(PNG/logo/plakat → Grafiki, JPG → Zdjęcia)</small></span></label>'
             . '<label class="ch"><input type="radio" name="kategoria" value="zdjecie"><span>Zdjęcia</span></label>'
@@ -5542,11 +5617,15 @@ class PanelPlugin extends Plugin
             }
             $ph = $L['photo'] ?? ''; $ph = is_array($ph) ? (string)reset($ph) : (string)$ph;
             $x .= '<div class="fld img"><label for="' . $k . '_zdjecie">Zdjęcie w tle</label>';
-            if ($ph !== '' && is_file($dir . '/' . $ph)) $x .= '<div class="preview"><img src="' . $this->h($root . '/user/pages/01.home/' . rawurlencode($ph)) . '" alt="Obecne zdjęcie"></div><p class="hint">Obecne zdjęcie: <b>' . $this->h($ph) . '</b></p>';
-            else $x .= '<p class="hint">Domyślne zdjęcie z motywu.</p>';
-            $x .= '<input id="' . $k . '_zdjecie" name="' . $k . '_zdjecie" type="file" accept="image/jpeg,image/png,image/webp" data-portal-foto="' . $k . '">';
+            $x .= '<div class="preview" data-img-preview>'
+                . ($ph !== '' && is_file($dir . '/' . $ph)
+                    ? '<img src="' . $this->h($root . '/user/pages/01.home/' . rawurlencode($ph)) . '" alt="Obecne zdjęcie"><p class="hint">Obecne zdjęcie: <b>' . $this->h($ph) . '</b></p>'
+                    : '<p class="hint">Domyślne zdjęcie z motywu.</p>')
+                . '</div>';
+            $x .= $this->imagePickerControl($k . '_zdjecie', $k . '_zdjecie', ['galName' => $k . '_galeria', 'extraAttr' => 'data-portal-foto="' . $k . '"']);
+            $x .= '<p class="hint">Wgraj zdjęcie z dysku albo wybierz gotowe ze wspólnej galerii.</p>';
             if ($ph !== '') $x .= '<label class="inline"><input type="checkbox" name="' . $k . '_usun_zdjecie" value="1"> Przywróć domyślne zdjęcie</label>';
-            $x .= $this->portalGaleria($k) . '</div>';
+            $x .= '</div>';
             $pos = (string)($L['photo_pos'] ?? '');
             [$dx, $dy] = $defs[$k][1] !== '' ? [$defs[$k][1], $defs[$k][2]] : ['50', '50'];
             $px = $dx; $py = $dy;

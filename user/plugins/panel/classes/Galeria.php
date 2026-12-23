@@ -110,6 +110,7 @@ class Galeria
         if ($this->idx !== null) return $this->idx;
         $this->wczytaj();
         $galDir = $this->katalogGalerii();
+        $coRobimyRaw = (string)@file_get_contents($this->redakcjaDir . '/co-robimy.json');
         $znalezione = [];
         $nowaSig = [];
         if (is_dir($this->pages)) {
@@ -127,6 +128,10 @@ class Galeria
                     $found = false;
                     foreach ($this->mdTeksty($dir) as $mn => $txt) {
                         if (str_contains($txt, $name)) { $found = true; $mdName = $mn; $title = self::tytulZMd($txt); break; }
+                    }
+                    if (!$found && $coRobimyRaw !== '' && str_contains($coRobimyRaw, $rel)) {
+                        $found = true;
+                        $title = 'Co robimy';
                     }
                     if (!$found) continue; // plik leży w katalogu, ale nic go nie używa
                 }
