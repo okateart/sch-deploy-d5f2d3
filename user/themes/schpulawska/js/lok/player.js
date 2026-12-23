@@ -637,61 +637,92 @@
     else audioEl.pause();
   }
 
-  /* t481u: dźwięk przewijania taśmy (Web Audio, syntezowany; bez plików). Osobny AudioContext → nie dotyka <audio> kazania. */
+  /* t481u/t482u: dźwięk przewijania – prawdziwe nagrania magnetofonu (CC0, theme/audio, LICENCJE.md), odtwarzane przez Web Audio.
+     Pliki wczytywane leniwie po pierwszym geście; synteza zostaje tylko jako zapas, gdy nagrania się nie wczytają.
+     Osobny AudioContext → nie dotyka <audio> kazania. */
   var tapeFx = (function () {
     var cfg = window.SCH_PLAYER_CFG || {}, on = cfg.dzwiek !== false, vol = typeof cfg.glosnosc === 'number' ? cfg.glosnosc : 0.25;
-    var ac = null, noiseBuf = null, scrub = null;
-    window.SCH_TAPE_FX = { nodes: 0, sweeps: 0, scrubs: 0, enabled: on, volume: vol };
+    var files = cfg.pliki || {}, ac = null, noiseBuf = null, scrub = null, buf = {}, loading = false, failed = false;
+    var st = window.SCH_TAPE_FX = { nodes: 0, sweeps: 0, scrubs: 0, clicks: 0, enabled: on, volume: vol, decoded: 0, mode: 'none', errors: 0 };
+    function load() {
+      if (loading || !window.fetch) return; loading = true;
+      ['klik', 'jednoshot', 'petla'].forEach(function (k) {
+        if (!files[k]) { failed = true; return; }
+        fetch(files[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+          .then(function (ab) { return new Promise(function (res, rej) { ac.decodeAudioData(ab, res, rej); }); }) // forma z callbackami – starsze Safari
+          .then(function (b) { buf[k] = b; st.decoded++; if (st.decoded === 3) st.mode = 'nagranie'; })
+          .catch(function () { failed = true; st.errors++; st.mode = 'synteza'; });
+      });
+    }
     function ctx() {
       if (!on || vol <= 0) return null;
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      if (!ac) { try { ac = new C(); } catch (e) { return null; } }
+      if (!ac) { try { ac = new C(); } catch (e) { return null; } load(); }
       if (ac.state === 'suspended' && ac.resume) ac.resume();
-      if (!noiseBuf) {
-        noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-        var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
       return ac;
     }
-    function noise(a) { var n = a.createBufferSource(); n.buffer = noiseBuf; n.loop = true; window.SCH_TAPE_FX.nodes++; return n; }
-    function click(a, t, g) {
+    function real() { return buf.klik && buf.jednoshot && buf.petla; }
+    function play(b, t, g, rate) {
+      var s = ac.createBufferSource(), e = ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; e.gain.value = g;
+      s.connect(e); e.connect(ac.destination); s.start(t); st.nodes += 2; return s;
+    }
+    function clickRec(t, g) { play(buf.klik, t, g * 1.2, 0.95 + Math.random() * 0.1); st.clicks++; }
+    /* --- zapas: synteza --- */
+    function noise(a) {
+      if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      var n = a.createBufferSource(); n.buffer = noiseBuf; n.loop = true; st.nodes++; return n;
+    }
+    function clickSyn(a, t, g) {
       var o = a.createOscillator(), e = a.createGain(); o.type = 'square'; o.frequency.value = 1400;
       e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-      o.connect(e); e.connect(a.destination); o.start(t); o.stop(t + 0.04); window.SCH_TAPE_FX.nodes += 2;
+      o.connect(e); e.connect(a.destination); o.start(t); o.stop(t + 0.04); st.nodes += 2;
+    }
+    function click(t, g) { if (real()) clickRec(t, g); else clickSyn(ac, t, g * 0.5); }
+    function sweepSyn(a, dir) {
+      var t = a.currentTime, d = 0.5, n = noise(a), bp = a.createBiquadFilter(), g = a.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 4;
+      bp.frequency.setValueAtTime(dir > 0 ? 500 : 2600, t); bp.frequency.exponentialRampToValueAtTime(dir > 0 ? 2600 : 500, t + d * 0.8);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * 0.9, t + 0.05); g.gain.setValueAtTime(vol * 0.9, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(t); n.stop(t + d + 0.05); st.nodes += 2;
+      clickSyn(a, t, vol * 0.5); clickSyn(a, t + d, vol * 0.4);
     }
     function sweep(dir) {
-      var a = ctx(); if (!a) return; var t = a.currentTime, d = 0.5;
-      var n = noise(a), bp = a.createBiquadFilter(), g = a.createGain(), w = a.createOscillator(), wg = a.createGain();
-      bp.type = 'bandpass'; bp.Q.value = 4;
-      var f0 = dir > 0 ? 500 : 2600, f1 = dir > 0 ? 2600 : 500;
-      bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d * 0.8);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * 0.9, t + 0.05); g.gain.setValueAtTime(vol * 0.9, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      w.type = 'sawtooth'; w.frequency.setValueAtTime(dir > 0 ? 180 : 700, t); w.frequency.exponentialRampToValueAtTime(dir > 0 ? 700 : 180, t + d * 0.8); wg.gain.value = 0.05;
-      n.connect(bp); w.connect(wg); wg.connect(bp); bp.connect(g); g.connect(a.destination);
-      n.start(t); w.start(t); n.stop(t + d + 0.05); w.stop(t + d + 0.05);
-      click(a, t, vol * 0.5); click(a, t + d, vol * 0.4);
-      window.SCH_TAPE_FX.nodes += 4; window.SCH_TAPE_FX.sweeps++;
+      var a = ctx(); if (!a) return; st.sweeps++;
+      if (!real()) { sweepSyn(a, dir); return; }
+      var t = a.currentTime;
+      clickRec(t, vol);
+      play(buf.jednoshot, t + 0.06, vol, dir > 0 ? 1.08 : 0.92); // −10: nieco niżej, jak przewijanie wstecz
+      clickRec(t + 0.06 + buf.jednoshot.duration / (dir > 0 ? 1.08 : 0.92) - 0.05, vol * 0.8);
     }
     var lastV = null, lastT = 0, stopTimer = 0;
     function scrubMove(v) {
-      var a = ctx(); if (!a) return; var now = performance.now();
+      var a = ctx(); if (!a) return; var now = performance.now(), t = a.currentTime;
       if (!scrub) {
-        var n = noise(a), bp = a.createBiquadFilter(), g = a.createGain(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.value = 800; g.gain.value = 0.0001;
-        n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(); scrub = { n: n, bp: bp, g: g }; window.SCH_TAPE_FX.nodes += 2; window.SCH_TAPE_FX.scrubs++;
-        click(a, a.currentTime, vol * 0.4); lastV = v; lastT = now;
+        var g = a.createGain(); g.gain.value = 0.0001; g.connect(a.destination); st.nodes++; st.scrubs++;
+        if (real()) {
+          var s = a.createBufferSource(); s.buffer = buf.petla; s.loop = true;
+          s.loopStart = 0.03; s.loopEnd = buf.petla.duration - 0.03; // pomija ciszę kodera MP3 na brzegach
+          s.connect(g); s.start(t, 0.03); scrub = { n: s, g: g, real: true };
+        } else {
+          var n = noise(a), bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.value = 800;
+          n.connect(bp); bp.connect(g); n.start(); scrub = { n: n, bp: bp, g: g };
+        }
+        st.nodes++; click(t, vol * 0.8); lastV = v; lastT = now;
       }
-      var dt = Math.max(16, now - lastT), speed = Math.min(1, Math.abs(v - lastV) / dt * 4); // sekundy taśmy na ms → 0..1
-      var dir = v >= lastV ? 1 : -1; lastV = v; lastT = now; var t = a.currentTime;
-      scrub.bp.frequency.setTargetAtTime((dir > 0 ? 600 : 450) + speed * 2600, t, 0.03);
-      scrub.g.gain.setTargetAtTime(0.0001 + vol * (0.25 + 0.75 * speed), t, 0.03);
+      var dt = Math.max(16, now - lastT), speed = Math.min(1, Math.abs(v - lastV) / dt * 4); // s taśmy na ms → 0..1
+      var dir = v >= lastV ? 1 : -1; lastV = v; lastT = now;
+      if (scrub.real) scrub.n.playbackRate.setTargetAtTime((dir > 0 ? 0.8 : 0.7) + speed * 0.7, t, 0.04);
+      else scrub.bp.frequency.setTargetAtTime((dir > 0 ? 600 : 450) + speed * 2600, t, 0.03);
+      scrub.g.gain.setTargetAtTime(0.0001 + vol * (0.35 + 0.65 * speed), t, 0.03);
       clearTimeout(stopTimer); stopTimer = setTimeout(scrubStop, 150);
     }
     function scrubStop() {
+      clearTimeout(stopTimer);
       if (!scrub || !ac) return; var s = scrub, t = ac.currentTime; scrub = null; lastV = null;
-      s.g.gain.setTargetAtTime(0.0001, t, 0.04); try { s.n.stop(t + 0.2); } catch (e) {}
-      click(ac, t + 0.05, vol * 0.3);
+      s.g.gain.setTargetAtTime(0.0001, t, 0.04); try { s.n.stop(t + 0.25); } catch (e) {}
+      click(t + 0.05, vol * 0.7);
     }
-    return { sweep: sweep, scrub: scrubMove, stop: scrubStop };
+    return { sweep: sweep, scrub: scrubMove, stop: scrubStop, prime: function () { ctx(); } };
   })();
   function skip(delta) {
     if (mode !== 'listen' || !audioEl) return;
@@ -831,6 +862,7 @@
     var m = a.getAttribute('data-sch-play');
     if (!id) return;
     ev.preventDefault();
+    if (m === 'listen') tapeFx.prime(); // gest użytkownika: AudioContext + leniwe wczytanie nagrań przewijania
     ev.stopPropagation();
     played = {};
     var at = parseFloat(a.getAttribute('data-t') || '') || 0;
