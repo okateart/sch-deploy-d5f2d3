@@ -1593,3 +1593,7 @@ html body :is(.ev-card .im, .feat-sermon .thumb, .cr-media):hover img {
 #aktualnosci .akt-split .feat-band.feat-right .feat-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 #aktualnosci .akt-split .feat-band + .feat-band { border-top: 1px solid color-mix(in srgb, var(--fb-fg, #000) 16%, transparent); }
 @media (max-width: 859px) { #aktualnosci .akt-split .feat-band.feat-right .feat-in, #aktualnosci .akt-split .feat-band .feat-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* t501u poprawka: karty wyróżnionych w kolumnie biorą kolory tekstu z tła pasa (sekcji), nie z własnego tła wpisu – inaczej biały tytuł na jasnym pasie */
+#aktualnosci { --akt-fg: var(--fb-fg); --akt-fg2: var(--fb-fg2); --akt-chip-bg: var(--fb-chip-bg); --akt-chip-fg: var(--fb-chip-fg); --akt-chip-line: var(--fb-chip-line); --akt-btn-bg: var(--fb-btn-bg); --akt-btn-fg: var(--fb-btn-fg); }
+#aktualnosci .akt-split .feat-band { --fb-fg: var(--akt-fg) !important; --fb-fg2: var(--akt-fg2) !important; --fb-chip-bg: var(--akt-chip-bg) !important; --fb-chip-fg: var(--akt-chip-fg) !important; --fb-chip-line: var(--akt-chip-line) !important; --fb-btn-bg: var(--akt-btn-bg) !important; --fb-btn-fg: var(--akt-btn-fg) !important; }
