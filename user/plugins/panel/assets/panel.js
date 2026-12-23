@@ -1770,6 +1770,15 @@ document.addEventListener('change', function (e) {
     box.addEventListener('change', konflikt); box.addEventListener('input', konflikt);
     var swW = document.querySelector('input[name="wyroznij"]'); if (swW) swW.addEventListener('change', konflikt);
     setTimeout(konflikt, 0);
+    /* t514u: ponowne kliknięcie już zaznaczonego „Wybrany kolor” (bez zdarzenia change) też oznacza kolor jako wybrany ręcznie */
+    box.addEventListener('click', function (e) {
+      var r = e.target;
+      if (r && r.matches && r.matches('[data-wyr-tryb]') && r.checked && r.value === 'kolor' && !wybrany()) {
+        oznacz(); r.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    var hexW = box.querySelector('input[name="wyroznienie_kolor_hex"]');
+    if (hexW) hexW.addEventListener('input', function () { oznacz(); });
     box.addEventListener('change', function (e) {
       if (e.target.matches('[data-wyr-tryb]')) {
         oznacz();
