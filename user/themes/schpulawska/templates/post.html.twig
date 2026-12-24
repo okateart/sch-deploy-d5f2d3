@@ -1,0 +1,195 @@
+{% extends 'partials/lok/base.html.twig' %}
+{% set H = page.header %}
+{% set dni = sch_post_dni(page) %}
+{% set unlock_all = H.odblokuj_wszystkie|default(false) ? true : false %}
+{% set hero_bg = H.hero_tlo ? (page.media[H.hero_tlo] ? page.media[H.hero_tlo].url : url('theme://img/post/post-tlo.webp')) : url('theme://img/post/post-tlo.webp') %}
+
+{% block title %}{{ H.title|default('Post 2027 – DROGOWSKAZ') }} – Społeczność Chrześcijańska Puławska{% endblock %}
+{% block description %}{{ H.metadata.description|default('Przewodnik na Dni Postu i Modlitwy 10–20 stycznia 2027 w Społeczności Chrześcijańskiej Puławska.') }}{% endblock %}
+{% block body_class %}t-post{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url('theme://css/post.css') }}?v={{ asset_ver('theme://css/post.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="post-page" data-post-root="{{ page.url }}" data-unlock-all="{{ unlock_all ? '1' : '0' }}" data-server-today="{{ sch_post_dzis() }}">
+
+  {# HERO – warstwowy kolaż w stylu plakatu DROGOWSKAZ #}
+  <section class="post-hero" aria-label="{{ H.title|default('Post 2027 – DROGOWSKAZ') }}">
+    <div class="post-hero-bg" style="background-image:url('{{ hero_bg }}')" aria-hidden="true"></div>
+    <div class="post-hero-grain" aria-hidden="true"></div>
+    <div class="post-hero-scrim" aria-hidden="true"></div>
+
+    <div class="post-hero-inner">
+      <div class="post-hero-top">
+        <div class="post-hero-sign">
+          <img src="{{ url('theme://img/post/post-znak.webp') }}?v={{ asset_ver('theme://img/post/post-znak.webp') }}" alt="DROGOWSKAZ – nie zatrzymuj Ewangelii dla siebie" width="760" height="234" loading="eager">
+        </div>
+        <div class="post-hero-sil" aria-hidden="true">
+          <img src="{{ url('theme://img/post/post-sylwetki.webp') }}?v={{ asset_ver('theme://img/post/post-sylwetki.webp') }}" alt="" width="640" height="536" loading="eager">
+        </div>
+      </div>
+
+      <div class="post-hero-collage">
+        <div class="post-blue-band">
+          <h1 class="post-tape post-tape-ivory">{{ H.tasma_tytul|default('Dni Postu i Modlitwy') }}</h1>
+          <p class="post-tape post-tape-black">{{ H.tasma_daty|default('10–20 stycznia 2027') }}</p>
+        </div>
+
+        <div class="post-hero-cta">
+          <a class="post-btn post-btn-green" href="#wstep">Zacznij od wstępu</a>
+          <a class="post-btn post-btn-ivory" href="#kalendarz-postu" data-post-today-btn>Przejdź do dzisiejszego dnia →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# KLIKALNY KALENDARZ 11 DNI #}
+  <section class="post-sec post-sec-cal" id="kalendarz-postu" aria-labelledby="post-cal-h">
+    <div class="post-wrap">
+      <div class="post-sec-head">
+        <div>
+          <span class="post-eyebrow">Przewodnik dzień po dniu</span>
+          <h2 id="post-cal-h">Kalendarz 11 dni postu</h2>
+          <p class="post-lead">Kliknij wybrany dzień, aby otworzyć czytanie z Biblii SNP, rozważanie, modlitwę i miejsce na własne notatki.</p>
+        </div>
+        <div class="post-progress" aria-live="polite">
+          <div class="post-progress-txt">Przeczytano <strong data-post-read-count>0</strong> z <strong>{{ dni|length }}</strong> dni</div>
+          <div class="post-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ dni|length }}" aria-valuenow="0" data-post-progress-bar>
+            <span style="width:0%"></span>
+          </div>
+        </div>
+      </div>
+
+      {% if unlock_all %}
+        <div class="post-status-bar is-open" role="status">Wszystkie 11 dni są obecnie odblokowane (tryb podglądu / archiwum).</div>
+      {% else %}
+        <div class="post-status-bar" data-post-lock-info role="status">Kolejne dni otwierają się automatycznie o północy (czasu polskiego), od 10 do 20 stycznia 2027.</div>
+      {% endif %}
+
+      <div class="post-toast" data-post-toast role="status" aria-live="polite" hidden></div>
+
+      <div class="post-cal-grid" role="list">
+        {% for d in dni %}
+          <a class="post-tile{% if not d.odblokowany %} is-locked{% endif %}{% if d.dzis %} is-today{% endif %}"
+             role="listitem"
+             href="{{ d.url }}"
+             data-post-tile
+             data-day="{{ d.dzien }}"
+             data-date="{{ d.data }}"
+             data-date-pl="{{ d.data_pl.day_month }}"
+             aria-disabled="{{ d.odblokowany ? 'false' : 'true' }}">
+            <div class="post-tile-top">
+              <span class="post-tile-num">Dzień {{ d.dzien }}</span>
+              <span class="post-tile-date">{{ d.data_pl.day }} {{ d.data_pl.month_short }} · {{ d.data_pl.weekday }}</span>
+              <span class="post-tile-badge" data-tile-badge>
+                {% if not d.odblokowany %}
+                  <span class="post-lock-ic" aria-label="Zablokowany">🔒</span>
+                {% elseif d.dzis %}
+                  <span class="post-today-pill">Dziś</span>
+                {% endif %}
+              </span>
+            </div>
+            <h3 class="post-tile-title">{{ d.tytul }}</h3>
+            <div class="post-tile-foot">
+              <span class="post-tile-ref">{{ d.przeczytaj }}</span>
+              <span class="post-tile-go" data-tile-go>
+                {% if d.odblokowany %}Otwórz dzień →{% else %}Otwiera się {{ d.data_pl.day_month }} o 00:00{% endif %}
+              </span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      <p class="post-privacy-hint">🔒 Twoje oznaczenia przeczytanych dni i notatki zapisują się wyłącznie w tej przeglądarce — nic nie trafia na serwer.</p>
+    </div>
+  </section>
+
+  {# KLUCZOWE WYDARZENIA – INTEGRACJA Z KALENDARZEM KOŚCIOŁA #}
+  {% if H.wydarzenia %}
+  <section class="post-sec post-sec-events" id="wydarzenia-postu" aria-labelledby="post-ev-h">
+    <div class="post-wrap">
+      <div class="post-ev-head">
+        <div>
+          <span class="post-eyebrow post-eyebrow-light">Wspólne spotkania</span>
+          <h2 id="post-ev-h">Kalendarz postu</h2>
+        </div>
+        <a class="post-btn post-btn-ivory" href="/mokotow/kalendarz?m=2027-01">Zobacz w Kalendarzu Kościoła →</a>
+      </div>
+      <div class="post-ev-grid">
+        {% for ev in H.wydarzenia %}
+          <article class="post-ev-card">
+            <div class="post-ev-date">{{ ev.data }}</div>
+            <h3>{{ ev.tytul }}</h3>
+            <p>{{ ev.szczegoly|nl2br }}</p>
+            {% if ev.kalendarz_miesiac %}
+              <a class="post-ev-link" href="/mokotow/kalendarz?m={{ ev.kalendarz_miesiac|url_encode }}">Otwórz styczeń 2027 w Kalendarzu →</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# WSTĘP #}
+  <section class="post-sec post-sec-intro" id="wstep" aria-labelledby="post-wstep-h">
+    <div class="post-wrap post-narrow">
+      <div class="post-paper">
+        <span class="post-eyebrow">Słowo wstępne</span>
+        <h2 id="post-wstep-h">{{ H.wstep_tytul|default('DROGOWSKAZ – nie zatrzymuj Ewangelii dla siebie') }}</h2>
+        <div class="post-prose">
+          {{ page.content|raw }}
+        </div>
+        <div class="post-paper-foot">
+          <a class="post-btn post-btn-green" href="#kalendarz-postu">Przejdź do kalendarza dni ↑</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# PRAKTYCZNE WSKAZÓWKI #}
+  {% if H.wskazowki %}
+  <section class="post-sec post-sec-guide" id="wskazowki" aria-labelledby="post-wsk-h">
+    <div class="post-wrap post-narrow">
+      <div class="post-paper post-paper-guide">
+        <span class="post-eyebrow">Jak dobrze przeżyć ten czas</span>
+        <h2 id="post-wsk-h">{{ H.wskazowki_tytul|default('Post i modlitwa – praktyczne wskazówki') }}</h2>
+        <div class="post-prose">
+          {{ sch_post_md(H.wskazowki)|raw }}
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# GDY POST SIĘ SKOŃCZY #}
+  {% if H.zakonczenie %}
+  <section class="post-sec post-sec-end" id="zakonczenie" aria-labelledby="post-end-h">
+    <div class="post-wrap post-narrow">
+      <div class="post-paper post-paper-end">
+        <span class="post-eyebrow">Podsumowanie</span>
+        <h2 id="post-end-h">{{ H.zakonczenie_tytul|default('Gdy post się skończy') }}</h2>
+        <div class="post-prose">
+          {{ sch_post_md(H.zakonczenie)|raw }}
+        </div>
+        <div class="post-note-box">
+          <label for="post-note-summary">Moje podsumowanie postu (zapisywane tylko w Twojej przeglądarce)</label>
+          <textarea id="post-note-summary" rows="4" data-post-note="podsumowanie" placeholder="Zapisz, czego Bóg nauczył Cię w tym czasie i jakie nawyki chcesz zachować…"></textarea>
+          <div class="post-note-meta">
+            <span class="post-note-saved" data-saved-for="podsumowanie"></span>
+            <span>Dane zapisują się lokalnie w tej przeglądarce.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url('theme://js/lok/post.js') }}?v={{ asset_ver('theme://js/lok/post.js') }}"></script>
+{% endblock %}

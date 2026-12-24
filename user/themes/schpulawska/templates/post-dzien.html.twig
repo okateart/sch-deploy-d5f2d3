@@ -1,0 +1,222 @@
+{% extends 'partials/lok/base.html.twig' %}
+{% set H = page.header %}
+{% set parent = page.parent %}
+{% set PH = parent ? parent.header : {} %}
+{% set dni = parent ? sch_post_dni(parent) : [] %}
+{% set day_num = H.dzien|default(1) %}
+{% set iso_date = sch_post_iso(H.data|default('')) %}
+{% set df = sch_post_data_pl(iso_date) %}
+{% set unlock_all = PH.odblokuj_wszystkie|default(false) ? true : false %}
+{% set today = sch_post_dzis() %}
+{% set is_unlocked = unlock_all or iso_date == '' or iso_date <= today %}
+{% set main_ref = H.przeczytaj|default('') %}
+{% set main_url = sch_post_bible_url(main_ref) %}
+{% set more_refs = sch_post_refs(H.przeczytaj_rowniez|default('')) %}
+
+{% set prev_day = null %}
+{% set next_day = null %}
+{% for item in dni %}
+  {% if item.dzien == day_num - 1 %}{% set prev_day = item %}{% endif %}
+  {% if item.dzien == day_num + 1 %}{% set next_day = item %}{% endif %}
+{% endfor %}
+
+{% block title %}Dzień {{ day_num }}: {{ H.tytul_dnia|default(page.title) }} – Post 2027 DROGOWSKAZ{% endblock %}
+{% block description %}Dzień {{ day_num }} ({{ df.full }}) przewodnika Post 2027 DROGOWSKAZ – {{ H.tytul_dnia|default(page.title) }}.{% endblock %}
+{% block body_class %}t-post t-post-dzien{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url('theme://css/post.css') }}?v={{ asset_ver('theme://css/post.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="post-page post-day-page"
+     data-post-day="{{ day_num }}"
+     data-post-date="{{ iso_date }}"
+     data-unlock-all="{{ unlock_all ? '1' : '0' }}"
+     data-server-today="{{ today }}">
+
+  <header class="post-day-hero">
+    <div class="post-hero-grain" aria-hidden="true"></div>
+    <div class="post-wrap post-narrow">
+      <nav class="post-crumb" aria-label="Ścieżka">
+        <a href="{{ base }}">Strona główna</a>
+        <span aria-hidden="true">›</span>
+        <a href="{{ parent ? parent.url : '/post' }}">Post 2027 – DROGOWSKAZ</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Dzień {{ day_num }}</span>
+      </nav>
+      <div class="post-day-pills">
+        <span class="post-sign-pill">Dzień {{ day_num }} z {{ dni|length|default(11) }}</span>
+        {% if df.full %}
+          <span class="post-date-pill">{{ df.full }}{% if df.weekday %} ({{ df.weekday }}){% endif %}</span>
+        {% endif %}
+      </div>
+      <h1 class="post-day-h1">{{ H.tytul_dnia|default(page.title) }}</h1>
+    </div>
+  </header>
+
+  <main class="post-day-main">
+    <div class="post-wrap post-narrow">
+
+      {# BLOKADA DLA PRZYSZŁYCH DNI #}
+      <section class="post-locked-gate" data-post-locked-gate{% if is_unlocked %} hidden{% endif %}>
+        <div class="post-lock-big" aria-hidden="true">🔒</div>
+        <h2>Ten dzień jeszcze czeka na swoją kolej</h2>
+        <p>Rozważanie na <strong>Dzień {{ day_num }}</strong> otworzy się automatycznie <strong>{{ df.full }} o północy</strong> (czasu polskiego).</p>
+        <div class="post-gate-actions">
+          <a class="post-btn post-btn-green" href="{{ parent ? parent.url : '/post' }}#kalendarz-postu">← Wróć do kalendarza postu</a>
+        </div>
+      </section>
+
+      {# TREŚĆ DNIA #}
+      <div class="post-day-body" data-post-day-body{% if not is_unlocked %} hidden{% endif %}>
+
+        {# PRZYPOMNIENIE 3 OSÓB Z DNIA 1 (widoczne w dniach 2–11, jeśli zapisano) #}
+        {% if day_num > 1 %}
+        <aside class="post-names-reminder" data-post-names-reminder hidden>
+          <span class="post-rem-ic" aria-hidden="true">🙏</span>
+          <div>
+            <strong>Pamiętaj dziś o modlitwie za:</strong>
+            <span data-post-names-list></span>
+          </div>
+          <a href="{{ parent ? parent.url : '/post' }}/dzien-1#moje-3-osoby">Zmień</a>
+        </aside>
+        {% endif %}
+
+        {# 1. PRZECZYTAJ – CYTAT Z BIBLII SNP + LINK #}
+        {% if main_ref %}
+        <section class="post-card post-snp-card" aria-labelledby="snp-ref-h">
+          <div class="post-snp-head">
+            <span class="post-tape-sm">Przeczytaj · Biblia SNP</span>
+            <h2 id="snp-ref-h">{{ main_ref }}</h2>
+          </div>
+          {% if H.cytat_snp %}
+            <blockquote class="post-snp-quote">
+              <p>{{ H.cytat_snp|nl2br }}</p>
+            </blockquote>
+          {% endif %}
+          <div class="post-snp-foot">
+            <span class="post-snp-attr">Przekład: Słowo Nowego Przymierza (Biblia SNP)</span>
+            {% if main_url %}
+              <a class="post-btn post-btn-green post-btn-sm" href="{{ main_url }}" target="_blank" rel="noopener noreferrer">Czytaj w Biblii SNP na bible.com ↗</a>
+            {% endif %}
+          </div>
+        </section>
+        {% endif %}
+
+        {# 2. ROZWAŻANIE #}
+        <article class="post-card post-reading-card">
+          <span class="post-eyebrow">Rozważanie</span>
+          <div class="post-prose">
+            {{ page.content|raw }}
+          </div>
+        </article>
+
+        {# 3. PRZECZYTAJ RÓWNIEŻ (LINKI DO SNP 2095) #}
+        {% if more_refs|length %}
+        <section class="post-card post-more-card" aria-labelledby="more-refs-h">
+          <h2 id="more-refs-h" class="post-card-h">Przeczytaj również (Biblia SNP)</h2>
+          <div class="post-ref-chips">
+            {% for r in more_refs %}
+              {% if r.url %}
+                <a class="post-ref-chip" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.label }} ↗</a>
+              {% else %}
+                <span class="post-ref-chip is-plain">{{ r.label }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        {# 4. ZASTANÓW SIĘ I ODPOWIEDZ + NOTATKA #}
+        {% if H.pytanie %}
+        <section class="post-card post-reflect-card" aria-labelledby="pytanie-h">
+          <span class="post-eyebrow">Refleksja</span>
+          <h2 id="pytanie-h" class="post-card-h">Zastanów się i odpowiedz</h2>
+          <p class="post-question-txt">{{ H.pytanie|nl2br }}</p>
+          <div class="post-note-box">
+            <label for="note-q-{{ day_num }}">Twoja odpowiedź / notatka</label>
+            <textarea id="note-q-{{ day_num }}" rows="4" data-post-note="dzien-{{ day_num }}-pytanie" placeholder="Zapisz swoje przemyślenia…"></textarea>
+            <div class="post-note-meta">
+              <span class="post-note-saved" data-saved-for="dzien-{{ day_num }}-pytanie"></span>
+              <span>Zapisuje się wyłącznie w tej przeglądarce.</span>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        {# 5. MODLITWA #}
+        {% if H.modlitwa %}
+        <section class="post-card post-prayer-card" aria-labelledby="modlitwa-h">
+          <span class="post-eyebrow post-eyebrow-light">Modlitwa</span>
+          <h2 id="modlitwa-h" class="post-card-h">Modlitwa na dziś</h2>
+          <p class="post-prayer-txt">{{ H.modlitwa|nl2br }}</p>
+        </section>
+        {% endif %}
+
+        {# 6. ZASTOSOWANIE + NOTATKA (+ 3 OSOBY W DNIU 1) #}
+        {% if H.zastosowanie %}
+        <section class="post-card post-apply-card" aria-labelledby="zast-h">
+          <span class="post-eyebrow">Krok na dziś</span>
+          <h2 id="zast-h" class="post-card-h">Zastosowanie</h2>
+          <p class="post-apply-txt">{{ H.zastosowanie|nl2br }}</p>
+
+          {% if day_num == 1 %}
+          <div class="post-three-names" id="moje-3-osoby">
+            <h3>Moje 3 osoby, za które modlę się podczas postu</h3>
+            <p class="post-three-hint">Imiona zapisane tutaj przypomną Ci się dyskretnie w kolejnych dniach (przechowywane tylko na Twoim urządzeniu).</p>
+            <div class="post-three-grid">
+              <input type="text" data-post-name-slot="0" placeholder="1. Imię osoby…" aria-label="Pierwsza osoba do modlitwy">
+              <input type="text" data-post-name-slot="1" placeholder="2. Imię osoby…" aria-label="Druga osoba do modlitwy">
+              <input type="text" data-post-name-slot="2" placeholder="3. Imię osoby…" aria-label="Trzecia osoba do modlitwy">
+            </div>
+            <span class="post-note-saved" data-saved-for="names"></span>
+          </div>
+          {% endif %}
+
+          <div class="post-note-box">
+            <label for="note-a-{{ day_num }}">Moje postanowienie / krok na dziś</label>
+            <textarea id="note-a-{{ day_num }}" rows="3" data-post-note="dzien-{{ day_num }}-zastosowanie" placeholder="Zapisz konkretny krok, który podejmiesz…"></textarea>
+            <div class="post-note-meta">
+              <span class="post-note-saved" data-saved-for="dzien-{{ day_num }}-zastosowanie"></span>
+              <span>Zapisuje się wyłącznie w tej przeglądarce.</span>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        {# OZNACZ JAKO PRZECZYTANY #}
+        <div class="post-done-bar">
+          <button type="button" class="post-btn post-btn-done" data-post-read-toggle="{{ day_num }}" aria-pressed="false">
+            <span class="post-done-ic" aria-hidden="true">✓</span>
+            <span data-done-label>Oznacz Dzień {{ day_num }} jako przeczytany</span>
+          </button>
+          <p class="post-privacy-hint">🔒 Twoje notatki i oznaczenia przeczytanych dni zapisują się wyłącznie w pamięci tej przeglądarki — nic nie jest wysyłane na serwer.</p>
+        </div>
+
+        {# NAWIGACJA POPRZEDNI / KALENDARZ / NASTĘPNY #}
+        <nav class="post-day-nav" aria-label="Nawigacja po dniach postu">
+          {% if prev_day %}
+            <a class="post-nav-btn" href="{{ prev_day.url }}">← Dzień {{ prev_day.dzien }}</a>
+          {% else %}
+            <span class="post-nav-spacer"></span>
+          {% endif %}
+
+          <a class="post-nav-btn is-mid" href="{{ parent ? parent.url : '/post' }}#kalendarz-postu">Kalendarz postu</a>
+
+          {% if next_day %}
+            <a class="post-nav-btn" href="{{ next_day.url }}">Dzień {{ next_day.dzien }} →</a>
+          {% else %}
+            <a class="post-nav-btn" href="{{ parent ? parent.url : '/post' }}#zakonczenie">Gdy post się skończy →</a>
+          {% endif %}
+        </nav>
+
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url('theme://js/lok/post.js') }}?v={{ asset_ver('theme://js/lok/post.js') }}"></script>
+{% endblock %}

@@ -434,6 +434,8 @@ class PanelPlugin extends Plugin
             if ($a === 'co-robimy' && ($parts[1] ?? '') === 'dodaj') { $this->coRobimyAdd($method); return; }
             if ($a === 'co-robimy' && ($parts[1] ?? '') === 'edytuj' && ($parts[2] ?? '') !== '') { $this->coRobimyEdit($parts[2], $method); return; }
             if ($a === 'co-robimy') { $this->coRobimyList(); return; }
+            if ($a === 'post' && ($parts[1] ?? '') === 'dzien' && ($parts[2] ?? '') !== '') { $this->postDayEditor($parts[2], $method); return; }
+            if ($a === 'post') { $this->postEditor($method); return; }
             if ($a === 'galeria' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->galleryThumb((string)$parts[2]); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini' && !empty($parts[2])) { $this->newsThumb('wpis', rawurldecode((string)$parts[2])); return; }
             if ($a === 'aktualnosc' && ($parts[1] ?? '') === 'mini-kosz' && !empty($parts[2])) { $this->newsThumb('kosz', rawurldecode((string)$parts[2])); return; }
@@ -1431,6 +1433,7 @@ class PanelPlugin extends Plugin
             . '<a class="tile t4" href="' . $b . '/strony"><span class="ic">☰</span><b>Edytuj strony</b><small>Sekcje Poznaj nas, Dzieci i młodzież, Dorośli i seniorzy, Modlitwa i osobne podstrony</small></a>'
             . '<a class="tile t5" href="' . $b . '/strona-glowna"><span class="ic">⌂</span><b>Strona główna</b><small>Hasło i zdjęcie na górze, sekcje, pokaz slajdów, paleta kolorów</small></a>'
             . '<a class="tile t3" href="' . $b . '/strona-tytulowa"><span class="ic">⌂</span><b>Strona tytułowa</b><small>Wybór lokalizacji na stronie /, połówki Mokotów i Ursynów</small></a>'
+            . '<a class="tile t2" href="' . $b . '/post"><span class="ic">✝</span><b>Post 2027 – DROGOWSKAZ</b><small>Przewodnik 11 dni postu: wstęp, wskazówki, wydarzenia, cytaty SNP i blokada dat</small></a>'
             . '</div></section>'
             . '<section class="dash-group dash-admin" aria-labelledby="dg-narz"><h2 id="dg-narz">Narzędzia i historia</h2><div class="tiles tiles-2">'
             . '<a class="tile t4" href="' . $b . '/galeria"><span class="ic">🖼</span><b>Galeria</b><small>Wszystkie zdjęcia ze strony, z tagami; wgraj kilka naraz</small></a>'
@@ -5157,6 +5160,7 @@ class PanelPlugin extends Plugin
             . $lnk('/co-robimy', 'Co robimy', ['/co-robimy'])
             . $lnk('/strony', 'Strony', ['/strony', '/strona'])
             . $lnk('/strona-tytulowa', 'Tytułowa', ['/strona-tytulowa'])
+            . $lnk('/post', 'Post 2027', ['/post'])
             . '</div></div>'
             . '<div class="pnav-grp pnav-admin"><span class="pnav-lbl">Narzędzia</span><div class="pnav-btns">' . $narz . '</div></div>'
             . '</div></nav>';
@@ -5175,6 +5179,7 @@ class PanelPlugin extends Plugin
         if (preg_match('~^/(dodaj|edytuj|usun|tagi)/(wydarzenie)(/|$)~', $rel)) return $base . '/#sekcja-wydarzenie';
         if (preg_match('~^/edytuj/kazanie/([^/]+)/~', $rel, $m)) return $base . '/edytuj/seria/' . rawurlencode($m[1]);
         if (preg_match('~^/(dodaj|edytuj|usun)/(seria)(/|$)~', $rel) || str_starts_with($rel, '/kazanie')) return $base . '/kazania';
+        if (str_starts_with($rel, '/post/dzien/')) return $base . '/post';
         if ($rel === '/kazania') return $base;
         return $base;
     }
@@ -6353,4 +6358,251 @@ class PanelPlugin extends Plugin
         $o .= $this->saveBar('Zapisz zmiany', $this->base()) . '</form>';
         return $this->previewShell($o, 'portal');
     }
+
+    /* ---------------------------- Post 2027 – DROGOWSKAZ (/panel/post) ---------------------------- */
+
+    private function postRootDir(): string
+    {
+        return $this->pagesRoot() . '/20.post';
+    }
+
+    private function postDayFiles(): array
+    {
+        $root = $this->postRootDir();
+        $out = [];
+        if (!is_dir($root)) return $out;
+        foreach (scandir($root) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') continue;
+            $dir = $root . '/' . $entry;
+            $md = $dir . '/post-dzien.md';
+            if (!is_dir($dir) || !is_file($md)) continue;
+            [$h, $body] = $this->readMd($md);
+            $slug = preg_replace('/^\d+\./', '', $entry);
+            $num = (int)($h['dzien'] ?? 0);
+            if ($num <= 0 && preg_match('/(\d+)/', $slug, $m)) $num = (int)$m[1];
+            $out[] = [
+                'entry' => $entry,
+                'slug' => $slug,
+                'file' => $md,
+                'dzien' => $num,
+                'data' => is_int($h['data'] ?? null) ? gmdate('Y-m-d', $h['data']) : (string)($h['data'] ?? ''),
+                'tytul' => (string)($h['tytul_dnia'] ?? ($h['title'] ?? '')),
+                'przeczytaj' => (string)($h['przeczytaj'] ?? ''),
+                'ma_snp' => trim((string)($h['cytat_snp'] ?? '')) !== '',
+                'header' => $h,
+                'body' => $body,
+            ];
+        }
+        usort($out, fn($a, $b) => $a['dzien'] <=> $b['dzien']);
+        return $out;
+    }
+
+    private function postEditor(string $method): void
+    {
+        $root = $this->postRootDir();
+        $file = $root . '/post.md';
+        if (!is_file($file)) {
+            $this->render('Post 2027 – DROGOWSKAZ', '<p class="err">Nie znaleziono strony <code>user/pages/20.post/post.md</code>.</p>');
+            return;
+        }
+        [$h, $body] = $this->readMd($file);
+        $b = $this->base();
+
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $this->redirect('post', 'Sesja wygasła – spróbuj zapisać jeszcze raz.');
+            $h['title'] = trim((string)($_POST['title'] ?? ($h['title'] ?? 'Post 2027 – DROGOWSKAZ')));
+            $h['tasma_tytul'] = trim((string)($_POST['tasma_tytul'] ?? 'Dni Postu i Modlitwy'));
+            $h['tasma_daty'] = trim((string)($_POST['tasma_daty'] ?? '10–20 stycznia 2027'));
+            $h['odblokuj_wszystkie'] = !empty($_POST['odblokuj_wszystkie']);
+            $h['wstep_tytul'] = trim((string)($_POST['wstep_tytul'] ?? ''));
+            $h['wskazowki_tytul'] = trim((string)($_POST['wskazowki_tytul'] ?? ''));
+            $h['wskazowki'] = trim(str_replace("\r\n", "\n", (string)($_POST['wskazowki'] ?? '')));
+            $h['zakonczenie_tytul'] = trim((string)($_POST['zakonczenie_tytul'] ?? ''));
+            $h['zakonczenie'] = trim(str_replace("\r\n", "\n", (string)($_POST['zakonczenie'] ?? '')));
+            $body = trim(str_replace("\r\n", "\n", (string)($_POST['wstep_tresc'] ?? '')));
+
+            // Wydarzenia postu
+            $evD = (array)($_POST['ev_data'] ?? []);
+            $evT = (array)($_POST['ev_tytul'] ?? []);
+            $evS = (array)($_POST['ev_szczegoly'] ?? []);
+            $evM = (array)($_POST['ev_miesiac'] ?? []);
+            $wyd = [];
+            $cnt = max(count($evD), count($evT), count($evS));
+            for ($i = 0; $i < $cnt; $i++) {
+                $dt = trim((string)($evD[$i] ?? ''));
+                $tt = trim((string)($evT[$i] ?? ''));
+                $sz = trim(str_replace("\r\n", "\n", (string)($evS[$i] ?? '')));
+                $ms = trim((string)($evM[$i] ?? '2027-01'));
+                if ($dt === '' && $tt === '' && $sz === '') continue;
+                $wyd[] = ['data' => $dt, 'tytul' => $tt, 'szczegoly' => $sz, 'kalendarz_miesiac' => $ms];
+            }
+            $h['wydarzenia'] = $wyd;
+
+            // Opcjonalna podmiana grafiki tła nagłówka
+            if (!empty($_POST['usun_hero_tlo']) && !empty($h['hero_tlo'])) {
+                $old = $root . '/' . basename((string)$h['hero_tlo']);
+                if (is_file($old)) @unlink($old);
+                $h['hero_tlo'] = '';
+            }
+            if (!empty($_FILES['hero_tlo_plik']['tmp_name']) && (int)($_FILES['hero_tlo_plik']['error'] ?? 4) === UPLOAD_ERR_OK) {
+                $ext = strtolower(pathinfo((string)$_FILES['hero_tlo_plik']['name'], PATHINFO_EXTENSION));
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    $destName = 'hero-tlo.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+                    if (@move_uploaded_file($_FILES['hero_tlo_plik']['tmp_name'], $root . '/' . $destName)) {
+                        $h['hero_tlo'] = $destName;
+                    }
+                }
+            }
+
+            $this->writeMd($file, $h, $body);
+            $this->redirect('post', 'Zapisano ustawienia i treści przewodnika Post 2027.');
+        }
+
+        $dni = $this->postDayFiles();
+        $unlock = !empty($h['odblokuj_wszystkie']);
+        $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
+
+        $o = '<p class="lead">Zarządzaj podstroną <a href="/post" target="_blank" rel="noopener" style="color:#b7dcff;text-decoration:underline">/post ↗</a> (Post 2027 – DROGOWSKAZ). Możesz tu edytować wstęp, praktyczne wskazówki, wydarzenia, blokadę dat oraz każdy z 11 dni (łącznie z cytatem z Biblii SNP).</p>';
+        $o .= '<div class="crp-head">'
+            . '<a class="btn" href="/post" target="_blank" rel="noopener">Podgląd strony /post ↗</a>'
+            . '<a class="btn ghost" href="/mokotow/kalendarz?m=2027-01" target="_blank" rel="noopener">Kalendarz styczeń 2027 ↗</a>'
+            . '</div>';
+
+        // Lista 11 dni
+        $o .= '<section class="card" style="margin-bottom:22px"><h2>Dni postu (' . count($dni) . ')</h2>'
+            . '<p class="hint">Kliknij „Edytuj dzień”, aby zmienić tytuł, fragment Biblii, cytat z Biblii SNP, rozważanie, pytanie, modlitwę lub zastosowanie.</p>'
+            . '<div style="display:grid;gap:8px;margin-top:12px">';
+        foreach ($dni as $d) {
+            $snpTag = $d['ma_snp'] ? '<span style="color:#2c5e3f;font-weight:700">✓ cytat SNP</span>' : '<span style="color:#9e2a2b">brak cytatu SNP</span>';
+            $o .= '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid #e1e4e8;border-radius:8px;background:#fff">'
+                . '<div><strong>Dzień ' . $d['dzien'] . '</strong> <span style="color:#5c6570">(' . $this->h($d['data']) . ')</span> — ' . $this->h($d['tytul'])
+                . '<div style="font-size:.85rem;color:#5c6570;margin-top:2px">' . $this->h($d['przeczytaj']) . ' · ' . $snpTag . '</div></div>'
+                . '<div style="display:flex;gap:8px;flex-shrink:0">'
+                . '<a class="btn small ghost" href="/post/' . rawurlencode($d['slug']) . '" target="_blank" rel="noopener">Podgląd ↗</a>'
+                . '<a class="btn small" href="' . $b . '/post/dzien/' . rawurlencode($d['slug']) . '">Edytuj dzień</a>'
+                . '</div></div>';
+        }
+        $o .= '</div></section>';
+
+        // Formularz główny
+        $o .= '<form method="post" action="' . $b . '/post" enctype="multipart/form-data" class="card">' . $csrf
+            . '<h2>Ustawienia i teksty strony głównej /post</h2>';
+
+        $o .= '<div class="fld sw"><label class="switch"><input type="checkbox" name="odblokuj_wszystkie" value="1"' . ($unlock ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Odblokuj wszystkie dni (podgląd / po poście)</span></label>'
+            . '<p class="hint">Gdy wyłączony, kolejne dni otwierają się automatycznie o północy (czasu polskiego) zgodnie z datą dnia (10–20 stycznia 2027). Włącz, aby móc podejrzeć wszystkie dni przed startem albo zostawić przewodnik otwarty po zakończeniu postu.</p></div>';
+
+        $o .= $this->field('title', 'Tytuł strony (w przeglądarce)', '<input id="title" name="title" value="' . $this->h((string)($h['title'] ?? '')) . '">', 'Wyświetlany w zakładce przeglądarki i wynikach wyszukiwania.');
+        $o .= $this->field('tasma_tytul', 'Napis na jasnej taśmie (główny nagłówek)', '<input id="tasma_tytul" name="tasma_tytul" value="' . $this->h((string)($h['tasma_tytul'] ?? 'Dni Postu i Modlitwy')) . '">', 'Duży czarny napis na jasnej taśmie w nagłówku strony.');
+        $o .= $this->field('tasma_daty', 'Napis na czarnej taśmie (daty)', '<input id="tasma_daty" name="tasma_daty" value="' . $this->h((string)($h['tasma_daty'] ?? '10–20 stycznia 2027')) . '">', 'Biały napis pod głównym tytułem, np. „10–20 stycznia 2027”.');
+
+        $curBg = trim((string)($h['hero_tlo'] ?? ''));
+        $bgHtml = '<input type="file" id="hero_tlo_plik" name="hero_tlo_plik" accept="image/jpeg,image/png,image/webp">';
+        if ($curBg !== '') {
+            $bgHtml .= '<div style="margin-top:6px"><label><input type="checkbox" name="usun_hero_tlo" value="1"> Usuń własne tło (<code>' . $this->h($curBg) . '</code>) i wróć do domyślnej grafiki plakatu</label></div>';
+        }
+        $o .= $this->field('hero_tlo_plik', 'Własna grafika tła nagłówka (opcjonalna)', $bgHtml, 'Domyślnie używana jest grafika z plakatu DROGOWSKAZ. Wgraj plik JPG/PNG/WEBP (16:9), jeśli chcesz podmienić tło.');
+
+        $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Słowo wstępne</h3>';
+        $o .= $this->field('wstep_tytul', 'Nagłówek wstępu', '<input id="wstep_tytul" name="wstep_tytul" value="' . $this->h((string)($h['wstep_tytul'] ?? '')) . '">', '');
+        $o .= $this->field('wstep_tresc', 'Treść wstępu', '<textarea id="wstep_tresc" name="wstep_tresc" rows="10">' . $this->h(trim($body)) . '</textarea>', 'Akapity oddzielaj pustą linią.');
+
+        $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Praktyczne wskazówki</h3>';
+        $o .= $this->field('wskazowki_tytul', 'Nagłówek wskazówek', '<input id="wskazowki_tytul" name="wskazowki_tytul" value="' . $this->h((string)($h['wskazowki_tytul'] ?? '')) . '">', '');
+        $o .= $this->field('wskazowki', 'Treść praktycznych wskazówek', '<textarea id="wskazowki" name="wskazowki" rows="12">' . $this->h((string)($h['wskazowki'] ?? '')) . '</textarea>', 'Podtytuły zaczynaj od ### (lub ####), punkty listy od myślnika (- ).');
+
+        $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Gdy post się skończy</h3>';
+        $o .= $this->field('zakonczenie_tytul', 'Nagłówek zakończenia', '<input id="zakonczenie_tytul" name="zakonczenie_tytul" value="' . $this->h((string)($h['zakonczenie_tytul'] ?? '')) . '">', '');
+        $o .= $this->field('zakonczenie', 'Tekst podsumowania', '<textarea id="zakonczenie" name="zakonczenie" rows="8">' . $this->h((string)($h['zakonczenie'] ?? '')) . '</textarea>', 'Punkty listy zaczynaj od myślnika (- ).');
+
+        $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Kluczowe wydarzenia postu</h3>'
+            . '<p class="hint">Wyświetlane w ciemnym pasie „Kalendarz postu” z linkiem do Kalendarza Kościoła.</p>';
+        $wyd = (array)($h['wydarzenia'] ?? []);
+        if (!$wyd) $wyd = [['data' => '', 'tytul' => '', 'szczegoly' => '', 'kalendarz_miesiac' => '2027-01']];
+        foreach ($wyd as $idx => $ev) {
+            $o .= '<div style="padding:12px;border:1px solid #e1e4e8;border-radius:8px;margin-bottom:10px;background:#fafbfc">'
+                . '<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px">'
+                . '<div class="fld"><label>Data (np. 10 stycznia 2027)</label><input name="ev_data[]" value="' . $this->h((string)($ev['data'] ?? '')) . '"></div>'
+                . '<div class="fld"><label>Nazwa wydarzenia</label><input name="ev_tytul[]" value="' . $this->h((string)($ev['tytul'] ?? '')) . '"></div>'
+                . '</div>'
+                . '<div class="fld"><label>Godziny i miejsce</label><textarea name="ev_szczegoly[]" rows="2">' . $this->h((string)($ev['szczegoly'] ?? '')) . '</textarea></div>'
+                . '<input type="hidden" name="ev_miesiac[]" value="' . $this->h((string)($ev['kalendarz_miesiac'] ?? '2027-01')) . '">'
+                . '</div>';
+        }
+
+        $o .= '<div class="bar"><button class="btn" type="submit">Zapisz zmiany</button></div></form>';
+        $this->render('Post 2027 – DROGOWSKAZ', $o);
+    }
+
+    private function postDayEditor(string $slug, string $method): void
+    {
+        $dni = $this->postDayFiles();
+        $found = null;
+        $prev = null;
+        $next = null;
+        foreach ($dni as $i => $d) {
+            if ($d['slug'] === $slug) {
+                $found = $d;
+                $prev = $dni[$i - 1] ?? null;
+                $next = $dni[$i + 1] ?? null;
+                break;
+            }
+        }
+        if (!$found) {
+            $this->redirect('post', 'Nie znaleziono takiego dnia postu.');
+        }
+
+        $file = $found['file'];
+        $h = $found['header'];
+        $body = $found['body'];
+        $b = $this->base();
+
+        if ($method === 'POST') {
+            if (!$this->checkCsrf()) $this->redirect('post/dzien/' . $slug, 'Sesja wygasła – spróbuj zapisać jeszcze raz.');
+            $dz = max(1, (int)($_POST['dzien'] ?? $found['dzien']));
+            $tytulDnia = trim((string)($_POST['tytul_dnia'] ?? ''));
+            $h['dzien'] = $dz;
+            $h['data'] = trim((string)($_POST['data'] ?? ''));
+            $h['tytul_dnia'] = $tytulDnia;
+            $h['title'] = 'Dzień ' . $dz . ' – ' . $tytulDnia;
+            $h['przeczytaj'] = trim((string)($_POST['przeczytaj'] ?? ''));
+            $h['cytat_snp'] = trim(str_replace("\r\n", "\n", (string)($_POST['cytat_snp'] ?? '')));
+            $h['przeczytaj_rowniez'] = trim((string)($_POST['przeczytaj_rowniez'] ?? ''));
+            $h['pytanie'] = trim(str_replace("\r\n", "\n", (string)($_POST['pytanie'] ?? '')));
+            $h['modlitwa'] = trim(str_replace("\r\n", "\n", (string)($_POST['modlitwa'] ?? '')));
+            $h['zastosowanie'] = trim(str_replace("\r\n", "\n", (string)($_POST['zastosowanie'] ?? '')));
+            $body = trim(str_replace("\r\n", "\n", (string)($_POST['rozwazanie'] ?? '')));
+
+            $this->writeMd($file, $h, $body);
+            $this->redirect('post/dzien/' . $slug, 'Zapisano Dzień ' . $dz . '.');
+        }
+
+        $csrf = '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">';
+        $o = '<div class="crp-head">'
+            . '<a class="btn ghost" href="' . $b . '/post">← Wszystkie dni postu</a>'
+            . ($prev ? '<a class="btn ghost" href="' . $b . '/post/dzien/' . rawurlencode($prev['slug']) . '">← Dzień ' . $prev['dzien'] . '</a>' : '')
+            . ($next ? '<a class="btn ghost" href="' . $b . '/post/dzien/' . rawurlencode($next['slug']) . '">Dzień ' . $next['dzien'] . ' →</a>' : '')
+            . '<a class="btn" href="/post/' . rawurlencode($slug) . '" target="_blank" rel="noopener">Podgląd dnia ↗</a>'
+            . '</div>';
+
+        $o .= '<form method="post" action="' . $b . '/post/dzien/' . rawurlencode($slug) . '" class="card">' . $csrf
+            . '<h2>Edycja: Dzień ' . $found['dzien'] . '</h2>';
+
+        $o .= '<div style="display:grid;grid-template-columns:140px 200px 1fr;gap:12px">'
+            . $this->field('dzien', 'Numer dnia', '<input type="number" id="dzien" name="dzien" min="1" max="40" value="' . (int)$found['dzien'] . '">', '')
+            . $this->field('data', 'Data (RRRR-MM-DD)', '<input type="date" id="data" name="data" value="' . $this->h($found['data']) . '">', 'Otwiera się o północy tej daty.')
+            . $this->field('tytul_dnia', 'Tytuł dnia', '<input id="tytul_dnia" name="tytul_dnia" value="' . $this->h((string)($h['tytul_dnia'] ?? '')) . '">', '')
+            . '</div>';
+
+        $o .= $this->field('przeczytaj', 'Przeczytaj (główny fragment Biblii)', '<input id="przeczytaj" name="przeczytaj" value="' . $this->h((string)($h['przeczytaj'] ?? '')) . '">', 'Np. Ewangelia Mateusza 4:18–19. Link do Biblii SNP na bible.com tworzy się automatycznie.');
+        $o .= $this->field('cytat_snp', 'Cytat z Biblii (SNP)', '<textarea id="cytat_snp" name="cytat_snp" rows="6">' . $this->h((string)($h['cytat_snp'] ?? '')) . '</textarea>', 'Tekst fragmentu w przekładzie Słowo Nowego Przymierza (Biblia SNP), wyświetlany w ramce cytatu nad rozważaniem.');
+        $o .= $this->field('rozwazanie', 'Rozważanie', '<textarea id="rozwazanie" name="rozwazanie" rows="12">' . $this->h(trim($body)) . '</textarea>', 'Główny tekst rozważania na ten dzień. Akapity oddzielaj pustą linią.');
+        $o .= $this->field('przeczytaj_rowniez', 'Przeczytaj również', '<input id="przeczytaj_rowniez" name="przeczytaj_rowniez" value="' . $this->h((string)($h['przeczytaj_rowniez'] ?? '')) . '">', 'Rozdziel kolejne fragmenty średnikiem (;), np. Ewangelia Łukasza 19:10; 2 List do Koryntian 5:18–20. Każdy zamieni się w link do Biblii SNP.');
+        $o .= $this->field('pytanie', 'Zastanów się i odpowiedz', '<textarea id="pytanie" name="pytanie" rows="3">' . $this->h((string)($h['pytanie'] ?? '')) . '</textarea>', 'Pytanie do osobistej refleksji (pod nim czytelnik ma pole na własną notatkę).');
+        $o .= $this->field('modlitwa', 'Modlitwa', '<textarea id="modlitwa" name="modlitwa" rows="4">' . $this->h((string)($h['modlitwa'] ?? '')) . '</textarea>', 'Tekst modlitwy na ten dzień.');
+        $o .= $this->field('zastosowanie', 'Zastosowanie', '<textarea id="zastosowanie" name="zastosowanie" rows="4">' . $this->h((string)($h['zastosowanie'] ?? '')) . '</textarea>', 'Konkretny krok na dziś (pod nim czytelnik ma pole na własne postanowienie).');
+
+        $o .= '<div class="bar"><button class="btn" type="submit">Zapisz Dzień ' . $found['dzien'] . '</button></div></form>';
+        $this->render('Edycja: Dzień ' . $found['dzien'] . ' – Post 2027', $o);
+    }
+
 }

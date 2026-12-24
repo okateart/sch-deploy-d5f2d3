@@ -23,6 +23,7 @@ require_once __DIR__ . '/classes/HeroZestawy.php';
 require_once __DIR__ . '/classes/PortalOdliczanie.php';
 require_once __DIR__ . '/classes/CoRobimy.php';
 require_once __DIR__ . '/classes/NaglowekWpisu.php';
+require_once __DIR__ . '/classes/PostPrzewodnik.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -247,6 +248,13 @@ class Schpulawska extends Theme
             return \Grav\Theme\Schpulawska\NaglowekWpisu::dane((array)$page->header(), $real, $url);
         });
         // t538u: czy zdjęcie wpisu („obraz”) pokazuje się też na górze wpisu (brak pola = tak)
+        $f('sch_post_dni', fn($page) => \Grav\Theme\Schpulawska\PostPrzewodnik::dni($page));
+        $f('sch_post_bible_url', fn($ref) => \Grav\Theme\Schpulawska\PostPrzewodnik::bibleUrl((string)$ref));
+        $f('sch_post_refs', fn($raw) => \Grav\Theme\Schpulawska\PostPrzewodnik::parseRefs((string)$raw));
+        $f('sch_post_dzis', fn() => \Grav\Theme\Schpulawska\PostPrzewodnik::dzisWarszawa());
+        $f('sch_post_iso', fn($v) => \Grav\Theme\Schpulawska\PostPrzewodnik::normalizeDate($v));
+        $f('sch_post_data_pl', fn($iso) => \Grav\Theme\Schpulawska\PostPrzewodnik::formatDatePl($iso));
+        $f('sch_post_md', fn($md) => \Grav\Theme\Schpulawska\PostPrzewodnik::markdownHtml((string)$md));
         $f('sch_obraz_na_gorze', fn($page) => !$page || !is_object($page) || !method_exists($page, 'header') || \Grav\Theme\Schpulawska\NaglowekWpisu::obrazNaGorze((array)$page->header()));
         $f('sch_jako_lista', fn($v) => \Grav\Theme\Schpulawska\Wybor::jakoLista($v));
         $f('sch_lista_pl', fn($v, $male = false) => \Grav\Theme\Schpulawska\Wybor::złącz(\Grav\Theme\Schpulawska\Wybor::jakoLista($v), (bool)$male));
