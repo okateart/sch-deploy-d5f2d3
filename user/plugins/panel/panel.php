@@ -6564,6 +6564,7 @@ class PanelPlugin extends Plugin
             $h['data'] = trim((string)($_POST['data'] ?? ''));
             $h['tytul_dnia'] = $tytulDnia;
             $h['title'] = 'Dzień ' . $dz . ' – ' . $tytulDnia;
+            $h['otworz_wczesniej'] = !empty($_POST['otworz_wczesniej']);
             $h['przeczytaj'] = trim((string)($_POST['przeczytaj'] ?? ''));
             $h['cytat_snp'] = trim(str_replace("\r\n", "\n", (string)($_POST['cytat_snp'] ?? '')));
             $h['przeczytaj_rowniez'] = trim((string)($_POST['przeczytaj_rowniez'] ?? ''));
@@ -6592,6 +6593,8 @@ class PanelPlugin extends Plugin
             . $this->field('data', 'Data (RRRR-MM-DD)', '<input type="date" id="data" name="data" value="' . $this->h($found['data']) . '">', 'Otwiera się o północy tej daty.')
             . $this->field('tytul_dnia', 'Tytuł dnia', '<input id="tytul_dnia" name="tytul_dnia" value="' . $this->h((string)($h['tytul_dnia'] ?? '')) . '">', '')
             . '</div>';
+        $o .= '<div class="fld sw"><label class="switch"><input type="checkbox" name="otworz_wczesniej" value="1"' . (!empty($h['otworz_wczesniej']) ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Otwórz ten dzień już teraz (przed datą)</span></label>'
+            . '<p class="hint">Dzień będzie widoczny dla wszystkich od razu, niezależnie od daty. Przydaje się do podglądu formatowania albo gdy chcesz udostępnić dzień wcześniej. Pozostałe dni zostają zablokowane.</p></div>';
 
         $o .= $this->field('przeczytaj', 'Przeczytaj (główny fragment Biblii)', '<input id="przeczytaj" name="przeczytaj" value="' . $this->h((string)($h['przeczytaj'] ?? '')) . '">', 'Np. Ewangelia Mateusza 4:18–19. Link do Biblii SNP na bible.com tworzy się automatycznie.');
         $o .= $this->field('cytat_snp', 'Cytat z Biblii (SNP)', '<textarea id="cytat_snp" name="cytat_snp" rows="6">' . $this->h((string)($h['cytat_snp'] ?? '')) . '</textarea>', 'Tekst fragmentu w przekładzie Słowo Nowego Przymierza (Biblia SNP), wyświetlany w ramce cytatu nad rozważaniem.');

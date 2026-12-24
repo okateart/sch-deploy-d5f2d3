@@ -1,6 +1,7 @@
 ---
 title: Dzień 1 – NIE TYLKO DLA MNIE – POWOŁANI, BY PROWADZIĆ INNYCH DO JEZUSA
 dzien: 1
+otworz_wczesniej: true
 data: '2027-01-10'
 tytul_dnia: NIE TYLKO DLA MNIE – POWOŁANI, BY PROWADZIĆ INNYCH DO JEZUSA
 przeczytaj: Ewangelia Mateusza 4:18–19

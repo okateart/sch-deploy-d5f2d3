@@ -6,7 +6,7 @@
 {% set day_num = H.dzien|default(1) %}
 {% set iso_date = sch_post_iso(H.data|default('')) %}
 {% set df = sch_post_data_pl(iso_date) %}
-{% set unlock_all = PH.odblokuj_wszystkie|default(false) ? true : false %}
+{% set unlock_all = (PH.odblokuj_wszystkie|default(false) or H.otworz_wczesniej|default(false)) ? true : false %}
 {% set today = sch_post_dzis() %}
 {% set is_unlocked = unlock_all or iso_date == '' or iso_date <= today %}
 {% set main_ref = H.przeczytaj|default('') %}

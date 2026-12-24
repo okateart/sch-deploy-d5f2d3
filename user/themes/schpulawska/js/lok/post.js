@@ -54,7 +54,7 @@
       var day = tile.getAttribute('data-day');
       var iso = tile.getAttribute('data-date') || '';
       var datePl = tile.getAttribute('data-date-pl') || iso;
-      var open = unlockAll || !iso || iso <= today;
+      var open = unlockAll || tile.getAttribute('data-open-early') === '1' || !iso || iso <= today;
       var isToday = iso !== '' && iso === today;
       var isRead = !!readMap[day];
       if (isRead) readCount++;

@@ -153,7 +153,8 @@ class PostPrzewodnik
             if ($num <= 0 && preg_match('/(\d+)/', $ch->slug(), $m)) $num = (int)$m[1];
             $iso = self::normalizeDate($h['data'] ?? '');
             $df = self::formatDatePl($iso);
-            $isUnlocked = $unlockAll || $iso === '' || $iso <= $today;
+            $wczesniej = !empty($h['otworz_wczesniej']);
+            $isUnlocked = $unlockAll || $wczesniej || $iso === '' || $iso <= $today;
             $isToday = ($iso !== '' && $iso === $today);
             $ref = trim((string)($h['przeczytaj'] ?? ''));
             $items[] = [
@@ -166,6 +167,7 @@ class PostPrzewodnik
                 'przeczytaj' => $ref,
                 'przeczytaj_url' => self::bibleUrl($ref),
                 'odblokowany' => $isUnlocked,
+                'wczesniej' => $wczesniej,
                 'dzis' => $isToday,
                 'page' => $ch,
             ];

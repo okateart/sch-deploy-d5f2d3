@@ -1,6 +1,7 @@
 ---
 title: Dzień 2 – WSZYSCY POTRZEBUJEMY ŁASKI – DLATEGO WSKAZUJEMY NA JEZUSA
 dzien: 2
+otworz_wczesniej: true
 data: 2027-01-11
 tytul_dnia: WSZYSCY POTRZEBUJEMY ŁASKI – DLATEGO WSKAZUJEMY NA JEZUSA
 przeczytaj: List do Rzymian 3:21–26

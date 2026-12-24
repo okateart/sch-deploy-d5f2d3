@@ -78,7 +78,7 @@
              data-post-tile
              data-day="{{ d.dzien }}"
              data-date="{{ d.data }}"
-             data-date-pl="{{ d.data_pl.day_month }}"
+             data-date-pl="{{ d.data_pl.day_month }}"{% if d.wczesniej %} data-open-early="1"{% endif %}
              aria-disabled="{{ d.odblokowany ? 'false' : 'true' }}">
             <div class="post-tile-top">
               <span class="post-tile-num">Dzień {{ d.dzien }}</span>

@@ -1,6 +1,7 @@
 ---
 title: Dzień 3 – BÓG CHCE POSŁUGIWAĆ SIĘ TOBĄ – EWANGELIA, KTÓRA DOCIERA DO LUDZI
 dzien: 3
+otworz_wczesniej: true
 data: 2027-01-12
 tytul_dnia: BÓG CHCE POSŁUGIWAĆ SIĘ TOBĄ – EWANGELIA, KTÓRA DOCIERA DO LUDZI
 przeczytaj: List do Rzymian 10:13–17
