@@ -109,7 +109,7 @@
         $('tr-wyn-info').textContent = w.length ? 'Liczba nauczań, w których pada „' + raw + '”: ' + w.length + (w.length >= 30 ? ' (pokazujemy 30 najnowszych)' : '') + '. Kliknij fragment, żeby obejrzeć od tego miejsca.' : 'W treści nauczań nie ma „' + raw + '”.';
         $('tr-wyn-list').innerHTML = w.map(function (x) {
           var it = ITEMS[x.id] || {};
-          return '<li class="tr-hit"><p class="tr-hit-h"><b>' + trEsc(x.title) + '</b><span>' + trEsc([x.series, x.preacher, x.dateText].filter(Boolean).join(' · ')) + '</span></p><ul>' +
+          return '<li class="tr-hit"><p class="tr-hit-h"><b>' + trEsc(x.title) + '</b><span>' + trEsc([it.czesc && it.kind !== 'pojedyncze' ? x.series + ' · cz. ' + it.czesc : x.series, x.preacher, x.dateText].filter(Boolean).join(' · ')) + '</span></p><ul>' +
             x.trafienia.map(function (h) {
               var href = it.video ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(it.video) + '&t=' + Math.floor(h.t) + 's' : '#';
               return '<li><a class="tr-hit-a" href="' + href + '" data-sch-play="watch" data-id="' + trEsc(x.id) + '" data-t="' + h.t + '" data-tr><span class="tr-hit-t">' + trFmt(h.t) + '</span> ' + trMark(h.tekst, raw) + '</a></li>';
@@ -174,8 +174,8 @@
     if (e.video) btn += '<button type="button" class="btn btn-primary" data-sch-play="watch" data-id="' + T.esc(id) + '">Obejrzyj</button>';
     if (e.audio) btn += '<button type="button" class="btn btn-line" data-sch-play="listen" data-id="' + T.esc(id) + '">Posłuchaj</button>';
     if (!btn && e.url && e.url !== '#') btn = '<a class="btn btn-line" href="' + T.esc(e.url) + '" rel="noopener" target="_blank">Otwórz nagranie</a>';
-    return '<li class="srow kz-row' + (e.video ? ' is-linked" data-sch-play="watch" data-id="' + T.esc(id) : '') + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + '</span>' +
-      '<div><h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher || preacher) + '</p><p class="sm">' + meta + '</p><p class="sm kz-sl">' + seria + '</p></div><span class="go">' + btn + '</span></li>';
+    return '<li class="srow kz-row' + (e.video ? ' is-linked" data-sch-play="watch" data-id="' + T.esc(id) : '') + '"><span class="sth"' + (e.thumb ? ' style="--art:url(\'' + T.esc(e.thumb) + '\')"' : '') + '>' + th + (s.kind !== 'pojedyncze' && e.czesc ? '<span class="scz" aria-hidden="true">cz. ' + e.czesc + '</span>' : '') + '</span>' +
+      '<div>' + (s.kind !== 'pojedyncze' && e.czesc ? '<p class="sr-only">' + T.esc(s.title) + ', część ' + e.czesc + '</p>' : '') + '<h3>' + T.esc(e.title) + '</h3><p class="sm">' + T.esc(e.preacher || preacher) + '</p><p class="sm">' + meta + '</p><p class="sm kz-sl">' + seria + '</p></div><span class="go">' + btn + '</span></li>';
   }
   function renderPreacher(words) {
     var all = [];

@@ -10,7 +10,7 @@
     <section class="sec sr-head" aria-live="polite">
       <div class="wrap" id="seria-root">
         {% if cur %}<h1>{{ cur.title }}</h1><div class="sr-desc">{{ cur.descHtml|raw }}</div>
-        <noscript><ul>{% for e in cur.sermons %}<li>{% if e.url != '#' %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %} – {{ e.preacher }}, {{ e.dateText }}</li>{% endfor %}</ul></noscript>
+        <noscript><ul>{% for e in cur.sermons %}<li>{% if (cur.kind ?? 'seria') != 'pojedyncze' and (e.czesc ?? 0) %}{{ cur.title }} · cz. {{ e.czesc }}: {% endif %}{% if e.url != '#' %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %} – {{ e.preacher }}, {{ e.dateText }}</li>{% endfor %}</ul></noscript>
         {% else %}<p>Wczytywanie serii…</p>{% endif %}
       </div>
     </section>

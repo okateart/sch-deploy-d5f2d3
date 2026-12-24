@@ -199,3 +199,8 @@ html.sch-loading main { opacity: .72; transition: opacity .2s .15s; }
 .schp-trbtn[hidden] { display: none; }
 .schp-bar.is-mini .schp-trbtn { display: none; }
 @media (prefers-reduced-motion: reduce) { .schp-tr-chev, .schp-tr-s { transition: none; } }
+/* Nadtytuł nad tytułem kazania w odtwarzaczu: pełna nazwa serii i numer części (t554u). */
+.schp .schp-cz { display: block; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.3; margin: 0 0 .15rem; }
+.schp .schp-cz[hidden] { display: none; }
+.schp .schp-vcz { color: #cfe3f5; }
+.schp .schp-acz { color: var(--c-dark, #333); }

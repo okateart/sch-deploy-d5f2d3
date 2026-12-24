@@ -10,7 +10,7 @@
             {% if f.dur %}<span class="dur">{{ f.dur }}</span>{% endif %}
           </a>
           <div class="feat-body">
-            {% if (f.seriesKind ?? 'seria') != 'pojedyncze' %}<p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">{{ f.seriesTitle }}</a>{% if f.n %} · część {{ f.n }}{% endif %}</p>{% endif %}
+            {% if (f.seriesKind ?? 'seria') != 'pojedyncze' %}<p class="meta"><a href="{{ base }}/nauczanie/seria?s={{ f.series|url_encode }}">{{ f.seriesTitle }}</a>{% if f.czesc ?? f.n %} · cz. {{ f.czesc ?? f.n }}{% endif %}</p>{% endif %}
             <h3><a href="{{ f.url }}" data-sch-play="watch" data-id="{{ f.series }}:{{ f.n }}">{{ f.title }}</a></h3>
             {% if f.preacher %}<p class="by">{{ f.preacher }}</p>{% endif %}
             {% if f.opis %}<p class="feat-opis">{{ f.opis }}</p>{% endif %}

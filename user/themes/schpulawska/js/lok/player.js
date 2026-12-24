@@ -283,7 +283,7 @@
         '<div class="schp-modal" role="dialog" aria-modal="true" aria-labelledby="schp-mtitle" tabindex="-1">' +
           '<div class="schp-vid-head"><p class="schp-kicker">Oglądasz</p><button type="button" class="schp-x" data-act="close" aria-label="Zamknij okno z wideo">×</button></div>' +
           '<div class="schp-stage"><div id="schp-yt"></div></div>' +
-          '<div class="schp-vid-meta"><b class="schp-vtitle" id="schp-mtitle"></b><span class="schp-vsub"></span></div>' +
+          '<div class="schp-vid-meta"><span class="schp-vcz schp-cz" hidden></span><b class="schp-vtitle" id="schp-mtitle"></b><span class="schp-vsub"></span></div>' +
           '<div class="schp-vid-ctl">' +
             '<button type="button" class="btn btn-line" data-act="prev">‹ Poprzednie</button>' +
             '<button type="button" class="btn btn-line" data-act="next">Następne ›</button>' +
@@ -295,7 +295,7 @@
       '<div class="schp-trdock" hidden></div>' +
       '<div class="schp-bar" hidden role="region" aria-label="Odtwarzacz audio">' +
         '<div class="schp-deck" aria-hidden="true">' + deckSvg() + '<img class="schp-art" alt=""></div>' +
-        '<div class="schp-info"><span class="schp-akick">Słuchasz</span><b class="schp-atitle"></b><span class="schp-asub"></span>' +
+        '<div class="schp-info"><span class="schp-akick">Słuchasz</span><span class="schp-acz schp-cz" hidden></span><b class="schp-atitle"></b><span class="schp-asub"></span>' +
           '<canvas class="schp-viz" aria-hidden="true"></canvas></div>' +
         '<div class="schp-ctl">' +
           '<button type="button" data-act="prev" aria-label="Poprzednie nauczanie">‹</button>' +
@@ -608,13 +608,16 @@
 
   function renderMeta() {
     if (!current) return;
-    var sub = [current.series, current.preacher, current.dateText].filter(Boolean).join(' · ');
+    var cz = function (x) { return x && x.czesc && x.kind !== 'pojedyncze' ? x.series + ' · cz. ' + x.czesc : ''; };
+    var sub = [cz(current) ? '' : current.series, current.preacher, current.dateText].filter(Boolean).join(' · ');
     $('.schp-vtitle', root).textContent = current.title;
     $('.schp-vsub', root).textContent = sub;
+    var vk = $('.schp-vcz', root); if (vk) { vk.textContent = cz(current); vk.hidden = !cz(current); }
     var ai = mode === 'listen' ? current : audioItem;
     if (ai) {
       $('.schp-atitle', root).textContent = ai.title;
-      $('.schp-asub', root).textContent = [ai.series, ai.preacher, ai.dateText].filter(Boolean).join(' · ');
+      $('.schp-asub', root).textContent = [cz(ai) ? '' : ai.series, ai.preacher, ai.dateText].filter(Boolean).join(' · ');
+      var ak = $('.schp-acz', root); if (ak) { ak.textContent = cz(ai); ak.hidden = !cz(ai); }
     }
     var art = $('.schp-art', root);
     if (ai && (ai.cover || ai.thumb)) { art.src = ai.cover || ai.thumb; art.hidden = false; }

@@ -1274,6 +1274,35 @@ class Tresci
     }
 
     private static ?array $korekty = null;
+    /**
+     * Numer części w serii. Automatycznie według daty kazania (najstarsze = cz. 1; przy tej samej dacie według n).
+     * Ręcznie: pole „czesc” przy kazaniu wpisanym w serii albo „czesc” w korektach (panel → Tytuły kazań i serii).
+     * „Nauczanie bez serii” nie dostaje numeru (czesc = 0). n zostaje bez zmian, bo jest identyfikatorem kazania (odtwarzacz, linki).
+     */
+    private static function numerujCzesci(array &$sermons, string $slug, string $kind): void
+    {
+        $K = self::korekty()['kazania'];
+        $poj = $kind === 'pojedyncze';
+        $idx = array_keys($sermons);
+        usort($idx, function ($a, $b) use ($sermons) {
+            $da = (string)($sermons[$a]['date'] ?? ''); $db = (string)($sermons[$b]['date'] ?? '');
+            if ($da === '') $da = '9999'; if ($db === '') $db = '9999';
+            return strcmp($da, $db) ?: (((int)($sermons[$a]['n'] ?? 0)) <=> ((int)($sermons[$b]['n'] ?? 0)));
+        });
+        $k = 0;
+        foreach ($idx as $i) {
+            $k++;
+            $s = &$sermons[$i];
+            $s['czescAuto'] = $poj ? 0 : $k;
+            $reczna = (int)($s['czescReczna'] ?? 0);
+            $kk = $K[self::kluczKazania($slug, $s)] ?? null;
+            if (is_array($kk) && (int)($kk['czesc'] ?? 0) > 0) $reczna = (int)$kk['czesc'];
+            $s['czescReczna'] = $poj ? 0 : $reczna;
+            $s['czesc'] = $poj ? 0 : ($reczna > 0 ? $reczna : $k);
+            unset($s);
+        }
+    }
+
     public static function korektyPlik(): string
     {
         $dir = self::grav()['locator']->findResource('user://data', true) . '/redakcja';
@@ -1632,6 +1661,7 @@ class Tresci
                     'fragmentySample' => !empty($k['przyklad']),
                     'ukryj' => !empty($k['ukryj']),
                     'pokaz_audio' => !empty($k['pokaz_audio']),
+                    'czescReczna' => (int)($k['czesc'] ?? 0),
                 ];
                 $sermons[] = $s;
                 if ($vid) $byVid[$vid] = count($sermons) - 1;
@@ -1718,6 +1748,7 @@ class Tresci
                     if ($storedD === self::normOpis($gAll[1]) || ($gMan && $storedD === self::normOpis($gMan[1]))) $dymekRaw = $gAll[1];
                 }
             }
+            self::numerujCzesci($sermons, $p->slug(), $kind);
             $out[] = [
                 'id' => $p->slug(),
                 'title' => self::korektaSerii($p->slug(), (string)$p->title()),
@@ -1924,6 +1955,8 @@ class Tresci
                     'sid' => $s['id'],
                     'series' => $s['title'],
                     'n' => $e['n'],
+                    'czesc' => (int)($e['czesc'] ?? 0),
+                    'kind' => (string)($s['kind'] ?? 'seria'),
                     'title' => $e['title'],
                     'preacher' => $e['preacher'],
                     'date' => $e['date'],

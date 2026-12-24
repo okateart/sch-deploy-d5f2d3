@@ -208,3 +208,5 @@
 .sgrid .srow a.kz-seria:hover { text-decoration-color: currentColor; }
 .sgrid .srow a.kz-seria:focus { outline: none; }
 .sgrid .srow a.kz-seria:focus-visible { outline: 2px solid var(--c-hi); outline-offset: 2px; border-radius: 3px; }
+/* Numer części w serii: plakietka „cz. N” na miniaturze (lewa kolumna karty), bez zwiększania wysokości karty (t554u, t555u). */
+.srow .sth .scz { position: absolute; left: .3rem; top: .3rem; z-index: 3; background: rgb(20 22 24 / .82); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1; letter-spacing: .02em; padding: .26rem .42rem; border-radius: .4rem; white-space: nowrap; pointer-events: none; }

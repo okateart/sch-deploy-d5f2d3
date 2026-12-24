@@ -2884,7 +2884,7 @@ class PanelPlugin extends Plugin
         if (!class_exists($T)) $this->redirect('/kazania', 'Nie udało się wczytać kazań.');
         $K = $T::korekty();
         $all = [];
-        foreach (['mokotow', 'ursynow'] as $loc) foreach ($T::serie($loc, false, false) as $s) $all[$s['id']] = $s;
+        foreach (['mokotow', 'ursynow'] as $loc) foreach ($T::serie($loc, false, true) as $s) $all[$s['id']] = $s;
         if ($method === 'POST') {
             if (!$this->checkCsrf()) $this->redirect('/kazania/tytuly', 'Formularz wygasł – zapisz jeszcze raz.');
             $przywroc = (string)($_POST['przywroc'] ?? '');
@@ -2897,11 +2897,12 @@ class PanelPlugin extends Plugin
                     $in = (array)($_POST['k'][md5($key)] ?? null);
                     if (!$in) continue;
                     $t = trim((string)($in['t'] ?? '')); $n = (int)($in['n'] ?? 0);
+                    $cz = max(0, (int)($in['cz'] ?? 0));
                     $d = trim((string)($in['d'] ?? '')); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d === (string)($x['dateAuto'] ?? '')) $d = '';
                     if ($t === (string)($x['titleAuto'] ?? '')) $t = '';
                     if ($n === (int)($x['nAuto'] ?? 0)) $n = 0;
-                    if ($przywroc === md5($key) || ($t === '' && $n <= 0 && $d === '')) unset($kaz[$key]);
-                    else $kaz[$key] = array_filter(['tytul' => $t, 'nr' => $n > 0 ? $n : null, 'data' => $d], fn($q) => $q !== '' && $q !== null);
+                    if ($przywroc === md5($key) || ($t === '' && $n <= 0 && $d === '' && $cz <= 0)) unset($kaz[$key]);
+                    else $kaz[$key] = array_filter(['tytul' => $t, 'nr' => $n > 0 ? $n : null, 'data' => $d, 'czesc' => $cz > 0 ? $cz : null], fn($q) => $q !== '' && $q !== null);
                 }
             }
             $ok = $T::zapiszKorekty(['kazania' => $kaz, 'serie' => $ser]);
@@ -2910,7 +2911,8 @@ class PanelPlugin extends Plugin
         }
         uasort($all, fn($a, $b) => strcmp((string)($b['latest']['date'] ?? ''), (string)($a['latest']['date'] ?? '')));
         $o = '<form method="post" action="' . $this->h($this->base()) . '/kazania/tytuly">' . $this->tok()
-            . '<p class="hint">Puste pole = tytuł automatyczny (z YouTube/Spotify), pokazany jako „Wykryto”. Wpisz własny, żeby go zastąpić na całej stronie (karty, nauczanie, seria, archiwum, odtwarzacz). Data zostaje bez zmian.</p>';
+            . '<p class="hint">Puste pole = tytuł automatyczny (z YouTube/Spotify), pokazany jako „Wykryto”. Wpisz własny, żeby go zastąpić na całej stronie (karty, nauczanie, seria, archiwum, odtwarzacz). Data zostaje bez zmian.</p>'
+            . '<p class="hint"><b>Numer części w serii</b>: Puste = numer liczony automatycznie z dat kazań w serii (najstarsze kazanie = cz. 1). Wpisz numer, żeby go zmienić. Nad tytułem kazania i na plakietce przy miniaturze pokazuje się „nazwa serii · cz. N”. „Część” obok to numer techniczny kazania (kolejka odtwarzacza i adresy), nie zmienia plakietki.</p>';
         $i = 0;
         foreach ($all as $id => $s) {
             $sk = $K['serie'][$id] ?? '';
@@ -2922,13 +2924,14 @@ class PanelPlugin extends Plugin
             foreach (array_reverse($s['sermons']) as $x) {
                 $h5 = md5($T::kluczKazania($id, $x));
                 $kk = $K['kazania'][$T::kluczKazania($id, $x)] ?? [];
-                $kt = (string)($kk['tytul'] ?? ''); $kn = (int)($kk['nr'] ?? 0); $kd = (string)($kk['data'] ?? '');
+                $kt = (string)($kk['tytul'] ?? ''); $kn = (int)($kk['nr'] ?? 0); $kd = (string)($kk['data'] ?? ''); $kcz = (int)($kk['czesc'] ?? 0);
                 $dA = (string)($x['dateAuto'] ?? '');
-                $o .= '<li class="kaz-item" style="display:grid;grid-template-columns:1fr 10rem' . ($poj ? '' : ' 5.5rem') . ' auto;gap:.5rem;align-items:end">'
+                $o .= '<li class="kaz-item" style="display:grid;grid-template-columns:1fr 10rem' . ($poj ? '' : ' 5.5rem 7rem') . ' auto;gap:.5rem;align-items:end">'
                     . '<label>Tytuł kazania<input type="text" name="k[' . $h5 . '][t]" value="' . $this->h($kt) . '" placeholder="' . $this->h((string)($x['titleAuto'] ?? '')) . '"><small class="hint">Wykryto: ' . $this->h((string)($x['titleAuto'] ?? '')) . '</small></label>'
                     . '<label>Data nabożeństwa<input type="date" name="k[' . $h5 . '][d]" value="' . $this->h($kd !== '' ? $kd : $dA) . '"><small class="hint">Wykryto: ' . $this->h($dA !== '' ? $this->plDate($dA) : '—') . (!empty($x['datePub']) ? ' (film wrzucony ' . $this->h($this->plDate((string)$x['datePub'])) . ')' : '') . '</small></label>'
                     . ($poj ? '<input type="hidden" name="k[' . $h5 . '][n]" value="0">' : '<label>Część<input type="number" min="0" name="k[' . $h5 . '][n]" value="' . ($kn ?: '') . '" placeholder="' . (int)($x['nAuto'] ?? 0) . '"></label>')
-                    . (($kt !== '' || $kn || $kd !== '') ? '<button class="btn ghost sm" name="przywroc" value="' . $h5 . '">Przywróć automatyczny</button>' : '<span></span>')
+                    . ($poj ? '' : '<label>Numer części w serii<input type="number" min="1" name="k[' . $h5 . '][cz]" value="' . ($kcz ?: '') . '" placeholder="' . (int)($x['czescAuto'] ?? 0) . '"><small class="hint">' . ($kcz ? 'Ręcznie: cz. ' . $kcz . ' · ' : 'Teraz: ') . 'automatycznie cz. ' . (int)($x['czescAuto'] ?? 0) . '</small></label>')
+                    . (($kt !== '' || $kn || $kd !== '' || $kcz) ? '<button class="btn ghost sm" name="przywroc" value="' . $h5 . '">Przywróć automatyczny</button>' : '<span></span>')
                     . '</li>';
             }
             $o .= '</ul></details>';
@@ -2942,6 +2945,9 @@ class PanelPlugin extends Plugin
     {
         $b = $this->h($this->base());
         $ks = array_values((array)($h['kazania'] ?? []));
+        $T = \Grav\Theme\Schpulawska\Tresci::class;
+        $wsz = null;
+        if (class_exists($T)) foreach (['mokotow', 'ursynow'] as $loc) { foreach ($T::serie($loc, false, true) as $sx) if ($sx['id'] === $slug) { $wsz = $sx; break 2; } }
         $o = '<section class="fcard" id="karta-nauczania" style="margin-top:1.2rem;--fc:#7a6a9e"><div class="fcard-h"><span class="fcard-ic" aria-hidden="true">▶</span><div><h2>Nauczania i opisy</h2><p class="fcard-sub">Edytuj wpisane nauczania tej serii albo dociągnij opisy z YouTube i Spotify (np. gdy opis został dopisany później).</p></div></div><div class="fcard-b">';
         $o .= '<div class="kaz-bar" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem">'
             . '<button class="btn primary" type="submit" formaction="' . $b . '/kazania/dociagnij-opisy" formmethod="post" formnovalidate name="seria" value="' . $this->h($slug) . '">Dociągnij opisy z YouTube i Spotify</button>'
@@ -2959,6 +2965,15 @@ class PanelPlugin extends Plugin
                     . ($meta ? '<small>' . $this->h(implode(' · ', $meta)) . '</small>' : '')
                     . '<span class="kaz-badge ' . ($hasOpis ? 'has' : 'no') . '">' . ($hasOpis ? 'ma opis' : 'brak opisu – pobierze się z YT/Spotify') . '</span></div>'
                     . '<a class="btn ghost sm" href="' . $b . '/edytuj/kazanie/' . rawurlencode($slug) . '/' . $nr . '">Edytuj</a></li>';
+            }
+            $o .= '</ul>';
+        }
+        if ($wsz && ($wsz['kind'] ?? '') !== 'pojedyncze') {
+            $lst = $wsz['sermons'];
+            usort($lst, fn($a, $b) => ((int)($a['czesc'] ?? 0) <=> (int)($b['czesc'] ?? 0)) ?: strcmp((string)$a['date'], (string)$b['date']));
+            $o .= '<h3 style="margin:1.2rem 0 .4rem">Wszystkie nauczania w serii z numerem części</h3><p class="hint">Numer liczy się automatycznie z dat kazań (najstarsze = cz. 1). Kazania pobrane z YouTube: numer zmienisz w <a href="' . $b . '/kazania/tytuly">Popraw tytuły</a> (pole „Numer części w serii”). Kazania wpisane ręcznie: w ich edycji.</p><ul class="kaz-list">';
+            foreach ($lst as $e) {
+                $o .= '<li class="kaz-item"><div class="kaz-info"><b>cz. ' . (int)($e['czesc'] ?? 0) . ' · ' . $this->h((string)$e['title']) . '</b><small>' . $this->h(implode(' · ', array_filter([(string)($e['preacher'] ?? ''), (string)($e['dateText'] ?? '')]))) . (!empty($e['czescReczna']) ? ' · numer wpisany ręcznie (automatycznie cz. ' . (int)($e['czescAuto'] ?? 0) . ')' : '') . '</small></div></li>';
             }
             $o .= '</ul>';
         }
@@ -3025,6 +3040,24 @@ class PanelPlugin extends Plugin
     }
 
     /** Edycja ręcznie wpisanego nauczania w serii (w tym ręczne lub automatyczne pobranie opisu z YT/Spotify). */
+    /** [numer automatyczny, numer pokazywany teraz] dla ręcznie wpisanego kazania serii; '' gdy nie da się ustalić. */
+    private function czescKazania(string $slug, array $k): array
+    {
+        $T = \Grav\Theme\Schpulawska\Tresci::class;
+        if (!class_exists($T)) return ['', ''];
+        $vid = '';
+        if (preg_match('~(?:v=|youtu\.be/|/embed/|/live/|/shorts/)([A-Za-z0-9_-]{11})~', (string)($k['link'] ?? ''), $m)) $vid = $m[1];
+        elseif (strlen((string)($k['youtube'] ?? '')) === 11) $vid = (string)$k['youtube'];
+        foreach (['mokotow', 'ursynow'] as $loc) foreach ($T::serie($loc, false, true) as $s) {
+            if ($s['id'] !== $slug) continue;
+            foreach ($s['sermons'] as $e) {
+                $hit = $vid !== '' ? ((string)($e['video'] ?? '') === $vid) : (trim((string)$e['title']) === trim((string)($k['tytul'] ?? '')));
+                if ($hit) return [(string)(int)($e['czescAuto'] ?? 0) ?: '', (string)(int)($e['czesc'] ?? 0) ?: ''];
+            }
+        }
+        return ['', ''];
+    }
+
     private function editSermon(string $slug, int $nr, string $method): void
     {
         $file = $this->itemFile('seria', $slug);
@@ -3056,10 +3089,12 @@ class PanelPlugin extends Plugin
                 } else { unset($cur['link'], $cur['youtube']); }
                 if ($in('fragment') !== '') $cur['fragment'] = $in('fragment'); else unset($cur['fragment']);
                 if ($in('opis') !== '') $cur['opis'] = $in('opis'); else unset($cur['opis']);
+                $cz = $in('czesc');
+                if ($cz !== '' && (!ctype_digit($cz) || (int)$cz < 1)) { $errors[] = 'Numer części w serii musi być liczbą od 1 albo pusty.'; }
+                elseif ($cz !== '') $cur['czesc'] = (int)$cz; else unset($cur['czesc']);
                 $ks[$idx] = $cur;
-                $h['kazania'] = $ks;
-                $this->writeMd($file, $h, $c);
-                $this->poZapisie('seria', $slug, 'Zapisano zmiany w nauczaniu „' . $cur['tytul'] . '”.', '/edytuj/seria/' . rawurlencode($slug));
+                if (!$errors) { $h['kazania'] = $ks; $this->writeMd($file, $h, $c); }
+                if (!$errors) $this->poZapisie('seria', $slug, 'Zapisano zmiany w nauczaniu „' . $cur['tytul'] . '”.', '/edytuj/seria/' . rawurlencode($slug));
             }
         }
         $v = fn($k, $def = '') => $this->h($method === 'POST' ? $in($k) : (string)($cur[$k] ?? $def));
@@ -3067,6 +3102,7 @@ class PanelPlugin extends Plugin
         $b = $this->h($this->base());
         $o = '<form method="post" class="card form form-cards" novalidate>' . $this->tok()
             . '<input type="hidden" id="seria" value="' . $this->h($slug) . '">';
+        [$czAuto, $czTeraz] = $this->czescKazania($slug, $cur);
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $fetchBtn = '<div class="kaz-fetch-row"><button type="button" class="btn ghost sm" data-fetch-opis="' . $b . '/kazanie/opis">Pobierz opis z YouTube / Spotify</button><span class="hint" data-fetch-status></span></div>';
         $o .= $this->formCard('nauczanie', 'Edycja nauczania #' . $nr, 'Seria: ' . (string)($h['title'] ?? $slug), '#7a6a9e',
@@ -3075,6 +3111,7 @@ class PanelPlugin extends Plugin
             . $this->field('data', 'Data nauczania', '<input id="data" name="data" type="date" value="' . $v('data') . '">', '', 'fld-short')
             . $this->field('link', 'Link do filmu na YouTube', '<input id="link" name="link" type="url" inputmode="url" value="' . $v('link') . '">')
             . $this->field('fragment', 'Tekst biblijny (nieobowiązkowy)', '<input id="fragment" name="fragment" value="' . $v('fragment') . '">', '', 'fld-short')
+. $this->field('czesc', 'Numer części w serii', '<input id="czesc" name="czesc" type="number" min="1" step="1" inputmode="numeric" value="' . $v('czesc') . '" placeholder="' . $this->h($czAuto !== '' ? (string)$czAuto : '') . '">', 'Puste = numer liczony automatycznie z dat kazań w serii (najstarsze kazanie = cz. 1).' . ($czTeraz !== '' ? ' Teraz na stronie: cz. ' . $czTeraz . ($czAuto !== '' && $czTeraz !== (string)$czAuto ? ' (automatycznie byłoby cz. ' . $czAuto . ')' : ' (automatycznie)') . '.' : ''), 'fld-short')
             . $this->emojiField('opis', 'Opis nauczania', $method === 'POST' ? $in('opis') : (string)($cur['opis'] ?? ''), 'Kliknij poniżej, aby dociągnąć aktualny opis z YouTube lub Spotify. Puste pole pozwala stronie wyświetlać opis pobrany automatycznie.', 6)
             . $fetchBtn, '▶');
         $o .= $this->saveBar('Zapisz zmiany', $this->base() . '/edytuj/seria/' . rawurlencode($slug)) . '</form>';
