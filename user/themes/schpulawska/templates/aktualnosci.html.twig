@@ -20,7 +20,7 @@
     {% if prev and next and prev.id == next.id %}{% set prev = null %}{% endif %}
     {% if next and next.id == one.id %}{% set next = null %}{% endif %}
     {% if prev and prev.id == one.id %}{% set prev = null %}{% endif %}
-    <article class="sec page-art{% if sch_naglowek_wpisu(one._page) %} page-art-nh{% endif %}" data-swipe-pages{% if prev %} data-prev="{{ (base ~ '/aktualnosci?w=' ~ prev.id|url_encode)|e }}"{% endif %}{% if next %} data-next="{{ (base ~ '/aktualnosci?w=' ~ next.id|url_encode)|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
+    <article class="sec page-art{% if sch_naglowek_wpisu(one._page) %} page-art-nh{% endif %}" data-swipe-pages{% if prev %} data-prev="{{ sch_akt_href(prev, base)|trim|e }}"{% endif %}{% if next %} data-next="{{ sch_akt_href(next, base)|trim|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
       {# t537u: „Nagłówek wpisu” – własna grafika albo film w tle góry wpisu (ustawiane w panelu); bez ustawienia jak dotąd #}
       {% set nh = sch_naglowek_wpisu(one._page) %}
       {% if nh %}{% include 'partials/lok/naglowek-wpisu.html.twig' with { nh: nh, one: one, base: base, okruszki: 'kalendarz' } only %}{% endif %}
@@ -38,13 +38,13 @@
         {% if prev or next %}
         <nav class="art-adj art-adj-thumbs" aria-label="Sąsiednie aktualności">
           {% if prev %}
-          <a class="adj-card adj-prev" href="{{ base }}/aktualnosci?w={{ prev.id|url_encode }}">
+          <a class="adj-card adj-prev" href="{{ sch_akt_href(prev, base)|trim }}">
             {% if prev.obraz %}<span class="adj-im"><img src="{{ prev.obraz }}" alt="" loading="lazy" width="160" height="160"></span>{% endif %}
             <span class="adj-tx"><span class="adj-lbl"><span aria-hidden="true">←</span> Poprzednia</span><b>{{ prev.tytul }}</b></span>
           </a>
           {% else %}<span class="adj-empty" aria-hidden="true"></span>{% endif %}
           {% if next %}
-          <a class="adj-card adj-next" href="{{ base }}/aktualnosci?w={{ next.id|url_encode }}">
+          <a class="adj-card adj-next" href="{{ sch_akt_href(next, base)|trim }}">
             <span class="adj-tx"><span class="adj-lbl">Następna <span aria-hidden="true">→</span></span><b>{{ next.tytul }}</b></span>
             {% if next.obraz %}<span class="adj-im"><img src="{{ next.obraz }}" alt="" loading="lazy" width="160" height="160"></span>{% endif %}
           </a>
@@ -69,7 +69,7 @@
         {% set AKT_KROK = 12 %}
         <div class="grid g3 akt-grid" id="akt-siatka" data-krok="{{ AKT_KROK }}">
           {% for a in akt %}
-          {% set href = base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+          {% set href = sch_akt_href(a, base)|trim %}
           {% set ts = a.data ? a.data|date('U') : null %}
           <article class="card ev-card akt-card"{% if loop.index > AKT_KROK %} data-akt-ukryta{% endif %}>
             <a class="ev-card-hit" href="{{ href }}">
@@ -98,7 +98,7 @@
         </header>
         <div class="grid g3 akt-grid dzialania-grid">
           {% for a in dzialania %}
-          {% set href = base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+          {% set href = sch_akt_href(a, base)|trim %}
           {% set ts = a.data ? a.data|date('U') : null %}
           <article class="card ev-card akt-card dzialanie-card">
             <a class="ev-card-hit" href="{{ href }}">

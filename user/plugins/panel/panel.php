@@ -2049,6 +2049,11 @@ class PanelPlugin extends Plugin
                 $nh['wstep'] = $in('wstep');
                 $nh['przycisk'] = ['tekst' => $in('przycisk_tekst'), 'link' => $in('przycisk_link')];
                 if ($nh['przycisk']['link'] !== '' && !preg_match('~^(https?://|mailto:|tel:|/)~', $nh['przycisk']['link'])) $errors[] = 'Link przycisku musi zaczynać się od https:// (skopiuj go z paska adresu przeglądarki).';
+                // t547u: kafelek prowadzi prosto do adresu z przycisku (bez osobnej strony wpisu)
+                if (!empty($_POST['prosto'])) {
+                    $nh['prosto'] = true;
+                    if ($nh['przycisk']['link'] === '') $errors[] = 'Włączyłeś „Kafelek prowadzi prosto do adresu z przycisku”, ale pole „Dokąd prowadzi przycisk” jest puste. Wpisz tam adres (np. /post) albo wyłącz ten przełącznik.';
+                } else unset($nh['prosto']);
                 $content = $this->saveHtml((string)($_POST['tresc'] ?? ''), $file ? dirname($file) : null);
             } elseif ($type === 'wydarzenie') {
                 $d = $in('data'); $t0 = $in('od'); $t1 = $in('do');
@@ -2277,6 +2282,7 @@ class PanelPlugin extends Plugin
             $tresc .= '<fieldset class="grp"><legend>Przycisk na karcie (nieobowiązkowy)</legend>'
                 . $this->field('przycisk_tekst', 'Napis na przycisku', '<input id="przycisk_tekst" name="przycisk_tekst" maxlength="40" placeholder="np. Zapisz się" value="' . $this->h((string)($h['przycisk']['tekst'] ?? '')) . '">', 'Puste = „Więcej”.')
                 . $this->field('przycisk_link', 'Dokąd prowadzi przycisk', '<input id="przycisk_link" name="przycisk_link" type="url" inputmode="url" placeholder="https://…" value="' . $this->h((string)($h['przycisk']['link'] ?? '')) . '">', 'Np. link do formularza zapisów. Puste = przycisk otworzy pełną treść tej aktualności.')
+                . $this->switchField('prosto', 'Kafelek prowadzi prosto do adresu z przycisku (bez osobnej strony wpisu)', !empty($h['prosto']), 'Włączone: kliknięcie kafelka lub linku tej aktualności (strona główna, Aktualności, kalendarz, „Poprzednia/Następna”) otwiera od razu adres z pola „Dokąd prowadzi przycisk”, np. /post. Osobna strona wpisu nie jest pokazywana – stary adres przekierowuje pod ten adres. Wyłączone (domyślnie): kafelek otwiera stronę wpisu jak dotąd.')
                 . '</fieldset>';
             $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Opis na kartę, pełny tekst, zdjęcie i przycisk.', '#8a6d1f', $tresc, '🖼');
             $o .= $this->formCard('naglowek', 'Nagłówek wpisu', 'Góra strony wpisu: własna grafika albo film w tle, wysokość, przyciemnienie i kolor napisów.', '#7a6a9e', $this->naglowekWpisuFields($h, $edit ? $slug : null), '🏞');

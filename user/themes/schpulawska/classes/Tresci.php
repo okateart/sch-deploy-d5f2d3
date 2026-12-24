@@ -529,6 +529,8 @@ class Tresci
                 'etykieta' => self::scopeLabel($g),
                 'przycisk_tekst' => (string)($h['przycisk']['tekst'] ?? ''),
                 'przycisk_link' => (string)($h['przycisk']['link'] ?? ''),
+                // t547u: „prosto” = kafelek i każdy link do wpisu prowadzi od razu pod adres z przycisku, bez osobnej strony wpisu
+                'prosto' => !empty($h['prosto']) && trim((string)($h['przycisk']['link'] ?? '')) !== '',
                 'przyklad' => !empty($h['przyklad']),
                 'widoczna_do' => !empty($h['widoczna_do']) ? date('Y-m-d', strtotime((string)$h['widoczna_do'])) : '',
                 '_page' => $p,
@@ -544,6 +546,18 @@ class Tresci
         usort($out, fn($a, $b) => strcmp($b['_sort'] ?? $b['data'], $a['_sort'] ?? $a['data']));
         $out = self::sortujWyroznione($out);
         return self::$memo[$mk] = $out;
+    }
+
+    /** t547u: adres wpisu z flagą „prosto” (adres z przycisku, rozwiązany jak makro href) albo '' gdy wpis ma zwykłą stronę. */
+    public static function aktProsto(array $a, string $base, bool $abs = false): string
+    {
+        $l = trim((string)($a['przycisk_link'] ?? ''));
+        if (empty($a['prosto']) || $l === '') return '';
+        $grav = self::grav();
+        $root = rtrim((string)$grav['uri']->rootUrl($abs), '/');
+        if (preg_match('~^(https?:|mailto:|tel:|#|//)~i', $l)) return $l;
+        if ($l[0] === '/') return $root . $l;
+        return rtrim($base, '/') . '/' . $l;
     }
 
     /**

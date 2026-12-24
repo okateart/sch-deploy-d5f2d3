@@ -8,7 +8,7 @@
         <div class="kal-akt-head"><h3 class="sub{{ loop.first ? ' first' : '' }}" id="{{ grp.id }}">{{ grp.tyt }}</h3>{% if loop.first %}<a class="more" href="{{ base }}/aktualnosci">Wszystkie aktualności <span aria-hidden="true">→</span></a>{% endif %}</div>
         <div class="grid g3 akt-grid" aria-labelledby="{{ grp.id }}">
           {% for a in grp.lista %}
-          {% set href = base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+          {% set href = sch_akt_href(a, base) %}
           {% set ts = a.data ? a.data|date('U') : null %}
           <article class="card ev-card akt-card{{ grp.cls }}">
             <a class="ev-card-hit" href="{{ href }}">

@@ -1,6 +1,6 @@
 {% import 'partials/lok/macros.html.twig' as m %}
 {# Karta aktualności. Zmienne: a (wpis z sch_aktualnosci), base, feat (bool), key #}
-{% set href = a.przycisk_link ? m.href(a.przycisk_link, base) : base ~ '/aktualnosci?w=' ~ a.id|url_encode %}
+{% set href = a.przycisk_link ? m.href(a.przycisk_link, base) : sch_akt_href(a, base) %}
 {% set scopechip %}{# t350u: bez etykiety „Mokotów + Ursynów” przy wspólnych wpisach #}{% if a.gdzie != 'razem' %}<span class="chip">{{ a.etykieta }}</span>{% endif %}{% if a.przyklad %}<span class="chip chip-hi" title="Dane przykładowe">PRZYKŁAD</span>{% endif %}{% endset %}
 {% if feat %}
         {# Pas wyróżnionej aktualności na całą szerokość ekranu. Tło z panelu: „Rozmyte tło”, „Wybrany kolor” albo „Własna grafika tła” (a.wyr).

@@ -246,7 +246,8 @@ class Ics
             foreach (Tresci::aktualnosci($locKey) as $a) {
                 if ($a['id'] !== $id) continue;
                 if (empty($a['termin'])) return null;
-                $url = $locUrl . '/aktualnosci?w=' . rawurlencode($a['id']);
+                $cel = Tresci::aktProsto($a, $loc ? (string)$loc->url(false) : '', false);
+                $url = $cel !== '' ? $abs($cel) : $locUrl . '/aktualnosci?w=' . rawurlencode($a['id']);
                 return self::payload([
                     'typ' => 'aktualnosc',
                     'id' => $a['id'],

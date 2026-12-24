@@ -207,7 +207,7 @@
           <ol class="nadch-lista">
             {% for w in nadch %}
             {# t518u: powiązana aktualność → ta aktualność; inaczej kalendarz na miesiącu tego terminu z otwartym wydarzeniem #}
-            {% set nadch_href = w.akt ? base ~ '/aktualnosci?w=' ~ w.akt|url_encode : base ~ '/kalendarz?w=' ~ w.ev_id|url_encode ~ '&d=' ~ w.data_iso ~ '#cal' %}
+            {% set nadch_href = w.akt ? sch_akt_href_id(key, w.akt, base) : base ~ '/kalendarz?w=' ~ w.ev_id|url_encode ~ '&d=' ~ w.data_iso ~ '#cal' %}
             <li><a class="nadch-item" href="{{ nadch_href }}">
               <time class="nadch-data" datetime="{{ w.data_iso }}"><b>{{ w.dzien }}</b><span>{{ w.miesiac }}</span></time>
               <span class="nadch-txt">

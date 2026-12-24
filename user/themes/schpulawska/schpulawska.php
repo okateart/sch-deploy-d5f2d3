@@ -166,6 +166,17 @@ class Schpulawska extends Theme
         $f('sch_key', fn($loc) => Tresci::locKey($loc));
         $f('sch_label', fn($g) => Tresci::scopeLabel((string)$g));
         $f('sch_aktualnosci', fn($key) => Tresci::aktualnosci((string)$key));
+        // t547u: adres wpisu aktualności – przy fladze „prosto” adres z przycisku, inaczej strona wpisu ?w=<id>
+        $f('sch_akt_href', function ($a, $base) {
+            if (!is_array($a)) return (string)$base . '/aktualnosci';
+            $p = Tresci::aktProsto($a, (string)$base);
+            return $p !== '' ? $p : (string)$base . '/aktualnosci?w=' . rawurlencode((string)($a['id'] ?? ''));
+        });
+        // t547u: to samo dla „Nadchodzących wydarzeń”, gdzie znany jest tylko adres powiązanej aktualności
+        $f('sch_akt_href_id', function ($key, $id, $base) {
+            foreach (Tresci::aktualnosci((string)$key) as $a) { if ((string)$a['id'] === (string)$id) { $p = Tresci::aktProsto($a, (string)$base); if ($p !== '') return $p; } }
+            return (string)$base . '/aktualnosci?w=' . rawurlencode((string)$id);
+        });
         $f('sch_serie', fn($key) => Tresci::serie((string)$key));
         $f('sch_ostatnie_kazania', fn($key, $n = 4) => Tresci::ostatnieKazania((string)$key, (int)$n));
         $f('sch_odtwarzacz', fn($key) => Tresci::odtwarzacz((string)$key));
@@ -430,6 +441,16 @@ class Schpulawska extends Theme
             $this->serveIcs($m[1]);
             return;
         }
+        // t547u: wpis aktualności z flagą „prosto” nie ma własnej strony – ?w=<id> przekierowuje (302) pod adres z przycisku
+        if (preg_match('~^/(mokotow|ursynow)/aktualnosci$~', $path, $m) && isset($_GET['w']) && !isset($_GET['podglad'])) {
+            $wid = trim((string)$_GET['w']);
+            foreach (Tresci::aktualnosci($m[1]) as $a) {
+                if ((string)$a['id'] !== $wid) continue;
+                $cel = Tresci::aktProsto($a, (string)Tresci::locByKey($m[1])?->url(false));
+                if ($cel !== '') { $this->grav->redirect($cel, 302); return; }
+                break;
+            }
+        }
         // Dawne podstrony działów „Poznaj nas”, „Dzieci i młodzież” i „Dorośli i seniorzy” są sekcjami wspólnych stron: stare adresy kierują na kotwice.
         if (preg_match('~^/(mokotow|ursynow)/([a-z0-9-]+)$~', $path, $m)
             && !isset($_GET['podglad']) && ($uri->query('podglad') === null || $uri->query('podglad') === '')) {
@@ -460,7 +481,7 @@ class Schpulawska extends Theme
                     'id' => $a['id'], 'tytul' => $a['tytul'], 'data' => $a['data'], 'wstep' => $a['wstep'],
                     'tresc_html' => (string)$p->content(), 'obraz' => $abs($a['obraz_duzy']), 'miniatura' => $abs($a['obraz']),
                     'wyroznij' => $a['wyroznij'], 'gdzie' => $a['gdzie'], 'przyklad' => $a['przyklad'],
-                    'link' => $locRoute . '/aktualnosci?w=' . rawurlencode($a['id']),
+                    'link' => Tresci::aktProsto($a, $locRoute, true) ?: $locRoute . '/aktualnosci?w=' . rawurlencode($a['id']),
                     'przycisk' => $a['przycisk_link'] !== '' ? ['tekst' => $a['przycisk_tekst'], 'link' => $abs($a['przycisk_link'])] : null,
                 ];
             }
