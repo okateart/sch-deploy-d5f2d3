@@ -13,7 +13,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="post-page" data-post-root="{{ page.url }}" data-unlock-all="{{ unlock_all ? '1' : '0' }}" data-server-today="{{ sch_post_dzis() }}">
+{# t549u: kolor tła przewodnika z /panel/post (puste = domyślna szarość z post.css) #}
+{% set tlo_kolor = H.kolor_tla|default('')|trim %}
+<div class="post-page" {% if tlo_kolor matches '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/' %}style="--p-bg: {{ tlo_kolor }}" {% endif %}data-post-root="{{ page.url }}" data-unlock-all="{{ unlock_all ? '1' : '0' }}" data-server-today="{{ sch_post_dzis() }}">
 
   {# HERO – warstwowy kolaż w stylu plakatu DROGOWSKAZ #}
   <section class="post-hero" aria-label="{{ H.title|default('Post 2027 – DROGOWSKAZ') }}">

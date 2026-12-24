@@ -8,9 +8,11 @@
   --p-black: #171816;
   --p-asphalt: #262a2a;
   --p-asphalt-mid: #5d605f;
-  --p-canvas: #eceae3;
+  /* t549u: tło przewodnika w odcieniach szarości; --p-bg ustawia panel („Kolor tła przewodnika”), puste = domyślna szarość */
+  --p-canvas: var(--p-bg, #e9e9e9);
   --p-tape: #dedbd0;
   --p-paper: #faf9f5;
+  --p-tile: #fafafa; /* t549u: wypełnienie kafelków i kart treści – neutralna biel (przyciski zostają przy --p-paper) */
   --p-ink: #1b1d1c;
   --p-muted: #525755;
   --p-stop: #9e2a2b;
@@ -171,7 +173,7 @@
   gap: 20px; margin-bottom: 22px;
 }
 .post-progress {
-  background: var(--p-paper);
+  background: var(--p-tile);
   border: 1px solid var(--p-border);
   border-radius: 6px;
   padding: 12px 16px;
@@ -213,7 +215,7 @@
 }
 .post-tile {
   display: flex; flex-direction: column; justify-content: space-between;
-  background: var(--p-paper);
+  background: var(--p-tile);
   border: 1.5px solid var(--p-border);
   border-top: 5px solid var(--p-green);
   border-radius: 6px;
@@ -240,7 +242,7 @@
   border-top-color: var(--p-blue);
 }
 .post-tile.is-locked {
-  background: #e1dfd8;
+  background: #d6d6d6;
   border-top-color: #6d706e;
   color: #4f5351;
   cursor: not-allowed;
@@ -328,7 +330,7 @@
 
 /* ---------------- PAPER CARDS (INTRO / GUIDE / END) ---------------- */
 .post-paper {
-  background: var(--p-paper);
+  background: var(--p-tile);
   border: 1px solid var(--p-border);
   border-radius: 8px;
   padding: 34px 36px;
@@ -388,7 +390,7 @@
 
 .post-day-main { padding: 34px 0 56px; }
 .post-card {
-  background: var(--p-paper);
+  background: var(--p-tile);
   border: 1px solid var(--p-border);
   border-radius: 8px;
   padding: 26px 30px;
@@ -402,7 +404,7 @@
 
 /* SNP Bible Quote Card */
 .post-snp-card {
-  background: #f6f4ec;
+  background: #f3f3f3;
   border-left: 6px solid var(--p-green);
 }
 .post-tape-sm {
@@ -515,7 +517,7 @@
 
 /* Locked Gate */
 .post-locked-gate {
-  background: var(--p-paper); border: 1px solid var(--p-border);
+  background: var(--p-tile); border: 1px solid var(--p-border);
   border-top: 5px solid var(--p-stop);
   border-radius: 8px; padding: 40px 28px; text-align: center;
 }
@@ -525,7 +527,7 @@
 
 /* Done Bar & Day Nav */
 .post-done-bar {
-  background: var(--p-paper); border: 1px solid var(--p-border);
+  background: var(--p-tile); border: 1px solid var(--p-border);
   border-radius: 8px; padding: 20px 24px; text-align: center; margin-bottom: 22px;
 }
 .post-btn-done {

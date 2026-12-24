@@ -6420,6 +6420,14 @@ class PanelPlugin extends Plugin
             $h['tasma_tytul'] = trim((string)($_POST['tasma_tytul'] ?? 'Dni Postu i Modlitwy'));
             $h['tasma_daty'] = trim((string)($_POST['tasma_daty'] ?? '10–20 stycznia 2027'));
             $h['odblokuj_wszystkie'] = !empty($_POST['odblokuj_wszystkie']);
+            // t549u: kolor tła przewodnika; puste = domyślna szarość
+            $kt = trim((string)($_POST['kolor_tla'] ?? ''));
+            if ($kt !== '' && $kt[0] !== '#') $kt = '#' . $kt;
+            if ($kt !== '' && !preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $kt)) {
+                $postKolorBlad = 'Kolor tła przewodnika ma zły format. Wpisz go jako #e9e9e9 albo zostaw puste, żeby wrócić do domyślnej szarości.';
+                $kt = (string)($h['kolor_tla'] ?? '');
+            }
+            if ($kt !== '') $h['kolor_tla'] = strtolower($kt); else unset($h['kolor_tla']);
             $h['wstep_tytul'] = trim((string)($_POST['wstep_tytul'] ?? ''));
             $h['wskazowki_tytul'] = trim((string)($_POST['wskazowki_tytul'] ?? ''));
             $h['wskazowki'] = trim(str_replace("\r\n", "\n", (string)($_POST['wskazowki'] ?? '')));
@@ -6464,7 +6472,7 @@ class PanelPlugin extends Plugin
             }
 
             $this->writeMd($file, $h, $body);
-            $this->redirect('post', 'Zapisano ustawienia i treści przewodnika Post 2027.');
+            $this->redirect('post', !empty($postKolorBlad) ? 'Zapisano ustawienia i treści przewodnika Post 2027. Uwaga: ' . $postKolorBlad . ' Został poprzedni kolor.' : 'Zapisano ustawienia i treści przewodnika Post 2027.');
         }
 
         $dni = $this->postDayFiles();
@@ -6499,6 +6507,10 @@ class PanelPlugin extends Plugin
 
         $o .= '<div class="fld sw"><label class="switch"><input type="checkbox" name="odblokuj_wszystkie" value="1"' . ($unlock ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">Odblokuj wszystkie dni (podgląd / po poście)</span></label>'
             . '<p class="hint">Gdy wyłączony, kolejne dni otwierają się automatycznie o północy (czasu polskiego) zgodnie z datą dnia (10–20 stycznia 2027). Włącz, aby móc podejrzeć wszystkie dni przed startem albo zostawić przewodnik otwarty po zakończeniu postu.</p></div>';
+
+        $ktCur = trim((string)($h['kolor_tla'] ?? ''));
+        $o .= $this->field('kolor_tla', 'Kolor tła przewodnika', '<div style="display:flex;gap:8px;align-items:center"><input type="color" aria-label="Wybierz kolor tła" value="' . $this->h(preg_match('/^#[0-9a-fA-F]{6}$/', $ktCur) ? $ktCur : '#e9e9e9') . '" oninput="document.getElementById(\'kolor_tla\').value=this.value" style="width:52px;height:38px;padding:2px"><input id="kolor_tla" name="kolor_tla" value="' . $this->h($ktCur) . '" placeholder="#e9e9e9" maxlength="7" style="max-width:140px"></div>', 'Tło strony /post i podstron dni, w odcieniach szarości. Domyślnie #e9e9e9. Wpisz inny kolor jako #rrggbb albo wybierz go próbnikiem. Puste pole = domyślna szarość. Kolory zielony, granatowy i czerwony (przyciski, paski) się nie zmieniają.');
+        if (!empty($postKolorBlad)) $o .= '<p class="err" role="alert">' . $this->h($postKolorBlad) . '</p>';
 
         $o .= $this->field('title', 'Tytuł strony (w przeglądarce)', '<input id="title" name="title" value="' . $this->h((string)($h['title'] ?? '')) . '">', 'Wyświetlany w zakładce przeglądarki i wynikach wyszukiwania.');
         $o .= $this->field('tasma_tytul', 'Napis na jasnej taśmie (główny nagłówek)', '<input id="tasma_tytul" name="tasma_tytul" value="' . $this->h((string)($h['tasma_tytul'] ?? 'Dni Postu i Modlitwy')) . '">', 'Duży czarny napis na jasnej taśmie w nagłówku strony.');

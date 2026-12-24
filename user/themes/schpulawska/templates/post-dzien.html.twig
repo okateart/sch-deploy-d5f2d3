@@ -29,7 +29,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="post-page post-day-page"
+{# t549u: kolor tła przewodnika z /panel/post (wspólny dla /post i dni) #}
+{% set tlo_kolor = PH.kolor_tla|default('')|trim %}
+<div class="post-page post-day-page" {% if tlo_kolor matches '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/' %}style="--p-bg: {{ tlo_kolor }}" {% endif %}
      data-post-day="{{ day_num }}"
      data-post-date="{{ iso_date }}"
      data-unlock-all="{{ unlock_all ? '1' : '0' }}"
