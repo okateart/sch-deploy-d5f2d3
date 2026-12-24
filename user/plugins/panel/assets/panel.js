@@ -2009,6 +2009,14 @@ document.addEventListener('change', function (e) {
   if (sw && kol) { var f = function () { kol.hidden = !sw.checked; }; sw.addEventListener('change', f); f(); }
 })();
 
+/* t536u: przy „Stałej inicjatywie” przełącznik „Pokaż datę na karcie” jest ukryty (data nigdzie się nie pokazuje) */
+(function () {
+  var rs = document.querySelectorAll('input[name="rodzaj"]'), pd = document.querySelector('[data-pd-akt]'), note = document.querySelector('[data-pd-dzial]');
+  if (!rs.length || !pd) return;
+  var f = function () { var c = document.querySelector('input[name="rodzaj"]:checked'), dz = !!c && c.value === 'dzialanie'; pd.hidden = dz; if (note) note.hidden = !dz; };
+  rs.forEach(function (r) { r.addEventListener('change', f); }); f();
+})();
+
 /* t320: × przy odwołanych terminach i zawieszeniach – usuwa wpis z listy; zapis razem z formularzem */
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-wyj-usun]');

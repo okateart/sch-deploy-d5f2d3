@@ -23,7 +23,7 @@
     <article class="sec page-art" data-swipe-pages{% if prev %} data-prev="{{ (base ~ '/aktualnosci?w=' ~ prev.id|url_encode)|e }}"{% endif %}{% if next %} data-next="{{ (base ~ '/aktualnosci?w=' ~ next.id|url_encode)|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
       <div class="wrap narrow">
         <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/kalendarz#{{ one.rodzaj == 'dzialanie' ? 'kal-dzial' : 'kal-akt' }}">Kalendarz</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
-        <p class="eyebrow">{{ one.rodzaj == 'dzialanie' ? 'Stałe inicjatywy' : 'Aktualności' }} · {{ one.data_tekst }}</p>
+        {# t536u: stała inicjatywa bez daty (data służy tylko do kolejności) #}<p class="eyebrow">{{ one.rodzaj == 'dzialanie' ? 'Stałe inicjatywy' : 'Aktualności · ' ~ one.data_tekst }}</p>
         <h1 class="page-h1">{{ one.tytul }}</h1>
         {% if one.gdzie != 'razem' or one.przyklad %}<p class="chips">{% if one.gdzie != 'razem' %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>{% endif %}
         {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="">{% endif %}
@@ -71,7 +71,7 @@
           {% set ts = a.data ? a.data|date('U') : null %}
           <article class="card ev-card akt-card"{% if loop.index > AKT_KROK %} data-akt-ukryta{% endif %}>
             <a class="ev-card-hit" href="{{ href }}">
-              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts and (a.pokaz_date ?? true) %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
+              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts and (a.pokaz_date ?? true) and a.rodzaj != 'dzialanie' %}{# t536u: stała inicjatywa bez daty #}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
               <span class="cb"><b>{{ a.tytul }}</b>{% if a.wstep %}<span class="when">{{ a.wstep|nl2br }}</span>{% endif %}</span>
             </a>
             <div class="ev-card-actions"><a class="btn btn-line akt-czytaj" href="{{ href }}">Czytaj<span class="sr-only">: {{ a.tytul }}</span></a></div>
@@ -100,7 +100,7 @@
           {% set ts = a.data ? a.data|date('U') : null %}
           <article class="card ev-card akt-card dzialanie-card">
             <a class="ev-card-hit" href="{{ href }}">
-              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts and (a.pokaz_date ?? true) %}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
+              <span class="im">{% if a.obraz %}<img src="{{ a.obraz }}" alt="" loading="lazy" width="800" height="800">{% endif %}{% if ts and (a.pokaz_date ?? true) and a.rodzaj != 'dzialanie' %}{# t536u: stała inicjatywa bez daty #}<span class="dbadge"><b>{{ ts|date('j') }}</b><span>{{ MIES[ts|date('n') - 1] }}</span></span>{% endif %}</span>
               <span class="cb"><b>{{ a.tytul }}</b>{% if a.wstep %}<span class="when">{{ a.wstep|nl2br }}</span>{% endif %}</span>
             </a>
             <div class="ev-card-actions"><a class="btn btn-line akt-czytaj" href="{{ href }}">Czytaj<span class="sr-only">: {{ a.tytul }}</span></a></div>
