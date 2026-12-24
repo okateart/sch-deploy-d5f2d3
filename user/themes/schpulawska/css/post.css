@@ -570,3 +570,13 @@
   .post-btn, .post-tile, .post-progress-bar span { transition: none !important; }
   .post-btn:hover, .post-tile:hover { transform: none !important; }
 }
+
+/* ---------------- PODMENU SEKCJI (t545u) – komponent .pn-nav ze strony „Poznaj nas” (lok-strony.css) ---------------- */
+.post-pn-nav .pn-nav-in { justify-content: safe center; }
+.post-page .post-sec-cal,
+.post-page .post-sec-intro,
+.post-page .post-sec-guide,
+.post-page .post-sec-end { scroll-margin-top: calc(var(--pn-top, 4.4rem) + var(--pn-nav-h, 3.4rem) - 5rem + .6rem); }
+@media (max-width: 719px) {
+  .post-pn-nav .pn-nav-in { justify-content: flex-start; }
+}

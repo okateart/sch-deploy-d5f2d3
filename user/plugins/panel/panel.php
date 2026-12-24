@@ -6419,6 +6419,9 @@ class PanelPlugin extends Plugin
             $h['wskazowki'] = trim(str_replace("\r\n", "\n", (string)($_POST['wskazowki'] ?? '')));
             $h['zakonczenie_tytul'] = trim((string)($_POST['zakonczenie_tytul'] ?? ''));
             $h['zakonczenie'] = trim(str_replace("\r\n", "\n", (string)($_POST['zakonczenie'] ?? '')));
+            foreach (['menu_wstep', 'menu_wskazowki', 'menu_podsumowanie', 'przycisk_kalendarz'] as $mk) {
+                $h[$mk] = trim((string)($_POST[$mk] ?? ''));
+            }
             $body = trim(str_replace("\r\n", "\n", (string)($_POST['wstep_tresc'] ?? '')));
 
             // Wydarzenia postu
@@ -6502,6 +6505,15 @@ class PanelPlugin extends Plugin
         }
         $o .= $this->field('hero_tlo_plik', 'Własna grafika tła nagłówka (opcjonalna)', $bgHtml, 'Domyślnie używana jest grafika z plakatu DROGOWSKAZ. Wgraj plik JPG/PNG/WEBP (16:9), jeśli chcesz podmienić tło.');
 
+        $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Podmenu sekcji (pod nagłówkiem strony)</h3>'
+            . '<p class="hint">Pasek z trzema przyciskami pod grafiką nagłówka, nad napisem „Przewodnik dzień po dniu” – taki sam jak pasek tematów na stronie „Poznaj nas”. Kliknięcie przewija do wybranej części, a przyklejony pasek podświetla część, którą czytelnik właśnie czyta. Te same napisy są też małym nadtytułem nad nagłówkiem każdej części. Puste pole = napis domyślny.</p>';
+        $o .= '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">';
+        $o .= $this->field('menu_wstep', 'Przycisk 1: Słowo wstępne', '<input id="menu_wstep" name="menu_wstep" value="' . $this->h((string)($h['menu_wstep'] ?? '')) . '" placeholder="Słowo wstępne">', 'Prowadzi do wstępu (tekst poniżej w „Słowo wstępne”).');
+        $o .= $this->field('menu_wskazowki', 'Przycisk 2: Jak dobrze przeżyć ten czas', '<input id="menu_wskazowki" name="menu_wskazowki" value="' . $this->h((string)($h['menu_wskazowki'] ?? '')) . '" placeholder="Jak dobrze przeżyć ten czas">', 'Prowadzi do praktycznych wskazówek. Przycisk znika, gdy wskazówki są puste.');
+        $o .= $this->field('menu_podsumowanie', 'Przycisk 3: Podsumowanie', '<input id="menu_podsumowanie" name="menu_podsumowanie" value="' . $this->h((string)($h['menu_podsumowanie'] ?? '')) . '" placeholder="Podsumowanie">', 'Prowadzi do części „Gdy post się skończy”. Przycisk znika, gdy tekst podsumowania jest pusty.');
+        $o .= '</div>';
+        $o .= $this->field('przycisk_kalendarz', 'Napis na przycisku pod każdą częścią', '<input id="przycisk_kalendarz" name="przycisk_kalendarz" value="' . $this->h((string)($h['przycisk_kalendarz'] ?? '')) . '" placeholder="Przejdź do kalendarza dni ↑">', 'Zielony przycisk na końcu każdej z trzech części. Przewija stronę do kalendarza 11 dni.');
+
         $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Słowo wstępne</h3>';
         $o .= $this->field('wstep_tytul', 'Nagłówek wstępu', '<input id="wstep_tytul" name="wstep_tytul" value="' . $this->h((string)($h['wstep_tytul'] ?? '')) . '">', '');
         $o .= $this->field('wstep_tresc', 'Treść wstępu', '<textarea id="wstep_tresc" name="wstep_tresc" rows="10">' . $this->h(trim($body)) . '</textarea>', 'Akapity oddzielaj pustą linią.');
@@ -6512,7 +6524,7 @@ class PanelPlugin extends Plugin
 
         $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Gdy post się skończy</h3>';
         $o .= $this->field('zakonczenie_tytul', 'Nagłówek zakończenia', '<input id="zakonczenie_tytul" name="zakonczenie_tytul" value="' . $this->h((string)($h['zakonczenie_tytul'] ?? '')) . '">', '');
-        $o .= $this->field('zakonczenie', 'Tekst podsumowania', '<textarea id="zakonczenie" name="zakonczenie" rows="8">' . $this->h((string)($h['zakonczenie'] ?? '')) . '</textarea>', 'Punkty listy zaczynaj od myślnika (- ).');
+        $o .= $this->field('zakonczenie', 'Tekst podsumowania', '<textarea id="zakonczenie" name="zakonczenie" rows="8">' . $this->h((string)($h['zakonczenie'] ?? '')) . '</textarea>', 'Część „Podsumowanie” z podmenu. Punkty listy zaczynaj od myślnika (- ). Gdy pole jest puste, część i jej przycisk w podmenu są ukryte.');
 
         $o .= '<hr style="margin:20px 0;border:0;border-top:1px solid #e1e4e8"><h3>Kluczowe wydarzenia postu</h3>'
             . '<p class="hint">Wyświetlane w ciemnym pasie „Kalendarz postu” z linkiem do Kalendarza Kościoła.</p>';

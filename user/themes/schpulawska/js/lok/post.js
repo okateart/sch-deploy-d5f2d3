@@ -174,6 +174,55 @@
     }
   }
 
+  /* ---------------- PODMENU SEKCJI (pasek „Poznaj nas”, data-pn-nav) – t545u ----------------
+     poznaj.js przewija do sekcji i podświetla ostatnią sekcję, której początek minął pasek.
+     Tu poprawiamy dwie sytuacje tej strony: sekcje są POD kalendarzem, więc po powrocie do kalendarza
+     (przycisk „Przejdź do kalendarza dni”) żadna pozycja nie powinna być podświetlona; a ostatnia sekcja
+     („Podsumowanie”) bywa za krótka, by jej początek doszedł do paska – wtedy podświetlamy ją na dole strony. */
+  var pnNav = root.querySelector('[data-pn-nav]');
+  if (pnNav) {
+    var reduceM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pnLinks = [].slice.call(pnNav.querySelectorAll('[data-pn-link]'));
+    var pnSecs = [].slice.call(root.querySelectorAll('[data-pn-sec]'));
+    var topBar = document.querySelector('.top');
+    function pnMark(id) {
+      pnLinks.forEach(function (l) {
+        var on = l.getAttribute('data-pn-link') === id;
+        l.classList.toggle('is-on', on);
+        if (on) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current');
+      });
+    }
+    function pnSync() {
+      if (!pnSecs.length) return;
+      var line = (topBar ? topBar.getBoundingClientRect().height : 0) + pnNav.getBoundingClientRect().height + 40;
+      var first = pnSecs[0].getBoundingClientRect();
+      var last = pnSecs[pnSecs.length - 1].getBoundingClientRect();
+      var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (first.top > line) { pnMark(''); return; }            // kalendarz / wydarzenia nad sekcjami
+      if (atBottom && last.top < window.innerHeight) { pnMark(pnSecs[pnSecs.length - 1].id); return; }
+      var id = '';
+      pnSecs.forEach(function (s) { if (s.getBoundingClientRect().top <= line) id = s.id; });
+      if (id) pnMark(id);
+    }
+    // po poznaj.js (ten sam scroll) – uruchamiamy w następnej klatce
+    window.addEventListener('scroll', function () { window.requestAnimationFrame(pnSync); }, { passive: true });
+    window.addEventListener('resize', function () { window.requestAnimationFrame(pnSync); });
+    pnNav.addEventListener('click', function () { setTimeout(pnSync, reduceM ? 60 : 900); });
+    window.addEventListener('load', pnSync);
+    setTimeout(pnSync, 80);
+
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('a[href="#kalendarz-postu"]');
+      if (!b) return;
+      var cal = document.getElementById('kalendarz-postu');
+      if (!cal) return;
+      e.preventDefault();
+      cal.scrollIntoView({ behavior: reduceM ? 'auto' : 'smooth', block: 'start' });
+      if (history.replaceState) history.replaceState(null, '', '#kalendarz-postu');
+      setTimeout(pnSync, reduceM ? 60 : 900);
+    });
+  }
+
   /* ---------------- NOTATKI (WSPÓLNE DLA /post i /post/dzien-N) ---------------- */
   var textareas = root.querySelectorAll('textarea[data-post-note]');
   textareas.forEach(function (ta) {

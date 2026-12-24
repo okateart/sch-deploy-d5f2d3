@@ -45,6 +45,19 @@
     </div>
   </section>
 
+  {# PODMENU SEKCJI – ten sam komponent co pasek tematów na stronie „Poznaj nas” (pn-nav + js/lok/poznaj.js), t545u #}
+  {% set menu_wstep = H.menu_wstep|default('')|trim ?: 'Słowo wstępne' %}
+  {% set menu_wskazowki = H.menu_wskazowki|default('')|trim ?: 'Jak dobrze przeżyć ten czas' %}
+  {% set menu_podsumowanie = H.menu_podsumowanie|default('')|trim ?: 'Podsumowanie' %}
+  {% set btn_kal_txt = H.przycisk_kalendarz|default('')|trim ?: 'Przejdź do kalendarza dni ↑' %}
+  <nav class="pn-nav post-pn-nav" aria-label="Części przewodnika" data-pn-nav>
+    <div class="pn-nav-in">
+      <a href="#wstep" data-pn-link="wstep">{{ menu_wstep }}</a>
+      {% if H.wskazowki %}<a href="#wskazowki" data-pn-link="wskazowki">{{ menu_wskazowki }}</a>{% endif %}
+      {% if H.zakonczenie %}<a href="#zakonczenie" data-pn-link="zakonczenie">{{ menu_podsumowanie }}</a>{% endif %}
+    </div>
+  </nav>
+
   {# KLIKALNY KALENDARZ 11 DNI #}
   <section class="post-sec post-sec-cal" id="kalendarz-postu" aria-labelledby="post-cal-h">
     <div class="post-wrap">
@@ -134,16 +147,16 @@
   {% endif %}
 
   {# WSTĘP #}
-  <section class="post-sec post-sec-intro" id="wstep" aria-labelledby="post-wstep-h">
+  <section class="post-sec post-sec-intro" id="wstep" aria-labelledby="post-wstep-h" data-pn-sec>
     <div class="post-wrap post-narrow">
       <div class="post-paper">
-        <span class="post-eyebrow">Słowo wstępne</span>
+        <span class="post-eyebrow">{{ menu_wstep }}</span>
         <h2 id="post-wstep-h">{{ H.wstep_tytul|default('DROGOWSKAZ – nie zatrzymuj Ewangelii dla siebie') }}</h2>
         <div class="post-prose">
           {{ page.content|raw }}
         </div>
         <div class="post-paper-foot">
-          <a class="post-btn post-btn-green" href="#kalendarz-postu">Przejdź do kalendarza dni ↑</a>
+          <a class="post-btn post-btn-green" href="#kalendarz-postu" data-post-to-cal>{{ btn_kal_txt }}</a>
         </div>
       </div>
     </div>
@@ -151,13 +164,16 @@
 
   {# PRAKTYCZNE WSKAZÓWKI #}
   {% if H.wskazowki %}
-  <section class="post-sec post-sec-guide" id="wskazowki" aria-labelledby="post-wsk-h">
+  <section class="post-sec post-sec-guide" id="wskazowki" aria-labelledby="post-wsk-h" data-pn-sec>
     <div class="post-wrap post-narrow">
       <div class="post-paper post-paper-guide">
-        <span class="post-eyebrow">Jak dobrze przeżyć ten czas</span>
+        <span class="post-eyebrow">{{ menu_wskazowki }}</span>
         <h2 id="post-wsk-h">{{ H.wskazowki_tytul|default('Post i modlitwa – praktyczne wskazówki') }}</h2>
         <div class="post-prose">
           {{ sch_post_md(H.wskazowki)|raw }}
+        </div>
+        <div class="post-paper-foot">
+          <a class="post-btn post-btn-green" href="#kalendarz-postu" data-post-to-cal>{{ btn_kal_txt }}</a>
         </div>
       </div>
     </div>
@@ -166,10 +182,10 @@
 
   {# GDY POST SIĘ SKOŃCZY #}
   {% if H.zakonczenie %}
-  <section class="post-sec post-sec-end" id="zakonczenie" aria-labelledby="post-end-h">
+  <section class="post-sec post-sec-end" id="zakonczenie" aria-labelledby="post-end-h" data-pn-sec>
     <div class="post-wrap post-narrow">
       <div class="post-paper post-paper-end">
-        <span class="post-eyebrow">Podsumowanie</span>
+        <span class="post-eyebrow">{{ menu_podsumowanie }}</span>
         <h2 id="post-end-h">{{ H.zakonczenie_tytul|default('Gdy post się skończy') }}</h2>
         <div class="post-prose">
           {{ sch_post_md(H.zakonczenie)|raw }}
@@ -182,6 +198,9 @@
             <span>Dane zapisują się lokalnie w tej przeglądarce.</span>
           </div>
         </div>
+        <div class="post-paper-foot">
+          <a class="post-btn post-btn-green" href="#kalendarz-postu" data-post-to-cal>{{ btn_kal_txt }}</a>
+        </div>
       </div>
     </div>
   </section>
@@ -191,5 +210,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url('theme://js/lok/poznaj.js') }}?v={{ asset_ver('theme://js/lok/poznaj.js') }}"></script>
 <script defer src="{{ url('theme://js/lok/post.js') }}?v={{ asset_ver('theme://js/lok/post.js') }}"></script>
 {% endblock %}
