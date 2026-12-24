@@ -1276,6 +1276,7 @@ document.addEventListener('change', function (e) {
     sig += inp && inp.files && inp.files[0] ? 'file:' + inp.files[0].name + inp.files[0].size : '';
     var tb = form.querySelector('input[name="tlo_grafika"]');
     sig += tb && tb.files && tb.files[0] ? 'tlo:' + tb.files[0].name + tb.files[0].size : '';
+    ['naglowek_plik', 'naglowek_film_plik'].forEach(function (n) { var x = form.querySelector('input[name="' + n + '"]'); sig += x && x.files && x.files[0] ? n + ':' + x.files[0].name + x.files[0].size : ''; }); // t537u
     if (sig === last) return;
     last = sig;
     setStatus('Odświeżam podgląd…');
@@ -2976,4 +2977,76 @@ document.addEventListener('click', function (e) {
   if (still) { draw(0,0); return; }
   raf = requestAnimationFrame(loop);
   document.addEventListener('visibilitychange', function(){ if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(loop); } });
+})();
+
+/* t537u: karta „Nagłówek wpisu” – pokazywanie pól zależnie od tła i koloru, opisy suwaków. */
+(function () {
+  var form = document.querySelector('form.form input[name="naglowek_form"]');
+  form = form && form.form;
+  if (!form) return;
+  function tlo() { var r = form.querySelector('input[name="naglowek_tlo"]:checked'); return r ? r.value : 'brak'; }
+  function sync() {
+    var t = tlo();
+    form.querySelectorAll('[data-nh-graf]').forEach(function (e) { e.hidden = t === 'brak'; });
+    form.querySelectorAll('[data-nh-film]').forEach(function (e) { e.hidden = t !== 'film'; });
+    form.querySelectorAll('[data-nh-ust]').forEach(function (e) { e.hidden = t === 'brak'; });
+    form.querySelectorAll('[data-nh-lbl-g]').forEach(function (e) { e.hidden = t === 'film'; });
+    form.querySelectorAll('[data-nh-lbl-f]').forEach(function (e) { e.hidden = t !== 'film'; });
+    var k = form.querySelector('input[name="naglowek_kolor"]:checked');
+    form.querySelectorAll('[data-nh-hex]').forEach(function (e) { e.hidden = !k || k.value !== 'wlasny'; });
+  }
+  function opis(inp) {
+    var out = inp.parentNode.querySelector('output'); if (!out) return;
+    var v = parseInt(inp.value, 10) || 0;
+    out.textContent = inp.getAttribute('data-nh-out') === 'px' ? v + ' px' : (v > 0 ? 'przyciemnienie ' + v + '%' : (v < 0 ? 'rozjaśnienie ' + (-v) + '%' : 'bez zmian'));
+  }
+  form.querySelectorAll('[data-nh-out]').forEach(function (i) { i.addEventListener('input', function () { opis(i); }); opis(i); });
+  form.addEventListener('change', sync);
+  sync();
+})();
+
+/* t537u/t538u: podgląd na żywo – nowa grafika/film nagłówka z dysku (blob) oraz ukryte zdjęcie wpisu przy wyłączonym „Pokaż to zdjęcie też na górze wpisu”. */
+(function () {
+  var box = document.querySelector('[data-podglad]');
+  var form = box && box.querySelector('form.form');
+  if (!box || !form || !form.querySelector('input[name="naglowek_form"]')) return;
+  var frame = box.querySelector('.ed-prev-frame');
+  var imgUrl = '', vidUrl = '', imgF = null, vidF = null;
+  function blob(inp, cur, url) {
+    if (cur === inp.files[0] && url) return url;
+    if (url) try { URL.revokeObjectURL(url); } catch (e) {}
+    return URL.createObjectURL(inp.files[0]);
+  }
+  function apply() {
+    var doc = frame && frame.contentDocument;
+    if (!doc) return;
+    var ong = form.querySelector('input[name="obraz_na_gorze"]');
+    if (ong && !ong.checked) doc.querySelectorAll('[data-pv-slot="zdjecie"]').forEach(function (i) { i.hidden = true; });
+    var hd = doc.querySelector('[data-pv-slot="naglowek"]');
+    if (!hd) return;
+    var media = hd.querySelector('.art-nh-media');
+    var gi = form.querySelector('input[name="naglowek_plik"]');
+    if (gi && gi.files && gi.files[0] && media) {
+      imgUrl = blob(gi, imgF, imgUrl); imgF = gi.files[0];
+      var im = hd.querySelector('.art-nh-img');
+      if (!im) { im = doc.createElement('img'); im.className = 'art-nh-img'; im.alt = ''; media.insertBefore(im, media.firstChild); }
+      im.src = imgUrl;
+      var v0 = hd.querySelector('video.art-nh-video'); if (v0) v0.setAttribute('poster', imgUrl);
+    }
+    var vi = form.querySelector('input[name="naglowek_film_plik"]');
+    var t = form.querySelector('input[name="naglowek_tlo"]:checked');
+    if (vi && vi.files && vi.files[0] && media && t && t.value === 'film') {
+      vidUrl = blob(vi, vidF, vidUrl); vidF = vi.files[0];
+      media.querySelectorAll('iframe.art-nh-yt').forEach(function (f) { f.remove(); });
+      var v = hd.querySelector('video.art-nh-video');
+      if (!v) {
+        v = doc.createElement('video'); v.className = 'art-nh-video';
+        v.muted = true; v.loop = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+        media.insertBefore(v, media.querySelector('.art-nh-ov'));
+      } else { v.innerHTML = ''; }
+      v.src = vidUrl;
+      try { v.play(); } catch (e) {}
+    }
+  }
+  if (frame) frame.addEventListener('load', function () { setTimeout(apply, 0); });
 })();

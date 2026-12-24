@@ -564,3 +564,29 @@ main a[href^="http"] { overflow-wrap: anywhere; }
 .gs-prev { left: .7rem; } .gs-next { right: .7rem; }
 @media (max-width: 720px) { .gs-siatka { grid-template-columns: minmax(0, 1fr); } .gs-pokaz { aspect-ratio: 4 / 3; } }
 @media (prefers-reduced-motion: reduce) { .gs-slajd, .gs-slajd img { transition: none !important; animation: none !important; } }
+
+/* t537u: „Nagłówek wpisu” – góra pojedynczej aktualności na własnej grafice albo filmie w tle (ustawiane w panelu, karta „Nagłówek wpisu”).
+   Bez ustawienia strona wygląda jak dotąd. Wysokość --nh-h (200–700 px), na telefonie najwyżej 80% wysokości ekranu. */
+.page-art-nh { padding-top: 0; }
+.page-art-nh { padding-left: 0; padding-right: 0; } /* pas tła na całą szerokość (sekcja .sec ma boczne odstępy) */
+.page-art-nh .wrap.narrow { padding-left: var(--pad); padding-right: var(--pad); }
+.art-nh { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: var(--nh-h, 380px); overflow: hidden; background: var(--nh-base, #2b2b2b); color: var(--nh-fg, #fff); }
+.art-nh-srodek { align-items: center; text-align: center; }
+.art-nh-srodek .chips { justify-content: center; }
+.art-nh-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.art-nh-img, .art-nh-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; margin: 0; border: 0; }
+.art-nh-yt { position: absolute; top: 50%; left: 50%; width: 100vw; height: 56.25vw; min-width: 177.78vh; min-height: 100%; transform: translate(-50%, -50%) scale(1.25); border: 0; pointer-events: none; }
+.art-nh-ov { position: absolute; inset: 0; background: var(--nh-ov, rgba(8,10,18,.35)); }
+.art-nh-in { position: relative; width: 100%; padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1.6rem, 4vw, 2.8rem); }
+.art-nh-srodek .art-nh-in { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+.art-nh .crumbs, .art-nh .crumbs a, .art-nh .crumbs span { color: var(--nh-fg, #fff); }
+.art-nh .crumbs a:hover, .art-nh .crumbs a:focus-visible { text-decoration: underline; }
+.art-nh .eyebrow, .art-nh .page-h1 { color: var(--nh-fg, #fff); }
+.art-nh .page-h1 { margin-bottom: .8rem; text-shadow: 0 1px 14px rgba(0,0,0,.18); }
+.art-nh-ciemny .page-h1 { text-shadow: 0 1px 14px rgba(255,255,255,.25); }
+.art-nh .chips { margin-bottom: 0; }
+.art-nh .chip, .art-nh .chip-scope, .art-nh .chip-hi { background: var(--nh-chip-bg, rgba(255,255,255,.16)); color: var(--nh-fg, #fff); box-shadow: inset 0 0 0 1px var(--nh-chip-line, rgba(255,255,255,.55)); }
+.page-art-nh > .wrap.narrow { padding-top: clamp(1.4rem, 3.5vw, 2.4rem); }
+@media (max-width: 640px) { .art-nh { min-height: min(var(--nh-h, 380px), 80vh); } .art-nh-in { padding-top: 1.6rem; padding-bottom: 1.4rem; } }
+/* osoby z wyłączonymi animacjami widzą kadr zastępczy (grafikę albo miniaturę YouTube) zamiast filmu */
+@media (prefers-reduced-motion: reduce) { .art-nh-video, .art-nh-yt { display: none; } }

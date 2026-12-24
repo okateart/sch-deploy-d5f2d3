@@ -22,6 +22,7 @@ require_once __DIR__ . '/classes/KolorKal.php';
 require_once __DIR__ . '/classes/HeroZestawy.php';
 require_once __DIR__ . '/classes/PortalOdliczanie.php';
 require_once __DIR__ . '/classes/CoRobimy.php';
+require_once __DIR__ . '/classes/NaglowekWpisu.php';
 
 /**
  * Motyw Społeczności Chrześcijańskiej Puławska: portal (strona wyboru lokalizacji) oraz strony lokalizacji
@@ -234,6 +235,19 @@ class Schpulawska extends Theme
         $f('sch_cytat', fn($s) => Tresci::cytat($s));
         $f('sch_bez_duplikatu_naglowka', fn($html, $tytul = '') => Tresci::bezDuplikatuNaglowka((string)$html, $tytul));
         $f('sch_bez_duplikatu_obrazu', fn($page, $html = '', $obraz = '') => Tresci::bezDuplikatuObrazu($page, (string)$html, $obraz));
+        // t537u: „Nagłówek wpisu” (grafika/film w tle góry wpisu) dla strony wpisu; null = jak dotąd
+        $f('sch_naglowek_wpisu', function ($page) {
+            if (!$page || !is_object($page) || !method_exists($page, 'header')) return null;
+            $dir = (string)$page->path();
+            $root = rtrim((string)realpath((string)$this->grav['locator']->findResource('page://', true)), '/');
+            $real = (string)realpath($dir);
+            if ($dir === '' || $root === '' || !str_starts_with($real . '/', $root . '/')) return null;
+            $rel = trim(substr($real, strlen($root)), '/');
+            $url = rtrim((string)$this->grav['uri']->rootUrl(false), '/') . '/user/pages/' . implode('/', array_map('rawurlencode', explode('/', $rel)));
+            return \Grav\Theme\Schpulawska\NaglowekWpisu::dane((array)$page->header(), $real, $url);
+        });
+        // t538u: czy zdjęcie wpisu („obraz”) pokazuje się też na górze wpisu (brak pola = tak)
+        $f('sch_obraz_na_gorze', fn($page) => !$page || !is_object($page) || !method_exists($page, 'header') || \Grav\Theme\Schpulawska\NaglowekWpisu::obrazNaGorze((array)$page->header()));
         $f('sch_jako_lista', fn($v) => \Grav\Theme\Schpulawska\Wybor::jakoLista($v));
         $f('sch_lista_pl', fn($v, $male = false) => \Grav\Theme\Schpulawska\Wybor::złącz(\Grav\Theme\Schpulawska\Wybor::jakoLista($v), (bool)$male));
         $f('sch_dni', fn($v) => \Grav\Theme\Schpulawska\Wybor::dni($v));

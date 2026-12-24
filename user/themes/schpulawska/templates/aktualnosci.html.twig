@@ -20,14 +20,16 @@
     {% if prev and next and prev.id == next.id %}{% set prev = null %}{% endif %}
     {% if next and next.id == one.id %}{% set next = null %}{% endif %}
     {% if prev and prev.id == one.id %}{% set prev = null %}{% endif %}
-    <article class="sec page-art" data-swipe-pages{% if prev %} data-prev="{{ (base ~ '/aktualnosci?w=' ~ prev.id|url_encode)|e }}"{% endif %}{% if next %} data-next="{{ (base ~ '/aktualnosci?w=' ~ next.id|url_encode)|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
+    <article class="sec page-art{% if sch_naglowek_wpisu(one._page) %} page-art-nh{% endif %}" data-swipe-pages{% if prev %} data-prev="{{ (base ~ '/aktualnosci?w=' ~ prev.id|url_encode)|e }}"{% endif %}{% if next %} data-next="{{ (base ~ '/aktualnosci?w=' ~ next.id|url_encode)|e }}"{% endif %} aria-label="Aktualność, przesuń w bok, aby zobaczyć następną">
+      {# t537u: „Nagłówek wpisu” – własna grafika albo film w tle góry wpisu (ustawiane w panelu); bez ustawienia jak dotąd #}
+      {% set nh = sch_naglowek_wpisu(one._page) %}
+      {% if nh %}{% include 'partials/lok/naglowek-wpisu.html.twig' with { nh: nh, one: one, base: base, okruszki: 'kalendarz' } only %}{% endif %}
       <div class="wrap narrow">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/kalendarz#{{ one.rodzaj == 'dzialanie' ? 'kal-dzial' : 'kal-akt' }}">Kalendarz</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
-        {# t536u: stała inicjatywa bez daty (data służy tylko do kolejności) #}<p class="eyebrow">{{ one.rodzaj == 'dzialanie' ? 'Stałe inicjatywy' : 'Aktualności · ' ~ one.data_tekst }}</p>
-        <h1 class="page-h1">{{ one.tytul }}</h1>
-        {% if one.gdzie != 'razem' or one.przyklad %}<p class="chips">{% if one.gdzie != 'razem' %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>{% endif %}
-        {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="">{% endif %}
-        <div class="prose">{{ sch_bez_duplikatu_naglowka(sch_bez_duplikatu_obrazu(one._page, one._page.content, one._page.header.obraz), one.tytul)|raw }}</div>
+        {% if not nh %}{% include 'partials/lok/naglowek-wpisu.html.twig' with { nh: null, one: one, base: base, okruszki: 'kalendarz' } only %}{% endif %}
+        {% if not nh %}{% if one.gdzie != 'razem' or one.przyklad %}<p class="chips">{% if one.gdzie != 'razem' %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>{% endif %}{% endif %}
+        {# t538u: „Pokaż to zdjęcie też na górze wpisu” wyłączone = zdjęcie tylko na kartach #}
+        {% if one.obraz_duzy and sch_obraz_na_gorze(one._page) %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="">{% endif %}
+        <div class="prose">{{ sch_bez_duplikatu_naglowka(sch_bez_duplikatu_obrazu(one._page, one._page.content, sch_obraz_na_gorze(one._page) ? one._page.header.obraz : ''), one.tytul)|raw }}</div>
         <p class="row">
           {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}
           {% if one.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ one.id|url_encode) }}{% endif %}

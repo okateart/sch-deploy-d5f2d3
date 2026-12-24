@@ -1,0 +1,32 @@
+{# t537u: góra pojedynczego wpisu Aktualności.
+   nh = null → jak dotąd (okruszki, nadtytuł, tytuł i etykieta w kolumnie treści).
+   nh = dane z NaglowekWpisu::dane → pas na całą szerokość z grafiką albo filmem w tle i tym samym nagłówkiem na nim.
+   Parametry: one, base, okruszki ('kalendarz' na stronie wpisu, 'aktualnosci' w podglądzie panelu), pv (true w podglądzie). #}
+{% set dz = (one.rodzaj ?? '') == 'dzialanie' %}
+{% set okr = okruszki|default('kalendarz') %}
+{% macro tresc(one, base, dz, okr) %}
+        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › {% if okr == 'aktualnosci' %}<a href="{{ base }}/aktualnosci">Aktualności</a>{% else %}<a href="{{ base }}/kalendarz#{{ dz ? 'kal-dzial' : 'kal-akt' }}">Kalendarz</a>{% endif %} › <span aria-current="page">{{ one.tytul }}</span></nav>
+        {# t536u: stała inicjatywa bez daty (data służy tylko do kolejności) #}<p class="eyebrow">{{ dz ? 'Stałe inicjatywy' : 'Aktualności · ' ~ one.data_tekst }}</p>
+        <h1 class="page-h1">{{ one.tytul }}</h1>
+{% endmacro %}
+{% import _self as nhm %}
+{% if nh %}
+      <header class="art-nh art-nh-{{ nh.tlo }} {{ nh.jasny ? 'art-nh-jasny' : 'art-nh-ciemny' }} art-nh-{{ nh.poz }}" style="{{ nh.style }}" data-nh-tlo="{{ nh.tlo }}"{% if podglad_pv|default(false) %} data-pv-slot="naglowek"{% endif %}>
+        <div class="art-nh-media" aria-hidden="true">
+          {% if nh.img %}<img class="art-nh-img" src="{{ nh.img }}" alt="" decoding="async"{% if podglad_pv|default(false) %} data-pv-slot="naglowek-img"{% endif %}>
+          {% elseif nh.yt %}<img class="art-nh-img art-nh-yt-kadr" src="{{ nh.yt_poster }}" alt="" decoding="async">
+          {% endif %}
+          {% if nh.film %}<video class="art-nh-video" autoplay muted loop playsinline preload="metadata"{% if nh.img %} poster="{{ nh.img }}"{% endif %}{% if podglad_pv|default(false) %} data-pv-slot="naglowek-film"{% endif %}><source src="{{ nh.film }}" type="{{ nh.film_typ }}"></video>
+          {% elseif nh.yt %}<iframe class="art-nh-yt" src="https://www.youtube-nocookie.com/embed/{{ nh.yt }}?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={{ nh.yt }}&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;disablekb=1&amp;iv_load_policy=3" title="" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>
+          {% endif %}
+          <span class="art-nh-ov"></span>
+        </div>
+        <div class="wrap narrow art-nh-in">
+{{ nhm.tresc(one, base, dz, okr) }}
+        {% if podglad_pv|default(false) %}<p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}</p>
+        {% elseif one.gdzie != 'razem' or one.przyklad %}<p class="chips">{% if one.gdzie != 'razem' %}<span class="chip">{{ one.etykieta }}</span>{% endif %}{% if one.przyklad %}<span class="chip chip-hi">PRZYKŁAD</span>{% endif %}</p>{% endif %}
+        </div>
+      </header>
+{% else %}
+{{ nhm.tresc(one, base, dz, okr) }}
+{% endif %}

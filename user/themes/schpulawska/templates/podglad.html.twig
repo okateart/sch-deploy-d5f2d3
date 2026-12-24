@@ -8,13 +8,15 @@
 {% import 'partials/lok/macros.html.twig' as m %}
 {% if typ == 'aktualnosc' %}
   {% if widok != 'karta' %}
-    <article class="sec page-art">
+    {# t537u: „Nagłówek wpisu” z niezapisanych pól formularza (one.nh), jak na stronie wpisu #}
+    <article class="sec page-art{{ (one.nh ?? null) ? ' page-art-nh' : '' }}">
+    {% set nh = one.nh ?? null %}
+      {% if nh %}{% include 'partials/lok/naglowek-wpisu.html.twig' with { nh: nh, one: one, base: base, okruszki: 'aktualnosci', podglad_pv: true } only %}{% endif %}
       <div class="wrap narrow">
-        <nav class="crumbs" aria-label="Okruszki"><a href="{{ base }}">Strona główna</a> › <a href="{{ base }}/aktualnosci">Aktualności</a> › <span aria-current="page">{{ one.tytul }}</span></nav>
-        {# t536u: jak na stronie wpisu – stała inicjatywa bez daty #}<p class="eyebrow">{{ (one.rodzaj ?? '') == 'dzialanie' ? 'Stałe inicjatywy' : 'Aktualności · ' ~ one.data_tekst }}</p>
-        <h1 class="page-h1">{{ one.tytul }}</h1>
-        <p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}</p>
-        {% if one.obraz_duzy %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
+        {% if not nh %}{% include 'partials/lok/naglowek-wpisu.html.twig' with { nh: null, one: one, base: base, okruszki: 'aktualnosci' } only %}{% endif %}
+        {% if not nh %}<p class="chips">{% if one.gdzie == 'razem' %}<span class="chip chip-scope">Mokotów + Ursynów</span>{% else %}<span class="chip">{{ one.etykieta }}</span>{% endif %}</p>{% endif %}
+        {# t538u: wyłączone „Pokaż to zdjęcie też na górze wpisu” = zdjęcie tylko na kartach #}
+        {% if one.obraz_duzy and (one.obraz_na_gorze ?? true) %}<img class="page-hero-img" src="{{ one.obraz_duzy }}" alt="" data-pv-slot="zdjecie">{% else %}<img class="page-hero-img" src="" alt="" data-pv-slot="zdjecie" hidden>{% endif %}
         <div class="prose">{{ one.tresc_html|raw }}</div>
         <p class="row">
           {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}

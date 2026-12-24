@@ -76,7 +76,48 @@ class Podglad
             'wyr_kolejnosc' => (isset($p['wyroznij_kolejnosc']) && ctype_digit((string)$p['wyroznij_kolejnosc']) && (int)$p['wyroznij_kolejnosc'] > 0) ? (int)$p['wyroznij_kolejnosc'] : null,
             'archiwum' => !empty($p['archiwum']),
             'rodzaj' => (($p['rodzaj'] ?? '') === 'dzialanie') ? 'dzialanie' : 'aktualnosc',
+            // t537u / t538u
+            'nh' => $this->naglowekWpisu($p, $file),
+            'obraz_na_gorze' => !isset($p['obraz_na_gorze_form']) || (isset($p['obraz_na_gorze']) && $p['obraz_na_gorze'] !== ''),
         ];
+    }
+
+    /** t537u: „Nagłówek wpisu” z niezapisanych pól. Nowe pliki z dysku wstawia panel.js lokalnie (blob:), galeria – adres z galerii. */
+    private function naglowekWpisu(array $p, ?string $file): ?array
+    {
+        if (!isset($p['naglowek_form'])) return null;
+        foreach (['Wyroznienie', 'NaglowekWpisu'] as $c) {
+            $f = GRAV_ROOT . '/user/themes/schpulawska/classes/' . $c . '.php';
+            if (!class_exists('\\Grav\\Theme\\Schpulawska\\' . $c) && is_file($f)) require_once $f;
+        }
+        $N = '\\Grav\\Theme\\Schpulawska\\NaglowekWpisu';
+        $h = $file ? (($this->ctx['readMd'])($file))[0] : [];
+        foreach (['naglowek_tlo', 'naglowek_wysokosc', 'naglowek_przyciemnienie', 'naglowek_kolor', 'naglowek_pozycja'] as $k) if (isset($p[$k])) $h[$k] = $p[$k];
+        $hx = trim((string)($p['naglowek_kolor_hex'] ?? ''));
+        if ($hx !== '') $h['naglowek_kolor_hex'] = $hx;
+        $ov = [];
+        $gal = trim((string)($p['naglowek_galeria'] ?? ''));
+        if ($gal !== '') {
+            $G = $this->ctx['galeria'];
+            $z = $G->znajdz($gal) ?? $G->poNazwie(basename($gal));
+            if ($z && (string)($z['rel'] ?? '') !== '') {
+                $ov['plik_url'] = $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', (string)$z['rel'])));
+                $ov['plik_path'] = $G->sciezka($z);
+            }
+        } elseif (!empty($p['naglowek_usun_plik'])) {
+            $ov['bez_pliku'] = true;
+        }
+        if (!empty($p['naglowek_usun_film'])) $ov['film'] = '';
+        elseif (isset($p['naglowek_film'])) {
+            $yt = trim((string)$p['naglowek_film']);
+            $zapisany = trim((string)($h['naglowek_film'] ?? ''));
+            if ($yt !== '') $ov['film'] = $yt;
+            elseif ($zapisany !== '' && !$N::jestPlikiemFilmu($zapisany)) $ov['film'] = '';
+        }
+        $dir = $file ? dirname($file) : '';
+        $rel = $dir !== '' ? $this->relFromPages($dir) : null;
+        $dirUrl = $rel !== null ? $this->ctx['pagesUrl'] . implode('/', array_map('rawurlencode', explode('/', $rel))) : '';
+        try { return $N::dane($h, $dir, $dirUrl, $ov); } catch (\Throwable $e) { return null; }
     }
 
     /** Tło wyróżnienia z niezapisanych pól formularza (ta sama logika co na stronie głównej). */

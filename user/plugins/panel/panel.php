@@ -341,7 +341,7 @@ class PanelPlugin extends Plugin
         $fonts = $wIframe ? " font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;" : " font-src 'self' data:; style-src 'self' 'unsafe-inline';";
         $frames = "'self' blob: https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com";
         $anc = $wIframe ? "'self'" : "'none'";
-        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:;" . $fonts . " script-src 'self' 'unsafe-inline'; frame-src $frames; frame-ancestors $anc; form-action 'self'; base-uri 'self'; object-src 'none'");
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:;" . $fonts . " script-src 'self' 'unsafe-inline'; frame-src $frames; frame-ancestors $anc; form-action 'self'; base-uri 'self'; object-src 'none'; media-src 'self' blob:"); // t537u: nowy film nagłówka w podglądzie (blob:)
     }
 
     /* ---------------------------- logowanie ---------------------------- */
@@ -2025,6 +2025,8 @@ class PanelPlugin extends Plugin
                 if (!empty($_POST['archiwum'])) $nh['archiwum'] = true; else unset($nh['archiwum']);
                 $nh['na_glownej'] = !empty($_POST['na_glownej']);
                 $nh['pokaz_date'] = !empty($_POST['pokaz_date']);
+                // t538u: przełącznik jest tylko w formularzu edycji (ukryte pole „obraz_na_gorze_form”); brak pola = włączone
+                if (!empty($_POST['obraz_na_gorze_form'])) { if (!empty($_POST['obraz_na_gorze'])) unset($nh['obraz_na_gorze']); else $nh['obraz_na_gorze'] = false; }
                 $do = $in('widoczna_do');
                 if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $errors[] = 'Data „Widoczna do” ma zły format. Wybierz ją z kalendarza albo zostaw pustą.';
                 if ($do !== '') $nh['widoczna_do'] = $do; else unset($nh['widoczna_do']);
@@ -2120,6 +2122,9 @@ class PanelPlugin extends Plugin
                 if (!$errors && $type === 'wydarzenie') {
                     $kt = $this->zapiszKolorTlo('wyd', dirname($file), $this->kolorKal()::normTlo($nh['kolor_tlo'] ?? null), $errors, 'Wyróżnij kolorem');
                     if ($kt) $nh['kolor_tlo'] = $kt; else unset($nh['kolor_tlo']);
+                }
+                if (!$errors && $type === 'aktualnosc') {
+                    $this->zapiszNaglowekWpisu($nh, dirname($file), $errors); // t537u
                 }
                 if (!$errors && $type === 'aktualnosc') {
                     $tb = $this->zapiszTloGrafike(dirname($file), $nh);
@@ -2219,7 +2224,7 @@ class PanelPlugin extends Plugin
         $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $label = ['aktualnosc' => 'Tytuł aktualności', 'wydarzenie' => 'Nazwa wydarzenia', 'seria' => 'Nazwa serii'][$type];
-        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie'], ['kolor', 'Kolor']] : ($edit ? [['podstawy', 'Podstawy'], ['seria', 'Seria'], ['nauczania', 'Nauczania i opisy']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]));
+        $toc = $type === 'aktualnosc' ? [['podstawy', 'Podstawy'], ['widocznosc', 'Widoczność'], ['tresc', 'Treść i zdjęcie'], ['naglowek', 'Nagłówek wpisu']] : ($type === 'wydarzenie' ? [['podstawy', 'Podstawy'], ['termin', 'Termin'], ['opis', 'Opis i zdjęcie'], ['kolor', 'Kolor']] : ($edit ? [['podstawy', 'Podstawy'], ['seria', 'Seria'], ['nauczania', 'Nauczania i opisy']] : [['podstawy', 'Podstawy'], ['seria', 'Seria']]));
         $o .= $this->formToc($toc);
         $pod = $this->field('tytul', $label, '<input id="tytul" name="tytul" required maxlength="140" value="' . $v('title') . '">', 'Krótko i konkretnie, np. „Zapisy do Szkoły Niedzielnej”.');
         if ($type === 'seria') {
@@ -2263,11 +2268,15 @@ class PanelPlugin extends Plugin
             $tresc = $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');
             $tresc .= $this->richField('tresc', 'Pełna treść', $content, $edit ? 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki i zdjęcia.' : 'Pisz jak w edytorze tekstu. Zdjęcia do treści dodasz po pierwszym zapisaniu wpisu.', 'full', $edit && $slug ? $this->base() . '/obraz/aktualnosc/' . rawurlencode($slug) : '');
             $tresc .= $this->imageField($h['obraz'] ?? '', 'aktualnosc', $h);
+            // t538u: to samo zdjęcie jest na kafelku i (domyślnie) na górze wpisu
+            $ong = !array_key_exists('obraz_na_gorze', $h) || !in_array($h['obraz_na_gorze'], [false, 0, '0', 'false', ''], true);
+            $tresc .= '<input type="hidden" name="obraz_na_gorze_form" value="1">' . $this->switchField('obraz_na_gorze', 'Pokaż to zdjęcie też na górze wpisu', $ong, 'Włączone (domyślnie): zdjęcie jest na kafelku i na górze strony wpisu, pod tytułem. Wyłączone: zdjęcie widać tylko na kafelkach (strona główna, Aktualności, kalendarz), a na górze wpisu go nie ma – przydatne, gdy w treści jest inna grafika.');
             $tresc .= '<fieldset class="grp"><legend>Przycisk na karcie (nieobowiązkowy)</legend>'
                 . $this->field('przycisk_tekst', 'Napis na przycisku', '<input id="przycisk_tekst" name="przycisk_tekst" maxlength="40" placeholder="np. Zapisz się" value="' . $this->h((string)($h['przycisk']['tekst'] ?? '')) . '">', 'Puste = „Więcej”.')
                 . $this->field('przycisk_link', 'Dokąd prowadzi przycisk', '<input id="przycisk_link" name="przycisk_link" type="url" inputmode="url" placeholder="https://…" value="' . $this->h((string)($h['przycisk']['link'] ?? '')) . '">', 'Np. link do formularza zapisów. Puste = przycisk otworzy pełną treść tej aktualności.')
                 . '</fieldset>';
             $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Opis na kartę, pełny tekst, zdjęcie i przycisk.', '#8a6d1f', $tresc, '🖼');
+            $o .= $this->formCard('naglowek', 'Nagłówek wpisu', 'Góra strony wpisu: własna grafika albo film w tle, wysokość, przyciemnienie i kolor napisów.', '#7a6a9e', $this->naglowekWpisuFields($h, $edit ? $slug : null), '🏞');
         } elseif ($type === 'wydarzenie') {
             $p = (string)($h['poczatek'] ?? '');
             $term = '<div class="row3">'
@@ -2643,6 +2652,178 @@ class PanelPlugin extends Plugin
         return $o;
     }
 
+    /* ---------------------------- t537u: „Nagłówek wpisu” ---------------------------- */
+
+    private function naglowekClass(): string
+    {
+        $c = '\\Grav\\Theme\\Schpulawska\\NaglowekWpisu';
+        if (!class_exists($c)) {
+            $f = GRAV_ROOT . '/user/themes/schpulawska/classes/NaglowekWpisu.php';
+            if (is_file($f)) require_once $f;
+        }
+        return $c;
+    }
+
+    /** Karta „Nagłówek wpisu” w edycji aktualności. */
+    private function naglowekWpisuFields(array $h, ?string $slug): string
+    {
+        $N = $this->naglowekClass();
+        $f = ($slug && $slug !== '') ? $this->itemFile('aktualnosc', $slug) : null;
+        $dir = $f ? dirname($f) : (string)($h['_dir'] ?? '');
+        $tlo = $N::tlo($h['naglowek_tlo'] ?? '');
+        $plik = basename((string)($h['naglowek_plik'] ?? ''));
+        $plikUrl = ($plik !== '' && $dir !== '' && is_file($dir . '/' . $plik)) ? $this->plikStronyUrl($dir, $plik) : '';
+        $film = trim((string)($h['naglowek_film'] ?? ''));
+        $filmPlik = $N::jestPlikiemFilmu($film) ? basename($film) : '';
+        $filmUrl = ($filmPlik !== '' && $dir !== '' && is_file($dir . '/' . $filmPlik)) ? $this->plikStronyUrl($dir, $filmPlik) : '';
+        $yt = $filmPlik === '' ? $film : '';
+        $wys = $N::wysokosc($h['naglowek_wysokosc'] ?? null);
+        $przy = $N::przyciemnienie($h['naglowek_przyciemnienie'] ?? null);
+        $kol = $N::kolor($h['naglowek_kolor'] ?? '');
+        $poz = $N::pozycja($h['naglowek_pozycja'] ?? '');
+        $lim = number_format($this->limitUploadu() / 1048576, 0, ',', '');
+
+        $opt = function (string $name, string $v, string $cur, string $t, string $d) {
+            return '<label class="ikon-opt"><input type="radio" name="' . $name . '" value="' . $v . '"' . ($cur === $v ? ' checked' : '') . '> <span><b>' . $this->h($t) . '</b><small>' . $this->h($d) . '</small></span></label>';
+        };
+        $o = '<input type="hidden" name="naglowek_form" value="1">';
+        $o .= '<fieldset class="grp rodzaj-fld"><legend>Tło nagłówka</legend><div class="rodzaj-opts" data-nh-tlo-opts>'
+            . $opt('naglowek_tlo', 'brak', $tlo, 'Brak', 'Jak dotąd: nagłówek na zwykłym tle strony.')
+            . $opt('naglowek_tlo', 'grafika', $tlo, 'Grafika', 'Własne zdjęcie lub grafika za nagłówkiem – z dysku albo ze wspólnej galerii.')
+            . $opt('naglowek_tlo', 'film', $tlo, 'Film', 'Film w tle, odtwarzany sam, w pętli i bez dźwięku – wgrany plik albo YouTube.')
+            . '</div><p class="hint">Nagłówek to góra strony wpisu: ścieżka „Strona główna › …”, napis „Aktualności · data” (albo „Stałe inicjatywy”), tytuł i etykieta lokalizacji. Przy grafice lub filmie cały ten nagłówek leży na tle, na całą szerokość strony.</p></fieldset>';
+
+        $o .= '<div data-nh-graf' . ($tlo === 'brak' ? ' hidden' : '') . '>'
+            . '<div class="fld img"><label for="naglowek_plik"><span data-nh-lbl-g' . ($tlo === 'film' ? ' hidden' : '') . '>Grafika tła nagłówka</span><span data-nh-lbl-f' . ($tlo === 'film' ? '' : ' hidden') . '>Kadr zastępczy filmu (nieobowiązkowy)</span></label>'
+            . '<div class="preview preview-sm" data-img-preview data-nh-prev>' . ($plikUrl !== '' ? '<img src="' . $this->h($plikUrl) . '" alt="Obecna grafika nagłówka">' : '<p class="hint">Brak grafiki.</p>') . ($plikUrl !== '' ? '<p class="hint">Obecna grafika: <b>' . $this->h($plik) . '</b></p>' : '') . '</div>'
+            . $this->imagePickerControl('naglowek_plik', 'naglowek_plik', ['galName' => 'naglowek_galeria'])
+            . '<p class="hint" data-nh-lbl-g' . ($tlo === 'film' ? ' hidden' : '') . '>Najlepiej szeroka grafika (np. 1920 × 800 px). Strona przycina ją do pasa, więc ważne elementy trzymaj bliżej środka.</p>'
+            . '<p class="hint" data-nh-lbl-f' . ($tlo === 'film' ? '' : ' hidden') . '>Ten obrazek widać, zanim film się wczyta, oraz u osób, które w systemie wyłączyły animacje. Bez niego tło jest ciemne.</p>'
+            . ($plikUrl !== '' ? '<label class="inline kt-del"><input type="checkbox" name="naglowek_usun_plik" value="1"> Usuń tę grafikę przy zapisie</label>' : '')
+            . '</div></div>';
+
+        $o .= '<div data-nh-film' . ($tlo === 'film' ? '' : ' hidden') . '>'
+            . '<div class="fld"><label for="naglowek_film_plik">Film z dysku (MP4 albo WEBM)</label>'
+            . ($filmUrl !== '' ? '<div class="preview preview-sm"><video src="' . $this->h($filmUrl) . '" muted loop playsinline controls preload="metadata" style="max-width:100%;max-height:220px"></video><p class="hint">Obecny film: <b>' . $this->h($filmPlik) . '</b></p></div>' : '')
+            . '<div class="img-pick" data-img-pick><div class="img-pick-bar"><label class="btn small ghost img-pick-upload"><input id="naglowek_film_plik" name="naglowek_film_plik" type="file" accept="video/mp4,video/webm,.mp4,.webm" class="sr-file"><span>Wgraj film z dysku</span></label>'
+            . '<span class="img-pick-name" data-file-name aria-live="polite">Nie wybrano pliku</span></div></div>'
+            . '<p class="hint">Krótki film (kilka–kilkanaście sekund) w pętli wygląda najlepiej. Limit serwera to ok. ' . $lim . ' MB. Dźwięk jest zawsze wyciszony.</p></div>'
+            . $this->field('naglowek_film', 'albo link do filmu na YouTube', '<input id="naglowek_film" name="naglowek_film" type="url" inputmode="url" maxlength="300" placeholder="https://www.youtube.com/watch?v=…" value="' . $this->h($yt) . '">', 'Wklej adres filmu z YouTube. Film gra w tle bez dźwięku, w pętli i bez przycisków. Nowy plik z dysku ma pierwszeństwo przed linkiem.')
+            . (($filmUrl !== '' || $yt !== '') ? '<label class="inline kt-del"><input type="checkbox" name="naglowek_usun_film" value="1"> Usuń film przy zapisie</label>' : '')
+            . '</div>';
+
+        $o .= '<div data-nh-ust' . ($tlo === 'brak' ? ' hidden' : '') . '>'
+            . '<div class="fld"><label for="naglowek_wysokosc">Wysokość sekcji</label><label class="kt-op"><input id="naglowek_wysokosc" type="range" min="200" max="700" step="10" name="naglowek_wysokosc" value="' . $wys . '" data-nh-out="px" aria-label="Wysokość nagłówka w pikselach"> <output>' . $wys . ' px</output></label>'
+            . '<p class="hint">Od 200 do 700 px. Na telefonie sekcja nie będzie wyższa niż ok. 80% ekranu.</p></div>'
+            . '<div class="fld"><label for="naglowek_przyciemnienie">Przyciemnienie / rozjaśnienie tła</label><label class="kt-op"><input id="naglowek_przyciemnienie" type="range" min="-80" max="80" step="5" name="naglowek_przyciemnienie" value="' . $przy . '" data-nh-out="przy" aria-label="Przyciemnienie lub rozjaśnienie tła"> <output>' . $this->h($this->przyOpis($przy)) . '</output></label>'
+            . '<p class="hint">W prawo tło ciemnieje (dla jasnych napisów), w lewo jaśnieje (dla ciemnych napisów). Ustaw tak, żeby napisy były dobrze czytelne w podglądzie.</p></div>';
+        $o .= '<fieldset class="grp rodzaj-fld"><legend>Kolor napisów</legend><div class="chip-opts" role="radiogroup" data-nh-kolor>';
+        foreach (['auto' => 'Automatyczny', 'jasny' => 'Jasny', 'ciemny' => 'Ciemny', 'wlasny' => 'Własny'] as $k => $l) {
+            $o .= '<label class="chip-opt"><input type="radio" name="naglowek_kolor" value="' . $k . '"' . ($kol === $k ? ' checked' : '') . '> ' . $l . '</label>';
+        }
+        $o .= '</div><p class="hint">Automatyczny dobiera jasne albo ciemne napisy do grafiki i przyciemnienia. Dotyczy ścieżki, napisu „Aktualności”, tytułu i etykiety lokalizacji.</p></fieldset>';
+        $o .= '<div data-nh-hex' . ($kol === 'wlasny' ? '' : ' hidden') . '>' . $this->kolorField('naglowek_kolor_hex', 'naglowek_kolor_hex_brak', (string)($h['naglowek_kolor_hex'] ?? ''), false, '#ffffff') . '</div>';
+        $o .= '<fieldset class="grp rodzaj-fld"><legend>Położenie napisów</legend><div class="chip-opts" role="radiogroup">'
+            . '<label class="chip-opt"><input type="radio" name="naglowek_pozycja" value="dol"' . ($poz === 'dol' ? ' checked' : '') . '> Na dole po lewej</label>'
+            . '<label class="chip-opt"><input type="radio" name="naglowek_pozycja" value="srodek"' . ($poz === 'srodek' ? ' checked' : '') . '> Na środku</label>'
+            . '</div></fieldset>';
+        $o .= '</div>';
+        return $o;
+    }
+
+    private function przyOpis(int $p): string
+    {
+        return $p > 0 ? 'przyciemnienie ' . $p . '%' : ($p < 0 ? 'rozjaśnienie ' . (-$p) . '%' : 'bez zmian');
+    }
+
+    /** Zapis karty „Nagłówek wpisu” (tylko gdy formularz ją zawierał). */
+    private function zapiszNaglowekWpisu(array &$nh, string $dir, array &$errors): void
+    {
+        if (empty($_POST['naglowek_form'])) return;
+        $N = $this->naglowekClass();
+        $tlo = $N::tlo($_POST['naglowek_tlo'] ?? '');
+        if ($tlo === 'brak') unset($nh['naglowek_tlo']); else $nh['naglowek_tlo'] = $tlo;
+
+        // grafika / kadr zastępczy
+        $stary = basename((string)($nh['naglowek_plik'] ?? ''));
+        try {
+            $n = $this->upload('naglowek_plik', $dir);
+            if ($n === '') $n = $this->copyFromGallery((string)($_POST['naglowek_galeria'] ?? ''), $dir);
+        } catch (\DomainException $e) { $errors[] = 'Nagłówek wpisu – grafika: ' . $e->getMessage(); $n = ''; }
+        if ($n !== '') {
+            if (!preg_match('/\.(jpe?g|png|webp|gif)$/i', $n)) { $errors[] = 'Nagłówek wpisu: grafika musi być plikiem JPG, PNG albo WEBP.'; }
+            else {
+                if (strpos($n, 'naglowek-') !== 0) {
+                    $nn = 'naglowek-' . $n;
+                    if (@rename($dir . '/' . $n, $dir . '/' . $nn)) { try { Redakcja::chron($this->grav, $dir . '/' . $nn); } catch (\Throwable $e) {} $n = $nn; }
+                }
+                $nh['naglowek_plik'] = $n;
+            }
+        } elseif (!empty($_POST['naglowek_usun_plik'])) {
+            unset($nh['naglowek_plik']);
+        }
+
+        // film: nowy plik, link YouTube, usunięcie albo bez zmian
+        $staryFilm = trim((string)($nh['naglowek_film'] ?? ''));
+        $vf = $_FILES['naglowek_film_plik'] ?? null;
+        $ytIn = trim((string)($_POST['naglowek_film'] ?? ''));
+        if ($vf && (int)($vf['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $err = $this->zapiszFilmNaglowka($vf, $dir);
+            if (is_array($err)) $errors[] = 'Nagłówek wpisu – film: ' . $err['blad'];
+            else $nh['naglowek_film'] = $err;
+        } elseif (!empty($_POST['naglowek_usun_film'])) {
+            unset($nh['naglowek_film']);
+        } elseif ($ytIn !== '') {
+            if ($N::youtubeId($ytIn) === '') $errors[] = 'Nagłówek wpisu: to nie wygląda na adres filmu z YouTube, np. https://www.youtube.com/watch?v=…';
+            else $nh['naglowek_film'] = mb_substr($ytIn, 0, 300);
+        } elseif ($staryFilm !== '' && !$N::jestPlikiemFilmu($staryFilm)) {
+            unset($nh['naglowek_film']); // wyczyszczony link
+        }
+
+        $w = $_POST['naglowek_wysokosc'] ?? '';
+        if ($w !== '' && is_numeric($w)) $nh['naglowek_wysokosc'] = $N::wysokosc($w);
+        $p = $_POST['naglowek_przyciemnienie'] ?? '';
+        if ($p !== '' && is_numeric($p)) $nh['naglowek_przyciemnienie'] = $N::przyciemnienie($p);
+        $k = $N::kolor($_POST['naglowek_kolor'] ?? '');
+        if ($k === 'auto') unset($nh['naglowek_kolor']); else $nh['naglowek_kolor'] = $k;
+        $hex = trim((string)($_POST['naglowek_kolor_hex'] ?? ''));
+        $hx = '';
+        if (class_exists('\\Grav\\Theme\\Schpulawska\\Wyroznienie')) $hx = \Grav\Theme\Schpulawska\Wyroznienie::hex($hex);
+        if ($k === 'wlasny') {
+            if ($hex !== '' && $hx === '') $errors[] = 'Nagłówek wpisu: własny kolor napisów ma zły format. Wybierz go z palety albo wpisz jako #rrggbb.';
+            elseif ($hx !== '') $nh['naglowek_kolor_hex'] = $hx;
+        }
+        $poz = $N::pozycja($_POST['naglowek_pozycja'] ?? '');
+        if ($poz === 'dol') unset($nh['naglowek_pozycja']); else $nh['naglowek_pozycja'] = $poz;
+
+        if ($tlo === 'grafika' && empty($nh['naglowek_plik'])) $errors[] = 'Nagłówek wpisu: wybrałeś tło „Grafika”, ale nie ma grafiki. Wgraj ją albo wybierz z galerii (albo ustaw tło „Brak”).';
+        if ($tlo === 'film' && empty($nh['naglowek_film']) && empty($nh['naglowek_plik'])) $errors[] = 'Nagłówek wpisu: wybrałeś tło „Film”, ale nie ma filmu. Wgraj plik MP4/WEBM albo wklej link z YouTube (albo ustaw tło „Brak”).';
+    }
+
+    /** Zapis wgranego filmu tła. Zwraca nazwę pliku albo ['blad' => …]. */
+    private function zapiszFilmNaglowka(array $f, string $dir)
+    {
+        $max = (int)$this->config->get('plugins.panel.max_mb', 12);
+        $limB = $this->limitUploadu();
+        if ($limB > 0) $max = min($max > 0 ? $max : 12, (int)floor($limB / 1048576) ?: $max);
+        $err = (int)($f['error'] ?? 0);
+        if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE || (int)($f['size'] ?? 0) > $max * 1048576) {
+            return ['blad' => 'plik „' . (string)($f['name'] ?? '') . '” jest za duży (limit ok. ' . $max . ' MB). Zmniejsz film albo użyj linku z YouTube.'];
+        }
+        if ($err !== UPLOAD_ERR_OK || !is_uploaded_file((string)$f['tmp_name'])) return ['blad' => 'nie udało się wgrać pliku. Spróbuj jeszcze raz.'];
+        $head = (string)@file_get_contents((string)$f['tmp_name'], false, null, 0, 16);
+        $ext = '';
+        if (substr($head, 4, 4) === 'ftyp') $ext = 'mp4';
+        elseif (substr($head, 0, 4) === "\x1A\x45\xDF\xA3") $ext = 'webm';
+        if ($ext === '' || !preg_match('/\.(mp4|webm|m4v)$/i', (string)$f['name'])) return ['blad' => 'to nie jest film MP4 ani WEBM.'];
+        if ($ext === 'mp4' && preg_match('/\.webm$/i', (string)$f['name'])) return ['blad' => 'rozszerzenie pliku nie zgadza się z jego zawartością.'];
+        if (!is_dir($dir)) @mkdir($dir, 0755, true);
+        $name = 'naglowek-film-' . $this->slugify(pathinfo((string)$f['name'], PATHINFO_FILENAME)) . '-' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . $ext;
+        if (!move_uploaded_file((string)$f['tmp_name'], $dir . '/' . $name)) return ['blad' => 'nie udało się zapisać filmu na serwerze.'];
+        @chmod($dir . '/' . $name, 0644);
+        try { Redakcja::chron($this->grav, $dir . '/' . $name); } catch (\Throwable $e) {}
+        return $name;
+    }
     private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie'): string
     {
         $cur = is_array($cur) ? (string)reset($cur) : (string)$cur;
