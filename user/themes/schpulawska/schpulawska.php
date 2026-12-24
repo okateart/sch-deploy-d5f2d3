@@ -44,6 +44,64 @@ class Schpulawska extends Theme
         ];
     }
 
+    /**
+     * t534u: linki prowadzące poza stronę (formularze, mapy, YouTube, Facebook, Spotify…) otwierają się w nowej karcie.
+     * Działa na gotowym HTML-u strony, więc obejmuje treści z edytora, szablony, karty kontaktu, stopkę i ikony social.
+     * Za wewnętrzne uznajemy: host bieżącego żądania, schpulawska.pl i jego poddomeny oraz hosty testowe *.hosting.ovh.net.
+     * Linki wewnętrzne, mailto:, tel:, kotwice i pobieranie własnych plików zostają bez zmian.
+     */
+    public static function hostWewnetrzny(string $host, string $biezacy = ''): bool
+    {
+        $host = strtolower(rtrim($host, '.'));
+        $biezacy = strtolower(preg_replace('/:\d+$/', '', $biezacy));
+        if ($host === '') return true;
+        if ($biezacy !== '' && $host === $biezacy) return true;
+        if ($host === 'schpulawska.pl' || str_ends_with($host, '.schpulawska.pl')) return true;
+        if ($host === 'hosting.ovh.net' || str_ends_with($host, '.hosting.ovh.net')) return true;
+        if (in_array($host, ['localhost', '127.0.0.1'], true)) return true;
+        return false;
+    }
+
+    public static function linkiNowaKarta(string $html, string $biezacyHost = ''): string
+    {
+        if (stripos($html, '<a') === false) return $html;
+        $czesci = preg_split('~(<(script|style|textarea)\b[^>]*>.*?</\2\s*>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($czesci === false) return $html;
+        $out = '';
+        for ($i = 0, $n = count($czesci); $i < $n; $i++) {
+            // preg_split z DELIM_CAPTURE: [tekst, dopasowanie, grupa, tekst, ...]
+            if ($i % 3 !== 0) { if ($i % 3 === 1) $out .= $czesci[$i]; continue; }
+            $out .= preg_replace_callback('~<a\b([^>]*)>~i', function ($m) use ($biezacyHost) {
+                $attrs = $m[1];
+                if (!preg_match('~\shref\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+))~i', ' ' . $attrs, $h)) return $m[0];
+                $href = trim(html_entity_decode($h[1] !== '' ? $h[1] : (($h[2] ?? '') !== '' ? $h[2] : ($h[3] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if (!preg_match('~^(?:https?:)?//([^/?#]+)~i', $href, $hm)) return $m[0];
+                $host = preg_replace('~^.*@~', '', $hm[1]);
+                $host = preg_replace('/:\d+$/', '', $host);
+                if (self::hostWewnetrzny($host, $biezacyHost)) return $m[0];
+                // target
+                if (preg_match('~\starget\s*=~i', ' ' . $attrs)) {
+                    $attrs = preg_replace('~(\s)target\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+)~i', '$1target="_blank"', $attrs, 1);
+                } else {
+                    $attrs = rtrim($attrs) . ' target="_blank"';
+                    if (str_ends_with(rtrim($m[1]), '/')) $attrs = rtrim(substr(rtrim($m[1]), 0, -1)) . ' target="_blank"';
+                }
+                // rel: dopisz noopener
+                if (preg_match('~\srel\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+))~i', ' ' . $attrs, $r)) {
+                    $rel = $r[1] !== '' ? $r[1] : (($r[2] ?? '') !== '' ? $r[2] : ($r[3] ?? ''));
+                    $tok = preg_split('/\s+/', strtolower(trim($rel)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                    if (!in_array('noopener', $tok, true)) {
+                        $attrs = preg_replace_callback('~(\srel\s*=\s*)(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+)~i', fn($x) => $x[1] . '"' . trim($rel . ' noopener') . '"', $attrs, 1);
+                    }
+                } else {
+                    $attrs .= ' rel="noopener"';
+                }
+                return '<a' . $attrs . '>';
+            }, $czesci[$i]) ?? $czesci[$i];
+        }
+        return $out;
+    }
+
     /** t477u: nazwa kościoła zawsze bez cudzysłowu („Puławska” → Puławska) – także w treściach z user/data/redakcja na hostingu. */
     public static function bezCudzyslowu(string $html): string
     {
@@ -55,7 +113,12 @@ class Schpulawska extends Theme
         $path = (string)$this->grav['uri']->path();
         if (str_starts_with($path, '/admin') || str_starts_with($path, '/panel')) return;
         $out = $this->grav->output;
-        if (is_string($out) && $out !== '') $this->grav->output = self::bezCudzyslowu($out);
+        if (is_string($out) && $out !== '') {
+            $out = self::bezCudzyslowu($out);
+            // t534u: linki zewnętrzne w nowej karcie (także bez JavaScriptu)
+            if (stripos($out, '<html') !== false) $out = self::linkiNowaKarta($out, (string)($_SERVER['HTTP_HOST'] ?? ''));
+            $this->grav->output = $out;
+        }
     }
 
     /**

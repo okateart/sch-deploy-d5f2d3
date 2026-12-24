@@ -229,6 +229,8 @@
   </div>
 
   <script src="{{ url('theme://js/portal.js') }}?v={{ asset_ver('theme://js/portal.js') }}"></script>
+  {# t534u: zapas – linki zewnętrzne w nowej karcie #}
+  <script src="{{ url('theme://js/lok/linki-zewnetrzne.js') }}?v={{ asset_ver('theme://js/lok/linki-zewnetrzne.js') }}" defer></script>
   {% if podglad|default(false) %}
   {# t426u: panel → podgląd strony tytułowej: rozwinięta karta podświetla sekcję, pole – swój element; przewijamy tylko podgląd #}
   <style>.sch-pv-focus{outline:4px solid #0A5CA3!important;outline-offset:-4px!important}.sch-pv-field{outline:3px dashed #7CC0F2!important;outline-offset:4px!important}</style>
