@@ -71,10 +71,13 @@
     });
     return LB;
   }
+  /* t551u: zdjęcie pastora w pasie z cytatem (strona „Odwiedź nas”) nie powiększa się po kliknięciu */
+  function bezPowiekszenia(img) { return !!img.closest('.on-pastor'); }
+
   function imgs() {
     var main = document.getElementById('tresc') || document;
     return [].filter.call(main.querySelectorAll('.prose img, .page-hero-img, .news-im img, .gcard img'), function (img) {
-      return img.getAttribute('src') && !img.closest('a.brand, .logo, .schp');
+      return img.getAttribute('src') && !img.closest('a.brand, .logo, .schp') && !bezPowiekszenia(img);
     });
   }
   function showLb(i) {
@@ -92,7 +95,7 @@
   function bindImgs(root) {
     (root || document).addEventListener('click', function (e) {
       var img = e.target.closest('.prose img, .page-hero-img, .news-im img, .gcard img');
-      if (!img || img.closest('a:not(.news-hit)')) return;
+      if (!img || img.closest('a:not(.news-hit)') || bezPowiekszenia(img)) return;
       if (img.closest('.car') && !img.closest('.news-im')) return;
       e.preventDefault();
       e.stopPropagation();
