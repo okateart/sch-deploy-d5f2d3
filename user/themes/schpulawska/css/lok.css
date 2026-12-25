@@ -1071,7 +1071,8 @@ details.g-faq-x {}
 
 .feat-band .feat-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.6rem; }
 .feat-band .feat-links .akt-link { white-space: nowrap; }
-@media (min-width: 760px) { .feat-band .feat-links { flex-wrap: nowrap; gap: .5rem 1.1rem; } .feat-band .feat-links .akt-link { font-size: .7rem; letter-spacing: .1em; } }
+/* t557u: zawijanie także na szerokich ekranach – „Dodaj do kalendarza” przechodzi do nowej linii zamiast wychodzić poza kartę (było widać tylko pionową kreskę jego ramki) */
+@media (min-width: 760px) { .feat-band .feat-links { flex-wrap: wrap; gap: .7rem 1.1rem; } .feat-band .feat-links .akt-link { font-size: .7rem; letter-spacing: .1em; } }
 .feat-band .feat-links .akt-link { color: var(--c-hi, #7CC0F2); }
 
 #aktualnosci .akt-split { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem);
