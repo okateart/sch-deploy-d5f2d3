@@ -1143,7 +1143,8 @@ html.js .nadch-lista:not(.nadch-dopasowana) > li:nth-child(n+5) { display: none;
 .feat-sermon .akt-link { color: var(--c-dark); background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
 .feat-sermon .akt-link:hover, .feat-sermon .akt-link:focus-visible { color: var(--ink); }
 .feat-sermon { gap: clamp(1.3rem, 3.2vw, 3rem); align-items: start; }
-@media (min-width: 860px) { .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
+@media (min-width: 860px) { .feat-sermon { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; } }
+/* t561u: kafelek kazania zawsze wyśrodkowany w pionie względem tekstu */
 .feat-sermon .thumb { aspect-ratio: 16 / 9; border-radius: 0; background: #1c1a18; overflow: hidden; }
 .feat-sermon .thumb::before { display: none; }
 .feat-sermon .thumb img { object-fit: cover; object-position: center; transition: transform .55s cubic-bezier(.22,1,.36,1); }
