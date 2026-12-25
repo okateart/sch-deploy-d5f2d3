@@ -2947,7 +2947,7 @@ document.addEventListener('click', function (e) {
   box.addEventListener('input', upd); box.addEventListener('change', upd); upd();
 })();
 
-/* t499u: delikatne animowane tło świąteczne (śnieg + światełka); pauza w ukrytej karcie; statyczne przy prefers-reduced-motion */
+/* t499u: delikatne animowane tło świąteczne (śnieg + światełka; od t556u płatki zamiast kropek); pauza w ukrytej karcie; statyczne przy prefers-reduced-motion */
 (function(){
   if (!document.body || !document.body.hasAttribute('data-swieta')) return;
   var c = document.createElement('canvas'); c.id = 'pn-swieta'; c.setAttribute('aria-hidden', 'true');
@@ -2959,7 +2959,7 @@ document.addEventListener('click', function (e) {
   var S = { flakes: [], lights: [] }; window.__swieta = S;
   function size(){ W = innerWidth; H = innerHeight; c.width = W*dpr; c.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0);
     var n = Math.round(Math.min(90, W*H/16000)); S.flakes = [];
-    for (var i=0;i<n;i++) S.flakes.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,v:12+Math.random()*28,d:Math.random()*6.28,a:.25+Math.random()*.45});
+    for (var i=0;i<n;i++) S.flakes.push({x:Math.random()*W,y:Math.random()*H,r:2.6+Math.random()*4.4,v:12+Math.random()*28,d:Math.random()*6.28,a:.3+Math.random()*.45,o:Math.random()*1.05,w:(Math.random()-.5)*.8});
     S.lights = []; var k = Math.max(8, Math.round(W/70));
     for (var j=0;j<k;j++) S.lights.push({x:(j+.5)*W/k, y:10+Math.sin(j*.9)*7+10, c:cols[j%cols.length], p:Math.random()*6.28}); }
   function draw(t, dt){ x.clearRect(0,0,W,H);
@@ -2970,7 +2970,14 @@ document.addEventListener('click', function (e) {
     x.globalAlpha = 1;
     S.flakes.forEach(function(f){ f.y += f.v*dt; f.d += dt*.6; f.x += Math.sin(f.d)*.25;
       if (f.y > H+4) { f.y = -4; f.x = Math.random()*W; }
-      x.fillStyle = 'rgba(' + snow + ',' + f.a + ')'; x.beginPath(); x.arc(f.x,f.y,f.r,0,6.28); x.fill(); }); }
+      f.o += f.w*dt; flake(f); }); }
+  /* t556u: płatki śniegu (sześć ramion z gałązkami) zamiast kropek; każdy powoli się obraca */
+  function flake(f){ var r = f.r, b = r*.42; x.save(); x.translate(f.x,f.y); x.rotate(f.o);
+    x.strokeStyle = 'rgba(' + snow + ',' + f.a + ')'; x.lineWidth = r > 5 ? 1.1 : .9; x.lineCap = 'round'; x.beginPath();
+    for (var k=0;k<6;k++){ x.moveTo(0,0); x.lineTo(0,-r);
+      if (r > 3.4) { x.moveTo(0,-r*.55); x.lineTo(-b,-r*.55-b*.8); x.moveTo(0,-r*.55); x.lineTo(b,-r*.55-b*.8); }
+      x.rotate(1.0472); }
+    x.stroke(); x.restore(); }
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(t){ var dt = last ? Math.min(.05,(t-last)/1000) : 0; last = t; draw(t, dt); raf = requestAnimationFrame(loop); }
   size(); addEventListener('resize', function(){ size(); if (still) draw(0,0); });
