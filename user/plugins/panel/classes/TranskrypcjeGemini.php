@@ -6,7 +6,7 @@ use Grav\Theme\Schpulawska\Tresci;
 
 /**
  * Automatyczne transkrypcje najnowszych kazań z YouTube przez Gemini API (REST)
- * oraz opcjonalne tłumaczenia (en / uk / be) w formacie user/data/transkrypcje/<vid>.<lang>.json.
+ * oraz tłumaczenia (domyślnie en + ru; dostępne też uk / be) w formacie user/data/transkrypcje/<vid>.<lang>.json.
  *
  * Konfiguracja i log żyją w user/data/redakcja/ (poza Gitem – nie giną przy deployu i nigdy nie trafiają do repo).
  */
@@ -19,7 +19,9 @@ class TranskrypcjeGemini
         'gemini-3.5-flash-lite' => 'Gemini 3.5 Flash Lite (zalecany – szybki, obsługuje linki YouTube)',
         'gemini-pro-latest' => 'Gemini Pro Latest (wyższa jakość, wolniejszy i droższy)',
     ];
-    public const TLUMACZENIA = ['en' => 'English (EN)', 'uk' => 'Українська (UK)', 'be' => 'Беларуская (BE)'];
+    public const TLUMACZENIA = ['en' => 'English (EN)', 'ru' => 'Русский (RU)', 'uk' => 'Українська (UK)', 'be' => 'Беларуская (BE)'];
+    /** Domyślne tłumaczenia, gdy w konfiguracji nie zapisano jeszcze listy języków: angielski i rosyjski. */
+    public const TLUMACZENIA_DOMYSLNE = ['en', 'ru'];
 
     private string $redakcjaDir;
     private string $transDir;
@@ -42,18 +44,73 @@ class TranskrypcjeGemini
 
     public function configPlik(): string { return $this->redakcjaDir . '/transkrypcje-gemini.json'; }
     public function logPlik(): string { return $this->redakcjaDir . '/transkrypcje-gemini-log.json'; }
+    /** Dziennik błędów (dopisywany), user/data/redakcja/transkrypcje-gemini-bledy.log – poza Gitem. */
+    public function bledyPlik(): string { return $this->redakcjaDir . '/transkrypcje-gemini-bledy.log'; }
+
+    public function zapiszBlad(string $tekst): void
+    {
+        if (!is_dir($this->redakcjaDir)) @mkdir($this->redakcjaDir, 0755, true);
+        $f = $this->bledyPlik();
+        if (is_file($f) && filesize($f) > 512 * 1024) { // nie pozwól dziennikowi rosnąć bez końca
+            $tail = (string)@file_get_contents($f, false, null, 256 * 1024);
+            @file_put_contents($f, $tail, LOCK_EX);
+        }
+        @file_put_contents($f, '[' . date('Y-m-d H:i:s') . '] ' . str_replace(["
+", "
+"], ' ', $tekst) . "
+", FILE_APPEND | LOCK_EX);
+    }
+
+    /** Ostatnie wpisy dziennika błędów (najnowsze na końcu). */
+    public function ostatnieBledy(int $ile = 3): array
+    {
+        $f = $this->bledyPlik();
+        if (!is_file($f)) return [];
+        $lines = array_values(array_filter(array_map('trim', explode("
+", (string)@file_get_contents($f)))));
+        return array_slice($lines, -$ile);
+    }
     public function lockPlik(): string { return $this->redakcjaDir . '/transkrypcje-gemini.lock'; }
+    public function probyPlik(): string { return $this->redakcjaDir . '/transkrypcje-gemini-proby.json'; }
+
+    /** Nieudane próby tłumaczeń: ["<vid>.<lang>" => ['n' => liczba, 'czas' => unix]]. Po 3 nieudanych próbach CRON pomija dane tłumaczenie. */
+    public function wczytajProby(): array
+    {
+        $f = $this->probyPlik();
+        if (!is_file($f)) return [];
+        $d = json_decode((string)@file_get_contents($f), true);
+        return is_array($d) ? $d : [];
+    }
+
+    public function zapiszProbe(string $videoId, string $lang, bool $sukces): void
+    {
+        $d = $this->wczytajProby();
+        $k = $videoId . '.' . $lang;
+        if ($sukces) unset($d[$k]);
+        else $d[$k] = ['n' => (int)($d[$k]['n'] ?? 0) + 1, 'czas' => time()];
+        if (!is_dir($this->redakcjaDir)) @mkdir($this->redakcjaDir, 0755, true);
+        @file_put_contents($this->probyPlik(), json_encode($d, JSON_PRETTY_PRINT), LOCK_EX);
+    }
+
+    public function pominieteTlumaczenie(string $videoId, string $lang, int $maxProb = 3): bool
+    {
+        $d = $this->wczytajProby();
+        return (int)($d[$videoId . '.' . $lang]['n'] ?? 0) >= $maxProb;
+    }
+
 
     public function wczytajConfig(): array
     {
-        $def = ['api_key' => '', 'model' => self::DEFAULT_MODEL, 'wlaczone' => false, 'tlumacz_jezyki' => []];
+        $def = ['api_key' => '', 'model' => self::DEFAULT_MODEL, 'wlaczone' => false, 'tlumacz_jezyki' => self::TLUMACZENIA_DOMYSLNE];
         $f = $this->configPlik();
         if (!is_file($f)) return $def;
         $d = json_decode((string)@file_get_contents($f), true);
         if (!is_array($d)) return $def;
         $model = (string)($d['model'] ?? self::DEFAULT_MODEL);
         if (!isset(self::MODELE[$model])) $model = self::DEFAULT_MODEL;
-        $tl = array_values(array_intersect(array_keys(self::TLUMACZENIA), array_map('strval', (array)($d['tlumacz_jezyki'] ?? []))));
+        $tl = array_key_exists('tlumacz_jezyki', $d) && is_array($d['tlumacz_jezyki'])
+            ? array_values(array_intersect(array_keys(self::TLUMACZENIA), array_map('strval', $d['tlumacz_jezyki'])))
+            : self::TLUMACZENIA_DOMYSLNE;
         return [
             'api_key' => trim((string)($d['api_key'] ?? '')),
             'model' => $model,
@@ -147,15 +204,39 @@ class TranskrypcjeGemini
         return $list;
     }
 
-    /** Statystyka pokrycia: ile kazań YT ma już transkrypcję PL, a ilu brakuje. */
+    /** Statystyka pokrycia: ile kazań YT ma już transkrypcję PL, a ilu brakuje; dodatkowo liczba tłumaczeń w każdym języku. */
     public function statystyka(): array
     {
         $all = $this->wszystkieKazaniaYT();
-        $ma = 0; $brak = 0;
+        $ma = 0; $brak = 0; $tl = array_fill_keys(array_keys(self::TLUMACZENIA), 0);
         foreach ($all as $k) {
-            if (is_file($this->transDir . '/' . $k['video'] . '.pl.json')) $ma++; else $brak++;
+            if (is_file($this->transDir . '/' . $k['video'] . '.pl.json')) {
+                $ma++;
+                foreach ($tl as $lang => $n) if (is_file($this->transDir . '/' . $k['video'] . '.' . $lang . '.json')) $tl[$lang]++;
+            } else $brak++;
         }
-        return ['razem' => count($all), 'ma' => $ma, 'brakuje' => $brak];
+        return ['razem' => count($all), 'ma' => $ma, 'brakuje' => $brak, 'tlumaczenia' => $tl];
+    }
+
+    /**
+     * Brakujące tłumaczenia: kazania z YouTube, które mają już transkrypcję PL, ale nie mają pliku <vid>.<lang>.json
+     * dla któregoś z języków $jezyki. Kolejność: od najnowszego kazania, w obrębie kazania wg kolejności $jezyki.
+     * Zwraca listę ['video' => ..., 'title' => ..., 'date' => ..., 'lang' => ...].
+     */
+    public function znajdzBrakujaceTlumaczenia(array $jezyki, int $limit = 50): array
+    {
+        $jezyki = array_values(array_intersect(array_keys(self::TLUMACZENIA), array_map('strval', $jezyki)));
+        $out = [];
+        if (!$jezyki) return $out;
+        foreach ($this->wszystkieKazaniaYT() as $k) {
+            if (!is_file($this->transDir . '/' . $k['video'] . '.pl.json')) continue;
+            foreach ($jezyki as $lang) {
+                if (is_file($this->transDir . '/' . $k['video'] . '.' . $lang . '.json')) continue;
+                $out[] = ['video' => $k['video'], 'title' => $k['title'], 'date' => $k['date'], 'lang' => $lang];
+                if (count($out) >= $limit) return $out;
+            }
+        }
+        return $out;
     }
 
     /** Zwraca do $limit najnowszych kazań z YouTube, dla których brakuje <vid>.pl.json. */
@@ -291,7 +372,7 @@ class TranskrypcjeGemini
         ];
     }
 
-    /** Tłumaczy istniejącą transkrypcję PL (<vid>.pl.json) na język $lang (en / uk / be) z zachowaniem znaczników czasu. */
+    /** Tłumaczy istniejącą transkrypcję PL (<vid>.pl.json) na język $lang (en / ru / uk / be) z zachowaniem znaczników czasu. */
     public function tlumacz(string $videoId, string $lang, ?string $apiKey = null, ?string $model = null): array
     {
         $t0 = microtime(true);
@@ -311,19 +392,32 @@ class TranskrypcjeGemini
         $mod = trim((string)($model ?? $cfg['model'] ?? self::DEFAULT_MODEL)) ?: self::DEFAULT_MODEL;
         if ($key === '') return ['ok' => false, 'video' => $videoId, 'blad' => 'Brak klucza API Gemini.'];
 
-        $nazwaJez = ['en' => 'angielski (English)', 'uk' => 'ukraiński (Українська)', 'be' => 'białoruski (Беларуская)'][$lang];
+        $nazwaJez = ['en' => 'angielski (English)', 'ru' => 'rosyjski (Русский)', 'uk' => 'ukraiński (Українська)', 'be' => 'białoruski (Беларуская)'][$lang];
+        // Ponumerowane zdania: model zwraca tłumaczenie z tym samym numerem i, więc wynik zawsze da się złożyć
+        // w dokładnie tę samą strukturę akapitów i z tymi samymi czasami co PL.
+        $srcAk = [];
         $wej = [];
+        $nr = 0;
         foreach ($src['akapity'] as $ak) {
             $row = [];
-            foreach ((array)$ak as $z) $row[] = ['t' => (float)$z[0], 's' => (string)$z[1]];
-            if ($row) $wej[] = $row;
+            foreach ((array)$ak as $z) {
+                $txt = trim((string)($z[1] ?? ''));
+                if ($txt === '') continue;
+                $nr++;
+                $row[] = [(float)($z[0] ?? 0), $txt];
+                $wej[] = ['i' => $nr, 's' => $txt];
+            }
+            if ($row) $srcAk[] = $row;
         }
-        $prompt = "Przetłumacz poniższą transkrypcję kazania z języka polskiego na język {$nazwaJez}.\n"
+        $ile = count($wej);
+        $prompt = "Przetłumacz poniższe ponumerowane zdania transkrypcji kazania z języka polskiego na język {$nazwaJez}.\n"
             . "Zasady:\n"
-            . "- Zachowaj DOKŁADNIE tę samą strukturę akapitów, liczbę zdań oraz identyczne wartości czasu `t`.\n"
+            . "- Zwróć DOKŁADNIE {$ile} pozycji: dla każdego numeru i od 1 do {$ile} jedno tłumaczenie s tego zdania.\n"
+            . "- Nie łącz, nie dziel, nie pomijaj i nie dodawaj zdań – każde zdanie tłumacz osobno, zachowując jego numer i.\n"
+            . "- Jeśli zdanie jest urwane lub jest fragmentem, przetłumacz je jako fragment.\n"
             . "- Tłumacz naturalnie, z szacunkiem dla terminologii biblijnej i teologicznej.\n"
             . "- Zwróć wyłącznie JSON zgodny ze schematem.\n\n"
-            . json_encode(['akapity' => $wej], JSON_UNESCAPED_UNICODE);
+            . json_encode(['zdania' => $wej], JSON_UNESCAPED_UNICODE);
 
         $payload = [
             'contents' => [['parts' => [['text' => $prompt]]]],
@@ -332,28 +426,30 @@ class TranskrypcjeGemini
                 'responseSchema' => [
                     'type' => 'OBJECT',
                     'properties' => [
-                        'akapity' => [
+                        'zdania' => [
                             'type' => 'ARRAY',
                             'items' => [
-                                'type' => 'ARRAY',
-                                'items' => [
-                                    'type' => 'OBJECT',
-                                    'properties' => ['t' => ['type' => 'NUMBER'], 's' => ['type' => 'STRING']],
-                                    'required' => ['t', 's'],
-                                ],
+                                'type' => 'OBJECT',
+                                'properties' => ['i' => ['type' => 'INTEGER'], 's' => ['type' => 'STRING']],
+                                'required' => ['i', 's'],
                             ],
                         ],
                     ],
-                    'required' => ['akapity'],
+                    'required' => ['zdania'],
                 ],
                 'temperature' => 0.1,
                 'maxOutputTokens' => 65536,
             ],
         ];
-        $call = $this->wywolajGemini($mod, $key, $payload, 240);
+        $norm = ['ok' => false, 'blad' => ''];
+        $call = ['ok' => false, 'blad' => ''];
+        for ($proba = 1; $proba <= 2; $proba++) {
+            $call = $this->wywolajGemini($mod, $key, $payload, 240);
+            if (!$call['ok']) { $norm = ['ok' => false, 'blad' => $call['blad']]; break; }
+            $norm = self::zlozTlumaczenie($videoId, $lang, $src, $srcAk, $call['data']);
+            if ($norm['ok'] || !str_contains((string)$norm['blad'], 'inną strukturę')) break;
+        }
         $czas = round(microtime(true) - $t0, 2);
-        if (!$call['ok']) return ['ok' => false, 'video' => $videoId, 'jezyk' => $lang, 'blad' => $call['blad'], 'czas_s' => $czas];
-        $norm = self::normalizujWynik($videoId, $lang, $call['data'], 'gemini', (float)($src['wideo_dlugosc'] ?? $src['dlugosc'] ?? 0));
         if (!$norm['ok']) return ['ok' => false, 'video' => $videoId, 'jezyk' => $lang, 'blad' => $norm['blad'], 'czas_s' => $czas];
         $plik = $this->zapiszTranskrypcje($videoId, $lang, $norm['doc']);
         return ['ok' => true, 'video' => $videoId, 'jezyk' => $lang, 'plik' => $plik, 'akapity' => $norm['akapity'], 'zdania' => $norm['zdania'], 'czas_s' => $czas];
@@ -428,6 +524,74 @@ class TranskrypcjeGemini
             return max(0.0, round($h * 3600 + $min * 60 + $sec, 1));
         }
         return 0.0;
+    }
+
+    /**
+     * Tłumaczenie ma mieć dokładnie te same akapity i zdania co PL – wtedy przepisuje czasy `t` z PL (1:1),
+     * żeby kliknięcie w zdanie przewijało w to samo miejsce. Przy innej strukturze odrzuca wynik – kolejne
+     * uruchomienie CRON spróbuje ponownie (przesunięte czasy przewijałyby w złe miejsce nagrania).
+     */
+    /** Składa tłumaczenie ponumerowanych zdań w strukturę PL (te same akapity i czasy). Brakujące numery = błąd struktury. */
+    public static function zlozTlumaczenie(string $videoId, string $lang, array $src, array $srcAk, array $data): array
+    {
+        $out = $data['zdania'] ?? null;
+        if (!is_array($out)) return ['ok' => false, 'blad' => 'Brak zdań w odpowiedzi Gemini (tłumaczenie).'];
+        $map = [];
+        foreach ($out as $z) {
+            if (!is_array($z)) continue;
+            $i = (int)($z['i'] ?? 0);
+            $txt = trim(preg_replace('/\s+/u', ' ', (string)($z['s'] ?? '')) ?? '');
+            if ($i > 0 && $txt !== '' && !isset($map[$i])) $map[$i] = $txt;
+        }
+        $ile = array_sum(array_map('count', $srcAk));
+        $brak = [];
+        for ($i = 1; $i <= $ile; $i++) if (!isset($map[$i])) $brak[] = $i;
+        if ($brak) {
+            return ['ok' => false, 'blad' => 'Tłumaczenie ma inną strukturę niż PL (brak ' . count($brak) . ' z ' . $ile . ' zdań) – pominięte, ponowna próba przy kolejnym uruchomieniu.'];
+        }
+        $akapity = [];
+        $n = 0;
+        $lastT = 0.0;
+        foreach ($srcAk as $ak) {
+            $row = [];
+            foreach ($ak as $z) {
+                $n++;
+                $row[] = [(float)$z[0], $map[$n]];
+                $lastT = (float)$z[0];
+            }
+            $akapity[] = $row;
+        }
+        $doc = [
+            'v' => $videoId,
+            'jezyk' => $lang,
+            'zrodlo' => 'gemini',
+            'automatyczna' => true,
+            'dlugosc' => (float)($src['dlugosc'] ?? $lastT),
+            'wideo_dlugosc' => (float)($src['wideo_dlugosc'] ?? $src['dlugosc'] ?? $lastT),
+            'akapity' => $akapity,
+        ];
+        return ['ok' => true, 'doc' => $doc, 'akapity' => count($akapity), 'zdania' => $n];
+    }
+
+    public static function wyrownajCzasy(array $src, array $norm): array
+    {
+        $srcAk = array_values(array_filter((array)($src['akapity'] ?? []), fn($a) => is_array($a) && $a));
+        $dstAk = $norm['doc']['akapity'];
+        $srcN = array_sum(array_map('count', $srcAk));
+        $dstN = (int)$norm['zdania'];
+        $same = count($srcAk) === count($dstAk);
+        if ($same) foreach ($srcAk as $i => $a) if (count($a) !== count($dstAk[$i])) { $same = false; break; }
+        if ($same) {
+            foreach ($srcAk as $i => $a) {
+                $a = array_values($a);
+                foreach ($a as $j => $z) $dstAk[$i][$j][0] = (float)$z[0];
+            }
+            $norm['doc']['akapity'] = $dstAk;
+            $norm['doc']['dlugosc'] = (float)($src['dlugosc'] ?? $norm['doc']['dlugosc']);
+            $norm['wyrownane'] = true;
+            return $norm;
+        }
+        return ['ok' => false, 'blad' => 'Tłumaczenie ma inną strukturę niż PL (' . $dstN . ' zdań zamiast ' . $srcN . ') – pominięte, ponowna próba przy kolejnym uruchomieniu.'];
     }
 
     /** Waliduje i normalizuje odpowiedź Gemini do dokładnego schematu Transkrypcje (<vid>.<lang>.json). */

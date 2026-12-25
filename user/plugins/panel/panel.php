@@ -3286,14 +3286,21 @@ class PanelPlugin extends Plugin
         $maska = $maKlucz ? ('…' . substr($cfg['api_key'], -4)) : '';
 
         $o = '<section class="card kaz-sync-card" id="transkrypcje-gemini" style="margin-top:1.2rem"><h2>Automatyczne transkrypcje (Gemini)</h2>'
-            . '<p class="hint">Generuje pełną transkrypcję PL (ze znacznikami czasu) bezpośrednio z publicznego linku YouTube przez Gemini API i zapisuje ją w <code>user/data/transkrypcje/</code>. Wyszukiwarka i odtwarzacz korzystają z niej od razu.</p>'
+            . '<p class="hint">Generuje pełną transkrypcję <b>PL</b> (ze znacznikami czasu) bezpośrednio z publicznego linku YouTube przez Gemini API, a potem tłumaczy ją na wybrane języki – domyślnie <b>EN (English)</b> i <b>RU (Русский)</b>. Pliki trafiają do <code>user/data/transkrypcje/</code>. W odtwarzaczu, w panelu „Transkrypcja”, pojawia się wtedy wybór języka: Polski, English, Русский. Wyszukiwarka na stronie Nauczanie szuka we wszystkich językach.</p>'
             . '<p class="hint" style="margin-top:.4rem"><b>Pokrycie:</b> ' . (int)$stat['ma'] . ' z ' . (int)$stat['razem'] . ' kazań z YouTube ma transkrypcję PL'
             . ($stat['brakuje'] > 0 ? ' (brakuje ' . (int)$stat['brakuje'] . ')' : ' (komplet)') . '.</p>';
+        $tlStat = (array)($stat['tlumaczenia'] ?? []);
+        $tlCz = [];
+        foreach (['en' => 'EN', 'ru' => 'RU', 'uk' => 'UK', 'be' => 'BE'] as $kod => $skr) {
+            if (in_array($kod, $cfg['tlumacz_jezyki'], true) || !empty($tlStat[$kod])) $tlCz[] = $skr . ': ' . (int)($tlStat[$kod] ?? 0) . ' z ' . (int)$stat['ma'];
+        }
+        if ($tlCz) $o .= '<p class="hint" style="margin-top:.25rem"><b>Tłumaczenia</b> (kazań z transkrypcją PL): ' . implode(' · ', $tlCz) . '.</p>';
 
         if (is_array($log)) {
             $st = ($log['status'] ?? '') === 'ok';
             $o .= '<p class="hint" style="margin-top:.35rem"><b>Ostatnie uruchomienie:</b> ' . $this->h((string)($log['data'] ?? ''))
                 . ' · film <code>' . $this->h((string)($log['video'] ?? '')) . '</code> · '
+                . $this->h(strtoupper((string)($log['jezyk'] ?? 'pl'))) . ' · '
                 . ($st
                     ? 'OK (' . (int)($log['zdania'] ?? 0) . ' zdań, ' . $this->h((string)($log['czas_s'] ?? '0')) . ' s)'
                     : 'błąd: ' . $this->h((string)($log['blad'] ?? 'nieznany')))
@@ -3303,21 +3310,27 @@ class PanelPlugin extends Plugin
         // Formularz ustawień
         $o .= '<form method="post" action="' . $b . '/kazania/transkrypcje-ustawienia" style="margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line,#e2ddd5)">' . $this->tok();
         $keyHint = $maKlucz
-            ? 'Status: <b>Zapisany (' . $this->h($maska) . ')</b>. Zostaw pole puste, aby zachować obecny klucz, albo wklej nowy, aby go nadpisać.'
+            ? 'Status: zapisany (' . $this->h($maska) . '). Zostaw pole puste, aby zachować obecny klucz, albo wklej nowy, aby go nadpisać.'
             : 'Wklej klucz z Google AI Studio (zapisywany poza repozytorium w <code>user/data/redakcja/</code>).';
         $o .= $this->field('gem_api_key', 'Klucz API Gemini', '<input id="gem_api_key" name="gem_api_key" type="password" autocomplete="new-password" placeholder="' . ($maKlucz ? 'Zapisany (' . $this->h($maska) . ') – wpisz nowy, aby zmienić' : 'Wklej klucz AIza…') . '">', $keyHint);
         if ($maKlucz) {
             $o .= '<label style="display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;margin:-.35rem 0 .75rem;cursor:pointer"><input type="checkbox" name="gem_usun_klucz" value="1"> Usuń zapisany klucz API</label>';
         }
         $o .= $this->field('gem_model', 'Model Gemini', $this->selectOpts('gem_model', TranskrypcjeGemini::MODELE, $cfg['model']), 'Model domyślny (Flash Lite) jest najszybszy i najtańszy.');
-        $o .= $this->switchField('gem_wlaczone', 'Włącz automatyczne generowanie w CRON OVH', !empty($cfg['wlaczone']), 'CRON generuje po 1 najnowszym brakującym kazaniu na uruchomienie.');
+        $o .= $this->switchField('gem_wlaczone', 'Włącz automatyczne transkrypcje PL + EN + RU w CRON OVH', !empty($cfg['wlaczone']), 'Gdy włączone, zadanie CRON w OVH przy każdym uruchomieniu (zalecane co godzinę) robi transkrypcję PL najnowszego kazania, któremu jej brakuje, i tłumaczy ją na zaznaczone poniżej języki. Przy okazji uzupełnia brakujące tłumaczenia starszych kazań, które mają już tekst PL (do 4 tłumaczeń na uruchomienie, od najnowszych). Gdy wyłączone, CRON nic nie robi; przycisk „Wygeneruj teraz” poniżej działa zawsze.');
         $tlHtml = '<div style="display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.25rem">';
         foreach (TranskrypcjeGemini::TLUMACZENIA as $code => $lbl) {
             $chk = in_array($code, $cfg['tlumacz_jezyki'], true) ? ' checked' : '';
             $tlHtml .= '<label style="display:inline-flex;align-items:center;gap:.4rem;cursor:pointer"><input type="checkbox" name="gem_tlumacz[]" value="' . $this->h($code) . '"' . $chk . '> ' . $this->h($lbl) . '</label>';
         }
         $tlHtml .= '</div>';
-        $o .= $this->field('gem_tlumacz', 'Dodatkowe tłumaczenia (opcjonalnie)', $tlHtml, 'Po wygenerowaniu PL skrypt może od razu przetłumaczyć kazanie na wybrane języki z zachowaniem tych samych czasów.');
+        $o .= $this->field('gem_tlumacz', 'Tłumaczenia transkrypcji (zalecane: English + Русский)', $tlHtml, 'Zaznaczone języki są tłumaczone z polskiego tekstu z zachowaniem tych samych czasów zdań. Domyślnie zaznaczone są English (EN) i Русский (RU). Ukraiński i białoruski są dostępne dodatkowo. Odznaczenie wszystkich języków wyłącza tłumaczenia – zostaje tylko PL.');
+        $bledy = $tg->ostatnieBledy(3);
+        if ($bledy) {
+            $o .= '<p class="hint" style="margin-top:.4rem"><b>Ostatnie błędy</b> (dziennik <code>user/data/redakcja/transkrypcje-gemini-bledy.log</code>):</p><ul class="hint" style="margin:.2rem 0 0 1.1rem">';
+            foreach ($bledy as $bl) $o .= '<li>' . $this->h($bl) . '</li>';
+            $o .= '</ul>';
+        }
         $o .= '<button class="btn ghost" type="submit" style="margin-top:.4rem">Zapisz ustawienia transkrypcji</button></form>';
 
         // Formularz generowania od ręki
@@ -3340,10 +3353,10 @@ class PanelPlugin extends Plugin
             }
             $opts .= '</optgroup>';
         }
-        $o .= $this->field('gem_video', 'Kazanie do transkrypcji', '<select id="gem_video" name="gem_video">' . $opts . '</select>', 'Generowanie uruchamia się w tle (nie blokuje panelu ani serwera) – odśwież stronę za ok. 1–2 minuty, żeby zobaczyć wynik w statusie powyżej.');
-        $o .= '<button class="btn primary" type="submit"' . (!$maKlucz ? ' disabled title="Najpierw zapisz klucz API Gemini powyżej"' : '') . '>Wygeneruj transkrypcję najnowszego brakującego kazania</button></form>';
+        $o .= $this->field('gem_video', 'Kazanie do transkrypcji', '<select id="gem_video" name="gem_video">' . $opts . '</select>', 'Generuje transkrypcję PL (jeśli jej brak) i brakujące tłumaczenia w zaznaczonych językach (domyślnie EN i RU). Uruchamia się w tle (nie blokuje panelu ani serwera) – odśwież stronę za ok. 2–4 minuty, żeby zobaczyć wynik w statusie powyżej.');
+        $o .= '<button class="btn primary" type="submit"' . (!$maKlucz ? ' disabled title="Najpierw zapisz klucz API Gemini powyżej"' : '') . '>Wygeneruj teraz transkrypcję PL + tłumaczenia</button></form>';
 
-        $o .= '<div class="hint" style="margin-top:1rem;padding:.7rem .9rem;background:rgba(0,0,0,.035);border-radius:6px"><b>CRON w panelu OVH:</b> utwórz zadanie (np. codziennie rano albo w niedzielę wieczorem i w poniedziałek) wskazujące plik:<br><code>www/user/plugins/panel/cron-transkrypcje.php</code></div>';
+        $o .= '<div class="hint" style="margin-top:1rem;padding:.7rem .9rem;background:rgba(0,0,0,.035);border-radius:6px"><b>CRON w panelu OVH</b> (Hosting → zakładka Cron → Utwórz zadanie):<br>Polecenie: <code>www/user/plugins/panel/cron-transkrypcje.php</code><br>Język: <b>PHP 8.4</b> · Częstotliwość: <b>co godzinę</b> (tryb zaawansowany: <code>0 * * * *</code>)<br>Jedno uruchomienie = transkrypcja PL 1 najnowszego brakującego kazania + do 4 brakujących tłumaczeń (EN, RU) od najnowszych kazań. Zadanie działa tylko przy włączonym przełączniku powyżej i zapisanym kluczu API.</div>';
         $o .= '</section>';
         return $o;
     }
@@ -3400,7 +3413,7 @@ class PanelPlugin extends Plugin
             }
         }
         if ($phpBin !== '') {
-            $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg($script) . ' --force --video=' . escapeshellarg($vid) . ' > /dev/null 2>&1 &';
+            $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg($script) . ' --force --od-nowa --video=' . escapeshellarg($vid) . ' > /dev/null 2>&1 &';
             @exec($cmd);
             $this->redirect('/kazania', 'Uruchomiono generowanie transkrypcji w tle dla ' . $vid . ' – odśwież stronę za ok. 1–2 minuty, żeby zobaczyć wynik w statusie.');
             return;

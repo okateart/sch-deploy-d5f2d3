@@ -129,7 +129,7 @@
   }
 
   /* ---------- transkrypcja (automatyczna) zsynchronizowana z wideo i – gdy długości się zgadzają – z audio ---------- */
-  var TR_NAMES = { pl: 'Polski (oryginał)', en: 'English', uk: 'Українська', be: 'Беларуская' };
+  var TR_NAMES = { pl: 'Polski (oryginał)', en: 'English', ru: 'Русский', uk: 'Українська', be: 'Беларуская' };
   var tr = { el: null, vid: '', lang: 'pl', data: null, flat: [], idx: -1, open: false, userScroll: 0, cache: {}, timer: 0, req: 0 };
   try { tr.lang = localStorage.getItem('sch-tr-lang') || 'pl'; } catch (e) {}
   function trApi() { return ((window.SCH_LINKS && window.SCH_LINKS.api) || '/api-feed') + '/transkrypcja'; }
@@ -225,6 +225,7 @@
     sel.innerHTML = langs.map(function (l) { return '<option value="' + l + '"' + (l === lang ? ' selected' : '') + '>' + esc(TR_NAMES[l] || l) + (l === 'pl' ? '' : ' – tłumaczenie automatyczne') + '</option>'; }).join('');
     tr.el.querySelector('.schp-tr-langw').hidden = langs.length < 2;
     tr.el.querySelector('.schp-tr-lbl').textContent = lang === 'pl' ? 'automatyczna, może zawierać błędy' : 'tłumaczenie automatyczne, może zawierać błędy';
+    tr.el.querySelector('.schp-tr-txt').setAttribute('lang', lang); // np. lang="ru" dla tłumaczenia rosyjskiego
     var k = it.video + '.' + lang;
     if (!force && tr.vid === k && tr.data) { trNote(); return; }
     tr.vid = k; tr.data = null; tr.flat = []; tr.idx = -1;

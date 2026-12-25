@@ -8,7 +8,7 @@ namespace Grav\Theme\Schpulawska;
  */
 class Transkrypcje
 {
-    public const JEZYKI = ['pl' => 'Polski', 'en' => 'English', 'uk' => 'Українська', 'be' => 'Беларуская'];
+    public const JEZYKI = ['pl' => 'Polski', 'en' => 'English', 'ru' => 'Русский', 'uk' => 'Українська', 'be' => 'Беларуская'];
     private static ?array $lista = null;
 
     public static function dir(): string
@@ -41,28 +41,27 @@ class Transkrypcje
     public static function norm(string $s): string
     {
         $s = mb_strtolower($s);
+        $s = str_replace('ё', 'е', $s); // rosyjskie ё i е traktowane tak samo
         $s = strtr($s, ['ą' => 'a', 'ć' => 'c', 'ę' => 'e', 'ł' => 'l', 'ń' => 'n', 'ó' => 'o', 'ś' => 's', 'ź' => 'z', 'ż' => 'z']);
         $s = preg_replace('~[^\p{L}\p{N}]+~u', ' ', $s);
         return ' ' . trim($s) . ' ';
     }
 
-    /** Indeks do wyszukiwania (zdania po polsku): przebudowywany, gdy przybędzie lub zmieni się plik transkrypcji. */
-    private static function indeks(): array
+    /**
+     * Pliki transkrypcji do przeszukania (polskie zdania najpierw, potem tłumaczenia EN/RU/UK/BE), pogrupowane wg filmu.
+     * Bez wspólnego indeksu w cache: wczytanie jednego dużego indeksu (~80 tys. zdań) przekraczało limit pamięci PHP 128 MB.
+     */
+    private static function plikiDoSzukania(): array
     {
-        $files = glob(self::dir() . '/*.pl.json') ?: [];
-        $sig = count($files) . ':' . ($files ? max(array_map('filemtime', $files)) : 0);
-        $cdir = Tresci::grav()['locator']->findResource('cache://', true) . '/transkrypcje';
-        $cf = $cdir . '/szukaj.php';
-        if (is_file($cf)) { $x = @include $cf; if (is_array($x) && ($x['sig'] ?? '') === $sig) return $x['w']; }
-        $w = [];
-        foreach ($files as $f) {
-            $d = json_decode((string)file_get_contents($f), true);
-            if (!is_array($d)) continue;
-            foreach ((array)($d['akapity'] ?? []) as $a) foreach ((array)$a as $z) $w[] = [$d['v'], (float)$z[0], (string)$z[1], self::norm((string)$z[1])];
+        $wg = [];
+        foreach (glob(self::dir() . '/*.json') ?: [] as $f) {
+            if (preg_match('~/([A-Za-z0-9_-]{11})\.([a-z]{2})\.json$~', $f, $m) && isset(self::JEZYKI[$m[2]])) $wg[$m[1]][$m[2]] = $f;
         }
-        if (!is_dir($cdir)) @mkdir($cdir, 0775, true);
-        @file_put_contents($cf, '<?php return ' . var_export(['sig' => $sig, 'w' => $w], true) . ';');
-        return $w;
+        $kol = array_keys(self::JEZYKI);
+        foreach ($wg as $vid => $ls) {
+            uksort($wg[$vid], fn($a, $b) => array_search($a, $kol, true) <=> array_search($b, $kol, true));
+        }
+        return $wg;
     }
 
     /** Wyszukiwanie w transkrypcjach widocznych nauczań lokalizacji. Wszystkie słowa zapytania muszą wystąpić w zdaniu. */
@@ -72,14 +71,30 @@ class Transkrypcje
         if (!$slowa || mb_strlen(implode('', $slowa)) < 3) return [];
         $wg = [];
         foreach (Tresci::odtwarzacz($key) as $it) if (($it['video'] ?? '') !== '') $wg[$it['video']][] = $it;
+        $pliki = self::plikiDoSzukania();
         $hits = []; $n = 0;
-        foreach (self::indeks() as $z) {
-            if (!isset($wg[$z[0]])) continue;
-            $ok = true;
-            foreach ($slowa as $s) if (strpos($z[3], $s) === false) { $ok = false; break; }
-            if (!$ok) continue;
-            if (!isset($hits[$z[0]])) { if ($n >= $max) continue; $hits[$z[0]] = []; $n++; }
-            if (count($hits[$z[0]]) < 3) $hits[$z[0]][] = ['t' => $z[1], 'tekst' => mb_strlen($z[2]) > 240 ? mb_substr($z[2], 0, 237) . '…' : $z[2]];
+        foreach ($wg as $vid => $items) {
+            if (!isset($pliki[$vid])) continue;
+            $widziane = [];
+            foreach ($pliki[$vid] as $lang => $f) {
+                $d = json_decode((string)@file_get_contents($f), true);
+                unset($f);
+                if (!is_array($d)) continue;
+                foreach ((array)($d['akapity'] ?? []) as $a) foreach ((array)$a as $z) {
+                    $tekst = (string)($z[1] ?? '');
+                    $nz = self::norm($tekst);
+                    $ok = true;
+                    foreach ($slowa as $s) if (strpos($nz, $s) === false) { $ok = false; break; }
+                    if (!$ok) continue;
+                    $t = (float)($z[0] ?? 0);
+                    $klucz = $lang === 'pl' ? null : (string)$t; // to samo zdanie w kilku tłumaczeniach tylko raz
+                    if ($klucz !== null && isset($widziane[$klucz])) continue;
+                    if ($klucz !== null) $widziane[$klucz] = true;
+                    if (!isset($hits[$vid])) { if ($n >= $max) break 4; $hits[$vid] = []; $n++; }
+                    if (count($hits[$vid]) < 3) $hits[$vid][] = ['t' => $t, 'tekst' => mb_strlen($tekst) > 240 ? mb_substr($tekst, 0, 237) . '…' : $tekst];
+                }
+                unset($d);
+            }
         }
         $out = [];
         foreach ($hits as $vid => $h) {
