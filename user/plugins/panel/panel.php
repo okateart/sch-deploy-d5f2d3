@@ -2033,6 +2033,7 @@ class PanelPlugin extends Plugin
                 $do = $in('widoczna_do');
                 if ($do !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $do)) $errors[] = 'Data „Widoczna do” ma zły format. Wybierz ją z kalendarza albo zostaw pustą.';
                 if ($do !== '') $nh['widoczna_do'] = $do; else unset($nh['widoczna_do']);
+                if (!empty($_POST['kal_przycisk_form'])) { if (!empty($_POST['kal_przycisk'])) unset($nh['kal_przycisk']); else $nh['kal_przycisk'] = false; }
                 $termD = $in('termin_dzien'); $termT = $in('termin_godz'); $termK = $in('termin_koniec');
                 if ($termD === '' && $termT === '' && $termK === '') {
                     unset($nh['termin'], $nh['termin_koniec']);
@@ -2271,6 +2272,8 @@ class PanelPlugin extends Plugin
                 . $this->field('termin_dzien', 'Dzień', '<input id="termin_dzien" name="termin_dzien" type="date" value="' . $this->h($termD) . '">')
                 . $this->field('termin_godz', 'Godzina rozpoczęcia', '<input id="termin_godz" name="termin_godz" type="time" value="' . $this->h($termT) . '">', 'Jeśli ogłoszenie dotyczy spotkania z konkretną datą i godziną, odwiedzający będą mogli dodać je do swojego kalendarza. Zostaw puste, gdy wpis jest tylko informacją.')
                 . $this->field('termin_koniec', 'Godzina zakończenia (nieobowiązkowa)', '<input id="termin_koniec" name="termin_koniec" type="time" value="' . $this->h((string)($h['termin_koniec'] ?? '')) . '">', 'Np. 17:00.')
+                // t559u: przycisk „Dodaj do kalendarza” można ukryć, termin zostaje w kalendarzu strony
+                . '<input type="hidden" name="kal_przycisk_form" value="1">' . $this->switchField('kal_przycisk', 'Pokaż przycisk „Dodaj do kalendarza”', !(array_key_exists('kal_przycisk', $h) && in_array($h['kal_przycisk'], [false, 0, '0', 'false', ''], true)), 'Działa tylko, gdy wpisany jest dzień i godzina. Włączone (domyślnie): na karcie aktualności (strona główna, Aktualności) i na stronie wpisu jest przycisk, którym odwiedzający dodają termin do swojego kalendarza (Apple, Outlook, Google). Wyłączone: przycisku nie ma, a termin dalej widać w kalendarzu strony i w „Nadchodzących wydarzeniach”.')
                 . '</fieldset>';
             $o .= $this->formCard('widocznosc', 'Widoczność i termin', 'Czy wpis jest aktualny, wyróżniony i jak długo widać go na stronie głównej.', '#2f5d62', $vis, '👁');
             $tresc = $this->emojiField('wstep', 'Krótki opis na kartę', (string)($h['wstep'] ?? ''), 'Jedno lub dwa zdania (zwykły tekst, można dodać emoji) – widać je na karcie na stronie głównej.', 2, ' maxlength="300"');

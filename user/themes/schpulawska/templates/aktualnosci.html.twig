@@ -32,7 +32,7 @@
         <div class="prose">{{ sch_bez_duplikatu_naglowka(sch_bez_duplikatu_obrazu(one._page, one._page.content, sch_obraz_na_gorze(one._page) ? one._page.header.obraz : ''), one.tytul)|raw }}</div>
         <p class="row">
           {% if one.przycisk_link %}<a class="btn btn-primary" href="{{ m.href(one.przycisk_link, base)|trim }}"{{ m.ext(one.przycisk_link) }}>{{ one.przycisk_tekst ?: 'Więcej' }}</a>{% endif %}
-          {% if one.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ one.id|url_encode) }}{% endif %}
+          {% if one.termin and one.kal_przycisk is not same as(false) %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ one.id|url_encode) }}{% endif %}
         </p>
         <p class="swipe-hint">Przesuń palcem w bok albo użyj strzałek, żeby przejść do następnej aktualności. Po ostatniej wrócisz do pierwszej.</p>
         {% if prev or next %}

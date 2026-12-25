@@ -509,6 +509,7 @@ class Tresci
                 'data_tekst' => self::dataPl($date),
                 'termin' => $termStart ?: null,
                 'termin_do' => $termEnd ?: null,
+                'kal_przycisk' => !(array_key_exists('kal_przycisk', $h) && in_array($h['kal_przycisk'], [false, 0, '0', 'false', ''], true)), // t559u
                 'wstep' => (string)($h['wstep'] ?? ''),
                 'tresc_html' => null, // uzupełniane leniwie (detail)
                 'obraz_w' => ($__d = self::imgDims($p, $h['obraz'] ?? ''))[0],

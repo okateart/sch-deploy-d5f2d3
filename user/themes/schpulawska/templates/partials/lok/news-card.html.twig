@@ -23,7 +23,7 @@
                 {% else %}
                 <a class="btn btn-primary news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Czytaj więcej' }}</a>
                 {% endif %}
-                {% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}
+                {% if a.termin and a.kal_przycisk is not same as(false) %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}
               </div>
             </div>
           </div>
@@ -32,6 +32,6 @@
           <article class="news">
             <a class="news-hit" href="{{ href|trim }}" tabindex="-1" aria-hidden="true"></a>
             {% if a.obraz %}<div class="news-im"><img src="{{ a.obraz }}" alt="" width="800" height="800" loading="lazy"></div>{% endif %}
-            <div class="nb">{% if scopechip|trim %}<p class="chips">{{ scopechip }}</p>{% endif %}<h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep|nl2br }}</p>{% endif %}<a class="link news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
+            <div class="nb">{% if scopechip|trim %}<p class="chips">{{ scopechip }}</p>{% endif %}<h3>{{ a.tytul }}</h3>{% if a.wstep %}<p>{{ a.wstep|nl2br }}</p>{% endif %}<a class="link news-go" href="{{ href|trim }}">{{ a.przycisk_tekst ?: 'Więcej' }} <span aria-hidden="true">→</span></a>{% if a.termin and a.kal_przycisk is not same as(false) %}{{ m.dodaj_kalendarz(base ~ '/kalendarz/ics?typ=aktualnosc&id=' ~ a.id|url_encode, true) }}{% endif %}</div>
           </article>
 {% endif %}
