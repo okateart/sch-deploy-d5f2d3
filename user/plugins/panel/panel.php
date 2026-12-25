@@ -430,6 +430,7 @@ class PanelPlugin extends Plugin
             if ($a === 'kalendarz' && ($parts[1] ?? '') === 'kolory') { $this->calendarColors($method); return; }
             if ($a === 'kalendarz' && ($parts[1] ?? '') === 'akcja') { $this->calendarAction($method); return; }
             if ($a === 'kalendarz') { $this->calendarEditor(); return; }
+            if ($a === 'kalendarz-ustawienia') { $this->calendarSiteSettings($method); return; }
             if ($a === 'co-robimy' && ($parts[1] ?? '') === 'akcja') { $this->coRobimyAction($method); return; }
             if ($a === 'co-robimy' && ($parts[1] ?? '') === 'dodaj') { $this->coRobimyAdd($method); return; }
             if ($a === 'co-robimy' && ($parts[1] ?? '') === 'edytuj' && ($parts[2] ?? '') !== '') { $this->coRobimyEdit($parts[2], $method); return; }
@@ -1303,7 +1304,54 @@ class PanelPlugin extends Plugin
         $o .= '<div class="pk-sheet" id="pk-sheet" role="dialog" aria-modal="true" hidden></div>';
         $o .= '<div class="pk-toast" id="pk-toast" role="status" aria-live="polite" hidden></div>';
         $o .= '</section>';
+        $o .= $this->calendarSiteSettingsForm();
         $this->render('Kalendarz miesiąca', $o);
+    }
+
+    /**
+     * t571u: „Pokaż minione wydarzenia w kalendarzu” (header.lokalizacja.pokaz_minione w lokalizacja.md) – formularz pod siatką
+     * w /panel → Kalendarz. Zapis przez writeMd, więc trafia też do user/data/redakcja (przetrwa wdrożenie Git).
+     */
+    private function calendarSiteSettingsForm(): string
+    {
+        $T = \Grav\Theme\Schpulawska\Tresci::class;
+        $files = $this->homeFiles();
+        if (!$files || !class_exists($T)) return '';
+        $b = $this->h($this->base());
+        $nazwy = ['mokotow' => 'Mokotów', 'ursynow' => 'Ursynów'];
+        $o = '<section class="card" id="ustawienia-kalendarza" style="margin-top:1.2rem"><h2>Ustawienia kalendarza na stronie</h2>'
+            . '<form method="post" action="' . $b . '/kalendarz-ustawienia">' . $this->tok();
+        foreach ($files as $name => $file) {
+            [$h] = $this->readMd($file);
+            $lok = (array)($h['lokalizacja'] ?? []);
+            $zapisane = array_key_exists('pokaz_minione', $lok) && $lok['pokaz_minione'] !== null && $lok['pokaz_minione'] !== '';
+            $on = $zapisane ? filter_var($lok['pokaz_minione'], FILTER_VALIDATE_BOOLEAN) : ($name === 'mokotow');
+            $lab = 'Pokaż minione wydarzenia w kalendarzu' . (count($files) > 1 ? ' – ' . ($nazwy[$name] ?? ucfirst($name)) : '');
+            $o .= '<input type="hidden" name="lok[]" value="' . $this->h($name) . '">'
+                . '<div class="fld sw"><input type="hidden" name="pokaz_minione[' . $this->h($name) . ']" value="0"><label class="switch"><input type="checkbox" name="pokaz_minione[' . $this->h($name) . ']" value="1"' . ($on ? ' checked' : '') . '><span class="knob" aria-hidden="true"></span><span class="sl">' . $this->h($lab) . '</span></label>'
+                . '<p class="hint">Włączone: w siatce kalendarza na stronie widać także wydarzenia, które już się odbyły – są przygaszone (50% krycia), a strzałką ‹ można cofnąć się do poprzednich miesięcy (do 2 miesięcy wstecz). Wyłączone: siatka pokazuje tylko wydarzenia, które trwają lub dopiero będą, i zaczyna się od bieżącego miesiąca. Lista „Najbliższe wydarzenia” pod kalendarzem i dane dla aplikacji zawsze pokazują tylko trwające i przyszłe wydarzenia.</p></div>';
+        }
+        $o .= '<div class="form-act"><button class="btn" type="submit">Zapisz ustawienia kalendarza</button> <a class="btn ghost" href="/mokotow/kalendarz" target="_blank" rel="noopener">Zobacz kalendarz na stronie ↗</a></div></form></section>';
+        return $o;
+    }
+
+    /** t571u: zapis ustawień kalendarza na stronie (minione wydarzenia) do lokalizacja.md każdej lokalizacji. */
+    private function calendarSiteSettings(string $method): void
+    {
+        if ($method !== 'POST' || !$this->checkCsrf()) $this->redirect('kalendarz', 'Formularz był otwarty zbyt długo. Ustaw jeszcze raz i zapisz.');
+        $files = $this->homeFiles();
+        $zadane = array_map('strval', (array)($_POST['lok'] ?? []));
+        $n = 0;
+        foreach ($files as $name => $file) {
+            if (!in_array($name, $zadane, true)) continue;
+            [$h, $content] = $this->readMd($file);
+            $lok = (array)($h['lokalizacja'] ?? []);
+            $lok['pokaz_minione'] = !empty(((array)($_POST['pokaz_minione'] ?? []))[$name]);
+            $h['lokalizacja'] = $lok;
+            $this->writeMd($file, $h, $content);
+            $n++;
+        }
+        $this->redirect('kalendarz', $n ? 'Zapisano ustawienia kalendarza na stronie. Zmiana jest już widoczna.' : 'Nie zapisano: nie znaleziono ustawień lokalizacji.');
     }
 
     /** t463u: akcje AJAX z kalendarza miesiąca (odwołanie/przywrócenie pojedynczego terminu albo całego dnia). */

@@ -498,12 +498,11 @@ class Schpulawska extends Theme
             }
             $data['serie'] = $series;
         } else {
-            // Domyślnie od TERAZ (trwające i przyszłe). Wcześniejsze „od” działa tylko, gdy lokalizacja ma włączone
-            // „Pokaż minione wydarzenia w kalendarzu”; inaczej zakres zaczyna się od teraz.
+            // Zawsze od TERAZ (trwające i przyszłe). Wcześniejsze „od” jest ignorowane niezależnie od ustawienia
+            // „Pokaż minione wydarzenia w kalendarzu” – ono dotyczy tylko siatki kalendarza na stronie (t571u).
             $now = time();
             $from = isset($_GET['od']) ? strtotime((string)$_GET['od']) : $now;
-            if (!$from) $from = $now;
-            if ($from < $now && !Tresci::pokazMinione($loc)) $from = $now;
+            if (!$from || $from < $now) $from = $now;
             $to = isset($_GET['do']) ? strtotime((string)$_GET['do'] . ' 23:59:59') : strtotime('+3 months', $from);
             if (!$to || $to < $from) $to = strtotime('+3 months', $from);
             $to = min($to, strtotime('+18 months', $from));

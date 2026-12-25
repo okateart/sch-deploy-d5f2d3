@@ -2138,12 +2138,20 @@ class Tresci
         return $out;
     }
 
-    /** Czy lokalizacja pokazuje też minione wydarzenia (ustawienie „Pokaż minione wydarzenia w kalendarzu”, domyślnie NIE). */
+    /**
+     * Czy lokalizacja pokazuje w siatce kalendarza także minione wydarzenia (ustawienie „Pokaż minione wydarzenia w kalendarzu”,
+     * w /panel → Kalendarz → „Ustawienia kalendarza na stronie”). Gdy ustawienia nigdy nie zapisano: Mokotów TAK (t571u), inne lokalizacje NIE.
+     * Dotyczy tylko siatki kalendarza – lista „Najbliższe wydarzenia” i kanał danych dla aplikacji zawsze pokazują tylko trwające i przyszłe.
+     */
     public static function pokazMinione(?PageInterface $loc): bool
     {
         if (!$loc) return false;
         $h = (array)$loc->header();
-        return !empty($h['lokalizacja']['pokaz_minione']);
+        $lok = (array)($h['lokalizacja'] ?? []);
+        if (array_key_exists('pokaz_minione', $lok) && $lok['pokaz_minione'] !== null && $lok['pokaz_minione'] !== '') {
+            return filter_var($lok['pokaz_minione'], FILTER_VALIDATE_BOOLEAN);
+        }
+        return self::locKey($loc) === 'mokotow';
     }
 
     /** Dodatkowe lokalizacje, z których strona pokazuje wydarzenia (ustawienie lokalizacji). */

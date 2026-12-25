@@ -317,7 +317,8 @@ body.menu-lock { overflow: hidden; }
 .cp i { font-style: normal; font-weight: 800; }
 .cp.sc-own { background: #F0F0F0; color: var(--ink); border-left-color: #8a7f72; }
 .cp.sc-other { background: #E8EEF6; color: #1d3557; border-left-color: #3b6aa8; }
-.cp.past { opacity: .55; }
+/* t571u: minione wydarzenia w siatce kalendarza – 50% krycia (paski na komputerze, kropki na telefonie) */
+.cp.past, .cd.past, .more-ev.past { opacity: .5; }
 .cds { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-top: auto; padding: 0 .1rem .15rem; }
 .cds b { font-size: .65rem; line-height: 1; color: var(--muted); }
 .cd { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); }

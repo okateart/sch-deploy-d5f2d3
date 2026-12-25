@@ -137,8 +137,8 @@
         html += '<button type="button" class="cal-hit" data-day="' + k + '" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(dateLong({ d: d }) + ': ' + evs.length + ' ' + plural(evs.length) + ': ' + evs.map(function (e) { return e.title + ' ' + hm(e); }).join(', ')) + '"></button>';
         html += '<span class="cps" aria-hidden="true">';
         evs.slice(0, 2).forEach(function (e) { html += '<span class="cp ' + scopeCls(e) + (e.kol ? ' kp' : '') + (e.e < NOW ? ' past' : '') + '"' + (e.kol ? ' style="' + kv(e.kol) + '"' : '') + '><i>' + hm(e) + '</i> ' + esc(e.title) + '</span>'; });
-        if (evs.length > 2) html += '<span class="more-ev">+' + (evs.length - 2) + ' więcej</span>';
-        html += '</span><span class="cds" aria-hidden="true">' + evs.slice(0, 3).map(function (e) { return '<span class="cd ' + scopeCls(e) + '"></span>'; }).join('') + (evs.length > 3 ? '<b>+' + (evs.length - 3) + '</b>' : '') + '</span>';
+        if (evs.length > 2) html += '<span class="more-ev' + (evs.slice(2).every(function (e) { return e.e < NOW; }) ? ' past' : '') + '">+' + (evs.length - 2) + ' więcej</span>';
+        html += '</span><span class="cds" aria-hidden="true">' + evs.slice(0, 3).map(function (e) { return '<span class="cd ' + scopeCls(e) + (e.e < NOW ? ' past' : '') + '"></span>'; }).join('') + (evs.length > 3 ? '<b>+' + (evs.length - 3) + '</b>' : '') + '</span>';
       }
       html += '</li>';
     }
