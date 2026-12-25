@@ -2914,14 +2914,14 @@ class PanelPlugin extends Plugin
         }
         uasort($all, fn($a, $b) => strcmp((string)($b['latest']['date'] ?? ''), (string)($a['latest']['date'] ?? '')));
         $o = '<form method="post" action="' . $this->h($this->base()) . '/kazania/tytuly">' . $this->tok()
-            . '<p class="hint">Puste pole = tytuł automatyczny (z YouTube/Spotify), pokazany jako „Wykryto”. Wpisz własny, żeby go zastąpić na całej stronie (karty, nauczanie, seria, archiwum, odtwarzacz). Data zostaje bez zmian.</p>'
+            . '<p class="hint">W polach jest już tytuł wykryty z YouTube/Spotify – popraw go bezpośrednio (np. dopisz lub usuń fragment), a zmieniona wersja zastąpi go na całej stronie (karty, nauczanie, seria, archiwum, odtwarzacz). Tytuł zgodny z „Wykryto” albo puste pole = tytuł automatyczny, który sam się zaktualizuje po zmianie na YouTube. Data zostaje bez zmian.</p>'
             . '<p class="hint"><b>Numer części w serii</b>: Puste = numer liczony automatycznie z dat kazań w serii (najstarsze kazanie = cz. 1). Wpisz numer, żeby go zmienić. Nad tytułem kazania i na plakietce przy miniaturze pokazuje się „nazwa serii · cz. N”. „Część” obok to numer techniczny kazania (kolejka odtwarzacza i adresy), nie zmienia plakietki.</p>';
         $i = 0;
         foreach ($all as $id => $s) {
             $sk = $K['serie'][$id] ?? '';
             $poj = ($s['kind'] ?? '') === 'pojedyncze';
             $o .= '<details class="card tyt-ser" style="margin-top:1rem"' . ($i++ < 3 ? ' open' : '') . '><summary><b>' . $this->h($s['title']) . '</b> <small>(' . count($s['sermons']) . ')</small>' . ($sk !== '' ? ' <span class="kaz-badge has">poprawiona</span>' : '') . '</summary>';
-            if (!$poj) $o .= '<label style="display:block;margin:.7rem 0">Nazwa serii<input type="text" name="s[' . $this->h($id) . ']" value="' . $this->h($sk) . '" placeholder="' . $this->h($s['titleAuto']) . '"></label>'
+            if (!$poj) $o .= '<label style="display:block;margin:.7rem 0">Nazwa serii<input type="text" name="s[' . $this->h($id) . ']" value="' . $this->h($sk !== '' ? $sk : $s['titleAuto']) . '" placeholder="' . $this->h($s['titleAuto']) . '"></label>'
                 . '<small class="hint">Wykryto: ' . $this->h($s['titleAuto']) . '</small>' . ($sk !== '' ? ' <button class="btn ghost sm" name="przywroc" value="seria:' . $this->h($id) . '">Przywróć automatyczną</button>' : '');
             $o .= '<ul class="kaz-list">';
             foreach (array_reverse($s['sermons']) as $x) {
@@ -2930,7 +2930,7 @@ class PanelPlugin extends Plugin
                 $kt = (string)($kk['tytul'] ?? ''); $kn = (int)($kk['nr'] ?? 0); $kd = (string)($kk['data'] ?? ''); $kcz = (int)($kk['czesc'] ?? 0);
                 $dA = (string)($x['dateAuto'] ?? '');
                 $o .= '<li class="kaz-item" style="display:grid;grid-template-columns:1fr 10rem' . ($poj ? '' : ' 5.5rem 7rem') . ' auto;gap:.5rem;align-items:end">'
-                    . '<label>Tytuł kazania<input type="text" name="k[' . $h5 . '][t]" value="' . $this->h($kt) . '" placeholder="' . $this->h((string)($x['titleAuto'] ?? '')) . '"><small class="hint">Wykryto: ' . $this->h((string)($x['titleAuto'] ?? '')) . '</small></label>'
+                    . '<label>Tytuł kazania<input type="text" name="k[' . $h5 . '][t]" value="' . $this->h($kt !== '' ? $kt : (string)($x['titleAuto'] ?? '')) . '" placeholder="' . $this->h((string)($x['titleAuto'] ?? '')) . '"><small class="hint">Wykryto: ' . $this->h((string)($x['titleAuto'] ?? '')) . '</small></label>'
                     . '<label>Data nabożeństwa<input type="date" name="k[' . $h5 . '][d]" value="' . $this->h($kd !== '' ? $kd : $dA) . '"><small class="hint">Wykryto: ' . $this->h($dA !== '' ? $this->plDate($dA) : '—') . (!empty($x['datePub']) ? ' (film wrzucony ' . $this->h($this->plDate((string)$x['datePub'])) . ')' : '') . '</small></label>'
                     . ($poj ? '<input type="hidden" name="k[' . $h5 . '][n]" value="0">' : '<label>Część<input type="number" min="0" name="k[' . $h5 . '][n]" value="' . ($kn ?: '') . '" placeholder="' . (int)($x['nAuto'] ?? 0) . '"></label>')
                     . ($poj ? '' : '<label>Numer części w serii<input type="number" min="1" name="k[' . $h5 . '][cz]" value="' . ($kcz ?: '') . '" placeholder="' . (int)($x['czescAuto'] ?? 0) . '"><small class="hint">' . ($kcz ? 'Ręcznie: cz. ' . $kcz . ' · ' : 'Teraz: ') . 'automatycznie cz. ' . (int)($x['czescAuto'] ?? 0) . '</small></label>')
