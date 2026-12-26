@@ -3157,3 +3157,45 @@ document.addEventListener('click', function (e) {
     zapisz(st);
   });
 })();
+
+/* SZC-54: Co robimy – „Jak pokazać zdjęcie w kafelku”. Po wybraniu nowego zdjęcia (z dysku lub z galerii)
+   ustawiamy „Wypełnij cały kafelek”, żeby zdjęcie nie odziedziczyło „Pokaż całe” po dawnym logo.
+   Znacznik dopasuj_zmienione = 1 dopiero, gdy redaktor sam kliknie wybór (także po zmianie zdjęcia). */
+(function () {
+  document.querySelectorAll('[data-cr-fit]').forEach(function (fs) {
+    var form = fs.closest('form');
+    if (!form) return;
+    var flag = fs.querySelector('[data-cr-fit-flag]');
+    var cover = fs.querySelector('input[name="dopasuj"][value="cover"]');
+    var radios = fs.querySelectorAll('input[name="dopasuj"]');
+    radios.forEach(function (r) {
+      r.addEventListener('click', function () { if (flag) flag.value = '1'; });
+      r.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key.indexOf('Arrow') === 0) { if (flag) flag.value = '1'; } });
+    });
+    function noweZdjecie() {
+      if (cover) cover.checked = true;
+      if (flag) flag.value = '0';
+      podglad();
+    }
+    function podglad() {
+      var pv = form.querySelector('[data-img-preview] img');
+      if (!pv) return;
+      var sel = fs.querySelector('input[name="dopasuj"]:checked');
+      var contain = sel && sel.value === 'contain';
+      pv.style.objectFit = contain ? 'contain' : 'cover';
+      pv.style.background = contain ? '#f3f5f8' : '';
+    }
+    radios.forEach(function (r) { r.addEventListener('change', podglad); });
+    form.addEventListener('change', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('.img-pick input[type="file"]') && el.files && el.files.length) noweZdjecie();
+      else if (el.matches('[data-gal-val]') && el.value !== '') noweZdjecie();
+      else if (el.matches('[data-img-preview]')) podglad();
+    });
+    // podgląd zdjęcia bywa podmieniany bez zdarzenia change – obserwuj
+    var pvBox = form.querySelector('[data-img-preview]');
+    if (pvBox && window.MutationObserver) new MutationObserver(podglad).observe(pvBox, { childList: true, subtree: true });
+    podglad();
+  });
+})();

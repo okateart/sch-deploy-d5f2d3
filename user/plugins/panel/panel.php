@@ -877,6 +877,7 @@ class PanelPlugin extends Plugin
                         'nazwa' => $vals['nazwa'],
                         'opis' => $vals['opis'],
                         'zdjecie' => $imgRel,
+                        'dopasuj' => (($_POST['dopasuj'] ?? '') === 'contain') ? 'contain' : 'cover',
                         'link' => $link,
                         'ukryty' => false,
                         'podmenu' => [],
@@ -904,6 +905,7 @@ class PanelPlugin extends Plugin
             . $this->field('nazwa', 'Nazwa działu (na kafelku)', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h($vals['nazwa']) . '">', 'Widoczna pogrubioną czcionką pod zdjęciem kafelka.')
             . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h($vals['opis']) . '">', 'Jedno krótkie zdanie pod nazwą na kafelku i jako wstęp nowej podstrony (można zostawić puste).')
             . $this->field('zdjecie', 'Zdjęcie kafelka (opcjonalne)', '<div class="preview" data-img-preview><p class="hint">Brak zdjęcia – pokaże się kafelek zastępczy w kolorze motywu.</p></div>' . $this->imagePickerControl('zdjecie', 'zdjecie', ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'galeria_plik']), 'Wgraj z dysku albo wybierz gotowe zdjęcie z galerii. Najlepiej poziome 16:9 (min. 800×450 px, JPG/PNG/WEBP).')
+            . $this->coRobimyFitField((string)($_POST['dopasuj'] ?? 'cover'), true)
             . '<fieldset class="fld"><legend>Co ma się otwierać po kliknięciu kafelka?</legend>'
             . '<label class="rad"><input type="radio" name="tryb" value="nowa"' . ($vals['tryb'] === 'nowa' ? ' checked' : '') . '> <strong>Utwórz nową podstronę służby</strong> (od razu gotowa do edycji w panelu)</label>'
             . '<label class="rad"><input type="radio" name="tryb" value="istniejaca"' . ($vals['tryb'] === 'istniejaca' ? ' checked' : '') . '> <strong>Połącz z istniejącą stroną</strong> albo wpisz link</label>'
@@ -915,6 +917,19 @@ class PanelPlugin extends Plugin
             . '<div class="form-act"><button class="btn" type="submit">Zapisz dział</button> <a class="btn ghost" href="' . $b . '/co-robimy">Anuluj</a></div>'
             . '</form>';
         $this->render('Dodaj dział – Co robimy', $o);
+    }
+
+    /** SZC-54: wybór dopasowania zdjęcia w kafelku Co robimy (cover = wypełnij, contain = całe z marginesem). */
+    private function coRobimyFitField(string $fit, bool $nowy = false): string
+    {
+        $fit = $fit === 'contain' ? 'contain' : 'cover';
+        $hint = 'Zdjęcia najlepiej wyglądają, gdy wypełniają cały kafelek (nadmiar po bokach lub górze i dole jest przycinany). „Pokaż całe” wybierz dla logo i grafik z napisami, których nie wolno przyciąć – wtedy wokół grafiki może być widoczny jasny margines. '
+            . ($nowy ? 'Domyślnie: „Wypełnij cały kafelek”.' : 'Po wgraniu lub wybraniu nowego zdjęcia ustawienie samo przełącza się na „Wypełnij cały kafelek” – jeśli to logo, zaznacz ponownie „Pokaż całe”.');
+        return '<fieldset class="fld cr-fit" data-cr-fit><legend>Jak pokazać zdjęcie w kafelku</legend>'
+            . '<input type="hidden" name="dopasuj_zmienione" value="0" data-cr-fit-flag>'
+            . '<label class="rad"><input type="radio" name="dopasuj" value="cover"' . ($fit === 'cover' ? ' checked' : '') . '> <strong>Wypełnij cały kafelek (zdjęcia)</strong></label>'
+            . '<label class="rad"><input type="radio" name="dopasuj" value="contain"' . ($fit === 'contain' ? ' checked' : '') . '> <strong>Pokaż całe, z marginesem (logo, grafiki z napisami)</strong></label>'
+            . '<p class="hint">' . $hint . '</p></fieldset>';
     }
 
     private function coRobimyEdit(string $id, string $method): void
@@ -946,6 +961,14 @@ class PanelPlugin extends Plugin
                     $up = $this->upload('zdjecie', $crDir);
                     if ($up === '') $up = $this->copyFromGallery((string)($_POST['galeria_plik'] ?? ''), $crDir);
                     if ($up !== '') $img = 'user/pages/10.mokotow/08.co-robimy/' . $up;
+                    // SZC-54: dopasowanie zdjęcia w kafelku. Nowe zdjęcie (z dysku lub z galerii) domyślnie wypełnia kafelek,
+                    // chyba że redaktor w tym samym zapisie sam zmienił wybór (znacznik ustawia panel.js po kliknięciu).
+                    $fitPost = (string)($_POST['dopasuj'] ?? '');
+                    if ($up !== '') {
+                        $k['dopasuj'] = (!empty($_POST['dopasuj_zmienione']) && $fitPost === 'contain') ? 'contain' : 'cover';
+                    } elseif (in_array($fitPost, ['cover', 'contain'], true)) {
+                        $k['dopasuj'] = $fitPost;
+                    }
                     $k['nazwa'] = $nazwa;
                     $k['opis'] = $opis;
                     $k['zdjecie'] = $img;
@@ -991,6 +1014,7 @@ class PanelPlugin extends Plugin
             . $this->field('nazwa', 'Nazwa działu', '<input id="nazwa" name="nazwa" type="text" required maxlength="80" value="' . $this->h((string)$k['nazwa']) . '">')
             . $this->field('opis', 'Krótki opis (opcjonalny)', '<input id="opis" name="opis" type="text" maxlength="140" value="' . $this->h((string)$k['opis']) . '">')
             . $this->field('zdjecie', 'Zdjęcie kafelka (16:9, np. 800×450 px)', $imgPrev . $this->imagePickerControl('zdjecie', 'zdjecie', ['accept' => 'image/jpeg,image/png,image/webp', 'galName' => 'galeria_plik']) . $imgDel, 'Wgraj nowe zdjęcie z dysku albo wybierz istniejące z galerii.')
+            . $this->coRobimyFitField((string)($k['dopasuj'] ?? 'cover'))
             . $this->field('link_sel', 'Podstrona działalności (gdy kafelek nie ma podmenu)', '<select id="link_sel" name="link_sel">' . $opts . '</select>', 'Każdy kafelek bez podmenu otwiera wybraną osobną podstronę. Jeśli kafelek ma pozycje w podmenu poniżej, kliknięcie kafelka zawsze rozwija podmenu.')
             . $this->field('link_wlasny', 'Lub własny adres (np. https://…)', '<input id="link_wlasny" name="link_wlasny" type="text" value="' . $this->h($customLink) . '">')
             . '<label class="chk"><input type="checkbox" name="ukryty" value="1"' . (!empty($k['ukryty']) ? ' checked' : '') . '> Ukryj ten dział na stronie (zostaje w panelu)</label>'
