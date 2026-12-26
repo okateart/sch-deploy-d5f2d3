@@ -980,6 +980,10 @@ class PanelPlugin extends Plugin
             $o .= ' <a class="btn small ghost" href="' . $b . '/strona/' . $this->h($pages[$lk]['rel']) . '">Edytuj treść tej podstrony →</a>';
         }
         $o .= '</p>';
+        if ($lk !== '' && !empty($pages[$lk]['rel'])) {
+            // SZC-53: zdjęcie kafelka to nie zdjęcie w nagłówku podstrony – podpowiedź, gdzie je zmienić
+            $o .= '<p class="hint">„Zdjęcie kafelka” poniżej widać tylko na kafelku na stronie „Co robimy”. Duże zdjęcie u góry samej podstrony zmienisz przez „Edytuj treść tej podstrony” → karta „Nagłówek” → „Zdjęcie w nagłówku strony”.</p>';
+        }
         if ($err !== '') $o .= '<p class="flash err">' . $this->h($err) . '</p>';
 
         $o .= '<form method="post" enctype="multipart/form-data" class="card">' . '<input type="hidden" name="_t" value="' . $this->h($this->csrf()) . '">'
@@ -3018,7 +3022,7 @@ class PanelPlugin extends Plugin
         try { Redakcja::chron($this->grav, $dir . '/' . $name); } catch (\Throwable $e) {}
         return $name;
     }
-    private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie'): string
+    private function imageField($cur, string $type, array $h, string $label = 'Zdjęcie', string $hint = '', string $usunLabel = ''): string
     {
         $cur = is_array($cur) ? (string)reset($cur) : (string)$cur;
         $prev = '';
@@ -3029,8 +3033,8 @@ class PanelPlugin extends Plugin
         $o = '<div class="fld img"><label for="zdjecie">' . $this->h($label) . '</label>';
         $o .= '<div class="preview" id="preview" data-img-preview>' . ($prev !== '' ? '<img src="' . $this->h($prev) . '" alt="Obecne zdjęcie">' : '') . ($cur !== '' ? '<p class="hint">Obecne zdjęcie: <b>' . $this->h($cur) . '</b></p>' : '<p class="hint">Brak zdjęcia.</p>') . '</div>';
         $o .= $this->imagePickerControl('zdjecie', 'zdjecie', ['galName' => 'galeria_plik']);
-        $o .= '<p class="hint">Wgraj zdjęcie z dysku (JPG, PNG, WEBP) albo wybierz gotowe ze wspólnej galerii. Duże zdjęcia strona sama zmniejszy.</p>';
-        if ($cur !== '') $o .= '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> Usuń obecne zdjęcie</label>';
+        $o .= '<p class="hint">' . ($hint !== '' ? $hint : 'Wgraj zdjęcie z dysku (JPG, PNG, WEBP) albo wybierz gotowe ze wspólnej galerii. Duże zdjęcia strona sama zmniejszy.') . '</p>';
+        if ($cur !== '') $o .= '<label class="inline"><input type="checkbox" name="usun_zdjecie" value="1"> ' . $this->h($usunLabel !== '' ? $usunLabel : 'Usuń obecne zdjęcie') . '</label>';
         return $o . '</div>';
     }
     /* ---------------------------- kazania ---------------------------- */
@@ -4530,16 +4534,22 @@ class PanelPlugin extends Plugin
         $o = '<form method="post" enctype="multipart/form-data" class="card form form-cards" novalidate>' . $this->tok();
         if ($errors) $o .= '<div class="msg err" role="alert"><b>Nie zapisano. Popraw, proszę:</b><ul><li>' . implode('</li><li>', array_map([$this, 'h'], $errors)) . '</li></ul></div>';
         $grupyPage = $this->isGrupyPage($rel, $h);
+        $h['_dir'] = dirname($file);
+        $heroPole = $this->imageField($h['zdjecie'] ?? '', 'strona', $h, 'Zdjęcie w nagłówku strony',
+            $grupyPage
+                ? 'To zdjęcie jest tłem u góry strony „' . (string)($h['title'] ?? '') . '”, za okruszkami, tytułem i przyciskami. Wgraj nowe z dysku („Wgraj z dysku”) albo kliknij „Wybierz z galerii” i wskaż zdjęcie ze wspólnej galerii (tam też możesz wgrać plik z dysku). Najlepiej poziome, min. 1920×800 px (JPG, PNG, WEBP). Duże zdjęcia strona sama zmniejszy. Zmiana pojawi się po zapisaniu.'
+                : 'Gdy wyżej włączone jest „Zdjęcie jako tło nagłówka”, to zdjęcie wypełnia całą szerokość u góry strony, za tytułem (najlepiej poziome, min. 1920×800 px). Gdy wyłączone – zdjęcie pokazuje się pod tytułem. Wgraj nowe z dysku („Wgraj z dysku”) albo kliknij „Wybierz z galerii” i wskaż zdjęcie ze wspólnej galerii. Duże zdjęcia strona sama zmniejszy. Zmiana pojawi się po zapisaniu.',
+            $grupyPage ? 'Usuń obecne zdjęcie (wróci zdjęcie domyślne)' : 'Usuń obecne zdjęcie');
         $toc = [['naglowek', 'Nagłówek']];
         if ($grupyPage) $toc[] = ['grupy', 'Lista grup'];
-        $toc[] = ['tresc', 'Treść i zdjęcie'];
+        $toc[] = ['tresc', $grupyPage ? 'Treść' : 'Treść strony'];
         if (is_array($h['odwiedz'] ?? null)) { $toc[] = ['pastor', 'Zaproszenie pastora']; $toc[] = ['internet', 'Internet']; $toc[] = ['adres', 'Adres i mapa']; }
         $toc[] = ['galeria-strony', 'Galeria zdjęć'];
         $o .= $this->formToc($toc);
         $o .= $this->formCard('naglowek', 'Nagłówek', 'Tytuł, mały napis i wstęp widoczne u góry strony.', '#7a6a9e',
             $this->field('tytul', 'Tytuł strony', '<input id="tytul" name="tytul" required value="' . $this->h((string)($h['title'] ?? '')) . '">')
-            . '<input type="hidden" name="naglowek_tlo_pole" value="1">'
-            . $this->switchField('naglowek_tlo', 'Zdjęcie jako tło nagłówka (jak „Poznaj nas”)', ($h['naglowek'] ?? '') === 'tlo', 'Zdjęcie strony wypełnia całą szerokość u góry, przyciemnione, z okruszkami, nadtytułem i tytułem na zdjęciu. Wymień je w polu „Zdjęcie” tej strony (najlepiej poziome, min. 1920×800 px). Wyłączone = zdjęcie pod tytułem.')
+            . ($grupyPage ? '' : '<input type="hidden" name="naglowek_tlo_pole" value="1">'
+            . $this->switchField('naglowek_tlo', 'Zdjęcie jako tło nagłówka (jak „Poznaj nas”)', ($h['naglowek'] ?? '') === 'tlo', 'Zdjęcie strony wypełnia całą szerokość u góry, przyciemnione, z okruszkami, nadtytułem i tytułem na zdjęciu. Wymień je w polu „Zdjęcie w nagłówku strony” poniżej (najlepiej poziome, min. 1920×800 px). Wyłączone = zdjęcie pod tytułem.'))
             . '<input type="hidden" name="ukryj_tytul_pole" value="1">'
             . $this->switchField('ukryj_tytul', 'Ukryj tytuł na stronie', !empty($h['ukryj_tytul']), 'Nazwa nadal będzie widoczna w menu, pasku sekcji i panelu — zniknie tylko duży nagłówek na samej stronie, np. gdy wystarczy logo.')
             . $this->field('nadtytul', 'Mały napis nad tytułem', '<input id="nadtytul" name="nadtytul" value="' . $this->h((string)($h['nadtytul'] ?? '')) . '">', 'Np. „Co robimy” albo „Poznaj nas”.', 'fld-short')
@@ -4547,12 +4557,12 @@ class PanelPlugin extends Plugin
             . $this->zbiorczaPole($rel, $h)
             . $this->field('sekcja_tlo', 'Tło sekcji na stronie zbiorczej', $this->selectOpts('sekcja_tlo', ['' => 'Automatycznie (naprzemiennie)', 'cream' => 'Jasnokremowe', 'white' => 'Białe', 'dark' => 'Ciemne'], in_array((string)($h['sekcja_tlo'] ?? ''), ['cream', 'white', 'dark'], true) ? (string)$h['sekcja_tlo'] : ''), 'Np. „Białe”, gdy logo z ciemnym napisem ginie na ciemnym tle.', 'fld-short')
             . '<input type="hidden" name="widocznosc_pole" value="1">'
-            . $this->switchField('widoczna', 'Widoczna na stronie', !array_key_exists('published', $h) || !empty($h['published']), 'Wyłącz, żeby ukryć stronę: zniknie spod swojego adresu i ze strony zbiorczej (pozostałe sekcje przenumerują się same). Na tej liście w panelu zostaje z etykietą „Ukryta”.'), '✎');
+            . $this->switchField('widoczna', 'Widoczna na stronie', !array_key_exists('published', $h) || !empty($h['published']), 'Wyłącz, żeby ukryć stronę: zniknie spod swojego adresu i ze strony zbiorczej (pozostałe sekcje przenumerują się same). Na tej liście w panelu zostaje z etykietą „Ukryta”.')
+            . $heroPole, '✎');
         if ($grupyPage) $o .= $this->formCard('grupy', 'Lista grup', 'Poszczególne grupy: nazwa, opis i dane kontaktowe.', '#6b4f9a', $this->grupyFormFields($h), '◎');
-        $h['_dir'] = dirname($file);
-        $o .= $this->formCard('tresc', 'Treść i zdjęcie', 'Główny tekst strony i zdjęcie pod tytułem.', '#8a6d1f',
+        $o .= $this->formCard('tresc', $grupyPage ? 'Treść' : 'Treść strony', $grupyPage ? 'Dodatkowy tekst pod listą grup (zwykle pusty).' : 'Główny tekst strony. Zdjęcie strony jest w karcie „Nagłówek” powyżej.', '#8a6d1f',
             $this->richField('tresc', $grupyPage ? 'Tekst dodatkowy (zwykle pusty — lista jest w polach powyżej)' : 'Treść strony', $content, (!empty($h['odwiedz']) ? 'Pod tą treścią strona sama dokłada pasy: cytat pastora, kafelki „Nasza obecność w internecie” oraz adres z mapą – edytujesz je niżej w kartach „Zaproszenie pastora”, „Nasza obecność w internecie” i „Adres i mapa”, nie wklejaj ich tutaj. ' : '') . 'Pisz jak w edytorze tekstu: pogrubienie, kolory tekstu i tła (ikony A i marker), emoji (buźka), listy, linki, zdjęcia i tabele. Zmiany widać po zapisaniu.', 'full', $this->base() . '/obraz/strona/' . implode('/', array_map('rawurlencode', explode('/', $rel))))
-            . $this->imageField($h['zdjecie'] ?? '', 'strona', $h, $grupyPage ? 'Zdjęcie w banerze (prawdziwe zdjęcie spotkania grupy)' : 'Duże zdjęcie pod tytułem (nieobowiązkowe)'), '🖼');
+            , '🖼');
         if (is_array($h['odwiedz'] ?? null)) {
             $O = $h['odwiedz'];
             $o .= $this->formCard('pastor', 'Zaproszenie pastora', 'Ciemny pas z cytatem i zdjęciem pastora pod treścią strony.', '#3a3a3a', $this->switchField('odw_pokaz_pastor', 'Pokaż ten pas', ($O['pokaz_pastor'] ?? true) !== false, '') . $this->pastorPola($O, dirname($file)), '☺');
@@ -5407,7 +5417,9 @@ class PanelPlugin extends Plugin
             . '</div></nav>';
     }
 
-    /** t361u: adres linku „← Wróć” – z edycji do listy nadrzędnej, z głównych zakładek do pulpitu. */
+    /** t361u: adres linku „← Wróć” – z edycji do listy nadrzędnej, z głównych zakładek do pulpitu.
+     *  SZC-53: to tylko adres zapasowy (data-wroc-zapas). panel.js prowadzi „← Wróć” do działu, z którego
+     *  użytkownik przyszedł (stos nawigacji w sessionStorage), a po zapisie nie wraca na tę samą stronę edycji. */
     private function wrocUrl(): string
     {
         $base = rtrim($this->base(), '/');
@@ -5420,7 +5432,11 @@ class PanelPlugin extends Plugin
         if (preg_match('~^/(dodaj|edytuj|usun|tagi)/(wydarzenie)(/|$)~', $rel)) return $base . '/#sekcja-wydarzenie';
         if (preg_match('~^/edytuj/kazanie/([^/]+)/~', $rel, $m)) return $base . '/edytuj/seria/' . rawurlencode($m[1]);
         if (preg_match('~^/(dodaj|edytuj|usun)/(seria)(/|$)~', $rel) || str_starts_with($rel, '/kazanie')) return $base . '/kazania';
-        if (str_starts_with($rel, '/post/dzien/')) return $base . '/post';
+        if (str_starts_with($rel, '/post/')) return $base . '/post';
+        if (str_starts_with($rel, '/kazania/')) return $base . '/kazania';
+        if (str_starts_with($rel, '/co-robimy/')) return $base . '/co-robimy';
+        if (str_starts_with($rel, '/kalendarz/')) return $base . '/kalendarz';
+        if (str_starts_with($rel, '/historia/')) return $base . '/historia';
         if ($rel === '/kazania') return $base;
         return $base;
     }
@@ -5436,7 +5452,7 @@ class PanelPlugin extends Plugin
         $toast = $this->sget('panel_toast'); if ($toast) { $this->sset('panel_toast', null); $msgs .= '<div class="toast" data-toast role="status">' . $this->h((string)$toast) . '</div>'; }
         $hist = ($logged && $this->user && $this->mozeHistorie()) ? '<a class="hist-nav" href="' . $base . '/historia">Historia zmian</a>' : '';
         $who = $logged && $this->user ? '<div class="who">' . $hist . '<span>' . $this->h((string)($this->user->get('fullname') ?: $this->user->username)) . '</span><form method="post" action="' . $base . '/wyloguj">' . $this->tok() . '<button class="btn small ghost" type="submit">Wyloguj</button></form></div>' : '';
-        $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $this->h($this->wrocUrl()) . '">← Wróć</a>' : '';
+        $home = $logged && $this->user && !$this->isHome ? '<a class="home" href="' . $this->h($this->wrocUrl()) . '" data-wroc data-wroc-zapas="' . $this->h($this->wrocUrl()) . '">← Wróć</a>' : '';
         $site = $this->h(rtrim($this->grav['uri']->rootUrl(false), '/') . '/mokotow');
         echo '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="panel-base" content="' . $this->h($this->base()) . '">' . ($this->editor && class_exists(\Grav\Theme\Schpulawska\Cytat::class) ? '<meta name="cyt-css" content="' . $this->h('body{' . \Grav\Theme\Schpulawska\Cytat::zmienne() . '}') . '">' : '')
             . '<title>' . $this->h($title) . ' – Panel redaktora</title><link rel="stylesheet" href="' . $assets . '/panel.css?v=' . $ver . '"></head><body class="' . $this->h($this->pageKind) . '"' . ($this->swietaAktywne() ? ' data-swieta="1"' : '') . '>'

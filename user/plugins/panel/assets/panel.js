@@ -3099,3 +3099,61 @@ document.addEventListener('click', function (e) {
   }
   if (frame) frame.addEventListener('load', function () { setTimeout(apply, 0); });
 })();
+
+/* SZC-53: „← Wróć” wraca do działu, z którego użytkownik przyszedł, a nie zawsze do pulpitu.
+   Stos odwiedzonych stron panelu w sessionStorage (osobny dla każdej karty przeglądarki).
+   - przeładowanie / zapis z przekierowaniem na tę samą stronę nie dopisuje jej drugi raz;
+   - cofnięcie przeglądarką (poprzednia strona = wpis sprzed ostatniego) zdejmuje wpis zamiast dopisywać;
+   - kliknięcie „← Wróć” przycina stos do strony docelowej, więc kolejne „Wróć” nie zapętla się;
+   - bez historii w tej karcie: strona odsyłająca z panelu, a potem adres zapasowy z serwera (dział nadrzędny albo pulpit). */
+(function () {
+  var meta = document.querySelector('meta[name="panel-base"]');
+  if (!meta || window.top !== window.self) return;
+  var base;
+  try { base = new URL(meta.getAttribute('content'), location.origin).pathname.replace(/\/+$/, ''); } catch (e) { return; }
+  var KEY = 'sch-panel-stos';
+  function wPanelu(u) {
+    try { var x = new URL(u, location.origin); if (x.origin !== location.origin) return false; var p = x.pathname.replace(/\/+$/, ''); return p === base || p.indexOf(base + '/') === 0; } catch (e) { return false; }
+  }
+  function klucz(u) { var x = new URL(u, location.origin); return x.pathname.replace(/\/+$/, '') + x.search + x.hash; }
+  function bezHash(k) { return k.split('#')[0]; }
+  function czytaj() { try { var a = JSON.parse(sessionStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(function (v) { return typeof v === 'string'; }) : []; } catch (e) { return []; } }
+  function zapisz(a) { try { sessionStorage.setItem(KEY, JSON.stringify(a.slice(-60))); } catch (e) {} }
+  if (!wPanelu(location.href)) return;
+  var cur = klucz(location.href);
+  var stos = czytaj();
+  var ost = stos.length ? stos[stos.length - 1] : null;
+  if (ost !== null && bezHash(ost) === bezHash(cur)) {
+    stos[stos.length - 1] = cur; // ta sama strona (odświeżenie, zapis, zmiana kotwicy)
+  } else if (stos.length >= 2 && bezHash(stos[stos.length - 2]) === bezHash(cur)) {
+    stos.pop(); // powrót na poprzednią stronę (np. przycisk Wstecz przeglądarki)
+    stos[stos.length - 1] = cur;
+  } else {
+    stos.push(cur);
+  }
+  zapisz(stos);
+
+  var link = document.querySelector('a.home[data-wroc]');
+  if (!link) return;
+  var cel = '';
+  for (var i = stos.length - 2; i >= 0; i--) {
+    if (bezHash(stos[i]) !== bezHash(cur)) { cel = stos[i]; break; }
+  }
+  if (!cel && document.referrer && wPanelu(document.referrer)) {
+    var ref = klucz(document.referrer);
+    if (bezHash(ref) !== bezHash(cur)) cel = ref;
+  }
+  if (cel) {
+    link.setAttribute('href', cel);
+    link.setAttribute('data-wroc-zrodlo', 'historia');
+  }
+  link.addEventListener('click', function () {
+    var dest = klucz(link.getAttribute('href'));
+    var st = czytaj();
+    var idx = -1;
+    for (var j = st.length - 1; j >= 0; j--) { if (bezHash(st[j]) === bezHash(dest)) { idx = j; break; } }
+    if (idx >= 0) st = st.slice(0, idx + 1);
+    else { while (st.length && bezHash(st[st.length - 1]) === bezHash(cur)) st.pop(); st.push(dest); }
+    zapisz(st);
+  });
+})();

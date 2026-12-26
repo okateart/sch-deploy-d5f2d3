@@ -131,3 +131,8 @@
   color: var(--c); text-decoration: underline; text-underline-offset: .2em; }
 .g-clear[hidden] { display: none; }
 .g-clear:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; border-radius: 3px; }
+
+/* SZC-53: przycisk z obrysem „Chcę dołączyć” w nagłówku ze zdjęciem – nowy styl przycisków dawał ciemny obrys i tekst,
+   niewidoczne na ciemnym zdjęciu. Biały obrys i biały tekst, po najechaniu białe wypełnienie. */
+html:not([data-przyciski="stare"]) .g-hero .btn-ghost { color: #fff; border-color: #fff; background: rgb(20 16 14 / .28); }
+html:not([data-przyciski="stare"]) .g-hero .btn-ghost:is(:hover, :focus-visible) { background: #fff; color: #1A1A1A; border-color: #fff; }
