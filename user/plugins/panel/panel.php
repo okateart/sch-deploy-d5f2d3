@@ -310,6 +310,33 @@ class PanelPlugin extends Plugin
         return $l ? min($l) : 12582912;
     }
 
+    /** SZC-52: czy to żądanie AJAX panelu, które oczekuje odpowiedzi JSON (a nie strony HTML). */
+    private function zadanieAjax(array $parts): bool
+    {
+        $a = (string)($parts[0] ?? ''); $b = (string)($parts[1] ?? '');
+        if ($a === 'galeria' && in_array($b, ['lista', 'kategoria', 'wgraj'], true)) return true;
+        if ($a === 'obraz') return true;
+        if ($a === 'kalendarz' && $b === 'akcja') return true;
+        if ($a === 'kazanie' && $b === 'opis') return true;
+        if (!empty($_POST['_ajax'])) return true;
+        if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) return true;
+        return strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) !== '';
+    }
+
+    /** SZC-52: odpowiedź JSON dla AJAX panelu; pola blad/err/error/errors – różne części panel.js czytają różne klucze. */
+    private function jsonPanel(array $data, int $code = 200): void
+    {
+        while (ob_get_level() > 0) @ob_end_clean();
+        http_response_code($code);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        if (isset($data['blad'])) {
+            $data += ['err' => $data['blad'], 'error' => $data['blad'], 'errors' => [$data['blad']]];
+        }
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     /** Wysłane dane przekroczyły post_max_size – PHP wtedy wyrzuca cały formularz (pusty $_POST i $_FILES). */
     private function postZaDuzy(): bool
     {
@@ -484,8 +511,12 @@ class PanelPlugin extends Plugin
         $wylogowanie = ($parts[0] ?? '') === 'wyloguj';
         if (!$wylogowanie) $this->przywrocLogowanie();
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        if ($this->postZaDuzy() && $this->user) {
+        // SZC-52: żądania AJAX panelu (wgrywanie do galerii itd.) dostają zawsze JSON, także przy za dużym pliku i wygasłej sesji.
+        $ajax = $this->zadanieAjax($parts);
+        if ($this->postZaDuzy()) {
             $mb = number_format($this->limitUploadu() / 1048576, 1, ',', '');
+            if ($ajax) $this->jsonPanel(['ok' => false, 'blad' => 'Plik jest za duży dla serwera (limit ok. ' . $mb . ' MB na całe wysłanie). Wybierz mniejsze zdjęcie albo mniej zdjęć naraz.', 'za_duzy' => true], 413);
+            if (!$this->user) { $this->loginPage($method); return; }
             $this->sset('panel_flash_err', 'Nie zapisano: wysłane zdjęcia były za duże dla serwera (limit ok. ' . $mb . ' MB na całe wysłanie). Wybierz zdjęcie jeszcze raz – panel sam je zmniejszy przed wysłaniem.');
             $this->redirect($sub);
         }
@@ -499,7 +530,10 @@ class PanelPlugin extends Plugin
             }
             $this->redirect('', 'Wylogowano. Do zobaczenia!');
         }
-        if (!$this->user) { $this->loginPage($method); return; }
+        if (!$this->user) {
+            if ($ajax) $this->jsonPanel(['ok' => false, 'blad' => 'Sesja wygasła – zaloguj się ponownie. Otwórz ' . $this->base() . ' w nowej karcie, zaloguj się, a potem wróć tutaj i spróbuj jeszcze raz.', 'sesja' => true, 'logowanie' => $this->base()], 401);
+            $this->loginPage($method); return;
+        }
 
         // miniatury/JSON galerii (ładowane w tle przez poprzednią stronę) nie mogą „zjadać” komunikatu po zapisie
         $zasob = ($parts[0] ?? '') === 'galeria' && in_array($parts[1] ?? '', ['mini', 'pelny', 'lista', 'kategoria', 'wgraj'], true);
@@ -559,6 +593,7 @@ class PanelPlugin extends Plugin
             }
         } catch (\Throwable $e) {
             $this->grav['log']->error('panel: ' . $e->getMessage());
+            if ($ajax) $this->jsonPanel(['ok' => false, 'blad' => $e instanceof \DomainException ? $e->getMessage() : 'Coś poszło nie tak na serwerze i nie udało się wykonać tej czynności. Spróbuj jeszcze raz.'], $e instanceof \DomainException ? 400 : 500);
             $this->msg[] = ['err', 'Coś poszło nie tak i nie udało się wykonać tej czynności. Spróbuj jeszcze raz. Jeśli to się powtarza, napisz do osoby, która opiekuje się stroną.'];
             $this->dashboard();
             return;
@@ -2011,7 +2046,7 @@ class PanelPlugin extends Plugin
             $lim = number_format($this->limitUploadu() / 1048576, 1, ',', '');
             try { $this->grav['log']->warning('panel upload za duży: ' . json_encode(['plik' => $f['name'] ?? '', 'rozmiar' => $f['size'] ?? 0, 'blad' => $err, 'upload_max_filesize' => ini_get('upload_max_filesize'), 'post_max_size' => ini_get('post_max_size')])); } catch (\Throwable $e) {}
             $ile = $f['size'] > 0 ? ' (ma ' . number_format($f['size'] / 1048576, 1, ',', '') . ' MB)' : '';
-            throw new \DomainException('Zdjęcie „' . (string)($f['name'] ?? '') . '”' . $ile . ' jest za duże dla serwera – limit to ok. ' . $lim . ' MB (upload_max_filesize=' . ini_get('upload_max_filesize') . ', kod ' . $err . '). Wybierz je jeszcze raz – panel zmniejszy je przed wysłaniem.');
+            throw new \DomainException('Zdjęcie „' . (string)($f['name'] ?? '') . '”' . $ile . ' jest za duże – największy plik to ok. ' . $lim . ' MB. Wybierz mniejsze zdjęcie.');
         }
         if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) throw new \DomainException('Nie udało się wgrać zdjęcia. Spróbuj jeszcze raz.');
         $info = @getimagesize($f['tmp_name']);
@@ -5582,7 +5617,7 @@ class PanelPlugin extends Plugin
                 $G->odswiez();
                 if ($md5 !== '') $G->zapamietajOryginal($md5, $sid);
                 $nowe[$sid] = true;
-            } catch (DomainException $e) {
+            } catch (\DomainException $e) {
                 $errors[] = ($nm !== '' ? $nm . ': ' : '') . $e->getMessage();
             }
         }

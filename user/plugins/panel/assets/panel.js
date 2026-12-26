@@ -1,3 +1,31 @@
+/* SZC-52: wspólny odczyt odpowiedzi JSON panelu. Gdy serwer odda stronę HTML (wygasła sesja, za duży plik, błąd),
+   nie pokazujemy surowego „Unexpected token '<'…”, tylko zrozumiały komunikat po polsku. */
+(function () {
+  window.schPanelJson = function (r) {
+    return r.text().then(function (txt) {
+      var ct = String(r.headers.get('content-type') || '').toLowerCase();
+      var j = null;
+      if (ct.indexOf('json') >= 0 || /^\s*[\[{]/.test(txt)) { try { j = JSON.parse(txt); } catch (e) { j = null; } }
+      // ostrzeżenie PHP wypisane przed odpowiedzią (np. „POST Content-Length … exceeds the limit” przy display_errors)
+      var zaDuzyPost = /POST Content-Length of \d+ bytes exceeds the limit/i.test(txt);
+      if (!j) { var k = txt.search(/[\[{]/); if (k > 0 && /<br|Warning/i.test(txt.slice(0, k))) { try { j = JSON.parse(txt.slice(k)); } catch (e) { j = null; } } }
+      if (j && typeof j === 'object') return { ok: r.ok, status: r.status, j: j };
+      var msg;
+      if (r.status === 401 || r.status === 403 || /Logowanie do panelu/i.test(txt)) msg = 'Sesja wygasła – zaloguj się ponownie. Otwórz panel w nowej karcie, zaloguj się, a potem wróć tutaj i spróbuj jeszcze raz.';
+      else if (r.status === 413 || zaDuzyPost) msg = 'Plik jest za duży dla serwera. Wybierz mniejsze zdjęcie albo mniej zdjęć naraz.';
+      else if (r.status >= 500) msg = 'Serwer nie mógł wykonać tej czynności. Spróbuj jeszcze raz za chwilę.';
+      else msg = 'Panel odpowiedział nieoczekiwanie (strona zamiast wyniku). Odśwież stronę i spróbuj jeszcze raz. Jeśli to się powtarza, zaloguj się ponownie.';
+      var err = new Error(msg); err.schPanel = true; throw err;
+    });
+  };
+  /* Przygotowanie zdjęć przed wysłaniem AJAX: zmniejszenie w przeglądarce (ta sama funkcja co przy polach formularza). */
+  window.schPanelPrzygotujPliki = function (files) {
+    var prep = window.schPanelZmniejszPliki;
+    if (!prep) return Promise.resolve(files);
+    return prep(files).catch(function () { return files; });
+  };
+})();
+
 // Panel redaktora: podgląd zdjęcia, edytor WYSIWYG (TinyMCE), emoji, ostrzeżenie przed utratą zmian.
 (function () {
   var f = document.getElementById('zdjecie'), pv = document.getElementById('preview');
@@ -71,7 +99,7 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function loadTgal(highlightIds, msg, isErr) {
       var hi = new Set(highlightIds || []);
-      fetch(listUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
+      fetch(listUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } }).then(function (r) { return window.schPanelJson(r).then(function (x) { return x.j; }); }).then(function (j) {
         var z = (j && j.zdjecia) || [];
         if (hi.size) {
           z = z.slice().sort(function (a, b) { return (hi.has(b.id) ? 1 : 0) - (hi.has(a.id) ? 1 : 0); });
@@ -105,11 +133,14 @@
           upInp.addEventListener('change', function () {
             if (!upInp.files || !upInp.files.length) return;
             upBtn.disabled = true; upBtn.textContent = 'Wgrywam do galerii…';
+            var wybrane = Array.prototype.slice.call(upInp.files);
+            window.schPanelPrzygotujPliki(wybrane).then(function (pliki) {
             var fd = new FormData();
             fd.append('_t', TOKEN);
-            for (var i = 0; i < upInp.files.length; i++) fd.append('pliki[]', upInp.files[i]);
-            fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
-              .then(function (r) { return r.json().then(function (j2) { return { ok: r.ok, j: j2 }; }); })
+            for (var i = 0; i < pliki.length; i++) fd.append('pliki[]', pliki[i]);
+            return fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' });
+            })
+              .then(function (r) { return window.schPanelJson(r); })
               .then(function (res) {
                 if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.blad) || 'Nie udało się wgrać pliku.');
                 var ids = (res.j.dodane || []).map(function (x) { return x.id; });
@@ -117,7 +148,7 @@
               })
               .catch(function (err) {
                 upBtn.disabled = false; upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
-                if (msgEl) { msgEl.hidden = false; msgEl.className = 'tgal-up-msg err'; msgEl.textContent = err.message || 'Nie udało się wgrać pliku.'; }
+                if (msgEl) { msgEl.hidden = false; msgEl.className = 'tgal-up-msg err'; msgEl.textContent = (err && err.schPanel && err.message) || (err && err.message && !/JSON|token|fetch/i.test(err.message) ? err.message : '') || 'Nie udało się wgrać pliku. Sprawdź połączenie i spróbuj jeszcze raz.'; }
               });
           });
         }
@@ -145,7 +176,7 @@
       var b = e.target.closest('.tgal-it'); if (!b) return;
       root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = true; }); b.classList.add('on'); b.querySelector('span').textContent = 'Kopiuję…';
       var fd = new FormData(); fd.append('_t', TOKEN); fd.append('galeria_id', b.getAttribute('data-id'));
-      fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+      fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return window.schPanelJson(r).then(function (x) { return x.j; }); }).then(function (r) {
         if (!r.location) throw new Error(r.error || 'Nie udało się dodać zdjęcia.');
         dlg.close(); done(r.location, b.getAttribute('data-alt')); ed.fire('change'); markDirty();
       }).catch(function (err) { ed.notificationManager.open({ text: err.message || 'Nie udało się dodać zdjęcia.', type: 'error', timeout: 5000 }); root.querySelectorAll('.tgal-it').forEach(function (x) { x.disabled = false; }); });
@@ -188,9 +219,9 @@
           return new Promise(function (resolve, reject) {
             var fd = new FormData(); fd.append('_t', TOKEN); fd.append('file', blob.blob(), blob.filename());
             fetch(up, { method: 'POST', body: fd, credentials: 'same-origin' })
-              .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+              .then(function (r) { return window.schPanelJson(r); })
               .then(function (x) { if (x.ok && x.j.location) resolve(x.j.location); else reject({ message: x.j.error || 'Nie udało się wgrać zdjęcia.', remove: true }); })
-              .catch(function () { reject({ message: 'Brak połączenia. Spróbuj jeszcze raz.', remove: true }); });
+              .catch(function (err) { reject({ message: (err && err.schPanel && err.message) || 'Brak połączenia. Spróbuj jeszcze raz.', remove: true }); });
           });
         },
         setup: function (ed) {
@@ -1022,7 +1053,7 @@ document.addEventListener('change', function (e) {
       fd.append('kat', next);
       tb.disabled = true;
       fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { return window.schPanelJson(r).then(function (x) { return x.j; }); })
         .then(function (j) {
           tb.disabled = false;
           if (!j || !j.ok) { alert((j && j.blad) || 'Nie udało się zmienić kategorii.'); return; }
@@ -1038,7 +1069,7 @@ document.addEventListener('change', function (e) {
           }
           if (typeof main._galApply === 'function') main._galApply();
         })
-        .catch(function () { tb.disabled = false; alert('Błąd połączenia przy zmianie kategorii.'); });
+        .catch(function (err) { tb.disabled = false; alert((err && err.schPanel && err.message) || 'Błąd połączenia przy zmianie kategorii.'); });
     });
     main.addEventListener('click', function (e) {
       var d = e.target.closest('[data-gal-del]'); if (!d) return;
@@ -2168,7 +2199,7 @@ document.addEventListener('click', function (e) {
     btn.disabled = true;
     if (st) st.textContent = 'Pobieranie opisu z YouTube / Spotify…';
     fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return window.schPanelJson(r).then(function (x) { return x.j; }); })
       .then(function (j) {
         btn.disabled = false;
         if (!j || !j.ok) { if (st) st.textContent = (j && j.blad) || 'Nie udało się pobrać opisu.'; return; }
@@ -2180,7 +2211,7 @@ document.addEventListener('click', function (e) {
           if (st) st.textContent = 'Nie znaleziono opisu na YouTube ani Spotify (albo na YT jest tylko tytuł z „Zaprasza…”).';
         }
       })
-      .catch(function () { btn.disabled = false; if (st) st.textContent = 'Błąd połączenia przy pobieraniu opisu.'; });
+      .catch(function (err) { btn.disabled = false; if (st) st.textContent = (err && err.schPanel && err.message) || 'Błąd połączenia przy pobieraniu opisu.'; });
   });
 })();
 
@@ -2281,6 +2312,14 @@ document.addEventListener('click', function (e) {
     });
   }
   var pending = new WeakMap();
+  // SZC-52: ta sama obróbka dla wgrywania AJAX w oknie galerii (wcześniej pomijane, więc szły oryginały z telefonu).
+  window.schPanelZmniejszPliki = function (files) {
+    return Promise.all(files.map(function (f) {
+      if (!/^image\//.test(f.type) && !jestHeic(f)) return Promise.resolve(f);
+      if (/gif$/i.test(f.type) || (f.size < 600 * 1024 && !jestHeic(f))) return Promise.resolve(f);
+      return zmniejsz(f).then(function (n) { return n.size < f.size || jestHeic(f) ? n : f; }, function () { return f; });
+    }));
+  };
   document.addEventListener('change', function (e) {
     var inp = e.target;
     if (!inp.matches || !inp.matches('input[type=file]') || !inp.files || !inp.files.length) return;
@@ -2444,14 +2483,14 @@ document.addEventListener('click', function (e) {
     fd.append('_t', csrf);
     Object.keys(payload).forEach(function (k) { fd.append(k, payload[k]); });
     fetch(base + '/kalendarz/akcja', { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return window.schPanelJson(r).then(function (x) { return x.j; }); })
       .then(function (res) {
         if (!res || !res.ok) { showToast((res && res.err) || 'Nie udało się zapisać zmiany.', null); return; }
         closeAll();
         if (res.slugs && res.slugs.length) syncDom(res.slugs, res.data, res.status || '');
         showToast(res.msg || 'Zapisano.', isUndo ? null : res.undo);
       })
-      .catch(function () { showToast('Błąd połączenia przy zapisie.', null); });
+      .catch(function (err) { showToast((err && err.schPanel && err.message) || 'Błąd połączenia przy zapisie.', null); });
   }
 
   wrap.addEventListener('click', function (e) {
@@ -2784,11 +2823,14 @@ document.addEventListener('click', function (e) {
         if (!upInp.files || !upInp.files.length) return;
         var tok = (document.querySelector('script[data-token]') || {}).dataset && document.querySelector('script[data-token]').dataset.token || (document.querySelector('input[name="_t"]') || {}).value || '';
         upBtn.disabled = true; upBtn.textContent = 'Wgrywam do galerii…';
+        var wybrane = Array.prototype.slice.call(upInp.files);
+        window.schPanelPrzygotujPliki(wybrane).then(function (pliki) {
         var fd = new FormData();
         fd.append('_t', tok);
-        for (var i = 0; i < upInp.files.length; i++) fd.append('pliki[]', upInp.files[i]);
-        fetch(panelBase() + '/galeria/wgraj', { method: 'POST', body: fd, credentials: 'same-origin' })
-          .then(function (r) { return r.json().then(function (j2) { return { ok: r.ok, j: j2 }; }); })
+        for (var i = 0; i < pliki.length; i++) fd.append('pliki[]', pliki[i]);
+        return fetch(panelBase() + '/galeria/wgraj', { method: 'POST', body: fd, credentials: 'same-origin' });
+        })
+          .then(function (r) { return window.schPanelJson(r); })
           .then(function (res) {
             upBtn.disabled = false; upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
             if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.blad) || 'Nie udało się wgrać pliku.');
@@ -2802,7 +2844,7 @@ document.addEventListener('click', function (e) {
           })
           .catch(function (err) {
             upBtn.disabled = false; upBtn.textContent = '＋ Wgraj nową grafikę z dysku';
-            if (upMsg) { upMsg.hidden = false; upMsg.className = 'gal-up-msg err'; upMsg.textContent = err.message || 'Nie udało się wgrać pliku.'; }
+            if (upMsg) { upMsg.hidden = false; upMsg.className = 'gal-up-msg err'; upMsg.textContent = (err && err.schPanel && err.message) || (err && err.message && !/JSON|token|fetch/i.test(err.message) ? err.message : '') || 'Nie udało się wgrać pliku. Sprawdź połączenie i spróbuj jeszcze raz.'; }
           });
       };
     }
@@ -2810,7 +2852,7 @@ document.addEventListener('click', function (e) {
     function loadModalList(newIds) {
       var hi = new Set(newIds || []);
       fetch(panelBase() + '/galeria/lista', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (r) { return window.schPanelJson(r); }).then(function (x) { if (!x.ok) throw new Error('HTTP ' + x.status); return x.j; })
         .then(function (j) {
           allItems = (j && j.zdjecia) || [];
           if (hi.size) {
