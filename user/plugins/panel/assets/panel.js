@@ -2347,21 +2347,54 @@ document.addEventListener('click', function (e) {
     });
     pending.set(inp, p);
   }, true);
+  // przycisk wysyłający z name (np. _wroc) – gdy nie da się go przekazać do requestSubmit, dopisz jego name/value jako ukryte pole
+  function dopiszPrzycisk(form, sub) {
+    if (!sub || !sub.name) return;
+    var jest = Array.prototype.some.call(form.querySelectorAll('input[type=hidden]'), function (h) { return h.name === sub.name; });
+    if (jest) return;
+    var hv = document.createElement('input'); hv.type = 'hidden'; hv.name = sub.name; hv.value = sub.value;
+    form.appendChild(hv);
+  }
   // nie wysyłaj formularza, póki zdjęcia się zmniejszają; blokuj, jeśli przekracza limit
   document.addEventListener('submit', function (e) {
     var form = e.target, wait = [];
     form.querySelectorAll('input[type=file]').forEach(function (i) { var p = pending.get(i); if (p) wait.push(p); });
     var big = totalSize(form) > LIMIT;
-    if (big) {
+    // SZC-54: plik jeszcze nie zmniejszony (klik „Zapisz” zaraz po wybraniu) – nie odrzucaj od razu, poczekaj na zmniejszenie i sprawdź limit ponownie.
+    if (big && !wait.length) {
       e.preventDefault(); e.stopImmediatePropagation();
       var inp = Array.prototype.find.call(form.querySelectorAll('input[type=file]'), function (i) { return i.files && i.files.length; });
       if (inp) { pokaz(inp, 'Razem ' + mb(totalSize(form)) + ' – to więcej niż limit serwera (ok. ' + mb(LIMIT) + '). Wybierz mniej zdjęć naraz.', 'blad'); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return;
     }
-    if (wait.length && !form._schCzeka) {
+    // SZC-54: póki czekamy na zmniejszenie (albo na ponowne wysłanie), kolejne kliknięcia „Zapisz” pomijamy – bez podwójnego zapisu.
+    if (form._schCzeka) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (wait.length) {
       e.preventDefault(); e.stopImmediatePropagation(); form._schCzeka = true;
       var sub = e.submitter;
-      Promise.all(wait).catch(function () {}).then(function () { wait.forEach(function () {}); form.querySelectorAll('input[type=file]').forEach(function (i) { pending.delete(i); }); form._schCzeka = false; if (form.requestSubmit) form.requestSubmit(sub || undefined); else form.submit(); });
+      Promise.all(wait).catch(function () {}).then(function () {
+        form.querySelectorAll('input[type=file]').forEach(function (i) { pending.delete(i); });
+        /* Ponowne wysłanie dopiero w następnym zadaniu (setTimeout), nie w mikrozadaniu: gdy zdjęcie jest już
+           przygotowane, Promise.all kończy się od razu, a przeglądarka (Chrome) po cichu pomija requestSubmit()
+           wywołane tuż po anulowanym zdarzeniu submit – formularz nigdy nie był wysyłany.
+           Przycisk przekazujemy dalej, żeby zachować jego name/value (np. „Zapisz i wróć” = _wroc). */
+        setTimeout(function () {
+          form._schCzeka = false;
+          if (!form.isConnected) return;
+          if (totalSize(form) > LIMIT) {
+            var bi = Array.prototype.find.call(form.querySelectorAll('input[type=file]'), function (i) { return i.files && i.files.length; });
+            if (bi) { pokaz(bi, 'Razem ' + mb(totalSize(form)) + ' – to więcej niż limit serwera (ok. ' + mb(LIMIT) + '). Wybierz mniej zdjęć naraz.', 'blad'); bi.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+            return;
+          }
+          if (!form.requestSubmit) { dopiszPrzycisk(form, sub); form.submit(); return; }
+          var uzyc = sub && sub.isConnected && !sub.disabled && sub.form === form;
+          if (uzyc) {
+            try { form.requestSubmit(sub); return; } catch (err) { uzyc = false; }
+          }
+          dopiszPrzycisk(form, sub);
+          try { form.requestSubmit(); } catch (err2) { form.submit(); }
+        }, 0);
+      });
     }
   }, true);
   // komunikat serwera o zdjęciu: pokaż go przy polu pliku w odpowiedniej karcie
