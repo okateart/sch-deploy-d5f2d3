@@ -21,6 +21,7 @@ require_once __DIR__ . '/classes/Redakcja.php';
 require_once __DIR__ . '/classes/Historia.php';
 require_once __DIR__ . '/classes/Migracje.php';
 require_once __DIR__ . '/classes/TranskrypcjeGemini.php';
+require_once __DIR__ . '/classes/PanelLogowanie.php';
 $wybor = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Wybor.php';
 if (is_file($wybor)) require_once $wybor;
 $tresci = dirname(__DIR__, 2) . '/themes/schpulawska/classes/Tresci.php';
@@ -389,6 +390,89 @@ class PanelPlugin extends Plugin
         return $this->canUse($u) ? $u : null;
     }
 
+    /* ---------------------------- SZC-51: dłuższe logowanie ---------------------------- */
+
+    private ?\Grav\Plugin\Panel\PanelLogowanie $pl = null;
+    private function panelLogowanie(): \Grav\Plugin\Panel\PanelLogowanie
+    {
+        if (!$this->pl) $this->pl = new \Grav\Plugin\Panel\PanelLogowanie($this->grav);
+        return $this->pl;
+    }
+
+    /**
+     * SZC-51. Sesja panelu trwa 8 godzin bezczynności (Grav domyślnie 30 minut, a plik sesji PHP
+     * na hostingu może zniknąć wcześniej). Stan jest w user/data/panel-remember/ i we własnym
+     * ciasteczku sch-panel-sesja. Gdy sesja panelu wygasła, logowanie wraca tylko z ważnego
+     * tokenu „Zapamiętaj mnie” (30 dni). Wywoływane przy każdym żądaniu do /panel poza wylogowaniem.
+     */
+    private function przywrocLogowanie(): void
+    {
+        $pl = $this->panelLogowanie();
+        $now = time();
+        if ($this->user) {
+            $ost = (int)($this->sget('panel_aktywnosc') ?? 0);
+            $zapis = $pl->sesjaUzytkownik();
+            if ($zapis === null && $pl->sesjaWygasla()) {
+                // Zapis sesji panelu wygasł (8 h bezczynności) albo został usunięty.
+                $this->wylogujPoCzasie();
+            } elseif ($zapis === null && $ost > 0 && $now - $ost > \Grav\Plugin\Panel\PanelLogowanie::SESJA_CZAS) {
+                // Sesja PHP sprzed tej zmiany albo bez ciasteczka sesji panelu: liczy się czas w sesji.
+                $this->wylogujPoCzasie();
+            } else {
+                if ($zapis !== null && $zapis !== (string)$this->user->username) { $this->wylogujPoCzasie(); }
+                else {
+                    $this->sset('panel_aktywnosc', $now);
+                    $pl->odswiezSesje((string)$this->user->username);
+                    return;
+                }
+            }
+        } else {
+            $name = $pl->sesjaUzytkownik();
+            if ($name !== null) {
+                $u = $this->grav['accounts']->load($name);
+                if ($this->canUse($u)) {
+                    // Plik sesji PHP zniknął albo ciasteczko sesji Grava wygasło, ale sesja panelu jest ważna.
+                    try { $this->grav['session']->regenerateId(); } catch (\Throwable $e) {}
+                    $this->sset('panel_user', $name);
+                    $this->sset('panel_aktywnosc', $now);
+                    $this->user = $u;
+                    $pl->odswiezSesje($name);
+                    return;
+                }
+                $pl->zakonczSesje();
+            } elseif ($this->sget('panel_user')) {
+                // W sesji PHP jest konto, ale sesja panelu wygasła.
+                $this->sset('panel_user', null);
+            }
+        }
+        // „Zapamiętaj mnie”: tylko gdy użytkownik sam się nie wylogował w tej sesji przeglądarki.
+        if (!$this->user && $pl->maCiastkoPamietaj() && !$this->sget('panel_wylogowano')) {
+            $name = $pl->sprawdzPamietaj();
+            if ($name !== null) {
+                $u = $this->grav['accounts']->load($name);
+                if ($this->canUse($u)) {
+                    try { $this->grav['session']->regenerateId(); } catch (\Throwable $e) {}
+                    $this->sset('panel_csrf', null);
+                    $this->sset('panel_user', $name);
+                    $this->sset('panel_aktywnosc', $now);
+                    $this->user = $u;
+                    $pl->nowaSesja($name);
+                } else {
+                    // Konto usunięte lub wyłączone: token już nie zadziała.
+                    $pl->zapomnij();
+                }
+            }
+        }
+    }
+
+    private function wylogujPoCzasie(): void
+    {
+        $this->sset('panel_user', null);
+        $this->sset('panel_aktywnosc', null);
+        $this->user = null;
+        $this->panelLogowanie()->zakonczSesje();
+    }
+
     /* ---------------------------- główny podział ---------------------------- */
 
     private function handle(string $route, string $sub): void
@@ -397,6 +481,8 @@ class PanelPlugin extends Plugin
         $this->headers(($parts[0] ?? '') === 'podglad');
         if (!$this->grav['session']->isStarted()) { try { $this->grav['session']->start(); } catch (\Throwable $e) {} }
         $this->user = $this->currentUser();
+        $wylogowanie = ($parts[0] ?? '') === 'wyloguj';
+        if (!$wylogowanie) $this->przywrocLogowanie();
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if ($this->postZaDuzy() && $this->user) {
             $mb = number_format($this->limitUploadu() / 1048576, 1, ',', '');
@@ -405,7 +491,12 @@ class PanelPlugin extends Plugin
         }
 
         if (($parts[0] ?? '') === 'wyloguj') {
-            if ($method === 'POST' && $this->checkCsrf()) { $this->sset('panel_user', null); $this->sset('panel_csrf', null); }
+            if ($method === 'POST' && $this->checkCsrf()) {
+                $this->sset('panel_user', null); $this->sset('panel_csrf', null); $this->sset('panel_aktywnosc', null);
+                // SZC-51: wylogowanie kasuje też sesję panelu (8 h) i token „zapamiętaj mnie” tego urządzenia.
+                $pl = $this->panelLogowanie(); $pl->zakonczSesje(); $pl->zapomnij();
+                $this->sset('panel_wylogowano', 1);
+            }
             $this->redirect('', 'Wylogowano. Do zobaczenia!');
         }
         if (!$this->user) { $this->loginPage($method); return; }
@@ -493,6 +584,12 @@ class PanelPlugin extends Plugin
                     try { $this->grav['session']->regenerateId(); } catch (\Throwable $e) {}
                     $this->sset('panel_csrf', null);
                     $this->sset('panel_user', $u->username);
+                    $this->sset('panel_aktywnosc', time());
+                    $this->sset('panel_wylogowano', null);
+                    // SZC-51: sesja panelu 8 h bezczynności; „Zapamiętaj mnie” – 30 dni na tym urządzeniu.
+                    $pl = $this->panelLogowanie();
+                    $pl->nowaSesja((string)$u->username);
+                    if (!empty($_POST['zapamietaj'])) $pl->zapamietaj((string)$u->username); else $pl->zapomnij();
                     $this->redirect('', 'Witaj, ' . ($u->get('fullname') ?: $u->username) . '!');
                 }
                 $err = 'Nie udało się zalogować. Sprawdź nazwę użytkownika i hasło (wielkość liter ma znaczenie).';
@@ -502,6 +599,8 @@ class PanelPlugin extends Plugin
             . ($err ? '<p class="msg err" role="alert">' . $this->h($err) . '</p>' : '')
             . '<label for="login">Nazwa użytkownika</label><input id="login" name="login" autocomplete="username" required autofocus value="' . $this->h((string)($_POST['login'] ?? '')) . '">'
             . '<label for="haslo">Hasło</label><input id="haslo" name="haslo" type="password" autocomplete="current-password" required>'
+            . '<div class="zapamietaj"><label for="zapamietaj"><input id="zapamietaj" name="zapamietaj" type="checkbox" value="1" aria-describedby="zapamietaj-hint"' . (!empty($_POST['zapamietaj']) && $method === 'POST' ? ' checked' : '') . '> <span>Zapamiętaj mnie na tym urządzeniu (30 dni)</span></label>'
+            . '<p class="hint" id="zapamietaj-hint">Po zalogowaniu panel pozostanie otwarty na tym urządzeniu przez 30 dni, także po zamknięciu przeglądarki. Nie zaznaczaj tego na wspólnym lub publicznym komputerze.</p></div>'
             . '<button class="btn big" type="submit">Zaloguj się</button>'
             . '<p class="hint">Nie pamiętasz hasła? Poproś osobę, która opiekuje się stroną, o nowe.</p></form>';
         $this->render('Logowanie do panelu', $body, false);

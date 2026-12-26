@@ -850,3 +850,10 @@ body[data-swieta] > *:not(#pn-swieta){position:relative;z-index:1}
 label.kt-op{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 label.kt-op input[type=range]{flex:1 1 12rem;max-width:22rem;accent-color:#7a6a9e}
 [data-nh-hex] .klr-prev{display:none}
+/* SZC-51: „Zapamiętaj mnie na tym urządzeniu (30 dni)” na stronie logowania */
+.login .zapamietaj{margin:2px 0 4px}
+.login .zapamietaj label{display:flex;align-items:flex-start;gap:10px;font-weight:600;margin:0;cursor:pointer;line-height:1.35;padding:6px 0}
+.login .zapamietaj input[type=checkbox]{width:22px;height:22px;min-width:22px;margin:1px 0 0;accent-color:#7a6a9e;flex:none;cursor:pointer}
+.login .zapamietaj input[type=checkbox]:focus-visible{outline:3px solid #c9bfe0;outline-offset:2px}
+.login .zapamietaj .hint{margin:2px 0 0 32px}
+@media(max-width:480px){.login .zapamietaj label{font-size:.97rem}.login .zapamietaj .hint{margin-left:0}}

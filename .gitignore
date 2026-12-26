@@ -14,3 +14,6 @@
 # Grafiki odcinków pobrane z podcastu dla kazań dołączanych automatycznie z YouTube (tworzone na serwerze)
 /images/sch-podcast/
 /user/data/panel-kosz/
+
+# SZC-51: tokeny „Zapamiętaj mnie” i sesje panelu (8 h) – tylko na serwerze
+/user/data/panel-remember/
